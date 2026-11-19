@@ -30,7 +30,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Colors from "../../../../utils/Colors";
 import Strings from "../../../../utils/Strings";
 import Toast from "../../../../utils/Toast";
-import {theme} from '../../../../theme';
+import {theme, useThemeColors} from '../../../../theme';
 import { HandleModeChange } from "../../../../utils/OrientationChange";
 import { PDFCOMVIEW, PICK_MEDIA, referenceTypeLabels, Varaitions, notesTagsTypes } from "../../../../utils/constants";
 
@@ -465,6 +465,7 @@ const AttachmentPager = memo(({
 
 export const WoListImageScreen = memo((props) => {
   const navigation = useNavigation();
+  const themeColors = useThemeColors();
 
   const {
     workOrderAttachments,
@@ -1202,8 +1203,13 @@ export const WoListImageScreen = memo((props) => {
   }, [currentIndex, navigation, deleteAttachment]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.white }}>
-      <GestureHandlerRootView style={styles.pageContainer(isLandscape)}>
+    // Neither SafeAreaView nor GestureHandlerRootView is a body-colour
+    // wrapper: painted here, or a dark body leaves the header's
+    // body-coloured icons and file name white on white.
+    // <SafeAreaView style={{ flex: 1, backgroundColor: Colors.white }}>
+    //   <GestureHandlerRootView style={styles.pageContainer(isLandscape)}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: themeColors.body }}>
+      <GestureHandlerRootView style={[styles.pageContainer(isLandscape), {backgroundColor: themeColors.body}]}>
         <RenderModalHeaderFooter
           onBack={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}

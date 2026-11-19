@@ -1,5 +1,7 @@
-import React from 'react';
-import {NavigationContainer} from '@react-navigation/native';
+import React, {useMemo} from 'react';
+import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
+import {useThemeColors} from '../theme';
+import {isOpaqueWhite} from '../theme/themeColors';
 import {navigationRef} from './NavigationRef';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Login from '../screens/login/Login';
@@ -235,10 +237,25 @@ const Navigation = () => {
   // Enable React Navigation DevTools in development
   useReactNavigationDevTools({ ref: navigationRef });
 
+  // Every screen sits on the tenant's body colour, as web's
+  // `body { background-color: var(--bodycolor) }`.
+  const {body, bodyText} = useThemeColors();
+  // A white body keeps the default theme, so an untinted tenant looks as before.
+  const navigationTheme = useMemo(
+    () =>
+      isOpaqueWhite(body)
+        ? DefaultTheme
+        : {
+            ...DefaultTheme,
+            colors: {...DefaultTheme.colors, background: body, card: body, text: bodyText},
+          },
+    [body, bodyText],
+  );
+
 
   return (
 
-    <NavigationContainer key={'app'} ref={navigationRef}>
+    <NavigationContainer key={'app'} ref={navigationRef} theme={navigationTheme}>
        <RootStack.Navigator screenOptions={{ headerShown: false }}>
         {!isLoggedIn ? (
           // STEP 1: Logged Out

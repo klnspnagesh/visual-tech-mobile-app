@@ -21,6 +21,8 @@ import DynamicButton from '../../../components/DynamicButton';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { reusable_component_test_ids } from '../../../utils/AutomationTestId';
+import { theme } from '../../../theme';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const ContactDeleteModal = ({
     isDeleteModal,
@@ -62,6 +64,12 @@ const ContactDeleteModal = ({
                     
   
   <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
+                            {/* <View style={ErrorModalStyles.header}> */}
+                                {/* <Text style={ErrorModalStyles.headerText}> */}
+                                    {/* {Strings.CONFIRM_DELETE} */}
+                                {/* </Text> */}
+                            {/* </View> */}
+                            <ModalHeader title={Strings.CONFIRM_DELETE} radius={10} />
                             <View style={WorkFlowModalStyles.completeWoView}>
                                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                                     {deleteText}
@@ -117,4 +125,20 @@ const ErrorModalStyles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   }),
   ThumbView: { height: 65, width: 65, borderRadius: 35 },
+  // Red header bar. The card (DelEqptmodalView) has no padding, so the bar
+  // sits flush with its edges and only needs the card's top corner radius.
+  header: {
+    alignSelf: 'stretch',
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    // color: Colors.modalHeaderText,
+  },
 });

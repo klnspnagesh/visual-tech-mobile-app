@@ -7,12 +7,13 @@ import CloseOverlayIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveXIcon from '../../assets/Images/SaveX.svg';
 import DynamicButton from '../DynamicButton';
 import Colors from '../../utils/Colors';
-import { theme } from '../../theme';
+import { theme, SvgTint } from '../../theme';
 import { scale } from '../../utils/Responsive';
 import { WINDOWWIDTH } from '../../utils/constants';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import { signatureWebStyle } from './signature';
 import Strings from '../../utils/Strings';
+import ModalHeader from '../molecules/ModalHeader';
 import { sanitizeDisplayName } from '../../services/AttachmentServices';
 
 const CustomerSignatureModal = ({
@@ -122,21 +123,27 @@ const CustomerSignatureModal = ({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.headerText}>Signatures</Text>
-            <DynamicButton
-              testID={reusable_component_test_ids.customer_signature_close_button}
-              accessible={true}
-              accessibilityLabel={reusable_component_test_ids.customer_signature_close_button}
-              Icon={CloseOverlayIcon}
-              btnSizeValue={22}
-              onPress={onClose}
-              disabled={saving}
-              hitSlop={10}
-              style={styles.headerCloseButton}
-              textStyle={styles.iconOnlyText}
-            />
-          </View>
+        
+          <ModalHeader
+            title="Signatures"
+            radius={theme.radius.lg}
+            right={
+              <SvgTint color={null}>
+                <DynamicButton
+                  testID={reusable_component_test_ids.customer_signature_close_button}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.customer_signature_close_button}
+                  Icon={CloseOverlayIcon}
+                  btnSizeValue={22}
+                  onPress={onClose}
+                  disabled={saving}
+                  hitSlop={10}
+                  style={styles.headerCloseButton}
+                  textStyle={styles.iconOnlyText}
+                />
+              </SvgTint>
+            }
+          />
 
           <View style={styles.body}>
             <View style={styles.labelRow}>
@@ -291,6 +298,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     // backgroundColor: Colors.blue_6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: theme.radius.lg,
+    borderTopRightRadius: theme.radius.lg,
     paddingHorizontal: scale(16),
     paddingTop: scale(12),
     paddingBottom: scale(6),
@@ -298,6 +308,7 @@ const styles = StyleSheet.create({
   headerText: {
     flexShrink: 1,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
   },

@@ -26,7 +26,7 @@ import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
 import {
   Status,
@@ -94,6 +94,7 @@ const WorkOrderDetails = ({ route, navigation, isPreviewPending = false, isReadO
   } = route?.params;
 const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
   const { fontSize, iconSize } = useFontSize();
+  const themeColors = useThemeColors();
   const { saveFlagForSocketRender } = useWebSocket();
   const iconSizeValue = 20;
   const [refreshing, setRefreshing] = useState(false);
@@ -269,7 +270,9 @@ style={{flex:1}}
 >
     <ScrollView
       ref={scrollRef}
-      style={WoDetailsStyles.mainView}
+      // The Details page is the tenant's body colour, as web (TopTabsNavigation
+      // wraps it in BodySurface for the text and icons).
+      style={[WoDetailsStyles.mainView, { backgroundColor: themeColors.body }]}
       onScroll={onScrollUpdate}
       scrollEventThrottle={16}
        contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}

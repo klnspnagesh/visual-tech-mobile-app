@@ -710,4 +710,15 @@ export default {
   NO_MATCH_FOUND: 'No Match Found',
   ENTER_TEXT_TO_BROWSE_MODELS: 'Enter Text to Browse Models',
   NO_TABLES_FOUND: 'No Tables Found',
+  //............Modal header titles.............//
+  CHANGE_STATUS: 'Change Status',
+  SCAN_ERROR: 'Scan Error',
+  REMOVE_EQUIPMENT: 'Remove Equipment',
+  DELETE_NOTE: 'Delete Note',
+  ATTACH: 'Attach',
+  DELETE_WORKFLOW: 'Delete Workflow',
+  DELETE_TAG: 'Delete Tag',
+  DELETE_ATTACHMENT: 'Delete Attachment',
+  REMOVE_ATTACHMENT: 'Remove Attachment',
+  CONFIRM_DELETE: 'Confirm Delete',
 };

@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
 import React, { useState, useCallback, useEffect} from 'react'
-import {theme} from '../../../../theme';
+import {theme, useThemeColors} from '../../../../theme';
 import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
 import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
@@ -25,12 +25,13 @@ import { isTablet } from 'react-native-device-info';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
-import Icon from 'react-native-vector-icons/Ionicons';
+// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { workflowReferenceTypes } from '../../WorkflowParent';
 import { workflowPermission } from '../../WorkflowParent';
+import {AddTagFace} from '../../../../components/molecules/AddTagChip';
 
 const SectionHeaderItems = ({
     workflowHeaderRouteParams,
@@ -50,6 +51,7 @@ const SectionHeaderItems = ({
         state => (sectionWfId ? state.workflowsById[sectionWfId] : null)
     );
     const { fontSize } = useFontSize();
+    const themeColors = useThemeColors();
     const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
@@ -209,24 +211,11 @@ const compactEquipmentMeta = [
          accessible={true}
          accessibilityLabel={workflows_test_ids.workflow_add_tag}
          onPressIn={() => isReadOnly ? onReadOnlyPress?.() : tagHandler(section?.work_order_workflow_id)}>
-          <View style={styles.addTagView}      
-          pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
-            <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-            <Icon
-              name={Strings.ADDPLUS}
-              size={theme.iconSize.sm}
-              color={'black'}
-            />
-          </View>
+          <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO} />
         </Pressable>
       );
 
-    /* <-------- TagModal SECTION END -------------------------->*/
 
-    // The sticky-header overlay can keep pointing at a workflow id for one
-    // render after that workflow/section is removed. In that window the store
-    // lookup returns undefined, so bail out instead of rendering a header
-    // (and child actions) against a missing section.
     if (sectionWfId && !section) {
         return null;
     }
@@ -236,11 +225,15 @@ const compactEquipmentMeta = [
             testID="workflow-card"
             accessible={true}
             accessibilityLabel={"workflow-card"}
-            style={styles.sectionHeaderContainerStyles(
-                isCollapsed,
-                isStickyCompact,
-                inStickyOverlay,
-            )}>
+            style={[
+                styles.sectionHeaderContainerStyles(
+                    isCollapsed,
+                    isStickyCompact,
+                    inStickyOverlay,
+                ),
+                // A workflow card is the tenant's body colour, as web.
+                { backgroundColor: themeColors.body },
+            ]}>
             {inStickyOverlay ? (
                 <>
                     {/* Collapsed sticky view = title + equipment name. The overlay
@@ -392,10 +385,6 @@ const styles = StyleSheet.create({
 
     sectionHeaderContainerStyles: (flag, isStickyCompact, inStickyOverlay) => ({
         backgroundColor: '#fff',
-        // Inside the pinned overlay the outer overlay provides the single
-        // shadow. Carrying elevation/shadow here too makes Android composite a
-        // dark box while the crossfade animates opacity, and stacks shadows
-        // during the fade — so drop them when rendered in the overlay.
         elevation: inStickyOverlay ? 0 : 4,
         margin: 4,
         marginTop: 0,

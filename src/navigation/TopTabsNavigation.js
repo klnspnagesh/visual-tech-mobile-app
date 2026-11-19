@@ -19,6 +19,7 @@ import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
+import { BodySurface, useThemeColors } from '../theme';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
 import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from '../services/StatusChangeService';
@@ -42,19 +43,30 @@ const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
 
 // --------------------------------------------------
 
+// Details and Workflows are drawn on the tenant's body colour, as web
+// (--bodycolor): each paints its own background and BodySurface repaints the
+// text and icons on it. Media and Registry are not themed yet.
 const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, isPreviewPending }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isPreviewPending={isPreviewPending} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} />
+  <BodySurface>
+    <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isPreviewPending={isPreviewPending} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} />
+  </BodySurface>
 ));
 
 const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
+  const themeColors = useThemeColors();
   return (
     <View style={{marginTop:10,flex:1}}>
-      <WorkFlow
-        route={{ params }}
-        navigation={navigation}
-        isReadOnly={isReadOnly}
-        onReadOnlyPress={onReadOnlyPress}
-      />
+      {/* The gap above the list is body colour too (the tab view's own
+          background stays white for Media and Registry). */}
+      <View style={[StyleSheet.absoluteFillObject, {top: -10, backgroundColor: themeColors.body}]} />
+      <BodySurface>
+        <WorkFlow
+          route={{ params }}
+          navigation={navigation}
+          isReadOnly={isReadOnly}
+          onReadOnlyPress={onReadOnlyPress}
+        />
+      </BodySurface>
     </View>
   );
 });
@@ -70,6 +82,8 @@ const { workorderPreferences } = route.params;
 const customerNameField = workorderPreferences?.find(item => item.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || {};
   const { subscribedPackages } = UseAppContext();
   const layout = useWindowDimensions();
+  // The tab bar and the labour status strip sit on the body colour, as web.
+  const themeColors = useThemeColors();
 
 
   // workOrders.view is a module-wide master switch, sibling to list/details -
@@ -545,7 +559,7 @@ const renderScene = useCallback(
           return (
           <View>
            {!isLunchTask && (
-            <View style={styles.tabBarShadowParent}>
+            <View style={[styles.tabBarShadowParent, { backgroundColor: themeColors.body }]}>
               <CustomTabBar
                 {...props}
                 jumpTo={guardedJumpTo}
@@ -559,14 +573,16 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View style={[styles.statusBox, isPreviewPending && styles.statusBoxPending]} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
-                  <LabourStatusFilter
-                    initialParams={route?.params?.params ?? route?.params}
-                    navigation={navigation}
-                    onGoToWorkflow={goToWorkflowTab}
-                    signatureMissing={signatureLocked}
-                    onSignatureRequired={handleReadOnlyHalt}
-                  />
+                <View style={[styles.statusBox, { backgroundColor: themeColors.body }, isPreviewPending && styles.statusBoxPending]} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
+                  <BodySurface>
+                    <LabourStatusFilter
+                      initialParams={route?.params?.params ?? route?.params}
+                      navigation={navigation}
+                      onGoToWorkflow={goToWorkflowTab}
+                      signatureMissing={signatureLocked}
+                      onSignatureRequired={handleReadOnlyHalt}
+                    />
+                  </BodySurface>
                 </View>
                 {!isPreviewPending && !isWoCompleted && signatureMissing == null && (
                   <Pressable

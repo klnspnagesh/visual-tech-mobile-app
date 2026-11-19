@@ -2,9 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   Modal,
   View,
-  Text,
   StyleSheet,
-  Pressable,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
@@ -14,12 +12,12 @@ import { theme } from '../../../theme';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import { getTechnicianAync } from '../../../services/TechnicianService';
 import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
 import { add_warranty_labor_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const [technicianList, setTechnicianList] = useState([]);
@@ -124,21 +122,14 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
         style={styles.overlay}
       >
         <View style={styles.container}>
-          <View style={styles.header}>
-            <Text style={styles.headerText}>Add Labor</Text>
-            <Pressable
-              onPress={handleCancel}
-              disabled={Boolean(activeDropdownId)}
-              hitSlop={8}
-              // style={styles.closeButton}
-              testID={add_warranty_labor_modal_test_ids.close_button}
-              accessible={true}
-              accessibilityLabel={add_warranty_labor_modal_test_ids.close_button}
-            >
-              <CloseIcon width={24} height={24} />
-            </Pressable>
-          </View>
-
+          <ModalHeader
+            title="Add Labor"
+            onClose={handleCancel}
+            closeDisabled={Boolean(activeDropdownId)}
+            closeTestID={add_warranty_labor_modal_test_ids.close_button}
+            radius={10}
+            style={styles.headerBar}
+          />
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.dropdownSection}>
               <CustomSearchDropdown
@@ -251,18 +242,15 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding:10,
-    // backgroundColor: Colors.blue7,
-    // paddingVertical: 14,
-    // paddingHorizontal: 16,
+  headerBar: {
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    marginBottom: 0,
   },
   headerText: {
     flexShrink: 1,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
   },

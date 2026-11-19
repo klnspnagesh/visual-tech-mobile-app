@@ -16,7 +16,6 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-// import SettingsModal from '../organisms/SettingsModal';
 import {DrawerActions} from '@react-navigation/native';
 import {
   TAGSEARCH,
@@ -61,9 +60,6 @@ const Header = ({
   isSearch,
   getAssaignmentViaOpen,
   onTitlePress,
-  // Right-side actions (work order filter, create work order, global search).
-  // Screens they don't apply to - the Dashboard tab - turn them off; the
-  // slot stays so the title remains centred.
   showActions = true,
 }) => {
   const isFocused = useIsFocused();
@@ -83,6 +79,7 @@ const Header = ({
   const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
+
 
   useEffect(() => {
     setAvatarImageFailed(false);
@@ -119,9 +116,6 @@ const Header = ({
   }
 };
 
-  // const closeSettingsModal = () => {
-  //   setSettingsModalVisible(false);
-  // };
 
   const avatariconSizeValue = 26;
 
@@ -173,6 +167,7 @@ const Header = ({
             >
               {isFilterLoading ? (
                 <ActivityIndicator size={SMALL} color={Colors.blue7} />
+                // <ActivityIndicator size={SMALL} color={themeColors.headerText} />
               ) : filterOpen ? (
                 <AllWoIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
               ) : (
@@ -238,10 +233,8 @@ const closeSyncErrorModal = () => {
 
   return (
     <View>
-      {/* Chrome, not content: the bar grows a little with the text and icon
-          settings and then stops, so its title and every action keep their
-          place at any size (theme/ScaleLimit). */}
       <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
+      {/* <SvgTint color={themeColors.headerText} surface={themeColors.header}> */}
       <View style={headerStyle}>
         <View style={styles.backbtnIconStyle}>
             <View style={styles.mainView}>
@@ -283,11 +276,13 @@ const closeSyncErrorModal = () => {
                 >
                     <CommonSyncIcon
                       SyncErrorMsgModal={handleSyncPress}
-                    />  
+                      // tintColor={themeColors.headerText}
+                    />
                 </Pressable>
                   ) : (isOfflineSyncing || getIsWriting) && (
                     <View style={{marginLeft: 2}}>
                       <ActivityIndicator size={SMALL} color={Colors.blue7} />
+                      {/* <ActivityIndicator size={SMALL} color={themeColors.headerText} /> */}
                     </View>
                   )
               }
@@ -301,8 +296,6 @@ const closeSyncErrorModal = () => {
            accessible={true}
            accessibilityLabel={molecules_common_test_ids.header_title_toggle}
            onPress={() => (onTitlePress ? onTitlePress() : expandAllWorkOrdersHandle())}     style={styles.touchWrapper}>
-            {/* Chrome, not content: a large device font size shrinks the
-                title to fit one line instead of wrapping the header. */}
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize)}
               text={headerText}
@@ -314,14 +307,9 @@ const closeSyncErrorModal = () => {
         </View>
         <View style={styles.iconStyle}>{showActions ? renderSearchIcon() : null}</View>
       </View>
+      {/* </SvgTint> */}
       </ScaleLimit>
       <View style={styles.borderLine} />
-
-      {/* {SettingsModalVisible && <SettingsModal
-        handleModal={closeSettingsModal}
-        ModalVisible={SettingsModalVisible}
-        navigation={navigation}
-      />} */}
       {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
@@ -350,9 +338,6 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
   },
-// The side columns are at least a quarter each (the 1x layout) and widen when
-// the icons grow with the device font size; the title takes what is left
-// instead of a fixed half, so the icons never sit on top of it.
 iconStyle:{
   justifyContent: 'center',       
   minWidth: '25%',

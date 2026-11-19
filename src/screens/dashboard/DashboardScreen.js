@@ -11,7 +11,7 @@ import {refreshAuthToken} from '../../services/AuthService';
 import {useRolePermission} from '../../utils/rolePermissions';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
+import {getThemeColors, theme, useThemeColors} from '../../theme';
 import {
   confirmDiscardDashboardChanges,
   registerDashboardDiscard,
@@ -41,6 +41,25 @@ const MESSAGE = {
 // unavailable so that sample data is never shown as real.
 const READY_TIMEOUT_MS = 20000;
 
+// The tenant colours in the dashboard's own --dsh-* theme names, mapped the
+// way visual-tech-web's dashboard page does it (features/dashboard/dashboard.js
+// buildDshThemeVars): body colour -> surface, its contrast -> text, header
+// colour -> accent. Web's input border (--eqpbord) is Colors.TXTINPT. Web's
+// fixed shape/type tokens (radius, 13px fonts) are left to the dashboard's
+// own mobile defaults.
+export const dashboardThemeVars = palette => ({
+  '--dsh-surface': palette.body,
+  '--dsh-surface-raised': palette.body,
+  '--dsh-text': palette.bodyText,
+  '--dsh-text-muted': palette.placeholder,
+  '--dsh-border': Colors.TXTINPT,
+  '--dsh-border-strong': Colors.TXTINPT,
+  '--dsh-accent': palette.header,
+  '--dsh-accent-contrast': palette.headerText,
+  '--dsh-accent-soft': palette.tertiary15,
+  '--dsh-danger': palette.error,
+});
+
 const originOf = url => (url.match(/^https?:\/\/[^/?#]+/i)?.[0] || '').toLowerCase();
 
 const DashboardScreen = ({navigation}) => {
@@ -52,6 +71,7 @@ const DashboardScreen = ({navigation}) => {
   const canEdit = useRolePermission('dashboard.edit');
   const canEditRef = useRef(canEdit);
   canEditRef.current = canEdit;
+  const themeColors = useThemeColors();
 
   // 'loading' until the dashboard asks for auth, then 'ready'. 'error' covers
   // load failures and builds that never ask.
@@ -90,7 +110,8 @@ const DashboardScreen = ({navigation}) => {
       // visual-tech-web's own Maps proxy (anonymous Azure Function), the same
       // URL visual-tech-web passes - the app has no proxy of its own.
       mapsScriptUrl: `${shareUrl}/api/maps-script`,
-      themeVars: null,
+      // themeVars: null,
+      themeVars: dashboardThemeVars(getThemeColors()),
       // The boards admins set up in web Settings > Dashboard > Mobile Views,
       // shown with the layout arranged there.
       surface: 'mobile',
@@ -100,12 +121,13 @@ const DashboardScreen = ({navigation}) => {
     );
   }, []);
 
-  // Permission changes (refetched after login / PIN unlock) reach an open board.
+  // Permission changes (refetched after login / PIN unlock) and tenant colour
+  // changes reach an open board.
   useEffect(() => {
     if (status === 'ready') {
       sendAuth();
     }
-  }, [canEdit, status, sendAuth]);
+  }, [canEdit, themeColors, status, sendAuth]);
 
   const handleAuthExpired = useCallback(async () => {
     const newToken = await refreshAuthToken();
@@ -291,7 +313,9 @@ const DashboardScreen = ({navigation}) => {
           setSupportMultipleWindows={false}
           domStorageEnabled
           javaScriptEnabled
-          style={styles.webView}
+          // The WebView is not one of the body-colour wrappers: painted here so
+          // no white shows before the page draws.
+          style={[styles.webView, {backgroundColor: themeColors.body}]}
         />
         {renderOverlay()}
       </View>

@@ -19,6 +19,8 @@ import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
+import {theme} from '../../../theme';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const EquipmentDeleteModal = ({
   eqpDeletemodalVisible,
@@ -53,6 +55,7 @@ const EquipmentDeleteModal = ({
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.eqptdel(orientation)}>
               <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
+                <ModalHeader title={Strings.REMOVE_EQUIPMENT} radius={10} />
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                     {Strings.DELETEDESC}
@@ -111,19 +114,7 @@ const EquipmentDeleteModal = ({
 
 export default EquipmentDeleteModal;
 
-const ErrorModalStyles = StyleSheet.create({
-  deleteimageStyle: size => ({
-    height: size,
-    width: size,
-    resizeMode: 'contain',
-  }),
-  cancelimageStyle: size => ({
-    height: size,
-    width: size,
-    resizeMode: 'contain',
-    transform: [{rotate: '45deg'}],
-  }),
-});
+
 
 EquipmentDeleteModal.propTypes = {
   eqpDeletemodalVisible: PropTypes.bool,

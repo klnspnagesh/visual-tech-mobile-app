@@ -126,6 +126,12 @@ export default {
   fileBadgeVcf: '#3949AB',
   fileBadgeIcs: '#C62828',
   fileBadgeLog: '#5D4037',
+  // Modal header bar and the title text on it. The bar is transparent so it
+  // shows the modal card's own background.
+  // modalHeaderBg: '#C62828',
+  // modalHeaderText: '#FFFFFF',
+  modalHeaderBg: 'transparent',
+  modalHeaderText: '#050709',
 };
 
 export const SERIES_COLORS = [

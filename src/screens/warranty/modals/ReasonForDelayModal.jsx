@@ -4,7 +4,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Pressable,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
@@ -13,11 +12,12 @@ import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import { REASON_FOR_DELAY } from '../utils/WarrantyFields';
 import { reason_for_delay_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 // Welbilt won't pass its Service Details step when the servicer was late
 // without a reason, so CreateWarrantyScreen asks for one here before posting.
@@ -54,18 +54,13 @@ const ReasonForDelayModal = ({ visible, delays, onCancel, onContinue }) => {
         style={styles.overlay}
       >
         <View style={styles.container}>
-          <View style={styles.header}>
-            <Text style={styles.headerText}>{REASON_FOR_DELAY.TITLE}</Text>
-            <Pressable
-              onPress={onCancel}
-              hitSlop={8}
-              testID={reason_for_delay_modal_test_ids.close_button}
-              accessible={true}
-              accessibilityLabel={reason_for_delay_modal_test_ids.close_button}
-            >
-              <CloseIcon width={24} height={24} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title={REASON_FOR_DELAY.TITLE}
+            onClose={onCancel}
+            closeTestID={reason_for_delay_modal_test_ids.close_button}
+            radius={10}
+          />
+        
 
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
             <Text style={styles.hintText}>{REASON_FOR_DELAY.HINT}</Text>
@@ -152,10 +147,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 10,
+    // backgroundColor: Colors.modalHeaderBg,
   },
   headerText: {
     flexShrink: 1,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
   },

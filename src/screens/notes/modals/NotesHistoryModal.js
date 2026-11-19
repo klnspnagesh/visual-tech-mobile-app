@@ -5,7 +5,6 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Pressable
 } from 'react-native';
 import {theme} from '../../../theme';
 import {
@@ -18,6 +17,7 @@ import {
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Colors from '../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../utils/constants';
@@ -30,7 +30,8 @@ const NotesHistoryModal = ({
   params,
   dateCreated,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  // const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -47,24 +48,21 @@ const NotesHistoryModal = ({
           <View style={styles.pswdmodalView}>
             <ScrollView contentContainerStyle={styles.scrollViewContent}>
               <View style={styles.modalContent}>
-                <View style={styles.close}>
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text={Strings.NOTEHISTORY}
-                  />
-                  <Pressable
-                    testID={notes_test_ids.notes_history_modal_close}
-                    accessible={true}
-                    accessibilityLabel={notes_test_ids.notes_history_modal_close}
-                    onPress={() => {
-                      handleNotesHistoryModal(!handleModal);
-                    }}>
+                <ModalHeader
+                  title={Strings.NOTEHISTORY}
+                  onClose={() => {
+                    handleNotesHistoryModal(!handleModal);
+                  }}
+                  closeTestID={notes_test_ids.notes_history_modal_close}
+                  closeIcon={
                     <Image
                       source={require(CloseImg)}
-                      style={styles.img(iconSize)}
+                      style={styles.headerCloseImg}
                     />
-                  </Pressable>
-                </View>
+                  }
+                  inset={0}
+                  radius={10}
+                />
                 <View style={{alignItems: 'flex-end'}}>
                   <View style={styles.dateandtext}>
                   </View>
@@ -111,6 +109,11 @@ const styles = StyleSheet.create({
   close: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    // The title only has top padding; balance it so the bar isn't tight below.
+    paddingBottom: paddingValues.PADDING_10,
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
@@ -125,6 +128,7 @@ const styles = StyleSheet.create({
     letterSpacing: theme.letterSpacing.wide,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     paddingTop: paddingValues.PADDING_10,
     paddingHorizontal: 20,
   }),
@@ -135,4 +139,9 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginRight: 10,
   }),
+  // Close image inside the shared ModalHeader (the bar handles the spacing).
+  headerCloseImg: {
+    height: scaleIconBox(ImageDimensions.HEIGHTSALL),
+    width: scaleIconBox(ImageDimensions.WIDTHSMALL),
+  },
 });

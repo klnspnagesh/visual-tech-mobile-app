@@ -2,9 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {
   Modal,
   View,
-  Text,
   StyleSheet,
-  Pressable,
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
@@ -15,6 +13,7 @@ import {scale} from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import {work_order_test_ids} from '../../../../utils/AutomationTestId';
 import DynamicButton from '../../../../components/DynamicButton';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 import ResetIcon from '../../../../assets/Images/Refresh.svg';
 import ApplyIcon from '../../../../assets/Images/CheckmarkFilled.svg';
 
@@ -140,18 +139,17 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
           ]}>
           <View style={styles.grabber} />
 
-          <View style={styles.header}>
-            <Text style={styles.title}>Select Dates</Text>
-            <Pressable
-              testID={work_order_test_ids.work_order_list_calendar_close}
-              accessible={true}
-              accessibilityLabel={work_order_test_ids.work_order_list_calendar_close}
-              onPress={onClose}
-              disabled={isApplying}
-              hitSlop={8}>
-              <Icon name="close" size={scale(20)} color={isApplying ? Colors.gray4 : Colors.black3} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Select Dates"
+            onClose={onClose}
+            closeDisabled={isApplying}
+            closeTestID={work_order_test_ids.work_order_list_calendar_close}
+            closeIcon={
+              <Icon name="close" size={scale(20)} color={isApplying ? Colors.gray4 : Colors.modalHeaderText} />
+            }
+            inset={{top: 0, horizontal: scale(16)}}
+            radius={0}
+          />
 
           <View style={styles.calendarWrapper}>
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -214,16 +212,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.gray4,
     marginBottom: scale(8),
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: scale(8),
-  },
   title: {
     fontSize: scale(18),
     fontWeight: '700',
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     flexShrink: 1,
   },
   calendarWrapper: {

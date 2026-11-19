@@ -2,6 +2,7 @@ import React from 'react';
 import {Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {formColors, formStyles, formTextStyles} from '../../../../components/form';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import {moderateScale, scale} from '../../../../utils/Responsive';
@@ -9,9 +10,7 @@ import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestI
 import textStyles from '../../details/estimateDetails.styles';
 import {formatMoney} from '../proposalTotals';
 import {DEFAULT_SECTION_NAME} from '../useProposalDraft';
-import CloseIcon from '../../../../assets/Images/HeaderClose.svg';
 
-const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
 const LABEL_WIDTH = 120;
 
 const TotalRow = ({label, value, isStrong}) => (
@@ -21,11 +20,7 @@ const TotalRow = ({label, value, isStrong}) => (
   </View>
 );
 
-/**
- * Figma "Total Breakdown" bottom sheet.
- * breakdown: totalsBreakdown(sections). Tax and discount codes come from the
- * server once the proposal API exists; until then they are shown as pending.
- */
+
 const ProposalTotalsSheet = ({visible, breakdown, onClose}) => (
   <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
     <Pressable
@@ -37,24 +32,22 @@ const ProposalTotalsSheet = ({visible, breakdown, onClose}) => (
     />
     <SafeAreaView edges={['bottom']} style={styles.sheet}>
       <View style={styles.handle} />
-      <View style={styles.header}>
-        <Text
-          style={[formTextStyles.headerBold, styles.title]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}>
-          Total Breakdown
-        </Text>
-        <Pressable
-          testID={estimate_edit_sections_test_ids.totals_close}
-          accessible={true}
-          accessibilityLabel={estimate_edit_sections_test_ids.totals_close}
-          accessibilityRole="button"
-          hitSlop={HIT_SLOP}
-          onPress={onClose}>
-          <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-        </Pressable>
-      </View>
+      <ModalHeader
+        title={
+          <Text
+            style={[formTextStyles.headerBold, styles.title, styles.modalHeaderTitle]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
+            Total Breakdown
+          </Text>
+        }
+        onClose={onClose}
+        closeTestID={estimate_edit_sections_test_ids.totals_close}
+        inset={{top: 0, horizontal: scale(theme.spacing.md)}}
+        radius={0}
+      />
+     
 
       <ScrollView contentContainerStyle={styles.content}>
         <TotalRow label="Total:" value={formatMoney(breakdown.total)} isStrong />
@@ -121,10 +114,20 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: scale(theme.spacing.sm),
+    // paddingBottom: scale(theme.spacing.sm),
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the sheet padding so the red bar runs edge to edge (stays below the handle).
+    marginHorizontal: -scale(theme.spacing.md),
+    marginBottom: scale(8),
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(8),
   },
   title: {
     flex: 1,
+  },
+  modalHeaderTitle: {
+    color: Colors.modalHeaderText,
   },
   content: {
     gap: scale(theme.spacing.xs),
