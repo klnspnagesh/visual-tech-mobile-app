@@ -13,15 +13,16 @@ import {
   JustifyContentProps,
   FlexProps,
 } from '../../../utils/Values';
-import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
+
 
 
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -63,17 +64,13 @@ const EquipmentCannotBeSavedModal = ({
           onPress={onClose}>
             <TouchableWithoutFeedback>
               <View style={EquipmentCannotBeSavedModalStyles.modalView}>
-                <View
-                  style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
-                  <View style={EquipmentCannotBeSavedModalStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={
-                        EquipmentCannotBeSavedModalStyles.ImageGallerytxt
-                      }
-                      text={Strings.ECANNOTBESAVED}
-                    />
-                  </View>
-                </View>
+
+                <ModalHeader
+                  title={Strings.ECANNOTBESAVED}
+                  inset={{top: 10, horizontal: 0}}
+                  radius={8}
+                />
+               
 
                 <View>
                   <Text

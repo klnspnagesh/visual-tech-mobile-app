@@ -12,6 +12,7 @@ import { ScrollView } from 'react-native';
 import { useWindowDimensions } from 'react-native';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import {theme} from '../../theme';
+import ModalHeader from '../../components/molecules/ModalHeader';
 
 const WorkflowErrorAlert = ({
   visible,
@@ -35,9 +36,11 @@ return (
         styles.box,
         isLandscape && styles.boxLandscape
       ]}>
+
         {!!title && (
-            <Text style={styles.title}>{title}</Text>
-          )}
+          <ModalHeader title={title} numberOfLines={0} inset={16} radius={12} />
+        )}
+
         <ScrollView
           style={styles.scroll}
           showsVerticalScrollIndicator={true}
@@ -105,7 +108,22 @@ boxLandscape: {
   title: {
     fontSize: theme.fontSize.lg,
     fontWeight: '700',
+    // marginBottom: 8,
+  },
+  // Red header bar, pulled out over the box's padding (padding 16) so it runs
+  // edge to edge.
+  header: {
+    marginTop: -16,
+    marginHorizontal: -16,
     marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   message: {
     fontSize: theme.fontSize.md,

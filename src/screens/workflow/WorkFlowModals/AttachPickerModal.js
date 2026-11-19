@@ -10,12 +10,7 @@ import {
 } from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 
-// What the Files option lets a technician pick: media, PDFs, Office files and
-// the text documents they are sent (CSV, HTML, XML, email, calendar invites,
-// contact cards, RTF, JSON, YAML, Markdown, logs and config files). Android
-// filters by MIME type and iOS by uniform type identifier; Android labels
-// many of these (.yml, .ini, .log, often .eml) as octet-stream, so that is
-// allowed too - the upload names them by extension.
+
 const FILE_PICKER_TYPES = [
   types.images,
   types.audio,
@@ -91,6 +86,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { VideoUploadProgressModal } from '../../../components/molecules/VideoUploadProgressModal';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { MIME_BY_EXT } from '../../../services/AttachmentServices';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -479,6 +475,16 @@ case PickerTypes.PICKERAUDIO: {
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
           <View style={styles.modalContent}>
+            <ModalHeader
+              title={Strings.ATTACH}
+              centerTitle
+              inset={{top: 0, horizontal: 20}}
+              radius={50}
+              titleStyle={styles.headerTitle}
+            />
+            {/* <View style={styles.header}> */}
+            {/*   <Text style={styles.headerText}>{Strings.ATTACH}</Text> */}
+            {/* </View> */}
             <View>
               {loading ? (
                 <View style={styles.loadingStyle}>
@@ -591,6 +597,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
+  },
+  // Red header bar, pulled out over the sheet's horizontal padding (20) so it
+  // runs edge to edge, with the sheet's top corner radius. The title is
+  // centred so it stays clear of the rounded corners.
+  header: {
+    marginHorizontal: -20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 50,
+    borderTopRightRadius: 50,
+  },
+  headerText: {
+    textAlign: 'center',
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    // color: Colors.modalHeaderText,
+  },
+  // The sheet is dark, so the default near-black header title is unreadable.
+  // Now the header bar is themed (ModalHeader, as on web), so its own computed
+  // text colour applies instead.
+  headerTitle: {
+    // color: Colors.white,
   },
   viewStyles: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

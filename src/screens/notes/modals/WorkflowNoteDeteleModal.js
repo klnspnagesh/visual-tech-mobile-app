@@ -23,6 +23,8 @@ import { notesTagsTypes, Varaitions } from '../../../utils/constants';
 import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { notes_test_ids } from '../../../utils/AutomationTestId';
 import { emitStepNotesUpdated } from '../useWoStepNotes';
+// import {theme} from '../../../theme';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const {fontSize } = useFontSize();
@@ -69,6 +71,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
         <View style={WorkFlowModalStyles.centeredView}>
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView(orientation)}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
+              <ModalHeader title={Strings.DELETE_NOTE} radius={10} />
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                   {Strings.DELETEDESC1}
@@ -132,5 +135,24 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     </Modal>
   );
 };
+
+// Red header bar across the top of the card (DelTAGmodalView has no padding,
+// so no negative margins are needed).
+// const styles = StyleSheet.create({
+  // header: {
+    // alignSelf: 'stretch',
+    // marginBottom: 8,
+    // paddingHorizontal: 12,
+    // paddingVertical: 8,
+    // // backgroundColor: Colors.modalHeaderBg,
+    // borderTopLeftRadius: 10,
+    // borderTopRightRadius: 10,
+  // },
+  // headerText: {
+    // fontSize: theme.fontSize.lg,
+    // fontWeight: 'bold',
+    // // color: Colors.modalHeaderText,
+  // },
+// });
 
 export default WorkflowNoteDeleteModal;

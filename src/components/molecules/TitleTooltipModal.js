@@ -2,18 +2,22 @@ import React from 'react';
 import {View, Text, StyleSheet} from 'react-native';
 import {Portal} from 'react-native-paper';
 import {theme} from '../../theme';
+import {ModalEdge} from '../../theme/SurfaceTint';
 import Colors from '../../utils/Colors';
 import {scale, moderateScale} from '../../utils/Responsive';
 
 const TitleTooltipModal = ({visible, text}) => (
   <Portal>
     {visible && (
-      <View style={styles.overlay} pointerEvents="none">
-        <View style={styles.scrim} />
-        <View style={styles.bubble}>
-          <Text style={styles.text}>{text}</Text>
+      // A Portal is not a <Modal>: ModalEdge outlines the bubble the same way.
+      <ModalEdge>
+        <View style={styles.overlay} pointerEvents="none">
+          <View style={styles.scrim} />
+          <View style={styles.bubble}>
+            <Text style={styles.text}>{text}</Text>
+          </View>
         </View>
-      </View>
+      </ModalEdge>
     )}
   </Portal>
 );

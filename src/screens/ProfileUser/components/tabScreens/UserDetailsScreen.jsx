@@ -15,6 +15,7 @@ import SignatureScreen from '../../../../components/signature/signature';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import { UserMainHeader } from '../utils/UserMainHeader';
+import UserColorsSection from '../utils/UserColorsSection';
 import { getImageUri } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { user_profile_test_ids } from '../../../../utils/AutomationTestId';
 import { resolveSignatureDataUrl } from '../../../../services/WoSignatureService';
@@ -87,7 +88,7 @@ const NOOP = () => {};
 const SIGNATURE_DATA = { name: 'Profile', step_instructions: '' };
 const SIGNATURE_TYPE = { master_form: true };
 
-const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLocked }) => {
+const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLocked, colorsLoading }) => {
   // Re-renders on a size-setting change so the edit badge (scaleIconBox) tracks its icon.
   useFontSize();
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
@@ -177,6 +178,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
     [onChange],
   );
   const closeMapModal = useCallback(() => setMapModalVisible(false), []);
+  const handleColorsChange = useCallback(colors => onChange('userColors', colors), [onChange]);
 
   if (!expanded) return null;
 
@@ -318,6 +320,12 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
               />
             )}
           </Pressable>
+          {/* Same place as web: the colours sit in the Details section. */}
+          <UserColorsSection
+            colors={formValues.userColors}
+            onChange={handleColorsChange}
+            loading={colorsLoading}
+          />
         </>
       )}
 

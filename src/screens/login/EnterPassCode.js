@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import {
   View,
   Text,
@@ -18,6 +18,7 @@ import {
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
 import {theme} from '../../theme';
+import { BodyColorContext } from '../../theme/SurfaceTint';
 import {
   getPersistentDeviceId,
   JustifyContentProps,
@@ -60,6 +61,8 @@ const EnterPassCode = ({ navigation }) => {
   const orientation = HandleModeChange();
   const isConnected = useIsConnected()
   const { fontSize } = useFontSize();
+  // The tenant body colour while it is not white, else null (default theme looks as before).
+  const tenantBody = useContext(BodyColorContext);
   const storedPackages = useFeatureFlags();
   const resetAllWorkOrdersFromStore = useWorkOrderListStore((state) => state.resetAllWorkOrdersFromStore);
 
@@ -325,7 +328,13 @@ const EnterPassCode = ({ navigation }) => {
                     key={index}
                     // A progress dot drawn with a glyph, not text to read.
                     allowFontScaling={false}
-                    style={[styles.renderCellComponent,{ color: symbol ? '#000' : 'gray', }]}
+                    // On a tenant body colour both inks are repainted to the same contrast
+                    // colour, so an empty dot is dimmed to tell it from an entered one.
+                    style={[
+                      styles.renderCellComponent,
+                      { color: symbol ? '#000' : 'gray' },
+                      !symbol && tenantBody && styles.renderCellEmptyTinted,
+                    ]}
                   >
                     {'●'}
                   </Text>
@@ -450,6 +459,9 @@ const styles = StyleSheet.create({
   renderCellComponent:{
     fontSize: theme.fontSize.px35, textAlign: 'center',
     marginHorizontal: 10,
+  },
+  renderCellEmptyTinted: {
+    opacity: 0.35,
   },
   bottomPortrait: {
     marginBottom: '45%',

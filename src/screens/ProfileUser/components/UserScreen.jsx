@@ -6,7 +6,7 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import { ScaleLimit, HEADER_SCALE_LIMIT } from '../../../theme/ScaleLimit';
 import { dynamic_screen_header_test_ids, user_profile_test_ids } from '../../../utils/AutomationTestId';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -55,6 +55,7 @@ const AUTO_CLOCK_IN_TRACK_COLOR = { true: Colors.blue7 };
 const UserScreen = ({ navigation }) => {
   // Re-renders on a size-setting change so the edit badge (scaleIconBox) tracks its icon.
   useFontSize();
+  const themeColors = useThemeColors();
   const [formValues, setFormValues] = useState({});
   const [nameTextWidth, setNameTextWidth] = useState(0);
   const [detailsExpanded, setDetailsExpanded] = useState(true);
@@ -171,7 +172,9 @@ const UserScreen = ({ navigation }) => {
   const editBadgeBox = { width: editBadgeSize, height: editBadgeSize, borderRadius: editBadgeSize / 2 };
 
   const renderAvatarHeader = () => (
-    <Animated.View style={[styles.avatarHeader, { height: avatarHeaderHeight }]}>
+    // Animated.View is not a body-colour wrapper: painted here so the header
+    // isn't a white strip on a coloured body.
+    <Animated.View style={[styles.avatarHeader, { height: avatarHeaderHeight, backgroundColor: themeColors.body }]}>
       <Animated.View
         style={[
           styles.avatarCircle,

@@ -7,14 +7,14 @@ import {
   Pressable,
   useWindowDimensions,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 import {theme} from '../../theme';
 import {
   scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {scale, isTablet} from '../../utils/Responsive';
-import Strings from '../../utils/Strings';
+// (unused since the Add Tag pill moved to AddTagFace) import Strings from '../../utils/Strings';
 import {notesTagsTypes} from '../../utils/constants';
 import {Uuid} from '../../services/Uuid';
 import {getEquiptagDetails} from '../../sqlDatabase/LocalDbComponents/DbTags';
@@ -36,6 +36,7 @@ import EmptyListView from './EmptyListView';
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import {equipment_test_ids} from '../../utils/AutomationTestId';
+import {AddTagFace} from './AddTagChip';
 
 const TYPE_WIDTH_PORTRAIT = scale(150);
 const TYPE_WIDTH_LANDSCAPE = scale(220);
@@ -339,14 +340,7 @@ const EquipmentTableView = ({
                                 accessible={true}
                                 accessibilityLabel={equipment_test_ids.equipment_add_tag}
                                 onPress={() => setColorModalItem(item)}>
-                                <View style={styles.addTagView}>
-                                  <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-                                  <Icon
-                                    name={Strings.ADDPLUS}
-                                    size={theme.iconSize.sm}
-                                    color={'black'}
-                                  />
-                                </View>
+                                <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
                               </Pressable>
                             ) : null
                           }

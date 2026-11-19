@@ -22,6 +22,7 @@ import { theme } from '../../../../theme';
 import { WorkFlowModalStyles } from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 // Returns { baseName, ext } — ext includes the dot e.g. ".png", or "" if none
 const splitExtension = (fullName = '') => {
@@ -110,11 +111,13 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
           <View style={WorkFlowModalStyles.centeredView}>
             <TouchableWithoutFeedback accessible={false}>
               <View style={[WorkFlowModalStyles.DelEqptmodalView(orientation), styles.card]}>
-              <View style={WorkFlowModalStyles.completeWoView}>
-                <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
-                  Rename File
-                </Text>
-              </View>
+              <ModalHeader
+                title="Rename File"
+                centerTitle
+                inset={{top: 12, horizontal: 0}}
+                radius={10}
+                style={styles.modalHeaderBar}
+              />
 
               <View style={styles.inputWrapper}>
                 <TextInput
@@ -135,10 +138,7 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
                   autoCorrect={false}
                   maxLength={255}
                   editable={!isSaving}
-                  // Long step/workflow names got clipped in a single-line input with
-                  // no way to see the rest — let it wrap and grow with the content
-                  // (capped so it doesn't push the buttons off-screen; scrolls
-                  // internally past that).
+
                   multiline
                   textAlignVertical="top"
                   placeholder="Enter file name"
@@ -201,6 +201,13 @@ export default AttachmentRenameModal;
 const styles = StyleSheet.create({
   card: {
     paddingVertical: 12,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  // inputWrapper's marginTop already spaces the input from the bar.
+  modalHeaderBar: {
+    marginBottom: 0,
   },
   inputWrapper: {
     marginHorizontal: 16,

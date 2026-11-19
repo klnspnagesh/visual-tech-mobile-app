@@ -15,6 +15,7 @@
 
 const ReactNative = require('react-native');
 const { makeScaledText, makeScaledTextInput } = require('./ScaledText');
+const { makeSurfacePainted, withSurfaceTintReset } = require('./SurfaceTint');
 
 const patchExport = (name, wrap) => {
   const descriptor = Object.getOwnPropertyDescriptor(ReactNative, name);
@@ -42,3 +43,21 @@ const patchExport = (name, wrap) => {
 
 patchExport('Text', makeScaledText);
 patchExport('TextInput', makeScaledTextInput);
+// Not scaling: the tenant body colour, app-wide like web's --bodycolor (see
+// SurfaceTint.js). White backgrounds take the body colour and the ink inside
+// any filled element reads on it. A dialog drops the opening screen's tint.
+patchExport('Modal', withSurfaceTintReset);
+const paint = styleProps => Base => makeSurfacePainted(Base, styleProps);
+[
+  'View',
+  'Pressable',
+  'TouchableOpacity',
+  'TouchableHighlight',
+  // Not SafeAreaView: deprecated in react-native, and reading its export
+  // logs the deprecation. The app uses react-native-safe-area-context's.
+  'ImageBackground',
+].forEach(name => patchExport(name, paint(['style'])));
+// Lists and scrollers paint both their frame and their content box.
+['ScrollView', 'FlatList', 'SectionList', 'VirtualizedList', 'KeyboardAvoidingView'].forEach(
+  name => patchExport(name, paint(['style', 'contentContainerStyle'])),
+);

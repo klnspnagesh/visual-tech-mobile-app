@@ -7,20 +7,16 @@ import {
   StyleSheet,
   Pressable,
 } from 'react-native';
-
 import {
   ModalPositions,
   JustifyContentProps,
-  alignProps,
-  FlexProps,
+  FlexProps,
 } from '../../../../utils/Values';
-import CustomText from '../../../../components/atoms/CustomText';
+import {scale} from '../../../../utils/Responsive';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 import Strings from '../../../../utils/Strings';
 import {CreateWoSaveDiscardStyles} from './CreateWoSaveDiscardStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
-import Colors from '../../../../utils/Colors';
-
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import DynamicButton from '../../../../components/DynamicButton';
@@ -46,24 +42,13 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
           <View>
             <TouchableWithoutFeedback>
               <View style={CreateWoSaveDiscardStyles.modalView}>
-                <View style={CreateWoSaveDiscardStyles.ImageGalleryView}>
-                  <View style={CreateWoSaveDiscardStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={CreateWoSaveDiscardStyles.ImageGallerytxt(
-                        fontSize,
-                      )}
-                      text={Strings.DISCARDCHANGES}
-                    />
-                    <Pressable
-                       testID={wo_list_modal_test_ids.create_wo_discard_modal_close}
-                       accessible={true}
-                       accessibilityLabel={wo_list_modal_test_ids.create_wo_discard_modal_close}
-                       onPress={onClose}
-                       hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
-                  </View>
-                </View>
+                <ModalHeader
+                  title={Strings.DISCARDCHANGES}
+                  onClose={onClose}
+                  closeTestID={wo_list_modal_test_ids.create_wo_discard_modal_close}
+                  inset={scale(6)}
+                  radius={8}
+                />
 
                 <View>
                   <Text
@@ -104,6 +89,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
 
 export default CreateWoSaveDiscardModal;
 const styles = StyleSheet.create({
+
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

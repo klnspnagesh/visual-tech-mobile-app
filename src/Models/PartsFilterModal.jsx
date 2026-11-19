@@ -12,25 +12,19 @@ import {
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
 import { scale, responsiveFont } from '../utils/Responsive';
-import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../assets/Images/CloseRound.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import DynamicButton from '../components/DynamicButton';
 import MultiSelectDropDown from '../components/MultiSelectDropDown';
 import CustomTextInputField from '../components/CustomTextInputField';
-// import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
 import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
+import ModalHeader from '../components/molecules/ModalHeader';
 import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
-/**
- * onCatalogSelect: optional - shows the "Sort by" catalog switch (Parts /
- * Labors / Miscellaneous) when the catalog was opened to pick for another
- * screen; called with the chosen catalog type.
- */
 const STOCK_OPTIONS = [
   { id: 'in_stock', name: 'In Stock' },
   { id: 'no_stock', name: 'No Stock' },
@@ -166,17 +160,13 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
         <View style={styles.container}>
 
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Filters</Text>
-            <Pressable
-              testID={parts_test_ids.parts_filter_modal_close}
-              accessible={true}
-              accessibilityLabel={parts_test_ids.parts_filter_modal_close}
-              onPress={onClose}
-              hitSlop={8}>
-              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Filters"
+            onClose={onClose}
+            closeTestID={parts_test_ids.parts_filter_modal_close}
+            inset={scale(10)}
+            radius={scale(16)}
+          />
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -305,15 +295,7 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
           </View>
         </View>
       </KeyboardAvoidingView>
-      {/* Replaced by the inline warehouse error under the dropdown */}
-      {/* {validationVisible && (
-        <ShowMessageModal
-          messageModalVisible={validationVisible}
-          showMessage="Fields should not be empty"
-          primaryResponseButton="OK"
-          handleMessageModal={() => setValidationVisible(false)}
-        />
-      )} */}
+
     </Modal>
   );
 };
@@ -333,15 +315,10 @@ const styles = StyleSheet.create({
     padding: scale(10),
     maxHeight: '85%',
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    // marginBottom: scale(12),
-  },
   title: {
       fontSize: theme.fontSize.lg,
     fontWeight: '600',
+    // color: Colors.modalHeaderText,
   },
   sectionHeaderRow: {
     flexDirection: 'row',

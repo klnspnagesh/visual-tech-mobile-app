@@ -163,6 +163,8 @@ export const work_order_test_ids = {
   work_order_details_pre_work_signature_thumb: 'work_order_details_pre_work_signature_thumb',
   work_order_details_post_work_signature_edit: 'work_order_details_post_work_signature_edit',
   work_order_details_post_work_signature_thumb: 'work_order_details_post_work_signature_thumb',
+  work_order_details_pre_work_signature_signed_by: 'work_order_details_pre_work_signature_signed_by',
+  work_order_details_post_work_signature_signed_by: 'work_order_details_post_work_signature_signed_by',
 }
  
 export const equipment_test_ids = {
@@ -395,6 +397,8 @@ export const reusable_component_test_ids = {
   customer_signature_footer_close_button: 'customer_signature_footer_close_button',
   customer_signature_view_image: 'customer_signature_view_image',
   customer_signature_signed_by_input: 'customer_signature_signed_by_input',
+  customer_signature_signed_by_error: 'customer_signature_signed_by_error',
+  customer_signature_field_label: 'customer_signature_field_label',
   custom_dropdown_input: (label) => `custom_dropdown_input_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
   multi_select_dropdown_input: (label) => `multi_select_dropdown_input_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
   signature_clear_button: 'signature_clear_button',
@@ -1211,6 +1215,7 @@ export const estimate_details_test_ids = {
   equipment_search: 'estimate_details_equipment_search',
   menu_edit: 'estimate_details_menu_edit',
   menu_template: 'estimate_details_menu_template',
+  menu_summary: 'estimate_details_menu_summary',
   menu_customer_view: 'estimate_details_menu_customer_view',
   menu_share: 'estimate_details_menu_share',
   menu_search: 'estimate_details_menu_search',
@@ -1612,6 +1617,22 @@ export const user_profile_test_ids = {
   signature_input: 'user_profile_signature_input',
   schedule_auto_clock_in_switch: 'user_profile_schedule_auto_clock_in_switch',
   use_default_colors_switch: 'user_profile_use_default_colors_switch',
+  // User colours (Details tab) - key is primary / secondary / tertiary.
+  colors_section: 'user_profile_colors_section',
+  colors_reset_defaults: 'user_profile_colors_reset_defaults',
+  color_card: key => `user_profile_color_card_${key}`,
+  color_card_value: key => `user_profile_color_card_value_${key}`,
+  color_picker_close: 'user_profile_color_picker_close',
+  color_picker_preview: 'user_profile_color_picker_preview',
+  color_picker_saturation_panel: 'user_profile_color_picker_saturation_panel',
+  color_picker_hue_slider: 'user_profile_color_picker_hue_slider',
+  color_picker_hex_input: 'user_profile_color_picker_hex_input',
+  // ch is r / g / b.
+  color_picker_channel_input: ch => `user_profile_color_picker_channel_input_${ch}`,
+  color_picker_preset: hex => `user_profile_color_picker_preset_${String(hex).replace('#', '').toUpperCase()}`,
+  color_picker_error: 'user_profile_color_picker_error',
+  color_picker_cancel: 'user_profile_color_picker_cancel',
+  color_picker_save: 'user_profile_color_picker_save',
   notification_email_input: 'user_profile_notification_email_input',
   notification_prompt_input: 'user_profile_notification_prompt_input',
   schedule_day_checkbox: day => `user_profile_schedule_day_checkbox_${day}`,

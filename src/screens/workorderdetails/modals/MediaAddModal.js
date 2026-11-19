@@ -21,9 +21,9 @@ import {
   scaleIconBox,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {useFontSize} from '../../../components/FontSizeContext';
+// import {useFontSize} from '../../../components/FontSizeContext';
 import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -31,9 +31,10 @@ import {
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import CameraModal from '../../workflow/CameraModal';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
-  const {fontSize} = useFontSize();
+  // const {fontSize} = useFontSize();
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [selectedImage, setSelectedImage] = useState([]);
@@ -137,28 +138,22 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
             <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
               <View style={styles.statusupdatemodalView}>
                 <View style={styles.settingstxtView}>
-                  <View style={styles.filterIconView}>
-                    <View style={styles.headerTextView}>
-                      <CustomText
-                        txtStyle={styles.headertext(fontSize)}
-                        text={Strings.MEDIAUPLOAD}
-                      />
-                    </View>
-                    <View style={styles.handleModalstyle}>
-                      <Pressable
-                        testID={work_order_test_ids.work_order_media_add_close}
-                        accessible={true}
-                        accessibilityLabel={work_order_test_ids.work_order_media_add_close}
-                        style={{}} onPress={handleCloseModal}>
+                  <ModalHeader
+                    title={Strings.MEDIAUPLOAD}
+                    onClose={handleCloseModal}
+                    closeTestID={work_order_test_ids.work_order_media_add_close}
+                    closeIcon={
+                      <View style={styles.handleModalstyle}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={theme.iconSize.px15}
                           style={styles.closeIcon}
                           color={Colors.shadow}
                         />
-                      </Pressable>
-                    </View>
-                  </View>
+                      </View>
+                    }
+                    inset={8}
+                  />
                   <View
                     style={{
                       flexDirection: 'row',
@@ -333,6 +328,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     alignSelf: JustifyContentProps.CONTENTCENTER,
   }),
@@ -374,5 +370,12 @@ const styles = StyleSheet.create({
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the settingstxtView padding so the red bar runs edge to edge.
+    marginTop: -8,
+    marginHorizontal: -8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
 });

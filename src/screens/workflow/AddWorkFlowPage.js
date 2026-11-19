@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {theme} from '../../theme';
+import {theme, BodySurface, useThemeColors} from '../../theme';
 
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -156,6 +156,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     getSelectedWorkflows,
   } = useAddWorkflowSelectionStore();
   const {fontSize} = useFontSize();
+  // The page and its cards are the tenant's body colour, as web
+  // (--bodycolor); BodySurface repaints the text and icons on it.
+  const themeColors = useThemeColors();
   
   const {sono} = route?.params;
   // Work order (default) or estimate (opened from an estimate's Workflows tab): this page
@@ -1193,7 +1196,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         testID={workflows_test_ids.workflow_row_drag(itemKey)}
         onLongPress={drag}
         disabled={isActive}
-        style={{ backgroundColor: isActive ? 'gray' : 'white' }}
+        style={{ backgroundColor: isActive ? 'gray' : themeColors.body }}
+        // style={{ backgroundColor: isActive ? 'gray' : 'white' }}
       >
         <View style={styles.selectedWorkflowCard}>
           <View style={styles.mapSelectedworkflows}>
@@ -1287,7 +1291,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             </View>
           )}
       {!isCollapsed && Object.keys(item?.selected_equipment || {}).length > 0 && (
-        <View style={styles.equipCardContainer}>
+        <View style={[styles.equipCardContainer, { backgroundColor: themeColors.body }]}>
           <View style={styles.equipCardInfo}>
             <Text style={styles.equipCardTitle(fontSize)}>
               {item?.selected_equipment?.equipment_type}
@@ -1393,7 +1397,8 @@ const HandleWrkflwErrClose = () => {
   };
 
   return (
-    <View style={styles.mainView}>
+    <View style={[styles.mainView, { backgroundColor: themeColors.body }]}>
+  <BodySurface>
   <KeyboardAvoidingView style={{ flex: 1 }} behavior={'padding'} keyboardVerticalOffset={10} >
       {!indicatorLoad ? (
         <View style={{ flex: 1, }}>
@@ -1447,7 +1452,8 @@ const HandleWrkflwErrClose = () => {
             )}
           </View>
           <View
-            style={[NotesStyles.bottomLine, { borderBottomColor: Colors.blue7 }]}
+            // The header underline is the tertiary colour, as web.
+            style={[NotesStyles.bottomLine, { borderBottomColor: themeColors.tertiary }]}
           />
           {specificWorkFlow?.length > 0 && (
             <View>
@@ -1525,6 +1531,7 @@ const HandleWrkflwErrClose = () => {
         </View>
       )}
       </KeyboardAvoidingView>
+  </BodySurface>
       <KeyboardDoneOverlay/>
       {spinnerSave && (<Modal
         visible={spinnerSave}
