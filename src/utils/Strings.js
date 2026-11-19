@@ -112,6 +112,17 @@ export default {
   MEDIACENTER2: 'Media',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
+  SIGNED_BY: 'Signed By:',
+  SIGNED_BY_PLACEHOLDER: 'Enter name',
+  SIGNED_BY_REQUIRED: 'Name is required.',
+  SIGNED_BY_EXISTS: 'A file with this name already exists. Enter a different name.',
+  SUMMARY_NOT_SAVED_OFFLINE:
+    'This summary is not saved on this device yet. Connect to the internet and open it once to view it offline.',
+  SUMMARY_GENERATE_FAILED: 'Unable to generate the summary.',
+  SUMMARY_NO_ESTIMATE_FORM: 'No summary form is set up for estimates in this division.',
+  SUMMARY_STALE_TITLE: 'Last saved summary',
+  SUMMARY_STALE_MESSAGE:
+    'The latest summary could not be generated, so the last saved copy is shown. It may not include recent changes.',
   CALL: 'Call',
   MESSAGE: 'Message',
   DIRECTION: 'Direction',

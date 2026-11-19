@@ -317,6 +317,7 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
                 wflowId,
                 multi_workflow,
                 associated_workflow,
+                objects[0],
               );
             } catch (err) {
               console.error('Upsert error:', err);
