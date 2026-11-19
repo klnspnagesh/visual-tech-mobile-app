@@ -7,7 +7,7 @@ import ActionMenu, {ACTION_MENU_ENTRY} from '../../../components/molecules/Actio
 import PartsCancelDiscardModal from '../../Parts/modal/PartsCancelDiscardModal';
 import {CATALOG_TYPE} from '../../catalogs/catalogTypes';
 import {openCatalogItemDetails} from '../../catalogs/catalogItemDetails';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import {scale} from '../../../utils/Responsive';
@@ -80,6 +80,7 @@ const NOT_WIRED_UP = () => {};
 const EstimateEditSectionsScreen = ({navigation, route}) => {
   const {estimateId, sectionKey, catalogSelection} = route?.params ?? {};
   const {iconSize} = useFontSize();
+  const themeColors = useThemeColors();
   const saved = useMemo(
     () => useProposalStore.getState().proposalsByEstimateId[toProposalStoreId(estimateId)],
     [estimateId],
@@ -376,7 +377,9 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
   );
 
   return (
-    <SafeAreaView style={styles.screen} edges={['bottom']}>
+    // SafeAreaView is not a body-colour wrapper: painted here, or a dark body
+    // leaves the screen white under body-coloured text.
+    <SafeAreaView style={[styles.screen, {backgroundColor: themeColors.body}]} edges={['bottom']}>
       <FormScreenHeader
         title="Edit Proposals"
         onClose={() => navigation.goBack()}

@@ -52,6 +52,8 @@ changing the default-size design, and every control must keep an automation id.
   `accessible` element that contains other controls - cards, collapse headers -
   must be `accessible={false}` (keep its testID) - otherwise iOS hides the
   controls inside from VoiceOver and Appium.
+- **Colours**: fills, text and icons follow the tenant's theme colours; see the
+  `ui-coloration-check` skill.
 
 ## Team decisions to respect
 
