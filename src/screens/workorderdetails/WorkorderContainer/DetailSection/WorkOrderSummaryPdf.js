@@ -387,6 +387,7 @@ const loadLocalMasterForm = async (flagKey, masterFormId) => {
 };
 
 const divisionFormCacheKey = divisionId => `divisionMasterForm:${divisionId}`;
+const NO_DIVISION_FORM = 'none';
 
 const resolveFlaggedForm = async (flagKey, form) => {
   const localRow = await loadLocalMasterForm(flagKey, form.master_form_id);
@@ -398,14 +399,14 @@ const fetchDivisionMasterForm = async divisionId => {
   const response = await getDivisionMasterForm(divisionId).catch(() => null);
   if (!response) return { answered: false, form: null };
   const form = response.success && response.data?.master_form_id ? response.data : null;
-  const cacheValue = form ? JSON.stringify({ ...form, pdf_url: undefined }) : '';
+  const cacheValue = form ? JSON.stringify({ ...form, pdf_url: undefined }) : NO_DIVISION_FORM;
   await AsyncStorage.setItem(divisionFormCacheKey(divisionId), cacheValue).catch(() => {});
   return { answered: true, form };
 };
 
 const loadOfflineMasterForm = async (flagKey, divisionId) => {
   const cached = await AsyncStorage.getItem(divisionFormCacheKey(divisionId)).catch(() => null);
-  if (cached === '') return null;
+  if (cached === NO_DIVISION_FORM) return null;
   if (cached) {
     try {
       return await resolveFlaggedForm(flagKey, JSON.parse(cached));
