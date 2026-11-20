@@ -200,7 +200,7 @@ const WoStatusUpdateModal = ({
             //   to: Strings.WORKFLOW,
             //   navigation: navigation,
             // });
-            handleWorkFlowModalOpen();
+            handleWorkFlowModalOpen({status: newstatus, sono});
           }
           setLoading(false);
         }

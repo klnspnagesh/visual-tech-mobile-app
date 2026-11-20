@@ -13,6 +13,9 @@ const initialState = {
   mediaStatus: false,
   duplicateModalStatus: false,
   workFlowModal: false,
+  workFlowModalStatus: null,
+  workFlowModalSono: null,
+  workFlowModalRequestedAt: null,
   transactionProcess: false,
   attachmentTableUpdate: false,
 };
@@ -66,9 +69,14 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
-  const handleWorkFlowModalOpen = () => {
+  const handleWorkFlowModalOpen = ({status, sono} = {}) => {
     dispatch({
       type: 'WORK_FLOW_MODAL_OPEN',
+      payload: {
+        status: typeof status === 'string' && status ? status : null,
+        sono: sono ?? null,
+        requestedAt: Date.now(),
+      },
     });
   };
 

@@ -53,6 +53,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 import ModalHeader from '../../../components/molecules/ModalHeader';
+import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { useRolePermission } from '../../../utils/rolePermissions';
 import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const WoStatusUpdateModal2 = ({
@@ -71,6 +73,8 @@ const WoStatusUpdateModal2 = ({
       shallow
     );
   const { fontSize } = useFontSize();
+  const { handleWorkFlowModalOpen } = WorkOrderUseContext();
+  const canChangeWoStatus = useRolePermission('workOrders.details.statusChange');
   const insets = useSafeAreaInsets();
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = useState(true);
@@ -141,6 +145,7 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
+    if (!canChangeWoStatus) return;
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     try {
       const updatedStatus = allStatus.find(it => it.status === newstatus);
@@ -160,6 +165,7 @@ const WoStatusUpdateModal2 = ({
             'EventListener for work order status change',
             newstatus,
           );
+          handleWorkFlowModalOpen({ status: newstatus, sono });
         } else {
           const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
           if (!gate.proceed) return;
