@@ -445,7 +445,13 @@ async function handleWorkOrderOperation(
       step.automation_work_flow_ids = parsed?.work_order_workflow_ids ?? [];
       step.automation_workflows_name = parsed?.workflows_name ?? [];
       step.wostepsids = nestedStepIds;
-      step.step_complete = Number(obj?.step_complete ?? 0);
+      // The server writes an explicit '0'/'1' whenever a step is completed or
+      // uncompleted; null means it has no value yet. A null echo (e.g. of a step's
+      // contact update, arriving before this device's own upDateStep reaches the
+      // server) must not reset a step just completed here.
+      if (obj?.step_complete !== null && obj?.step_complete !== undefined) {
+        step.step_complete = Number(obj.step_complete);
+      }
     });
 
 

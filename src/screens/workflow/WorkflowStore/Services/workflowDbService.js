@@ -12,6 +12,7 @@ import {
   getRequiredNonCompletedSeriesSteps,
   getSpecificWfStepByStepId,
   getWoWorkFlow,
+  getWoStepContacts,
   getWoWorkFlowbasedonId,
   getwoworkflowstep,
   getwoworkflowstepNon,
@@ -337,7 +338,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
         const choiceRes = safeParse(wostepitem?.choice_attribute, []);
         const choiceResdata = safeParse(wostepitem?.choice_result, {});
 
-        const [notesDetails, attachmentDetails, instructionDetails] = await Promise.all([
+        const [notesDetails, attachmentDetails, instructionDetails, stepContacts] = await Promise.all([
           getnotesDetails(
             sono,
             wostepitem.work_order_workflow_id,
@@ -349,6 +350,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
             wostepitem.work_order_workflow_step_id
           ),
           getStepInstructionAttachments(stepMeta?.workflow_step_id).catch(() => []),
+          getWoStepContacts(wostepitem?.contact_id),
         ]);
         const step_choice = choiceRes.map((choice) => ({
           choice_id: choice?.workflow_step_choice_id,
@@ -417,6 +419,8 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
           multi_workflow: stepMeta?.multi_workflow,
           associated_workflow: stepMeta?.associated_workflow,
           warranty: stepMeta?.warranty,
+          contact_id: wostepitem?.contact_id ?? null,
+          contacts: stepContacts,
         };
       })
     );
@@ -718,10 +722,11 @@ export const fetchIncompleteNormalizedWorkflows = async (
             const choiceRes = safeParse(wostepitem.choice_attribute, []);
             const choiceResdata = safeParse(wostepitem.choice_result, {});
 
-            const [notesDetails, attachmentDetails, instructionDetails] = await Promise.all([
+            const [notesDetails, attachmentDetails, instructionDetails, stepContacts] = await Promise.all([
               getnotesDetails(workOrderID, wfId, wostepitem.work_order_workflow_step_id),
               getAttachmentDetails(workOrderID, wfId, wostepitem.work_order_workflow_step_id),
               getStepInstructionAttachments(stepAttr?.workflow_step_id).catch(() => []),
+              getWoStepContacts(wostepitem?.contact_id),
             ]);
 
             const step_choice = choiceRes.map(c => ({
@@ -791,7 +796,9 @@ export const fetchIncompleteNormalizedWorkflows = async (
               master_form: stepAttr?.master_form,
               multi_workflow: stepAttr?.multi_workflow,
               associated_workflow: stepAttr?.associated_workflow,
-              warranty: stepAttr?.warranty
+              warranty: stepAttr?.warranty,
+              contact_id: wostepitem?.contact_id ?? null,
+              contacts: stepContacts
             };
 
             stepsById[stepId] = step;
@@ -990,10 +997,11 @@ export const fetchNonCompletedNormalizedWorkflows = async (
             const choiceList = safeParse(item.choice_attribute, []);
             const choiceResult = safeParse(item.choice_result, {});
 
-            const [notes, attachments, instructionDetails] = await Promise.all([
+            const [notes, attachments, instructionDetails, stepContacts] = await Promise.all([
               getnotesDetails(workOrderID, wfId, item.work_order_workflow_step_id),
               getAttachmentDetails(workOrderID, wfId, item.work_order_workflow_step_id),
               getStepInstructionAttachments(stepAttr?.workflow_step_id).catch(() => []),
+              getWoStepContacts(item?.contact_id),
             ]);
 
             const step_choice = choiceList.map((c) => ({
@@ -1074,7 +1082,9 @@ export const fetchNonCompletedNormalizedWorkflows = async (
               master_form: stepAttr?.master_form,
               multi_workflow: stepAttr?.multi_workflow,
               associated_workflow: stepAttr?.associated_workflow,
-              warranty: stepAttr?.warranty
+              warranty: stepAttr?.warranty,
+              contact_id: item?.contact_id ?? null,
+              contacts: stepContacts
             };
 
             stepsById[stepId] = step;
@@ -1284,10 +1294,11 @@ export const fetchSeriesChildrenNormalized = async (
         // ❌ Important: skip self-parent
         if (stepId === parentStepId) return;
 
-        const [notesDetails, attachmentDetails, instructionDetails] = await Promise.all([
+        const [notesDetails, attachmentDetails, instructionDetails, stepContacts] = await Promise.all([
           getnotesDetails(sono, workflowId, stepId),
           getAttachmentDetails(sono, workflowId, stepId),
           getStepInstructionAttachments(attr?.workflow_step_id).catch(() => []),
+          getWoStepContacts(step?.contact_id),
         ]);
 
         const step_choice = choiceRes.map(c => ({
@@ -1384,7 +1395,9 @@ export const fetchSeriesChildrenNormalized = async (
           master_form: attr?.master_form,
           multi_workflow: attr?.multi_workflow,
           associated_workflow: attr?.associated_workflow,
-          warranty: attr?.warranty
+          warranty: attr?.warranty,
+          contact_id: step?.contact_id ?? null,
+          contacts: stepContacts
         };
 
         newSteps[stepId] = normalizedStep;
@@ -1424,7 +1437,7 @@ export const buildWOStepObject = async (
   const choiceRes = safeParse(wostepitem?.choice_attribute, []);
   const choiceResdata = safeParse(wostepitem?.choice_result, {});
 
-  const [notesDetails, attachmentDetails, instructionDetails] = await Promise.all([
+  const [notesDetails, attachmentDetails, instructionDetails, stepContacts] = await Promise.all([
     getnotesDetails(
       sono,
       wostepitem.work_order_workflow_id,
@@ -1436,6 +1449,7 @@ export const buildWOStepObject = async (
       wostepitem.work_order_workflow_step_id
     ),
     getStepInstructionAttachments(workflowstepsres[0]?.workflow_step_id).catch(() => []),
+    getWoStepContacts(wostepitem?.contact_id),
   ]);
 
   const step_choice = (Array.isArray(choiceRes) ? choiceRes : []).map((choice) => ({
@@ -1504,6 +1518,8 @@ export const buildWOStepObject = async (
     master_form: workflowstepsres[0]?.master_form,
     multi_workflow: workflowstepsres[0]?.multi_workflow,
     associated_workflow: workflowstepsres[0]?.associated_workflow,
-    warranty: workflowstepsres[0]?.warranty
+    warranty: workflowstepsres[0]?.warranty,
+    contact_id: wostepitem?.contact_id ?? null,
+    contacts: stepContacts,
   };
 };

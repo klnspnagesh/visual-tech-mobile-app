@@ -11,6 +11,7 @@ import {
 import Avatar from '../../../../../components/atoms/Avatar';
 import PhoneIcon from '../../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../../assets/Images/chat.svg';
+import TrashIcon from '../../../../../assets/Images/CounterTrash.svg';
 import {theme} from '../../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../../utils/Values';
 import Colors from '../../../../../utils/Colors';
@@ -33,6 +34,10 @@ const ContactCard = ({
   onPressEdit,
   onLongPressDelete,
   onContactImagePress,
+  // Optional: shows a trash icon on the card (workflow Create Contact step).
+  onPressDelete,
+  // Hides the phone / chat icons (workflow Create Contact step).
+  hideCommunicationIcons = false,
   navigation,
   disabled,
 }) => {
@@ -181,7 +186,7 @@ const {subscribedPackages} = UseAppContext()
 
           {/* RIGHT: Icons */}
           <View style={styles.rightSection}>
-            {subscribedPackages?.hasCommunications && (
+            {subscribedPackages?.hasCommunications && !hideCommunicationIcons && (
               <View style={styles.contactIconsView}>
                 {Boolean(item?.telephone?.length) && (
                   <Pressable
@@ -202,6 +207,17 @@ const {subscribedPackages} = UseAppContext()
                   <ChatIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
               </View>
+            )}
+            {onPressDelete && (
+              <Pressable
+                testID={work_order_test_ids.contact_card_delete(contactKey)}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.contact_card_delete(contactKey)}
+                onPress={onPressDelete}
+                disabled={disabled}
+                style={{padding:scale(4)}}>
+                <TrashIcon width={iconSizeValue} height={iconSizeValue} />
+              </Pressable>
             )}
           </View>
 

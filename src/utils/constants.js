@@ -321,7 +321,8 @@ export const ContentTypes = {
   SIGNATURE:"Signature",
   COLLECTPAYMENT:'Collect Payment',
   ADDWARRENTY:'Add Warranty',
-  ADDPARTS:'Add Part(s)'
+  ADDPARTS:'Add Part(s)',
+  CREATECONTACT:'Create Contact'
 };
 
 export const DocumentPickerTabs = {
@@ -403,6 +404,7 @@ export const FILEPREVIEW = 'FilePreviewScreen';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const CREATEWARRANTY = 'CreateWarranty';
 export const WARRANTYINFO = 'WarrantyInfo';
+export const WORKFLOWADDCONTACT = 'WorkflowAddContact';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';
@@ -750,6 +752,8 @@ export const EquipmentWorkFlows_Values = {
   Value_Required: 'Value Required',
   Create_Equipment: 'Create Equipment',
   Equipment_Required: 'Equipment Required',
+  Create_Contact: 'Create Contact',
+  Contact_Required: 'Contact Required',
   Create_Drop_Down: 'Create Drop Down',
   Choice_Required: 'Choice Required',
   YesNo_Selection: 'Yes/No Selection',

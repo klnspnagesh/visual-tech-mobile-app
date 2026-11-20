@@ -63,6 +63,11 @@ export const itemValidation = (item, valid_email, valid_phoneNumber, validMaxMin
           message: EquipmentWorkFlows_Values.Equipment_Required
         },
         {
+          condition: item.type === EquipmentWorkFlows_Values.Create_Contact &&
+                    !(item.contacts?.length > 0),
+          message: EquipmentWorkFlows_Values.Contact_Required
+        },
+        {
           condition: item.type === EquipmentWorkFlows_Values.Create_Drop_Down && 
                     (!item.choice_result),
           message: EquipmentWorkFlows_Values.Choice_Required

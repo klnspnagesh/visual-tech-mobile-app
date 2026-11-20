@@ -116,6 +116,7 @@ export const work_order_test_ids = {
   contact_card_avatar: (id) => `contact_card_avatar_${id}`,
   contact_card_phone: (id) => `contact_card_phone_${id}`,
   contact_card_chat: (id) => `contact_card_chat_${id}`,
+  contact_card_delete: (id) => `contact_card_delete_${id}`,
   duplicate_wo_modal_close: 'duplicate_wo_modal_close_icon',
   duplicate_wo_modal_cancel_button: 'duplicate_wo_modal_cancel_button',
   duplicate_wo_modal_confirm_button: 'duplicate_wo_modal_confirm_button',
@@ -505,6 +506,10 @@ export const workflows_test_ids = {
   workflow_step_header_add_warranty: (id) => `workflow_step_header_add_warranty_${id}`,
   workflow_step_header_collect_payment: (id) => `workflow_step_header_collect_payment_${id}`,
   workflow_footer_readonly_overlay: 'workflow_footer_readonly_overlay',
+  workflow_step_add_contact: (id) => `workflow_step_add_contact_${id}`,
+  workflow_add_contact_close: 'workflow_add_contact_close',
+  workflow_add_contact_new: 'workflow_add_contact_new',
+  workflow_add_contact_search: 'workflow_add_contact_search',
 };
  
 export const login_test_ids = {

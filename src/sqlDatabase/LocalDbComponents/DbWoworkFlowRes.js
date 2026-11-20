@@ -197,6 +197,30 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
   }
 };
 
+// The contact tied to a "Create Contact" step (work_order_workflow_step.contact_id,
+// filled by GetTechData), as the one-item `contacts` list the step renders.
+// contact isn't a workflow table, so this reads sqliteDb directly.
+export const getWoStepContacts = async contactId => {
+  if (!contactId) return [];
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  return new Promise(resolve => {
+    sqliteDb.transaction(
+      tx => {
+        tx.executeSql(
+          'SELECT * FROM contact WHERE contact_id = ? AND sponsor_id = ? LIMIT 1',
+          [MathTruncStringHandler(contactId), Number(loggedInSponsor)],
+          (_tx, RES) => resolve(RES.rows.length ? [RES.rows.item(0)] : []),
+          () => {
+            resolve([]);
+            return false;
+          },
+        );
+      },
+      () => resolve([]),
+    );
+  });
+};
+
 export const getSpecificWfStepByStepId = async (sono, work_order_workflow_id, stepId) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
