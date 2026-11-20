@@ -603,9 +603,17 @@ export default function LaborTimeSheet({ route, navigation }) {
     setAddLineVisible(true);
   };
 
-  const handleAddLine = (line) => {
+  // adjustments: overlapping lines the user chose to auto-adjust, with their trimmed times.
+  // fixInList: the line overlaps others and the user will fix those times in the list.
+  const handleAddLine = (line, { adjustments = [], fixInList = false } = {}) => {
       setAddLineVisible(false);
 
+      const adjusted = new Map(adjustments.map((a) => [getEntryId(a), a]));
+      const applyAdjustments = (items) =>
+        items.map((item) => {
+          const a = adjusted.get(getEntryId(item));
+          return a ? { ...item, start_time: a.start_time, end_time: a.end_time } : item;
+        });
       // keep the list chronological so the new line sits where it happened
       const insertSorted = (items) => {
         const idx = items.findIndex(
@@ -613,18 +621,42 @@ export default function LaborTimeSheet({ route, navigation }) {
         );
         return idx === -1 ? [...items, line] : [...items.slice(0, idx), line, ...items.slice(idx)];
       };
-      setData((prev) => insertSorted(prev));
-      setAlteredRecords((prev) => [...prev, line]);
+      const withLine = (items) => insertSorted(applyAdjustments(items));
+
+      setData((prev) => withLine(prev));
+      // adjusted lines are saved like any time edit in the list (same shape as handleTimeConfirm)
+      setAlteredRecords((prev) => {
+        const merged = new Map(prev.map((r) => [getEntryId(r), r]));
+        adjustments.forEach((a) => {
+          merged.set(getEntryId(a), {
+            workflow_activity_id: a.workflow_activity_id,
+            sponsor_id: a.sponsor_id,
+            work_order_id: a.work_order_id,
+            start_time: a.start_time,
+            end_time: a.end_time,
+          });
+        });
+        merged.set(getEntryId(line), line);
+        return Array.from(merged.values());
+      });
       setHasChanges(true);
 
       // a pending unlocked edit is reconciling against a baseline total; the new
-      // line's time is a deliberate addition, so move the baseline with it
+      // line's time and any auto-adjust trims are deliberate, so move the baseline with them
       if (baselineTotalSeconds != null) {
-        setBaselineTotalSeconds(baselineTotalSeconds + sumDurationSeconds([line]));
+        const trimmedBefore = sumDurationSeconds(data.filter((item) => adjusted.has(getEntryId(item))));
+        const trimmedAfter = sumDurationSeconds(adjustments);
+        setBaselineTotalSeconds(
+          baselineTotalSeconds + sumDurationSeconds([line]) + trimmedAfter - trimmedBefore
+        );
       }
+
+      // Fixing in the list means editing single records, and a locked edit shifts every
+      // line, so unlock. Then the overlaps show in red and Save waits until they're fixed.
+      if (fixInList && isLocked) setIsLocked(false);
       // same gap/overlap highlighting an unlocked edit gets
-      if (!isLocked) {
-        setFlaggedIds(computeBoundaryFlags(insertSorted(filteredData)));
+      if (!isLocked || fixInList) {
+        setFlaggedIds(computeBoundaryFlags(withLine(filteredData)));
       }
   };
 
@@ -978,6 +1010,11 @@ export default function LaborTimeSheet({ route, navigation }) {
         <AddTimeLineModal
           visible={addLineVisible}
           lineDate={filterDate || new Date()}
+          // every line on screen (today's, this technician's), including unsaved edits and
+          // hand-added lines, so a new line can't overlap any of them on any work order
+          existingLines={data}
+          // Auto-adjust / Fix in list change other lines' times, so they need timeLog.edit
+          canEditExisting={canEditTimeLog}
           onClose={() => setAddLineVisible(false)}
           onAdd={handleAddLine}
         />

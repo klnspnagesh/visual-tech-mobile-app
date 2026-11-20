@@ -34,7 +34,7 @@ import { fetchBasicWorkflowsInfoByServiceOrderId } from '../../../sqlDatabase/Lo
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
-import { nowInStoredTimeConvention } from '../laborTotals';
+import { findOpenItem, nowInStoredTimeConvention } from '../laborTotals';
 import { getSearchedWoByDatesAsync } from '../../../services/AuthService';
 
 const BTN_ICON_SIZE = 22;
@@ -98,7 +98,69 @@ const toStoredIso = (day, picked) =>
     .utc(`${moment(day).format('YYYY-MM-DD')}T${moment(picked).format('HH:mm')}:00.000`)
     .toISOString();
 
-const AddTimeLineModal = ({ visible, lineDate, onClose, onAdd }) => {
+/* Clock In / Clock Out rows mark the shift; they aren't worked time, so a new line
+   may sit across them (same grouping test as the Activities view). */
+const isClockLine = (line) => /clock/i.test(line?.status || '');
+
+const findOverlappingLines = (lines, technicianCode, startIso, endIso) => {
+  if (!Array.isArray(lines)) return [];
+  const newStart = moment.utc(startIso);
+  const newEnd = moment.utc(endIso);
+  const openLine = findOpenItem(lines);
+  return lines.filter((line) => {
+    if (!line?.start_time || isClockLine(line)) return false;
+    // the list is already this technician's; skip anything tagged as someone else's
+    if (line.technician_code != null && technicianCode &&
+        String(line.technician_code) !== String(technicianCode)) return false;
+    const lineStart = moment.utc(line.start_time).startOf('minute');
+    if (!lineStart.isValid() || !lineStart.isSame(newStart, 'day')) return false;
+    let lineEnd;
+    if (line.end_time) lineEnd = moment.utc(line.end_time).startOf('minute');
+    else if (line === openLine) lineEnd = nowInStoredTimeConvention();
+    else return false;
+    if (!lineEnd.isValid()) return false;
+    return newStart.isBefore(lineEnd) && lineStart.isBefore(newEnd);
+  });
+};
+
+/* Auto-adjust: new start/end for an overlapping line so it only touches the new line,
+   or null when it can't be trimmed (the new line covers all of it).
+   - The new line covers its end: it now ends where the new line starts.
+   - The new line covers its start: it now starts where the new line ends.
+   - The new line sits inside it: keep the longer side (the other side's time is dropped).
+   - A running line (no end time) is never ended; it starts again when the new line ends. */
+const suggestAdjustment = (line, isOpen, startIso, endIso) => {
+  const newStart = moment.utc(startIso);
+  const newEnd = moment.utc(endIso);
+  if (isOpen) return { start_time: endIso, end_time: null };
+  const lineStart = moment.utc(line.start_time).startOf('minute');
+  const lineEnd = moment.utc(line.end_time).startOf('minute');
+  const coversStart = !newStart.isAfter(lineStart);
+  const coversEnd = !newEnd.isBefore(lineEnd);
+  if (coversStart && coversEnd) return null;
+  const keepHead = { start_time: line.start_time, end_time: startIso };
+  const keepTail = { start_time: endIso, end_time: line.end_time };
+  if (coversEnd) return keepHead;
+  if (coversStart) return keepTail;
+  return newStart.diff(lineStart) >= lineEnd.diff(newEnd) ? keepHead : keepTail;
+};
+
+const lineWoLabel = (line) => {
+  const number = line?.work_order_interface_number || MathTruncStringHandler(line?.work_order_id);
+  return number ? `work order #${number}` : 'another line';
+};
+
+const formatStoredTime = (iso) => (iso ? moment.utc(iso).format('h:mm A') : 'now');
+
+const AddTimeLineModal = ({
+  visible,
+  lineDate,
+  existingLines = [],
+  // timeLog.edit: without it an overlap is a plain error, with no way to change other lines
+  canEditExisting = false,
+  onClose,
+  onAdd,
+}) => {
   const insets = useSafeAreaInsets();
   const orientation = HandleModeChange();
   const technicianCode = String(
@@ -114,6 +176,8 @@ const AddTimeLineModal = ({ visible, lineDate, onClose, onAdd }) => {
   const [endTime, setEndTime] = useState(null);
   const [pickerField, setPickerField] = useState(null); // 'start' | 'end' | null
   const [error, setError] = useState('');
+  // existing lines the new line overlaps; shown with Auto-adjust / Fix in list instead of Add
+  const [conflicts, setConflicts] = useState([]);
 
   const day = lineDate || new Date();
   const workOrders = useMemo(
@@ -174,6 +238,7 @@ const AddTimeLineModal = ({ visible, lineDate, onClose, onAdd }) => {
     setStartTime(null);
     setEndTime(null);
     setError('');
+    setConflicts([]);
   }, [visible]);
 
   const handleClose = () => {
@@ -208,36 +273,98 @@ const AddTimeLineModal = ({ visible, lineDate, onClose, onAdd }) => {
     else if (pickerField === 'end') setEndTime(value);
     setPickerField(null);
     setError('');
+    // the overlaps were for the old times; Add checks again
+    setConflicts([]);
   };
 
-  const onSubmit = () => {
-    if (!startTime) return setError('Choose a start time.');
-    if (!endTime) return setError('Choose an end time.');
+
+  const validTimes = () => {
+    const fail = (message) => {
+      setError(message);
+      return null;
+    };
+    if (!startTime) return fail('Choose a start time.');
+    if (!endTime) return fail('Choose an end time.');
     const startIso = toStoredIso(day, startTime);
     const endIso = toStoredIso(day, endTime);
     if (!moment(endIso).isAfter(moment(startIso))) {
-      return setError('End time must be after the start time.');
+      return fail('End time must be after the start time.');
     }
-    const now = nowInStoredTimeConvention();
-    if (moment(endIso).isAfter(now)) {
-      return setError("Times can't be in the future.");
+    if (moment(endIso).isAfter(nowInStoredTimeConvention())) {
+      return fail("Times can't be in the future.");
     }
+    return { startIso, endIso };
+  };
 
-    onAdd({
-      workflow_activity_id: `new_${Date.now()}`,
-      is_new: true,
-      sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR],
-      technician_code: technicianCode,
-      work_order_id: workOrder.work_order_id,
-      work_order_interface_number: workOrder.interface_number,
-      work_order_name: workOrder.name,
-      work_order_workflow_id: workflow?.work_order_workflow_id ?? null,
-      start_time: startIso,
-      end_time: endIso,
+  const buildLine = ({ startIso, endIso }) => ({
+    workflow_activity_id: `new_${Date.now()}`,
+    is_new: true,
+    sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+    technician_code: technicianCode,
+    work_order_id: workOrder.work_order_id,
+    work_order_interface_number: workOrder.interface_number,
+    work_order_name: workOrder.name,
+    work_order_workflow_id: workflow?.work_order_workflow_id ?? null,
+    start_time: startIso,
+    end_time: endIso,
+  });
+
+  const onSubmit = () => {
+    const times = validTimes();
+    if (!times) return;
+    const overlapping = findOverlappingLines(existingLines, technicianCode, times.startIso, times.endIso);
+    if (overlapping.length > 0) {
+      if (!canEditExisting) {
+        const first = overlapping[0];
+        return setError(
+          `This time overlaps your existing time on ${lineWoLabel(first)} ` +
+            `(${formatStoredTime(first.start_time)} - ${formatStoredTime(first.end_time)}). ` +
+            'Choose a start and end time outside the existing lines.'
+        );
+      }
+      setError('');
+      return setConflicts(overlapping);
+    }
+    onAdd(buildLine(times));
+  };
+
+  // Trim every overlapping line (see suggestAdjustment), then add the new line
+  const onAutoAdjust = () => {
+    const times = validTimes();
+    if (!times) return;
+    const openLine = findOpenItem(existingLines);
+    const adjustments = [];
+    const untrimmable = [];
+    conflicts.forEach((line) => {
+      const next = suggestAdjustment(line, line === openLine, times.startIso, times.endIso);
+      if (next) adjustments.push({ ...line, ...next });
+      else untrimmable.push(line);
     });
+    if (untrimmable.length > 0) {
+      return setError(
+        `The new line covers all of your time on ${lineWoLabel(untrimmable[0])} ` +
+          `(${formatStoredTime(untrimmable[0].start_time)} - ${formatStoredTime(untrimmable[0].end_time)}), ` +
+          "so it can't be trimmed. Use Fix in list, or change the new line's times."
+      );
+    }
+    onAdd(buildLine(times), { adjustments });
+  };
+
+  // Add the line as it is; the list highlights the overlaps and Save waits until they're fixed
+  const onFixInList = () => {
+    const times = validTimes();
+    if (!times) return;
+    onAdd(buildLine(times), { fixInList: true });
   };
 
   const formatTime = (value) => (value ? moment(value).format('h:mm A') : '');
+
+  const billableTime = (() => {
+    if (!startTime || !endTime) return '';
+    const minutes = moment(toStoredIso(day, endTime)).diff(moment(toStoredIso(day, startTime)), 'minutes');
+    if (minutes <= 0) return '';
+    return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  })();
 
   const renderWorkOrder = ({ item }) => (
     <Pressable
@@ -432,6 +559,44 @@ const AddTimeLineModal = ({ visible, lineDate, onClose, onAdd }) => {
                       LogoComponent={TimeIcon}
                     />
                   </Pressable>
+
+                  {/* Billable time — read-only, end minus start */}
+                  {!!billableTime && (
+                    <CustomTextInputField
+                      testID={labor_test_ids.labor_add_line_billable_time}
+                      label="Billable Time"
+                      value={billableTime}
+                      onChangeText={() => {}}
+                      editable={false}
+                      isDisabled
+                      multiline={false}
+                    />
+                  )}
+
+                  {/* Overlap notice — the footer offers Auto-adjust / Fix in list while it shows */}
+                  {conflicts.length > 0 && (
+                    <View testID={labor_test_ids.labor_add_line_conflict_notice} style={styles.conflictNotice}>
+                      <Text style={styles.conflictTitle}>
+                        {conflicts.length === 1
+                          ? 'This time overlaps your existing time on:'
+                          : `This time overlaps ${conflicts.length} of your existing lines:`}
+                      </Text>
+                      {conflicts.map((line) => (
+                        <Text key={String(line.workflow_activity_id)} style={styles.conflictLine}>
+                          {`• ${woLabel({
+                            interface_number:
+                              line.work_order_interface_number || MathTruncStringHandler(line.work_order_id),
+                            name: line.work_order_name,
+                          })} (${formatStoredTime(line.start_time)} - ${formatStoredTime(line.end_time)})`}
+                        </Text>
+                      ))}
+                      <Text style={styles.conflictHint}>
+                        Auto-adjust trims those lines so they end where the new line starts, or
+                        start where it ends. Fix in list adds the new line and highlights the
+                        overlapping times in red for you to edit before saving.
+                      </Text>
+                    </View>
+                  )}
                 </ScrollView>
 
                 {!!error && (
@@ -441,24 +606,46 @@ const AddTimeLineModal = ({ visible, lineDate, onClose, onAdd }) => {
                 )}
 
                 {/* ===== Footer ===== */}
-                <View style={styles.footer}>
-                  <DynamicButton
-                    testID={labor_test_ids.labor_add_line_cancel}
-                    title="Cancel"
-                    Icon={CloseSVGIcon}
-                    btnSizeValue={BTN_ICON_SIZE}
-                    onPress={handleClose}
-                  />
-                  <DynamicButton
-                    testID={labor_test_ids.labor_add_line_submit}
-                    title="Add"
-                    Icon={SaveSVGIcon}
-                    btnSizeValue={BTN_ICON_SIZE}
-                    onPress={onSubmit}
-                    loading={loadingWorkflow}
-                    disabled={loadingWorkflow}
-                  />
-                </View>
+                {conflicts.length > 0 ? (
+                  /* Overlap found: resolve here or in the list (the X still cancels) */
+                  <View style={styles.footer}>
+                    <DynamicButton
+                      testID={labor_test_ids.labor_add_line_fix_in_list}
+                      title="Fix in list"
+                      onPress={onFixInList}
+                      loading={loadingWorkflow}
+                      disabled={loadingWorkflow}
+                    />
+                    <DynamicButton
+                      testID={labor_test_ids.labor_add_line_auto_adjust}
+                      title="Auto-adjust"
+                      Icon={SaveSVGIcon}
+                      btnSizeValue={BTN_ICON_SIZE}
+                      onPress={onAutoAdjust}
+                      loading={loadingWorkflow}
+                      disabled={loadingWorkflow}
+                    />
+                  </View>
+                ) : (
+                  <View style={styles.footer}>
+                    <DynamicButton
+                      testID={labor_test_ids.labor_add_line_cancel}
+                      title="Cancel"
+                      Icon={CloseSVGIcon}
+                      btnSizeValue={BTN_ICON_SIZE}
+                      onPress={handleClose}
+                    />
+                    <DynamicButton
+                      testID={labor_test_ids.labor_add_line_submit}
+                      title="Add"
+                      Icon={SaveSVGIcon}
+                      btnSizeValue={BTN_ICON_SIZE}
+                      onPress={onSubmit}
+                      loading={loadingWorkflow}
+                      disabled={loadingWorkflow}
+                    />
+                  </View>
+                )}
               </>
             )}
           </View>
@@ -567,6 +754,31 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 10,
     marginTop: 10,
+  },
+  conflictNotice: {
+    marginTop: 8,
+    padding: 10,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: Colors.red,
+    borderRadius: 8,
+    backgroundColor: Colors.white,
+  },
+  conflictTitle: {
+    color: Colors.red,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
+  },
+  conflictLine: {
+    color: Colors.black3,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
+  },
+  conflictHint: {
+    marginTop: 4,
+    color: Colors.gray2,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
   },
   errorText: {
     color: Colors.red,
