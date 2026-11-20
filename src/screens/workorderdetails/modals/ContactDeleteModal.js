@@ -23,6 +23,7 @@ import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { reusable_component_test_ids } from '../../../utils/AutomationTestId';
 import { theme } from '../../../theme';
 import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const ContactDeleteModal = ({
     isDeleteModal,
@@ -76,7 +77,7 @@ const ContactDeleteModal = ({
                                 </Text>
                             </View>
                             <View>
-                                <View style={WorkFlowModalStyles.buttons}>
+                                <DynamicButtonGroup style={ErrorModalStyles.buttonRow}>
 
                                     <DynamicButton
                                         testID={reusable_component_test_ids.contact_delete_modal_cancel}
@@ -100,7 +101,7 @@ const ContactDeleteModal = ({
                                         loading={deleteCartLoader}
                                     />
 
-                                </View>
+                                </DynamicButtonGroup>
                             </View>
                         </View>
                     </TouchableWithoutFeedback>
@@ -140,5 +141,8 @@ const ErrorModalStyles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.bold,
     // color: Colors.modalHeaderText,
+  },
+  buttonRow: {
+    padding: 10,
   },
 });

@@ -15,6 +15,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import ShareIcon from '../../../assets/Images/share.svg';
 import QrCodeIcon from '../../../assets/Images/QrCode.svg';
 import DynamicButton from '../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { WINDOWWIDTH } from '../../../utils/constants';
@@ -135,7 +136,7 @@ const SendPaymentRequestModal = ({
           </View>
     <Text style={styles.sectionLabel}>Send secure Payment Link via</Text>
           {/* QR Buttons */}
-          <View style={styles.qrRow}>
+          <DynamicButtonGroup style={styles.qrRow}>
             <DynamicButton
               title="Share QR Code"
               Icon={ShareIcon}
@@ -148,7 +149,7 @@ const SendPaymentRequestModal = ({
               onPress={() => setShowQRSheet(true)}
               testID={payments_test_ids.send_payment_request_modal_scan_qr}
             />
-          </View>
+          </DynamicButtonGroup>
 
           <IncurredExpensesQRModal
             visible={showQRSheet}
@@ -309,14 +310,9 @@ const styles = StyleSheet.create({
     color: Colors.blue7,
     textDecorationLine: 'underline',
   },
-  // QR row
   qrRow: {
-    flexDirection: 'row',
-    marginHorizontal: 12,
-    gap: 10,
-    flexWrap: 'wrap',
-    marginBottom: 14,
-    justifyContent: 'center',
+    marginHorizontal: 10,
+    marginBottom: 10,
   },
   // Send row
   sendRow: {

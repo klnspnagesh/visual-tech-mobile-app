@@ -13,6 +13,7 @@ import {scale} from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import {work_order_test_ids} from '../../../../utils/AutomationTestId';
 import DynamicButton from '../../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 import ResetIcon from '../../../../assets/Images/Refresh.svg';
 import ApplyIcon from '../../../../assets/Images/CheckmarkFilled.svg';
@@ -166,7 +167,7 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
             </ScrollView>
           </View>
 
-          <View style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               testID={work_order_test_ids.work_order_list_calendar_reset}
               title="Reset"
@@ -181,7 +182,7 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
               onPress={handleApply}
               loading={isApplying}
             />
-          </View>
+          </DynamicButtonGroup>
         </View>
       </View>
     </Modal>
@@ -223,12 +224,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: scale(16),
-    gap: scale(12),
-    flexWrap: 'wrap',
+    marginTop: 10,
     flexShrink: 0,
   },
 });

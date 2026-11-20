@@ -37,6 +37,7 @@ import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 import { clearGlobalSearchState } from '../../store/GlobalSearchStore';
 import { settings_modal_test_ids } from '../../utils/AutomationTestId';
 import ModalHeader from '../molecules/ModalHeader';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
 
 const LogoutModal = ({
   handlePswdModal,
@@ -163,7 +164,7 @@ const LogoutModal = ({
                     }
                   />
                 </View>
-                <View style={styles.buttonsView}>
+                <DynamicButtonGroup style={styles.buttonsView}>
 
                   <DynamicButton
                     title={isclockedIn ? 'Logout' : 'Cancel'}
@@ -181,7 +182,7 @@ const LogoutModal = ({
                     loading={clockOutLoading}
                     onPress={handleRightButton}
                   />
-                </View>
+                </DynamicButtonGroup>
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -204,11 +205,6 @@ const styles = StyleSheet.create({
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   headerRow: {
     justifyContent: 'center',
-    // marginBottom: 4,
-    // Keeps the centred title clear of the close icon floating at the right.
-    // paddingHorizontal: theme.iconSize.sm + 4,
-    // backgroundColor: Colors.modalHeaderBg,
-    // Cancel the pswdmodalView padding so the red bar runs edge to edge.
     marginTop: -20,
     marginHorizontal: -18,
     marginBottom: 8,
@@ -261,9 +257,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   }),
   buttonsView: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    marginTop: 16,
+    marginTop: 10,
   },
 
   pswdmodalView: orientation => ({
