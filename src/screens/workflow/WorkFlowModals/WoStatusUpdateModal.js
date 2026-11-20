@@ -6,7 +6,7 @@ import {
   StyleSheet,
   Text,
   ActivityIndicator,
-  Animated,
+  // Animated,
   FlatList,
   useWindowDimensions,
   Pressable,
@@ -45,10 +45,11 @@ import { reportStatusRejection } from '../../../store/WoSignatureStore';
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { moderateScale, scale } from '../../../utils/Responsive';
+import { moderateScale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
@@ -368,7 +369,7 @@ useEffect(() => {
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
-      <Animated.View style={styles.fixedBottomButtons}>
+      <DynamicButtonGroup style={styles.fixedBottomButtons}>
        
         <DynamicButton
           testID={modal_test_ids.update_work_order_status_modal_cancel}
@@ -393,7 +394,7 @@ useEffect(() => {
           disabled={disabled}
         />
 
-      </Animated.View>
+      </DynamicButtonGroup>
     );
   };
 
@@ -571,12 +572,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   fixedBottomButtons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    flexWrap: 'wrap',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    gap: scale(10),
-    paddingVertical: 8,
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    paddingBottom: 5,
   },
   actionButton: {
     width: 145,

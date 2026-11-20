@@ -14,6 +14,7 @@ import {theme} from '../../../theme';
 import { update_modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const CancelIcon = ({ width }) => <CancelButton width={width} height={width} />;
 const SuspendIcon = ({ width }) => <IonIcon name="pause-circle" size={width} color="#000" />;
@@ -83,7 +84,7 @@ please complete the assignment that is already in progress.`}
           </ScrollView>
 
           {/* ===== Footer ===== */}
-          <View style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               testID={workflow_modal_test_ids.workflow_lunch_cancel}
               accessible={true}
@@ -107,7 +108,7 @@ please complete the assignment that is already in progress.`}
                 style={styles.footerBtn}
               />
             ))}
-          </View>
+          </DynamicButtonGroup>
         </View>
       </View>
     </Modal>
@@ -166,18 +167,13 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 
-  /* Footer */
   footer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    padding: 12,
-    gap: 10,
+    paddingHorizontal: 10,
+    paddingBottom: 10,
     // borderTopWidth: 1,
     borderColor: '#ddd',
   },
   footerBtn: {
-    width: 'auto',
     flexShrink: 1,
     paddingHorizontal: 10,
     paddingVertical: 8,

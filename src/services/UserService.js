@@ -1,6 +1,8 @@
 import RNFS from 'react-native-fs';
 import Environment from '../config/Environment';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { setUserThemeColors, themeColorsClearCount } from '../store/themeColorStore';
+import { userColorsFromSettingData } from '../theme/themeColors';
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, notesTagsTypes } from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -33,6 +35,27 @@ export const getUserSettingAsync = async () => {
 };
 
 
+
+const isNoSettingRow = resp => resp?.success === false && /no setting found/i.test(resp?.reason || '');
+
+// usersetting/fetch gave an answer to trust: the user's row, or none at all.
+// Anything else (token expired, an error) says nothing about their colours.
+export const userSettingAnswered = resp => resp?.success === true || isNoSettingRow(resp);
+
+// The user's colours as the server has them now, applied to the app. Login is
+// the only other place they are read, and a PIN unlock or relaunch does not
+// log in again, so a change saved from web would otherwise wait for the next
+// full sign-in. A failed fetch (offline) leaves the colours as they were.
+export const syncUserThemeColorsAsync = async () => {
+  const clears = themeColorsClearCount();
+  const resp = await getUserSettingAsync().catch(() => null);
+  // Logged out while the fetch was in flight: don't bring the colours back.
+  if (themeColorsClearCount() !== clears) return null;
+  if (!userSettingAnswered(resp)) return null;
+  const userColors = userColorsFromSettingData(isNoSettingRow(resp) ? null : (resp?.data ?? resp)?.setting_data);
+  setUserThemeColors(userColors);
+  return userColors;
+};
 
 export const getUserSetupAsync = async () => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
