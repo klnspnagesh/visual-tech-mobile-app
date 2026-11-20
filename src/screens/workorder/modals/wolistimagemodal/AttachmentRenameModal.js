@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 // OLD: import CustomButton from '../../../../components/atoms/CustomButton';
 import DynamicButton from '../../../../components/DynamicButton';
-import ButtonRow from '../../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 // OLD: import { useFontSize } from '../../../../components/FontSizeContext';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
@@ -155,7 +155,7 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
 
               {/* Themed buttons, as on the other modals (header fill, tertiary
                   while pressed). */}
-              <ButtonRow style={styles.buttonsRow}>
+              <DynamicButtonGroup style={styles.buttonsRow}>
                 <DynamicButton
                   testID={wo_list_image_test_ids.wo_image_rename_cancel}
                   title={Strings.CANCEL}
@@ -172,7 +172,7 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
                   onPress={handleSave}
                   loading={isSaving}
                 />
-              </ButtonRow>
+              </DynamicButtonGroup>
               {/* OLD: white CustomButton pair
               <View style={WorkFlowModalStyles.buttons}>
                 <CustomButton

@@ -36,7 +36,7 @@ import DynamicButton from '../../../../components/DynamicButton';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { work_order_test_ids, utils_shared_test_ids } from '../../../../utils/AutomationTestId';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
@@ -425,7 +425,7 @@ const DuplicateWoCreationModal = ({
                     );
                   })}
                 </ScrollView>
-                <ButtonRow style={styles.footerViewMedia}>
+                <DynamicButtonGroup style={styles.footerViewMedia}>
                  
                   <DynamicButton
                     testID={work_order_test_ids.duplicate_wo_modal_cancel_button}
@@ -445,7 +445,7 @@ const DuplicateWoCreationModal = ({
                       onPress={handleConform}
                     />
 
-                </ButtonRow>
+                </DynamicButtonGroup>
               </View>
             </View>
           </View>

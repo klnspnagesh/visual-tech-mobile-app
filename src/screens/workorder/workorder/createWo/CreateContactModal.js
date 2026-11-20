@@ -78,7 +78,7 @@ import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -742,7 +742,7 @@ const CreateContactModal = ({
     };
 
     return (
-      <ButtonRow style={styles.footerView}>
+      <DynamicButtonGroup style={styles.footerView}>
         <DynamicButton
           testID={work_order_test_ids.contact_modal_footer_cancel}
           title={Strings.CANCEL}
@@ -760,7 +760,7 @@ const CreateContactModal = ({
           loading={loading}
           disabled={loading}
         />
-      </ButtonRow>
+      </DynamicButtonGroup>
     );
   };
 

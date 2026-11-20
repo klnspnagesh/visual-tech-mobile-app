@@ -48,7 +48,7 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import DynamicButton from '../../components/DynamicButton';
-import ButtonRow from '../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -886,7 +886,7 @@ const AddEditNoteNewModal = React.memo(({
             </View>
           )}
 
-            <ButtonRow style={styles.buttons}>
+            <DynamicButtonGroup style={styles.buttons}>
               <DynamicButton
                 testID={notes_test_ids.note_cancel_button}
                 accessible={true}
@@ -912,7 +912,7 @@ const AddEditNoteNewModal = React.memo(({
                       : addEditNoteFun
                 }
               />
-            </ButtonRow>
+            </DynamicButtonGroup>
             </ContentWrapper>
           </View>
         </View>

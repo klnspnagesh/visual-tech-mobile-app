@@ -23,7 +23,7 @@ import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
 import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
 import ModalHeader from '../components/molecules/ModalHeader';
-import ButtonRow from '../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../components/molecules/DynamicButtonGroup';
 import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
 const STOCK_OPTIONS = [
@@ -269,7 +269,7 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
 
           {/* Footer */}
 
-          <ButtonRow>
+          <DynamicButtonGroup>
             <DynamicButton
               testID={parts_test_ids.parts_filter_modal_cancel}
               onPress={onClose}
@@ -284,7 +284,7 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
               btnSizeValue={20}
               onPress={handleApply}
             />
-          </ButtonRow>
+          </DynamicButtonGroup>
         </View>
       </KeyboardAvoidingView>
 

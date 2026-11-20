@@ -7,7 +7,7 @@ import {
   JustifyContentProps,
   alignProps,
 } from '../utils/Values';
-import {ButtonRowContext} from './molecules/ButtonRow';
+import {DynamicButtonGroupContext} from './molecules/DynamicButtonGroup';
 
 
 const hasOwnBackground = style =>
@@ -30,7 +30,7 @@ const DynamicButton = ({
 }) => {
   const isDisabled = disabled || loading;
   const themeColors = useThemeColors();
-  const inButtonRow = useContext(ButtonRowContext);
+  const inButtonGroup = useContext(DynamicButtonGroupContext);
   const themed = !hasOwnBackground(style);
   // Fill and text colour for the current press state, or null when the caller
   // owns the colours.
@@ -42,7 +42,7 @@ const DynamicButton = ({
         const p = paint(pressed && !isDisabled);
         return [
           styles.buttonContainer,
-          inButtonRow && styles.rowFill,
+          inButtonGroup && styles.rowFill,
           isDisabled && styles.disabledBtn,
           style,
           // After the caller's style: the default grey border some callers
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     borderBottomWidth: 3,
   },
-  // Inside a ButtonRow: share the row equally, the row's gap sets the spacing.
+  // Inside a DynamicButtonGroup: share the row equally, the row's gap sets the spacing.
   rowFill: {
     flex: 1,
     width: undefined,

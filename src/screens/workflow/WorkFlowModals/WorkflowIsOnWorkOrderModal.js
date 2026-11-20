@@ -18,7 +18,7 @@ import DynamicButton from '../../../components/DynamicButton';
 import Strings from '../../../utils/Strings';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 
 const WorkflowIsOnWorkOrderModal = ({
@@ -78,7 +78,7 @@ const WorkflowIsOnWorkOrderModal = ({
                   </Text>
                 </View>
                 <View>
-                  <ButtonRow style={styles.buttons}>
+                  <DynamicButtonGroup style={styles.buttons}>
                       <DynamicButton
                       testID={workflows_test_ids.workflow_ison_workorder_cancel}
                       accessible={true}
@@ -100,7 +100,7 @@ const WorkflowIsOnWorkOrderModal = ({
                           handleOptionSelect(optinalSelected);
                         }}
                     />
-                  </ButtonRow>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>

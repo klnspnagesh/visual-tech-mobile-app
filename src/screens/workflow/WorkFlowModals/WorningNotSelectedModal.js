@@ -17,7 +17,7 @@ import DynamicButton from '../../../components/DynamicButton';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import Strings from '../../../utils/Strings';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
     const iconSizeValue = 20;
@@ -56,7 +56,7 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                   </Text>
                 </View>
                 <View>
-                  <ButtonRow style={styles.buttons}>
+                  <DynamicButtonGroup style={styles.buttons}>
 
                       <DynamicButton
                       testID={workflows_test_ids.workflow_ison_workorder_cancel}
@@ -77,7 +77,7 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                       btnSizeValue={iconSizeValue}
                        onPress={() => navigation.goBack()}
                     />
-                  </ButtonRow>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>

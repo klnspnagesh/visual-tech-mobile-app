@@ -13,7 +13,7 @@ import {scale} from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import {work_order_test_ids} from '../../../../utils/AutomationTestId';
 import DynamicButton from '../../../../components/DynamicButton';
-import ButtonRow from '../../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 import ResetIcon from '../../../../assets/Images/Refresh.svg';
 import ApplyIcon from '../../../../assets/Images/CheckmarkFilled.svg';
@@ -167,7 +167,7 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
             </ScrollView>
           </View>
 
-          <ButtonRow style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               testID={work_order_test_ids.work_order_list_calendar_reset}
               title="Reset"
@@ -182,7 +182,7 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
               onPress={handleApply}
               loading={isApplying}
             />
-          </ButtonRow>
+          </DynamicButtonGroup>
         </View>
       </View>
     </Modal>

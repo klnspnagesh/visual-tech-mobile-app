@@ -12,7 +12,7 @@ import {
   ModalPositions,
 } from '../../../utils/Values';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
 
@@ -73,7 +73,7 @@ const WorningCancelDeleteModal = ({
                   </Text>
                 </View>
                 <View>
-                  <ButtonRow style={styles.buttons}>
+                  <DynamicButtonGroup style={styles.buttons}>
                       <DynamicButton
                       testID={workflows_test_ids.workflow_ison_workorder_cancel}
                       accessible={true}
@@ -93,7 +93,7 @@ const WorningCancelDeleteModal = ({
                       btnSizeValue={iconSizeValue}
                       onPress={() => takeAction('DELETE')}
                     />
-                  </ButtonRow>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>

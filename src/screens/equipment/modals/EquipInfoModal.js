@@ -13,7 +13,7 @@ import { alignProps, JustifyContentProps } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import EqptIcon from '../../../assets/Images/equipment.svg';
@@ -187,7 +187,7 @@ const modalHeight = useMemo(() => {
             </View>
 
             {/* FOOTER */}
-            <ButtonRow style={styles.footer}>
+            <DynamicButtonGroup style={styles.footer}>
               <DynamicButton
                 testID={equipment_test_ids.equipment_info_modal_close}
                 title={'Close'}
@@ -205,7 +205,7 @@ const modalHeight = useMemo(() => {
                   onPress={handleEquipNav}
                 />
               )}
-            </ButtonRow>
+            </DynamicButtonGroup>
 
           </View>
         </View>

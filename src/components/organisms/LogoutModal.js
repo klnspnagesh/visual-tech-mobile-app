@@ -37,7 +37,7 @@ import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 import { clearGlobalSearchState } from '../../store/GlobalSearchStore';
 import { settings_modal_test_ids } from '../../utils/AutomationTestId';
 import ModalHeader from '../molecules/ModalHeader';
-import ButtonRow from '../molecules/ButtonRow';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
 
 const LogoutModal = ({
   handlePswdModal,
@@ -164,7 +164,7 @@ const LogoutModal = ({
                     }
                   />
                 </View>
-                <ButtonRow style={styles.buttonsView}>
+                <DynamicButtonGroup style={styles.buttonsView}>
 
                   <DynamicButton
                     title={isclockedIn ? 'Logout' : 'Cancel'}
@@ -182,7 +182,7 @@ const LogoutModal = ({
                     loading={clockOutLoading}
                     onPress={handleRightButton}
                   />
-                </ButtonRow>
+                </DynamicButtonGroup>
               </View>
             </TouchableWithoutFeedback>
           </View>

@@ -49,7 +49,7 @@ import { moderateScale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
@@ -369,7 +369,7 @@ useEffect(() => {
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
-      <ButtonRow style={styles.fixedBottomButtons}>
+      <DynamicButtonGroup style={styles.fixedBottomButtons}>
        
         <DynamicButton
           testID={modal_test_ids.update_work_order_status_modal_cancel}
@@ -394,7 +394,7 @@ useEffect(() => {
           disabled={disabled}
         />
 
-      </ButtonRow>
+      </DynamicButtonGroup>
     );
   };
 

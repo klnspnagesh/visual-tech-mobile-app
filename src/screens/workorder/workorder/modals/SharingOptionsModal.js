@@ -29,7 +29,7 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
 import DynamicButton from '../../../../components/DynamicButton';
-import ButtonRow from '../../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import ShareIcon from '../../../../assets/Images/share.svg';
 import QrIcon from '../../../../assets/Images/QrCode.svg';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
@@ -196,7 +196,7 @@ const handleQuickShare = async () => {
                   />
                 </Pressable>
               </View>
-              <ButtonRow style={styles.buttonsView}>
+              <DynamicButtonGroup style={styles.buttonsView}>
                  <DynamicButton
                   testID={wo_list_modal_test_ids.sharing_options_quick_share_button}
                   title={'Quick Share'}
@@ -212,7 +212,7 @@ const handleQuickShare = async () => {
                   onPress={generateQRFun}
 
                 />
-              </ButtonRow>
+              </DynamicButtonGroup>
             </View>
           </View>
         </TouchableWithoutFeedback>

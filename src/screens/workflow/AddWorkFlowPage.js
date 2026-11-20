@@ -125,7 +125,7 @@ import { moderateScale, responsiveFont, scale } from '../../utils/Responsive';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import DynamicButton from '../../components/DynamicButton';
-import ButtonRow from '../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import EditMainIcon from '../../assets/Images/EditPencil.svg';
 import { WORK_ORDER_PARENT, workflowReferenceTypes, getActiveWorkflowParent } from './WorkflowParent';
@@ -1666,7 +1666,7 @@ const HandleWrkflwErrClose = () => {
             <Text style={styles.discardMessage}>
               You have unsaved workflow selections. Going back will discard them.
             </Text>
-            <ButtonRow>
+            <DynamicButtonGroup>
               <DynamicButton
                 testID={modal_test_ids.workflow_folder_discard_changes}
                 accessible={true}
@@ -1691,7 +1691,7 @@ const HandleWrkflwErrClose = () => {
                 btnSizeValue={18}
                 onPress={() => setDiscardModalVisible(false)}
               />
-            </ButtonRow>
+            </DynamicButtonGroup>
           </Pressable>
         </Pressable>
       </Modal>

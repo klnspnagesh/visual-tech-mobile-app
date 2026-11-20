@@ -30,7 +30,7 @@ import ArrowDownIcon from '../../assets/Images/ArrowDown.svg';
 import LogoIcon from '../../assets/Images/9PackLogo.svg';
 import DynamicButton from '../DynamicButton';
 import ModalHeader from '../molecules/ModalHeader';
-import ButtonRow from '../molecules/ButtonRow';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
 /**
@@ -322,7 +322,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
             <Text style={styles.resetText}>{textManagerModalValues.Reset}</Text>
           </Pressable>
 
-          <ButtonRow style={styles.footerView}>
+          <DynamicButtonGroup style={styles.footerView}>
             <DynamicButton
               testID={settings_modal_test_ids.text_manager_cancel_button}
               title={Strings.CANCEL}
@@ -337,7 +337,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
               btnSizeValue={theme.iconSize.sm}
               onPress={handleSaveButton}
             />
-          </ButtonRow>
+          </DynamicButtonGroup>
         </Pressable>
         </ScaleLimit>
       </Pressable>

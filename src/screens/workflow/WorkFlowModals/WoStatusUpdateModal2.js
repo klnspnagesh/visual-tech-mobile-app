@@ -53,7 +53,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -308,7 +308,7 @@ const WoStatusUpdateModal2 = ({
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
-      <ButtonRow style={styles.fixedBottomButtons}>
+      <DynamicButtonGroup style={styles.fixedBottomButtons}>
      <DynamicButton
           testID={modal_test_ids.update_work_order_2_status_modal_cancel}
           accessible={true}
@@ -332,7 +332,7 @@ const WoStatusUpdateModal2 = ({
           disabled={disabled}
         />
 
-      </ButtonRow>
+      </DynamicButtonGroup>
     );
   };
 

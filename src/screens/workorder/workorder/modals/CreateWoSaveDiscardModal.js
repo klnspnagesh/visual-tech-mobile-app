@@ -18,7 +18,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import DynamicButton from '../../../../components/DynamicButton';
-import ButtonRow from '../../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 
 const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton,discardText}) => {
@@ -58,7 +58,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                   </Text>
                 </View>
                 <View>
-                  <ButtonRow style={styles.buttons}>
+                  <DynamicButtonGroup style={styles.buttons}>
                     <DynamicButton
                       testID={wo_list_modal_test_ids.create_wo_discard_modal_cancel_button}
                       title={'Cancel'}
@@ -75,7 +75,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                         handleDiscardButton();
                       }}
                     />
-                  </ButtonRow>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>

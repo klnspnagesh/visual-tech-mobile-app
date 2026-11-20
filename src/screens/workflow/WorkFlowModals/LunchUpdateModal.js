@@ -14,7 +14,7 @@ import {theme} from '../../../theme';
 import { update_modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const CancelIcon = ({ width }) => <CancelButton width={width} height={width} />;
 const SuspendIcon = ({ width }) => <IonIcon name="pause-circle" size={width} color="#000" />;
@@ -84,7 +84,7 @@ please complete the assignment that is already in progress.`}
           </ScrollView>
 
           {/* ===== Footer ===== */}
-          <ButtonRow style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               testID={workflow_modal_test_ids.workflow_lunch_cancel}
               accessible={true}
@@ -108,7 +108,7 @@ please complete the assignment that is already in progress.`}
                 style={styles.footerBtn}
               />
             ))}
-          </ButtonRow>
+          </DynamicButtonGroup>
         </View>
       </View>
     </Modal>

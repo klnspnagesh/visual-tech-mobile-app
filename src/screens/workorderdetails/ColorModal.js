@@ -43,7 +43,7 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { modal_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
 import ModalHeader from '../../components/molecules/ModalHeader';
-import ButtonRow from '../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -419,7 +419,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                   ))}
                 </View>
 
-                <ButtonRow style={styles.buttons}>
+                <DynamicButtonGroup style={styles.buttons}>
                     <DynamicButton
                       testID={modal_test_ids.tag_cancel}
                       accessible={true}
@@ -452,7 +452,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                       //   text: styles.btnText,
                       // }}
                     />
-                  </ButtonRow>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </View>

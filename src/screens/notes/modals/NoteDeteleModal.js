@@ -15,7 +15,7 @@ import {generateUuidGlobal} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {notesTagsTypes, Varaitions} from '../../../utils/constants';
 import DynamicButton from '../../../components/DynamicButton';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -81,7 +81,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                       <Text style={{color: Colors.red}}> ?</Text>
                     </Text>
                   </ScrollView>
-                  <ButtonRow style={styles.buttons}>
+                  <DynamicButtonGroup style={styles.buttons}>
                     <DynamicButton
                       testID={notes_test_ids.note_delete_confirm_cancel}
                       title={Strings.CANCEL}
@@ -96,7 +96,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                       btnSizeValue={iconSizeValue}
                       onPress={() => deleteNote(props?.noteId)}
                     />
-                  </ButtonRow>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </View>

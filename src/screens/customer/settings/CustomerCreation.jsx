@@ -17,7 +17,7 @@ import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 
 import DynamicButton from '../../../components/DynamicButton';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../assets/Images/save.svg';
@@ -394,7 +394,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
               </View>
               </ScrollView>
 
-              <ButtonRow style={styles.footer}>
+              <DynamicButtonGroup style={styles.footer}>
                 <DynamicButton
                   testID={customer_test_ids.customer_creation_cancel}
                   title="Cancel"
@@ -409,7 +409,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                   btnSizeValue={iconSizeValue}
                   onPress={handleSave}
                 />
-              </ButtonRow>
+              </DynamicButtonGroup>
             </View>
           </View>
         </SafeAreaView>

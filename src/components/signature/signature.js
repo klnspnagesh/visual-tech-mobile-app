@@ -23,7 +23,7 @@ import SaveIcon from '../../assets/Images/save.svg';
 // import { scale } from '../../utils/Responsive';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import ModalHeader from '../molecules/ModalHeader';
-import ButtonRow from '../molecules/ButtonRow';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
 
 export const signatureWebStyle = `
   .m-signature-pad {
@@ -406,7 +406,7 @@ const SignatureScreen = ({
                         </View>
  
  
-                        <ButtonRow style={styles.footer}>
+                        <DynamicButtonGroup style={styles.footer}>
                             <DynamicButton
                                 title={'Clear'}
                                 Icon={CloseMainIcon}
@@ -414,7 +414,7 @@ const SignatureScreen = ({
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleGoBack}
                                 disabled={isLoading}
-                                // ButtonRow shares the width equally; a maxWidth cap would leave the buttons short of the row.
+                                // DynamicButtonGroup shares the width equally; a maxWidth cap would leave the buttons short of the row.
                                 // style={isLandscape && styles.footerButton}
                             />
                             <DynamicButton
@@ -426,7 +426,7 @@ const SignatureScreen = ({
                                 loading={isLoading}
                                 // style={isLandscape && styles.footerButton}
                             />
-                        </ButtonRow>
+                        </DynamicButtonGroup>
                     </View>
                 </View>
             </View>

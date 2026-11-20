@@ -3,19 +3,19 @@ import {StyleSheet, View} from 'react-native';
 import {FlexProps} from '../../utils/Values';
 
 
-export const ButtonRowContext = createContext(false);
+export const DynamicButtonGroupContext = createContext(false);
 
 
-const ROW_GAP = 10;
+const GROUP_GAP = 10;
 
 
-const ButtonRow = ({children, style, gap = ROW_GAP}) => (
-  <ButtonRowContext.Provider value={true}>
+const DynamicButtonGroup = ({children, style, gap = GROUP_GAP}) => (
+  <DynamicButtonGroupContext.Provider value={true}>
     <View style={[styles.row, {gap}, style]}>{children}</View>
-  </ButtonRowContext.Provider>
+  </DynamicButtonGroupContext.Provider>
 );
 
-export default ButtonRow;
+export default DynamicButtonGroup;
 
 const styles = StyleSheet.create({
   row: {

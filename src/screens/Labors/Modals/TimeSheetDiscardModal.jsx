@@ -14,7 +14,7 @@ import DynamicButton from '../../../components/DynamicButton';
 import { labor_test_ids } from '../../../utils/AutomationTestId';
 import { scale } from '../../../utils/Responsive';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
   const { fontSize } = useFontSize();
@@ -49,7 +49,7 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
             </Text>
 
             {/* Buttons */}
-            <ButtonRow style={styles.buttons}>
+            <DynamicButtonGroup style={styles.buttons}>
               <DynamicButton
                 testID={labor_test_ids.labor_discard_modal_cancel}
                 accessible={true}
@@ -68,7 +68,7 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
                 btnSizeValue={iconSizeValue}
                 onPress={onSave}
               />
-            </ButtonRow>
+            </DynamicButtonGroup>
           </View>
         </>
       </Pressable>

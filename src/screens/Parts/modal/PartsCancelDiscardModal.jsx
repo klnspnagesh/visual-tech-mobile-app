@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
 import { parts_cancel_discard_modal_test_ids } from '../../../utils/AutomationTestId';
@@ -53,7 +53,7 @@ const PartsCancelDiscardModal = ({
                     </View>
                 
                     {/* Footer Buttons */}
-                    <ButtonRow>
+                    <DynamicButtonGroup>
                         <DynamicButton
                             testID={parts_cancel_discard_modal_test_ids.cancel_button}
                             title={'Cancel'}
@@ -69,7 +69,7 @@ const PartsCancelDiscardModal = ({
                             btnSizeValue={btnSizeValue}
                             onPress={onDiscard}
                         />
-                    </ButtonRow>
+                    </DynamicButtonGroup>
 
                 </View>
             </View>

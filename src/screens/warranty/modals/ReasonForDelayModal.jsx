@@ -12,7 +12,7 @@ import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 // import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
@@ -101,7 +101,7 @@ const ReasonForDelayModal = ({ visible, delays, onCancel, onContinue }) => {
             </View>
           </ScrollView>
 
-          <ButtonRow style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               title="Cancel"
               Icon={CloseSVGIcon}
@@ -118,7 +118,7 @@ const ReasonForDelayModal = ({ visible, delays, onCancel, onContinue }) => {
               style={styles.footerButton}
               testID={reason_for_delay_modal_test_ids.continue_button}
             />
-          </ButtonRow>
+          </DynamicButtonGroup>
         </View>
       </KeyboardAvoidingView>
     </Modal>

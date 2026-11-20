@@ -15,7 +15,7 @@ import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import { signatureWebStyle } from './signature';
 import Strings from '../../utils/Strings';
 import ModalHeader from '../molecules/ModalHeader';
-import ButtonRow from '../molecules/ButtonRow';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
 import { sanitizeDisplayName } from '../../services/AttachmentServices';
 
 const CustomerSignatureModal = ({
@@ -233,9 +233,9 @@ const CustomerSignatureModal = ({
             </View>
           </View>
 
-          <ButtonRow
+          <DynamicButtonGroup
             style={styles.footer}
-            // A lone Close button fills the row inside ButtonRow, so centring has no effect.
+            // A lone Close button fills the row inside DynamicButtonGroup, so centring has no effect.
             // style={[styles.footer, isViewMode && viewOnly && styles.footerSingle]}
           >
             {!(isViewMode && viewOnly) && (
@@ -282,7 +282,7 @@ const CustomerSignatureModal = ({
                 iconStyle={styles.footerButtonIcon}
               />
             )}
-          </ButtonRow>
+          </DynamicButtonGroup>
         </View>
       </KeyboardAvoidingView>
     </Modal>

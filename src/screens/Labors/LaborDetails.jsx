@@ -16,7 +16,7 @@ import Strings from '../../utils/Strings';
 import LaborIcon from '../../assets/Images/Technician.svg';
 import MiscIcon from '../../assets/Images/miscoutline.svg';
 import DynamicButton from '../../components/DynamicButton';
-import ButtonRow from '../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const { width } = Dimensions.get('window');
@@ -125,7 +125,7 @@ const LaborDetails = ({ navigation }) => {
         <Text style={[styles.footerText, { fontSize: fontSize }]}>
           Need other items?
         </Text>
-       <ButtonRow style={styles.buttons}>
+       <DynamicButtonGroup style={styles.buttons}>
   <DynamicButton
   testID={labor_test_ids.labor_details_add_parts}
   accessible={true}
@@ -145,7 +145,7 @@ const LaborDetails = ({ navigation }) => {
     btnSizeValue={btnSizeValue}
     onPress={() => {}}
   />
-</ButtonRow>
+</DynamicButtonGroup>
       </View>
     </>
   );

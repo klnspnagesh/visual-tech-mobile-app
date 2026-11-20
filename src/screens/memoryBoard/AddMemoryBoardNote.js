@@ -31,7 +31,7 @@ import { isTablet } from '../../utils/Responsive';
 import { workflows_test_ids, memory_board_test_ids } from '../../utils/AutomationTestId';
 import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
 import ModalHeader from '../../components/molecules/ModalHeader';
-import ButtonRow from '../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
  
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -285,7 +285,7 @@ const AddMemoryBoardNote = ({
                   </Text>
                 </View>
  
-                <ButtonRow style={styles.buttons}>
+                <DynamicButtonGroup style={styles.buttons}>
 
                   <DynamicButton
                   testID={memory_board_test_ids.memory_board_add_note_cancel(noteId)}
@@ -312,7 +312,7 @@ const AddMemoryBoardNote = ({
                      disabled={loading}
                      loading={loading}
                 />
-                </ButtonRow>
+                </DynamicButtonGroup>
               </View>
             </View>
           </View>

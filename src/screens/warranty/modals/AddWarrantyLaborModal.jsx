@@ -12,7 +12,7 @@ import { theme } from '../../../theme';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import { getTechnicianAync } from '../../../services/TechnicianService';
@@ -190,7 +190,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
             </View>
           </ScrollView>
 
-          <ButtonRow style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               title="Cancel"
               Icon={CloseSVGIcon}
@@ -209,7 +209,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               style={styles.saveButton}
               testID={add_warranty_labor_modal_test_ids.save_button}
             />
-          </ButtonRow>
+          </DynamicButtonGroup>
         </View>
       </KeyboardAvoidingView>
 

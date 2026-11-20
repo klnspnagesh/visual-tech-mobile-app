@@ -19,7 +19,7 @@ import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -90,7 +90,7 @@ const EquipmentCannotBeSavedModal = ({
                   </Text>
                 </View>
 
-              <ButtonRow style={styles.buttons}>
+              <DynamicButtonGroup style={styles.buttons}>
                 <DynamicButton
                   testID={equipment_test_ids.equipment_cannot_saved_continue}
                   title={'Continue Editing'}
@@ -105,7 +105,7 @@ const EquipmentCannotBeSavedModal = ({
                   btnSizeValue={iconSizeValue}
                   onPress={handleDiscard}
                 />
-              </ButtonRow>
+              </DynamicButtonGroup>
               </View>
             </TouchableWithoutFeedback>
         </Pressable>

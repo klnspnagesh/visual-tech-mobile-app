@@ -15,7 +15,7 @@ import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 import DynamicButton from '../../../../components/DynamicButton';
-import ButtonRow from '../../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import Colors from '../../../../utils/Colors';
 import { theme, SurfaceTintReset } from '../../../../theme';
 import { THEME_COLOR_PRESETS, validThemeColor } from '../../../../theme/themeColors';
@@ -363,7 +363,7 @@ const UserColorPickerModal = ({ visible, label, initialColor, otherColors, onSav
             ) : null}
           </ScrollView>
 
-          <ButtonRow style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               testID={user_profile_test_ids.color_picker_cancel}
               title="Cancel"
@@ -377,7 +377,7 @@ const UserColorPickerModal = ({ visible, label, initialColor, otherColors, onSav
               onPress={handleSave}
               disabled={!picked}
             />
-          </ButtonRow>
+          </DynamicButtonGroup>
         </View>
       </View>
     </Modal>

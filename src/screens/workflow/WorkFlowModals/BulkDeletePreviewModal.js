@@ -20,7 +20,7 @@ import { moderateScale } from '../../../utils/Responsive';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import ModalHeader from '../../../components/molecules/ModalHeader';
-import ButtonRow from '../../../components/molecules/ButtonRow';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => {
   const { fontSize } = useFontSize();
@@ -70,7 +70,7 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
                 ))}
               </ScrollView>
             </View>
-            <ButtonRow style={styles.buttons}>
+            <DynamicButtonGroup style={styles.buttons}>
               <DynamicButton
                 testID={modal_test_ids.tag_cancel}
                 title={Strings.CANCEL}
@@ -89,7 +89,7 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
                 onPress={onConfirm}
                 style={styles.btn}
               />
-            </ButtonRow>
+            </DynamicButtonGroup>
           </View>
         </TouchableWithoutFeedback>
       </Pressable>
