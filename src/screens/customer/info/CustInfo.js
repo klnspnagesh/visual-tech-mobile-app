@@ -8,7 +8,6 @@ import {
   Pressable,
   RefreshControl,
 } from 'react-native';
-import { WoDetailsStyles } from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {
@@ -21,12 +20,6 @@ import {
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import {theme} from '../../../theme';
-import {
-  FlexProps,
-  paddingValues,
-  JustifyContentProps,
-  alignProps,
-} from '../../../utils/Values';
 
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -52,7 +45,7 @@ import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import { getSponsorCountry } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import Icon from 'react-native-vector-icons/Ionicons';
+// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import ListIcon from '../../../assets/Images/list.svg';
@@ -63,8 +56,6 @@ import ChatIcon from '../../../assets/Images/chat.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
-import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
-import AddIcon from '../../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
@@ -82,6 +73,7 @@ import useCustInfoStore from './CustInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import {AddTagFace} from '../../../components/molecules/AddTagChip';
 import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughScroller, useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
 import { CUST_INFO_TOUR_ID, CUST_INFO_WALKTHROUGH_STEPS } from './CustInfoWalkthrough';
@@ -880,13 +872,9 @@ const navigateToCommuncation = useCallback(() => {
         accessibilityLabel={customer_test_ids.customer_tag_add_button}
         onPress={handleTagPress}
       >
-        <View ref={tagsTourRef} collapsable={false} style={styles.addTagView}>
-          <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-          <Icon
-            name={Strings.ADDPLUS}
-            size={theme.iconSize.sm}
-            color={'black'}
-          />
+        {/* AddTagFace doesn't forward a ref, so the tour target wraps it and hugs the pill. */}
+        <View ref={tagsTourRef} collapsable={false} style={styles.addTagTourTarget}>
+          <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
         </View>
       </Pressable>
     );
@@ -1438,6 +1426,9 @@ iconBtn: {
   borderRadius: scale(20),
   backgroundColor: Colors.TXTINPT,
   padding:scale(2)
+  },
+  addTagTourTarget: {
+  alignSelf: 'flex-start',
   },
   tagText: (fontSize) => ({
   color: 'black',

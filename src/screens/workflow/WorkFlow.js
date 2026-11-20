@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
+import { useThemeColors } from '../../theme';
 import Strings from '../../utils/Strings';
 import {
   Status,
@@ -389,6 +390,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     showStatusFooter = true,
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    // The list and its pinned header are the tenant's body colour, as web.
+    const themeColors = useThemeColors();
     const remainingByWorkflowId = useWorkflowUIStore(state => state.remainingByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
     const { sectionListRef, focusedStepViewRef } = useWorkflowContext();
@@ -975,7 +978,8 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
         shadowRadius: 6,
         shadowOffset: { width: 0, height: 2 },
         elevation: 4,
-        backgroundColor: '#fff',
+        backgroundColor: themeColors.body,
+        // backgroundColor: '#fff',
       },
       stickyOverlayAnimatedStyle,
     ]}>
@@ -1033,7 +1037,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={viewabilityConfig}
             keyboardShouldPersistTaps='handled'
-            style={WorkFlowStyles.mainView}
+            style={[WorkFlowStyles.mainView, { backgroundColor: themeColors.body }]}
             contentContainerStyle={sectionListContentStyle}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}

@@ -3,10 +3,8 @@ import {
   Modal,
   View,
   Text,
-  Pressable,
   StyleSheet,
 } from 'react-native';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import TimeLogIcon from '../../../assets/Images/TimeLog.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
@@ -16,6 +14,7 @@ import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
 import { ModalActions } from './ModalStrings';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const GenericActionModal = ({
   modalVisible = false,
@@ -27,7 +26,7 @@ const GenericActionModal = ({
   handleModal,
   iconMap = {},
 }) => {
-  const iconSizeValue = 22;
+  // const iconSizeValue = 22;
   const buttonIconSize = 20;
 
   // Support both onClose and handleModal for backward compatibility
@@ -71,22 +70,13 @@ const GenericActionModal = ({
       <View style={styles.overlay}>
         <View style={styles.container}>
           {/* ===== Header ===== */}
-          <View style={styles.header}>
-            <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}>
-              {title}
-            </Text>
-            <Pressable
-              testID={workflow_modal_test_ids.workflow_generic_action_close}
-              accessible={true}
-              accessibilityLabel={workflow_modal_test_ids.workflow_generic_action_close}
-              onPress={handleClose} hitSlop={10}>
-              <CloseIcon
-                width={iconSizeValue}
-                height={iconSizeValue}
-                color={Colors.black}
-              />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title={title}
+            numberOfLines={0}
+            onClose={handleClose}
+            closeTestID={workflow_modal_test_ids.workflow_generic_action_close}
+            radius={10}
+          />
 
           {/* ===== Body ===== */}
           {description ? (
@@ -134,24 +124,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 10,
     overflow: 'hidden',
-  },
-
-  /* Header */
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    marginTop: 6,
-    // paddingVertical: 6,
-    // borderBottomWidth: 1,
-    borderColor: '#ddd',
-  },
-  headerTitle: {
-    fontSize: theme.fontSize.lg,
-    color: Colors.black,
-    fontFamily: theme.fontFamily.bold,
-    flex: 1,
   },
 
   /* Body */

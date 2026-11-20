@@ -8,7 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import RNFS from 'react-native-fs';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 import {ScaleLimit, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
@@ -60,6 +60,8 @@ const CustDynamicHeader = ({route, navigation, title, walkthroughTourId = null})
   const titleTourRef = useWalkthroughTarget(walkthroughTourId, 'title');
   const actionTourRef = useWalkthroughTarget(walkthroughTourId, 'action');
   const canEditCustomer = getRolePermission('customers.details.edit');
+  // The underline is the tenant's tertiary colour, as on web.
+  const themeColors = useThemeColors();
   const collapseStates = useCustInfoStore(state => state.collapseStates);
   const setAllCollapsesState = useCustInfoStore(state => state.setAllCollapsesState);
 
@@ -734,7 +736,7 @@ const closeSyncErrorModal = () => {
 </View>
       </ScaleLimit>
  
-        <View style={styles.borderLine} />
+        <View style={[styles.borderLine, {backgroundColor: themeColors.tertiary}]} />
 
         <TitleTooltipModal visible={showTitleTooltip} text={titleTooltipText} />
 

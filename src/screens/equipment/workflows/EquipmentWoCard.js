@@ -107,21 +107,38 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress, onDownloadPress, 
             </View>
           ) : null}
 
+          {/* Description — WoCardStatsRow */}
+          {item.description || item.work_comment || item.bill_comment ? (
+            <View style={[Workorderstyles.descriptionView, styles.descriptionBottom]}>
+              {item.description ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={styles.fieldLabel}>Description : </Text>
+                  {item.description}
+                </Text>
+              ) : null}
+              {item.work_comment ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={styles.fieldLabel}>Work Comment : </Text>
+                  {item.work_comment}
+                </Text>
+              ) : null}
+              {item.bill_comment ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={styles.fieldLabel}>Bill Comment : </Text>
+                  {item.bill_comment}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+
       {isAssignmentCard ? (
-        <WoCardStatsIconsRow 
+        <WoCardStatsIconsRow
           workflowCount={item.workflow_count || 0}
           equipmentCount={item.equipment_count || 0}
           mediaCount={item.media_count || 0}/>
       ) : (
         <WoAssignmentsRow assignments={item?.assignments} />
       )}
-
-          {/* Description — WoCardStatsRow */}
-          {item.description ? (
-            <View style={[Workorderstyles.descriptionView, styles.descriptionBottom]}>
-              <Text style={Workorderstyles.reqDate(fontSize)}>{item.description}</Text>
-            </View>
-          ) : null}
         </View>
       </TouchableHighlight>
 
@@ -170,6 +187,10 @@ const styles = StyleSheet.create({
   },
   descriptionBottom: {
     marginBottom: scale(6),
+  },
+  fieldLabel: {
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black2,
   },
   downloadBtn: {
     marginLeft: scale(8),

@@ -9,11 +9,12 @@ import {
 import { CreateWoSaveDiscardStyles } from '../../workorder/workorder/modals/CreateWoSaveDiscardStyles';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { FlexProps, JustifyContentProps } from '../../../utils/Values';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import { labor_test_ids } from '../../../utils/AutomationTestId';
+import { scale } from '../../../utils/Responsive';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
   const { fontSize } = useFontSize();
@@ -34,22 +35,14 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
         <>
           <View style={CreateWoSaveDiscardStyles.modalView}>
             {/* Header */}
-            <View style={CreateWoSaveDiscardStyles.ImageGalleryView}>
-              <View style={CreateWoSaveDiscardStyles.fisrtView}>
-                <Text style={CreateWoSaveDiscardStyles.ImageGallerytxt(fontSize)}>
-                  Discard Changes?
-                </Text>
-                <Pressable
-                  testID={labor_test_ids.labor_discard_modal_close}
-                  accessible={true}
-                  accessibilityLabel={labor_test_ids.labor_discard_modal_close}
-                  onPress={onClose}
-                  hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
-                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                </Pressable>
-              </View>
-            </View>
-
+            <ModalHeader
+              title="Discard Changes?"
+              onClose={onClose}
+              closeTestID={labor_test_ids.labor_discard_modal_close}
+              inset={scale(6)}
+              radius={8}
+            />
+           
             {/* Body */}
             <Text style={CreateWoSaveDiscardStyles.custdescTxtStyle(fontSize)}>
               Changes have been made to the time log. Are you sure you want to discard these changes?

@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import NoteDelete2Styles from '../../screens/notes/modals/NoteDeleteModalStyles';
 import CustomText from '../../components/atoms/CustomText';
+import ModalHeader from '../../components/molecules/ModalHeader';
 import Strings from '../../utils/Strings';
 import {Status} from '../../utils/constants';
 import {wostatusasync} from '../../services/WorkOrderService';
@@ -40,6 +41,7 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
         onPress={props.props}>
         <TouchableWithoutFeedback>
           <View style={NoteDelete2Styles.modalView3}>
+            <ModalHeader title={Strings.CHANGE_STATUS} inset={10} radius={3} />
             <View>
               <View>
                 <View style={NoteDelete2Styles.textViewAlert}>

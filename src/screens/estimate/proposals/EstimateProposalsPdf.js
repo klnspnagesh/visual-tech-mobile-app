@@ -11,6 +11,7 @@ import {generatePDF} from 'react-native-html-to-pdf';
 import {getOne, getPdfFolderPath} from '../../workflow/WorkFlowUtils/viewFormUtils';
 import {getCompanyLogoPath} from '../../../services/LocalDeviceStorage';
 import {sniffImageMime} from '../../../utils/MediaUri';
+import {NINE_PACK_LOGO_SVG_STRING} from '../../../components/atoms/NinePackLogoSvgString';
 import {useLoginDetailsStore} from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import {sectionTotal, estimateTotal, groupLineItemsByType} from './proposalTotals';
@@ -97,13 +98,21 @@ const readLocalAsDataUrl = async rawPath => {
 // The company logo (from login sync) is only on-device after it's been
 // synced once; fall back to the bundled app logo rather than leaving the
 // header blank (same fallback PartImage uses for the parts placeholder).
+// const loadFallbackLogoDataUrl = async () => {
+//   try {
+//     const src = Image.resolveAssetSource(require('../../../assets/Images/nlogo.png'));
+//     const res = await fetch(src.uri);
+//     if (!res.ok) return null;
+//     const buf = await res.arrayBuffer();
+//     return `data:image/png;base64,${Buffer.from(buf).toString('base64')}`;
+//   } catch (error) {
+//     console.warn('Estimate proposals PDF: fallback logo load failed:', error);
+//     return null;
+//   }
+// };
 const loadFallbackLogoDataUrl = async () => {
   try {
-    const src = Image.resolveAssetSource(require('../../../assets/Images/nlogo.png'));
-    const res = await fetch(src.uri);
-    if (!res.ok) return null;
-    const buf = await res.arrayBuffer();
-    return `data:image/png;base64,${Buffer.from(buf).toString('base64')}`;
+    return `data:image/svg+xml;base64,${Buffer.from(NINE_PACK_LOGO_SVG_STRING).toString('base64')}`;
   } catch (error) {
     console.warn('Estimate proposals PDF: fallback logo load failed:', error);
     return null;

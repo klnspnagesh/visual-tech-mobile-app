@@ -24,7 +24,8 @@ import { generateTimeLogPdf } from "./generateTimeLogPdf";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
-import { EDITLABORTIMESHEET } from "../../utils/constants";
+import { EDITLABORTIMESHEET, TIME_LOG_EDIT_PERMISSION } from "../../utils/constants";
+import { useRolePermission } from "../../utils/rolePermissions";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
@@ -56,6 +57,8 @@ export default function LaborTimeSheet({ route, navigation }) {
   const orientation = HandleModeChange();
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
+  // Without timeLog.edit the times are read-only: no time picker, no lock toggles
+  const canEditTimeLog = useRolePermission(TIME_LOG_EDIT_PERMISSION);
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -183,10 +186,11 @@ export default function LaborTimeSheet({ route, navigation }) {
   }, []);
 
   const onEdit = useCallback((item, type) => {
+    if (!canEditTimeLog) return;
     setSelectedItem(item);
     setSelectedType(type);
     setTimePickerVisible(true);
-  }, []);
+  }, [canEditTimeLog]);
 
   const toggleWorkflow = useCallback((key) => {
     setExpandedWorkflows((prev) => {
@@ -741,7 +745,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           </Pressable>
         )}
 
-        {selectedFilterType === "time" && (
+        {selectedFilterType === "time" && canEditTimeLog && (
           <Pressable
             ref={lockTourRef}
             testID={labor_test_ids.labor_time_sheet_lock_toggle}
@@ -814,6 +818,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             expandedWorkflows={expandedWorkflows}
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
+            canEdit={canEditTimeLog}
             flaggedIds={flaggedIds}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -824,6 +829,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             expandedWorkflows={expandedWorkflows}
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
+            canEdit={canEditTimeLog}
             flaggedIds={flaggedIds}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -832,6 +838,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           <LaborTypeTime
             sortedData={sortedData}
             onEdit={onEdit}
+            canEdit={canEditTimeLog}
             orientation={orientation}
             flaggedIds={flaggedIds}
             isLocked={isLocked}
@@ -851,9 +858,11 @@ export default function LaborTimeSheet({ route, navigation }) {
               <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
             </View>
           )} */}
-          <Animated.View ref={totalTourRef} entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              {!isLocked &&
+          {/* flexShrink: the bar stays inside floatingRow at a large text size; the
+              label gives way (shrinks to fit) and the running total keeps its size. */}
+          <Animated.View ref={totalTourRef} entering={SlideInRight.duration(800)} style={[styles.floatingBottom, styles.shrink]}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 }}>
+              {!isLocked && canEditTimeLog &&
               (<Pressable
                 testID={labor_test_ids.labor_time_sheet_total_lock_toggle}
                 accessible={true}
@@ -862,7 +871,13 @@ export default function LaborTimeSheet({ route, navigation }) {
                 {isTotalTimeEditable ? <LockIcon width={theme.iconSize.px18} height={theme.iconSize.px18} color="#fff" /> : <UnlockIcon width={theme.iconSize.px18} height={theme.iconSize.px18} color="#fff" />}
               </Pressable>
               )}
-              <Text style={styles.bottomLabel}>Total Hours</Text>
+              <Text
+                style={[styles.bottomLabel, styles.shrink]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}>
+                Total Hours
+              </Text>
             </View>
             <LaborTotalHoursText
               items={dataForTotals}

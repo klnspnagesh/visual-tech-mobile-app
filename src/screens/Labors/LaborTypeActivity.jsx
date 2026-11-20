@@ -39,6 +39,7 @@ function LaborTypeActivity({
   expandedWorkflows,
   toggleWorkflow,
   onEdit,
+  canEdit = true,
   flaggedIds,
   refreshing,
   onRefresh,
@@ -121,6 +122,7 @@ function LaborTypeActivity({
                         rowId={item.workflow_activity_id ?? idx}
                         item={item}
                         onEdit={onEdit}
+                        canEdit={canEdit}
                         flaggedStart={flaggedIds.has(`${item?.workflow_activity_id}:start`)}
                         flaggedEnd={flaggedIds.has(`${item?.workflow_activity_id}:end`)}
                       />
@@ -134,7 +136,7 @@ function LaborTypeActivity({
       </View>
       );
     },
-    [activitySections.length, expandedWorkflows, toggleWorkflow, onEdit, flaggedIds]
+    [activitySections.length, expandedWorkflows, toggleWorkflow, onEdit, canEdit, flaggedIds]
   );
 
   return (

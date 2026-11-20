@@ -321,7 +321,8 @@ export const ContentTypes = {
   SIGNATURE:"Signature",
   COLLECTPAYMENT:'Collect Payment',
   ADDWARRENTY:'Add Warranty',
-  ADDPARTS:'Add Part(s)'
+  ADDPARTS:'Add Part(s)',
+  CREATECONTACT:'Create Contact'
 };
 
 export const DocumentPickerTabs = {
@@ -403,6 +404,7 @@ export const FILEPREVIEW = 'FilePreviewScreen';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const CREATEWARRANTY = 'CreateWarranty';
 export const WARRANTYINFO = 'WarrantyInfo';
+export const WORKFLOWADDCONTACT = 'WorkflowAddContact';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';
@@ -421,6 +423,7 @@ export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
 export const PARTSSCREEN = 'Parts Screen';
 export const LABORSCREEN = 'Labor Screen';
+export const USERSCREEN = 'User Screen';
 export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
 export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
 export const CUSTOMER_SURVEY_LIST = 'Customer Surveys';
@@ -428,6 +431,7 @@ export const CUSTOMER_SURVEY_KIOSK = 'Customer Survey';
 export const SURVEY_FORMS = 'Survey Forms';
 // Role permission leaf for the work order "Customer survey" action (kiosk).
 export const CUSTOMER_SURVEY_PERMISSION = 'workOrders.details.customerSurvey';
+export const TIME_LOG_EDIT_PERMISSION = 'workOrders.details.timeLog.edit';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
@@ -748,6 +752,8 @@ export const EquipmentWorkFlows_Values = {
   Value_Required: 'Value Required',
   Create_Equipment: 'Create Equipment',
   Equipment_Required: 'Equipment Required',
+  Create_Contact: 'Create Contact',
+  Contact_Required: 'Contact Required',
   Create_Drop_Down: 'Create Drop Down',
   Choice_Required: 'Choice Required',
   YesNo_Selection: 'Yes/No Selection',
@@ -921,6 +927,8 @@ export const notesTagsTypes = {
   company: 1,
   technician: 2,
   contact: 3,
+  // User image & signature (reference_id = user_id) - same value the web uses.
+  user: 41,
   customer: 10,
   equipment: 11,
   vendor: 20,
@@ -1075,6 +1083,7 @@ export const transactionType = {
   TYPE_EDIT_CONTACT: 'Edit Contact',
   UPDATE_WO_PRIMARY_CONTACT :'update work order primary contact',
   UPDATE_CUSTOMER_PRIMARY_CONTACT :'update customer primary contact',
+  TYPE_EDIT_CUSTOMER: 'Edit Customer',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
   TYPE_ADD_AUTOMATION_STEP_COMPLETE: 'Add automation step complete',
@@ -1135,6 +1144,7 @@ export const tableName = {
   workflow_order: 'workflow_order',
   tags: 'tags',
   contact: 'contact',
+  customer: 'customer',
   work_order_workflow: 'work_order_workflow',
   work_order_workflow_note: 'work_order_workflow_note',
   work_order_workflow_steps: 'work_order_workflow_steps',

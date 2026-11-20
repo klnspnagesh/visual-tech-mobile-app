@@ -38,6 +38,7 @@ import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import RNFS from 'react-native-fs';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import {theme} from '../../../../theme';
+import ThemedPressable, {ButtonFace, ButtonLabel} from '../../../../components/atoms/ThemedPressable';
 import { workflowReferenceTypes } from '../../WorkflowParent';
 import { workflowPermission } from '../../WorkflowParent';
 
@@ -802,7 +803,9 @@ const getCachedSplitFields = async () => {
     } else {
       return (
         <View>
-          <Pressable
+          {/* Painted like web's buttons (ThemedPressable; the face is the box). */}
+          <ThemedPressable
+            paintFace
             testID={workflows_test_ids.workflow_view_form_button(item?.workorder_step_id)}
             accessible={true}
             accessibilityLabel={workflows_test_ids.workflow_view_form_button(item?.workorder_step_id)}
@@ -810,21 +813,26 @@ const getCachedSplitFields = async () => {
             onPress={() => handleViewFormPress()}>
             <View
               style={styles.viewFormBtnContainer}>
-              <View
+              {/* <View
+                style={styles.viewFormBtnContainerInnerView}> */}
+              <ButtonFace
                 style={styles.viewFormBtnContainerInnerView}>
-                <Text
+                {/* <Text
+                  style={styles.viewFormTxt}> */}
+                <ButtonLabel
                   style={styles.viewFormTxt}>
                   View Form
-                </Text>
+                </ButtonLabel>
                 <EyeIcon
                   width={theme.iconSize.sm}
                   height={theme.iconSize.sm}
                   style={styles.eyeIcon} // Space and vertical alignment
                 />
 
-              </View>
+              </ButtonFace>
+              {/* </View> */}
             </View>
-          </Pressable>
+          </ThemedPressable>
         </View>
       )
     }

@@ -90,6 +90,7 @@ import {
   LINK_RELATION_UPDATED_EVENT,
   linkIdKey,
 } from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
+import {AddTagFace} from '../../../components/molecules/AddTagChip';
 import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
 import {
   useWalkthroughScroller,
@@ -845,16 +846,8 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
         setServiceId(sono);
       }}
     >
-      <View style={styles.addTagView} pointerEvents={
-        statusData?.complete_status == 1 ? 'none' : 'auto'
-      }>
-        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-        <Icon
-          name={Strings.ADDPLUS}
-          size={theme.iconSize.sm}
-          color={'black'}
-        />
-      </View>
+      <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'} />
+     
     </Pressable>
   );
 

@@ -8,10 +8,10 @@ import {PARTSSCREEN, PDFCOMVIEW} from '../../../../utils/constants';
 import {useRolePermission} from '../../../../utils/rolePermissions';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {
-  DEFAULT_PART_IMAGE,
   getPartsLogoAsync,
   openCatalogItemDetails,
 } from '../../../catalogs/catalogItemDetails';
+import {NINE_PACK_LOGO} from '../../../../components/atoms/NinePackLogo';
 import useEstimateStore from '../../store/useEstimateStore';
 import useProposalStore, {toId as toProposalStoreId} from '../../store/useProposalStore';
 import useEstimateCartStore from '../../store/useEstimateCartStore';
@@ -50,7 +50,8 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation, isActive
   const [loading, setLoading] = useState(false);
   // Parts search is priced for the estimate's customer.
   const customerId = useEstimateStore(state => state.estimatesById[String(estimateId)]?.customer_id);
-  const [partsLogo, setPartsLogo] = useState(DEFAULT_PART_IMAGE);
+  // const [partsLogo, setPartsLogo] = useState(DEFAULT_PART_IMAGE);
+  const [partsLogo, setPartsLogo] = useState(NINE_PACK_LOGO);
 
   useEffect(() => {
     getPartsLogoAsync().then(setPartsLogo);

@@ -17,7 +17,7 @@ import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlow
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import { useFontSize } from '../components/FontSizeContext';
-import {theme} from '../theme';
+import {theme, SvgTint, useThemeColors} from '../theme';
 
 // icons
 import FileIcon from '../assets/Images/File.svg';
@@ -54,6 +54,8 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
 
   const translateX = useRef(new Animated.Value(0)).current;
   const tabWidth = width / navigationState.routes.length;
+  // Active tab: the tenant's tertiary colour, as on web (see TopTabsTabBar).
+  const themeColors = useThemeColors();
 
   useEffect(() => {
     Animated.spring(translateX, {
@@ -89,7 +91,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
           height: 2,
           width: tabWidth,
           bottom: 0,
-          backgroundColor: Colors.LibText,
+          backgroundColor: themeColors.tertiary,
           transform: [{ translateX }],
         }}
       />
@@ -109,7 +111,13 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
               },
             ]}
           >
-            {getIcon(route.key, focused)}
+            {focused ? (
+              <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+                {getIcon(route.key, focused)}
+              </SvgTint>
+            ) : (
+              getIcon(route.key, focused)
+            )}
             {/* Same treatment as TopTabsTabBar: one size across tabs, one
                 line, shrink-to-fit as the fallback. */}
             <Text
@@ -120,6 +128,8 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
               style={[
                 styles.detailsText(focused, fontSize),
                 { marginLeft: IS_LARGE_SCREEN ? 6 : 0 },
+                // The active label takes the active icon's colour.
+                focused && { color: themeColors.tertiary },
               ]}
             >
               {route?.title}

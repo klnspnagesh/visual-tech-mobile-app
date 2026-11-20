@@ -162,6 +162,9 @@ export const applyRegistryPayloadToItems = (items, payload) => {
       next.line_item_count = entry.qtyshipped;
       next.extended_price = (next.net_price || next.unit_price || 0) * entry.qtyshipped;
     }
+    // Registry edits carry lineStatus only when the status was changed, so a
+    // queued status change shows until it syncs, and count-only edits leave it.
+    if (entry.lineStatus) next.LineStatus = entry.lineStatus;
     const wrapper = Array.isArray(entry.serialnumbers) ? entry.serialnumbers[0] : null;
     if (wrapper && Array.isArray(next.data)) {
       const checkedMap = new Map((wrapper.checked_serialnumbers || []).map(s => [s.SerialNo, s]));

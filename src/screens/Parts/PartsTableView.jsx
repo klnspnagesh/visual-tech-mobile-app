@@ -210,6 +210,7 @@ const PartsTableView = ({
   isWoCompleted,
   getStatus,
   onStatusChange,
+  canEditStatus,
   refreshing = false,
   onRefresh,
 }) => {
@@ -487,7 +488,7 @@ const PartsTableView = ({
                           <Text style={styles.stockText} {...FIT_CELL}>{item?.quantity_on_hand ?? '-'}</Text>
                           <Text style={styles.netPriceText} {...FIT_CELL}>${netPrice.toFixed(2)}</Text>
                           {screenName === 'Registry' && <Text style={styles.extPriceText} {...FIT_CELL}>${itemPrice.toFixed(2)}</Text>}
-                          {screenName === 'Registry' ? (
+                          {screenName === 'Registry' && !canEditStatus?.(item) ? (
                             <Text style={styles.statusText} {...FIT_CELL}>{item?.LineStatus ?? '-'}</Text>
                           ) : (
                             <StatusCell

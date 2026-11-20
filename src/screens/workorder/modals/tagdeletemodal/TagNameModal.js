@@ -15,13 +15,15 @@ import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import {
   AttachmentDimensions,
-  FlexProps,
+  FlexProps,
+
   JustifyContentProps,
-  ModalPositions,
+  ModalPositions,
 } from '../../../../utils/Values';
 import {ErrorMsgModalStyles} from '../../../workflow/WorkFlowModals/ErrorMsgModalStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 const ForwardImg = '../../../../assets/Images/close.png';
 
 const TagNameModal = ({
@@ -50,15 +52,11 @@ const TagNameModal = ({
               style={WorkFlowModalStyles.tagnamemodalView}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View>
-                  <View style={styles.container}>
-                    <Text style={styles.taginfoTxt(fontSize)}>
-                      {Strings.TAGINFO}
-                    </Text>
-                    <Pressable
-                      testID={wo_list_modal_test_ids.tag_name_modal_close}
-                      accessible={true}
-                      accessibilityLabel={wo_list_modal_test_ids.tag_name_modal_close}
-                      onPress={handleTagNameModal}>
+                  <ModalHeader
+                    title={Strings.TAGINFO}
+                    onClose={handleTagNameModal}
+                    closeTestID={wo_list_modal_test_ids.tag_name_modal_close}
+                    closeIcon={
                       <View style={styles.closeimgView}>
                         <Image
                           source={require(ForwardImg)}
@@ -66,8 +64,10 @@ const TagNameModal = ({
                           style={ErrorMsgModalStyles.TAG(iconSize)}
                         />
                       </View>
-                    </Pressable>
-                  </View>
+                    }
+                    radius={10}
+                  />
+                 
                   <Text style={styles.tagFullName(fontSize)}>
                     Name : {tagfullname.name}
                   </Text>

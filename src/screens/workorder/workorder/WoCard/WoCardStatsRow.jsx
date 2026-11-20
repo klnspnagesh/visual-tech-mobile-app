@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import styles from './WoCardStyles';
 import Workorderstyles from '../WorkorderStyles';
 import { EQUIPMENT, MEDIA, WORK_FLOW } from '../../../../utils/constants';
@@ -18,6 +18,8 @@ const WoCardStatsRow = ({
   navigateTo,
   navigation,
   description,
+  workComment,
+  billComment,
   isRemotePreview = false,
   previewMediaCount = 0,
   walkthroughTourId = null,
@@ -100,15 +102,35 @@ useEffect(() => {
         }}
         tourRef={countsTourRef}
       />
-      {description ? (
+      {description || workComment || billComment ? (
         <View style={Workorderstyles.descriptionView}>
-          <CustomText
-          testID={work_order_test_ids.work_order_card_description}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.work_order_card_description}
-            txtStyle={Workorderstyles.reqDate(fontSize)}
-            text={description}
-          />
+          {description ? (
+            <CustomText
+            testID={work_order_test_ids.work_order_card_description}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_card_description}
+              txtStyle={Workorderstyles.reqDate(fontSize)}
+              text={<><Text style={Workorderstyles.woCardFieldLabel}>Description : </Text>{description}</>}
+            />
+          ) : null}
+          {workComment ? (
+            <CustomText
+            testID={work_order_test_ids.work_order_card_work_comment}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_card_work_comment}
+              txtStyle={Workorderstyles.reqDate(fontSize)}
+              text={<><Text style={Workorderstyles.woCardFieldLabel}>Work Comment : </Text>{workComment}</>}
+            />
+          ) : null}
+          {billComment ? (
+            <CustomText
+            testID={work_order_test_ids.work_order_card_bill_comment}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_card_bill_comment}
+              txtStyle={Workorderstyles.reqDate(fontSize)}
+              text={<><Text style={Workorderstyles.woCardFieldLabel}>Bill Comment : </Text>{billComment}</>}
+            />
+          ) : null}
         </View>
       ) : (
         ''

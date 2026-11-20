@@ -687,7 +687,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 16,
-    backgroundColor: Colors.white,
+    // DynamicButton paints the tenant's button colour, as on web.
+    // backgroundColor: Colors.white,
     marginTop: 12,
   },
   clearAllBtn: { marginTop: 8, alignSelf: 'flex-end' },

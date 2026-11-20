@@ -1,5 +1,7 @@
-import React from 'react';
-import {NavigationContainer} from '@react-navigation/native';
+import React, {useMemo} from 'react';
+import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
+import {useThemeColors} from '../theme';
+import {isOpaqueWhite} from '../theme/themeColors';
 import {navigationRef} from './NavigationRef';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Login from '../screens/login/Login';
@@ -34,6 +36,7 @@ import {
   CREATEEQUIPMENT,
   CREATEWARRANTY,
   WARRANTYINFO,
+  WORKFLOWADDCONTACT,
   ADD_WORKFLOW_PAGE,
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
@@ -46,6 +49,7 @@ import {
   LABORDETAILS,
   PARTSSCREEN,
   LABORSCREEN,
+  USERSCREEN,
   LABORTIMESHEET,
   EDITLABORTIMESHEET,
   GLOBALSEARCH,
@@ -78,6 +82,7 @@ import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import CreateWarrantyScreen from '../screens/warranty/CreateWarrantyScreen';
 import WarrantyInfo from '../screens/warranty/WarrantyDetails/WarrantyInfo';
+import WorkflowAddContact from '../screens/workflow/AddContact/WorkflowAddContact';
 import PinLogin from '../screens/login/PinLogin';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
@@ -101,6 +106,7 @@ import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
+import UserTopTabsNavigation from './UserTopTabsNavigation';
 import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
 // import CustomerSurveyListScreen from '../screens/survey/CustomerSurveyListScreen';
 // import CustomerSurveyKioskScreen from '../screens/survey/CustomerSurveyKioskScreen';
@@ -172,6 +178,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={LABORDETAILS} component={LaborDetails} />
       <ProtectedStack.Screen name={PARTSSCREEN} component={PartsScreen} />
       <ProtectedStack.Screen name={LABORSCREEN} component={LaborScreen} />
+      <ProtectedStack.Screen name={USERSCREEN} component={UserTopTabsNavigation} />
       <ProtectedStack.Screen name={Strings.EQUIPMENT_INFO} component={EquipmentInfo} />
       <ProtectedStack.Screen name={Strings.CHART_FULLSCREEN} component={ChartFullScreen} />
       <ProtectedStack.Screen name={Strings.WOLISTIMAGESCREEN} component={WoListImageScreen} />
@@ -206,6 +213,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={GLOBALSEARCH} component={GlobalSearch} />
       <ProtectedStack.Screen name={CREATEWARRANTY} component={CreateWarrantyScreen} />
       <ProtectedStack.Screen name={WARRANTYINFO} component={WarrantyInfo} />
+      <ProtectedStack.Screen name={WORKFLOWADDCONTACT} component={WorkflowAddContact} />
       <ProtectedStack.Screen name={APPLY_COLLECT_PAYMENTS} component={ApplyAndCollectPayments} />
       {/* <ProtectedStack.Screen name={CUSTOMER_SURVEY_LIST} component={CustomerSurveyListScreen} />
       <ProtectedStack.Screen name={CUSTOMER_SURVEY_KIOSK} component={CustomerSurveyKioskScreen} /> */}
@@ -232,10 +240,25 @@ const Navigation = () => {
   // Enable React Navigation DevTools in development
   useReactNavigationDevTools({ ref: navigationRef });
 
+  // Every screen sits on the tenant's body colour, as web's
+  // `body { background-color: var(--bodycolor) }`.
+  const {body, bodyText} = useThemeColors();
+  // A white body keeps the default theme, so an untinted tenant looks as before.
+  const navigationTheme = useMemo(
+    () =>
+      isOpaqueWhite(body)
+        ? DefaultTheme
+        : {
+            ...DefaultTheme,
+            colors: {...DefaultTheme.colors, background: body, card: body, text: bodyText},
+          },
+    [body, bodyText],
+  );
+
 
   return (
 
-    <NavigationContainer key={'app'} ref={navigationRef}>
+    <NavigationContainer key={'app'} ref={navigationRef} theme={navigationTheme}>
        <RootStack.Navigator screenOptions={{ headerShown: false }}>
         {!isLoggedIn ? (
           // STEP 1: Logged Out

@@ -8,7 +8,7 @@ import {
   Platform,
   PixelRatio,
 } from 'react-native';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
@@ -70,6 +70,8 @@ const EquipDynamicHeader = ({
   const actionsTourRef = useWalkthroughTarget(walkthroughTourId, 'actions');
   const attachTourRef = useWalkthroughTarget(walkthroughTourId, 'attach');
   const canEditEquipment = getRolePermission('equipment.details.edit');
+  // The underline is the tenant's tertiary colour, as on web.
+  const themeColors = useThemeColors();
   const statusData = useLabourStore(state => state.statusData);
 
   const {fontSize} = useFontSize();
@@ -737,7 +739,7 @@ const handleimgChange = async (
           </Pressable>
         </View>
 
-        <View style={[styles.bottomLine]} />
+        <View style={[styles.bottomLine, {borderBottomColor: themeColors.tertiary}]} />
       </View>
       <TitleTooltipModal visible={showTitleTooltip} text={fullEquipmentTitle} />
         {videoModalVisible && (<VideoModal

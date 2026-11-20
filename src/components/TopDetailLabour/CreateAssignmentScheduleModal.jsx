@@ -20,13 +20,13 @@ import { notesTagsTypes, Varaitions } from '../../utils/constants';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import CustomTextInputField from '../CustomTextInputField';
 import DynamicButton from '../DynamicButton';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../assets/Images/save.svg';
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import { createAssignmentSchedule } from '../../services/StatusChangeService';
 import { labor_test_ids } from '../../utils/AutomationTestId';
+import ModalHeader from '../molecules/ModalHeader';
 
 const CreateAssignmentScheduleModal = ({
   visible,
@@ -145,19 +145,13 @@ const CreateAssignmentScheduleModal = ({
             {modalReady && (
               <View style={styles.container(orientation, modalReady)}>
                 {/* ===== Header ===== */}
-                <View style={styles.header}>
-                  <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}>
-                    Create Scheduled Assignment
-                  </Text>
-                  <Pressable
-                    testID={labor_test_ids.labor_schedule_modal_close}
-                    accessible={true}
-                    accessibilityLabel={labor_test_ids.labor_schedule_modal_close}
-                    onPress={handleCancel}
-                    hitSlop={10}>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </Pressable>
-                </View>
+                <ModalHeader
+                  title="Create Scheduled Assignment"
+                  onClose={handleCancel}
+                  closeTestID={labor_test_ids.labor_schedule_modal_close}
+                  inset={16}
+                  radius={12}
+                />
 
                 <ScrollView
                   style={styles.scrollArea}
@@ -332,11 +326,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the container padding so the red bar runs edge to edge.
+    marginTop: -16,
+    marginHorizontal: -16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
   },
   headerTitle: {
     flex: 1,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   },
   scrollArea: {
     flexGrow: 0,

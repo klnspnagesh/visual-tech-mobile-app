@@ -160,6 +160,7 @@ const prepopulateCart = (apiData) => {
       lineItemId: item.line_item_id,
       part_number: item.part_number,
       whscode: item.WhsCode || '',
+      lineStatus: item.LineStatus,
     };
     return acc;
   }, {});
@@ -305,6 +306,9 @@ const prepopulateCart = (apiData) => {
   if(disableSave) return
   try {
     setSaveLoading(true)
+    // Same in-flight flag the Parts Catalog save uses: the card/table status
+    // controls and counters already disable on it.
+    usePartsStore.getState().setIsSavingCart(true);
     const hasChange = Object.values(RegistrycartCounter || {}).some(
       item => item?.isChange === true
     );
@@ -350,7 +354,9 @@ const prepopulateCart = (apiData) => {
         line_item_id: Number(line_item_id) || 0,
         description: item.description,
         whscode: item?.whscode,
-        lineStatus: item?.lineStatus,
+        // Only when the status itself changed: a queued count-only edit
+        // carrying the then-current status would undo a newer status on replay.
+        ...(item?.lineStatus !== item?.originalLineStatus && { lineStatus: item.lineStatus }),
         cost_method: item?.costMethod,
             interface_number: String(line_item_id) ,
         ...handleSerialPartdata(line_item_id, item),
@@ -384,7 +390,9 @@ const prepopulateCart = (apiData) => {
 
     if (saveSucceeded) {
       setHideSaveIcon(false);
-      getPartsinCartList(false);
+      // Awaited so isSavingCart (cleared in finally) stays on until the
+      // refetch has replaced the cart — a status pick in between would be lost.
+      await getPartsinCartList(false);
       usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
       seenPartsSignal.current = usePartsStore.getState().partsChangeSignal.nonce;
     }
@@ -392,6 +400,7 @@ const prepopulateCart = (apiData) => {
   } catch (err) {
   } finally {
     setSaveLoading(false);
+    usePartsStore.getState().setIsSavingCart(false);
   }
 };
 

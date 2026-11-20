@@ -13,7 +13,8 @@ import InputPlaceholder, { showsPlaceholderOverlay } from '../../../../component
 const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
 const AMOUNT_PLACEHOLDER = 'Input Value';
 
-const buildChargesList = data =>
+// const buildChargesList = data =>
+export const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
     const n = i + 1;
     return {

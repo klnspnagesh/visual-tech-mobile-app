@@ -20,7 +20,8 @@ import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
 import PartImage, { isSvgUrl, usePartImage } from './PartImage';
-import { getCompanyLogoPath } from '../../services/LocalDeviceStorage';
+import { getCompanyLogoPath, getNinePackLogoFileUri } from '../../services/LocalDeviceStorage';
+import { isNinePackLogo } from '../../components/atoms/NinePackLogo';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
@@ -109,6 +110,32 @@ const PartsCatalogCard = ({
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
   const isCostMethod = partsCostMethod.includes(String(product?.cost_method))
+  // Registry lines get the editable pill only when CartList passes
+  // onStatusChange (it decides per line via canEditStatus); read-only registry
+  // cards (warranty, workflow) keep the badge.
+  const canEditRegistryStatus = screenName === 'Registry' && !readOnly && !!onStatusChange;
+
+  // Status pill, under the stock count (catalog and editable Registry lines).
+  const renderStatusPill = (positionStyle) => (
+    <Pressable
+      ref={statusPillRef}
+      testID={parts_test_ids.parts_catalog_card_status(itemType)}
+      accessible={true}
+      accessibilityLabel={parts_test_ids.parts_catalog_card_status(itemType)}
+      disabled={isSavingCart}
+      style={[styles.statusPill, positionStyle, statusModalVisible && styles.statusPillActive]}
+      onPress={openStatusDropdown}
+    >
+      <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]}>
+        {status ?? 'Status'}
+      </Text>
+      <Icon
+        name={statusModalVisible ? 'chevron-up' : 'chevron-down'}
+        size={theme.iconSize.xs}
+        color={statusModalVisible ? Colors.white : Colors.blue7}
+      />
+    </Pressable>
+  );
  
  
   const price =
@@ -144,12 +171,18 @@ const PartsCatalogCard = ({
   };
  
   const handleImagePress = async () => {
-    // partslogo is either a { uri } object (downloaded company logo, a data
-    // URI when it's an SVG) or a bundled require() asset — resolveAssetSource
-    // normalizes both to a uri. The viewer renders SVG itself; it's told so via
+    // partslogo is a { uri } object (downloaded company logo, a data URI when
+    // it's an SVG), or NINE_PACK_LOGO (or '' before it loads) when there's no
+    // company logo — the card shows <NinePackLogo> then, so the viewer opens
+    // that logo's file. The viewer renders SVG itself; it's told so via
     // file_type because <Image> can't decode it.
     const fallbackSource = partImage.showRemote ? { uri: partImage.url } : partslogo;
-    let uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
+    // if (isNinePackLogo(fallbackSource)) return;
+    // let uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
+    let uri =
+      !fallbackSource || isNinePackLogo(fallbackSource)
+        ? await getNinePackLogoFileUri()
+        : Image.resolveAssetSource(fallbackSource)?.uri;
     if (!uri) return;
     const isSvg = isSvgUrl(uri);
     // Hand the viewer the logo's file rather than an inline data URI, so its
@@ -288,7 +321,7 @@ const PartsCatalogCard = ({
                 }
               </View>
             )}
-            {(screenName === 'Registry' || screenName === 'Invoice') && product?.LineStatus && (
+            {(screenName === 'Invoice' || (screenName === 'Registry' && !canEditRegistryStatus)) && product?.LineStatus && (
               <View style={styles.lineStatusBadge}>
                 <Text style={styles.lineStatusText}>{product.LineStatus}</Text>
               </View>
@@ -309,6 +342,7 @@ const PartsCatalogCard = ({
               image={partImage}
               fallbackSource={partslogo}
               style={{ height: 64, width: 64 }}
+              logoSize={theme.iconSize.giant}
             />
           </Pressable>
  
@@ -323,6 +357,24 @@ const PartsCatalogCard = ({
               </Text>
             )}
  
+            {/* Collect Payment (screenName "Invoice"): Part # and Warehouse on one row. */}
+            {screenName === 'Invoice' ? (
+              (!!itemType || !!product?.WhsCode) && (
+                <View style={styles.partWhsRow}>
+                  {!!itemType && (
+                    <Text style={[styles.subtitle, styles.partWhsText]} numberOfLines={1}>
+                      Part # : {itemType}
+                    </Text>
+                  )}
+                  {!!product?.WhsCode && (
+                    <Text style={[styles.subtitle, styles.partWhsText]} numberOfLines={1}>
+                      Warehouse : {product?.WhsCode}
+                    </Text>
+                  )}
+                </View>
+              )
+            ) : (
+              <>
             {itemType && (
               <Text style={styles.subtitle}>
                 Part # : {itemType}
@@ -333,6 +385,8 @@ const PartsCatalogCard = ({
                 Warehouse : {product?.WhsCode}
               </Text>
             }
+              </>
+            )}
  
             <View style={styles.NetPriceView}>
               {screenName === 'Registry' && (
@@ -350,7 +404,9 @@ const PartsCatalogCard = ({
             }
  
            
-          {description && (
+          {/* {description && ( */}
+          {/* Not on the Collect Payment parts cards (screenName "Invoice"). */}
+          {description && screenName !== 'Invoice' && (
             <View>
               <Text style={styles.subtitle}>
                 Description  : {description}
@@ -364,26 +420,8 @@ const PartsCatalogCard = ({
               <Text style={styles.stock}>
                 {stock} in Stock
               </Text>
-              {screenName !== 'Registry' && screenName !== 'Invoice' && !isCostMethod && (
-                <Pressable
-                  ref={statusPillRef}
-                  testID={parts_test_ids.parts_catalog_card_status(itemType)}
-                  accessible={true}
-                  accessibilityLabel={parts_test_ids.parts_catalog_card_status(itemType)}
-                  disabled={isSavingCart}
-                  style={[styles.statusPill, statusModalVisible && styles.statusPillActive]}
-                  onPress={openStatusDropdown}
-                >
-                  <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]}>
-                    {status ?? 'Status'}
-                  </Text>
-                  <Icon
-                    name={statusModalVisible ? 'chevron-up' : 'chevron-down'}
-                    size={theme.iconSize.xs}
-                    color={statusModalVisible ? Colors.white : Colors.blue7}
-                  />
-                </Pressable>
-              )}
+              {/* Registry lines get it only when editable (else the badge, top-right). */}
+              {screenName !== 'Invoice' && !isCostMethod && (screenName !== 'Registry' || canEditRegistryStatus) && renderStatusPill()}
             </View>
             {readOnly ? (
               <View style={[styles.floatingContainer, styles.readOnlyQtyDeleteRow]}>
@@ -562,6 +600,16 @@ const styles = StyleSheet.create({
   floatingContainer: {
     marginLeft: 'auto',
     marginRight: 5,
+  },
+  partWhsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  // Each side shrinks (with an ellipsis) rather than pushing the other off the card.
+  partWhsText: {
+    flexShrink: 1,
   },
   counterInFlow: {
     flex: 0,

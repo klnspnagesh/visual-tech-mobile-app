@@ -11,7 +11,7 @@ import {
   useCatalogSelection,
 } from '../../../components/catalog';
 import PartsCancelDiscardModal from '../../Parts/modal/PartsCancelDiscardModal';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import {scale} from '../../../utils/Responsive';
 import {labor_catalog_test_ids} from '../../../utils/AutomationTestId';
@@ -36,6 +36,7 @@ const LEAVE = {SAVE: 'save', DISCARD: 'discard'};
  * Without returnTo, save just closes.
  */
 const LaborCatalogScreen = ({navigation, route}) => {
+  const themeColors = useThemeColors();
   const serviceCatalog = serviceCatalogOfRoute(route?.name);
   const returnTo = route?.params?.returnTo;
   const [viewMode, setViewMode] = useState(CATALOG_VIEW_MODE.ROW);
@@ -150,7 +151,9 @@ const LaborCatalogScreen = ({navigation, route}) => {
     ) : null;
 
   return (
-    <SafeAreaView style={styles.screen} edges={['bottom']}>
+    // SafeAreaView is not a body-colour wrapper: painted here, or a dark body
+    // leaves the screen white under body-coloured text.
+    <SafeAreaView style={[styles.screen, {backgroundColor: themeColors.body}]} edges={['bottom']}>
       <View ref={headerTourRef} collapsable={false}>
         <FormScreenHeader
           title={serviceCatalog.title}

@@ -4,20 +4,17 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Pressable,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import { theme } from '../../theme';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
-import CreditCardIcon from '../../assets/Images/Creditcard.svg';
 import { APPLY_COLLECT_PAYMENTS, PDFCOMVIEW } from '../../utils/constants';
 import { replaceNavigation } from '../../navigation/SubNavigation';
-import InvoiceCardData, { INVOICE_LINE_KEYS } from './components/sections/InvoiceCardData';
-import AdditionalChargesTable from './components/sections/AdditionalChargesTable';
-import BalanceChargeTable from './components/sections/BalanceChargeTable';
-import TotalChargesTable from './components/sections/TotalChargesTable';
+import InvoiceCardData from './components/sections/InvoiceCardData';
+import { buildChargesList } from './components/sections/AdditionalChargesTable';
+import { getAdditionalChargeFields } from '../../services/PaymentService';
+import PaymentSummaryCard from './components/sections/PaymentSummaryCard';
+import PaymentDetailsSection from './components/sections/PaymentDetailsSection';
 import useKeyboardAwareScroll from '../../Hooks/useKeyboardAwareScroll';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
@@ -27,6 +24,34 @@ import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { PAYMENTS_TOUR_ID, PAYMENTS_WALKTHROUGH_STEPS } from './ApplyAndCollectPaymentsWalkthrough';
+import usePartsStore from '../../store/PartsStore';
+import { scaleIconBox } from '../../utils/Values';
+import { useFontSize } from '../../components/FontSizeContext';
+import { ScaleLimit } from '../../theme/ScaleLimit';
+
+// $ in a circle for the Collect button; DynamicButton sizes it through width/height.
+// It is an icon, so the circle grows with the icon-size setting (scaleIconBox, re-rendered by
+// useFontSize) and the $ is held to that same scale rather than the text setting, so it never
+// outgrows the circle.
+const DollarCircleIcon = ({ width, height, style }) => {
+  useFontSize();
+  const boxWidth = scaleIconBox(width);
+  const boxHeight = scaleIconBox(height);
+  const glyphScale = width > 0 ? boxWidth / width : 1;
+  return (
+    <View
+      style={[
+        styles.dollarCircle,
+        { width: boxWidth, height: boxHeight, borderRadius: boxWidth / 2 },
+        style,
+      ]}
+    >
+      <ScaleLimit text={glyphScale} icon={glyphScale} exact>
+        <Text style={[styles.dollarCircleText, { fontSize: width * 0.6 }]}>$</Text>
+      </ScaleLimit>
+    </View>
+  );
+};
 
 const ApplyAndCollectPayments = ({ navigation, route }) => {
   const woObject = route?.params?.woObject;
@@ -44,10 +69,13 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const tourScrollYRef = useRef(0);
   useWalkthroughScroller(PAYMENTS_TOUR_ID, scrollRef, tourScrollYRef);
   const invoiceTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'invoice');
-  const chargesTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'charges');
-  const balancesTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'balances');
-  const totalsTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'totals');
+  // The redesign (PaymentSummaryCard) dropped the Additional Charges, Balances and
+  // Total Charges sections; their steps have no target now and the tour skips them.
+  // const chargesTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'charges');
+  // const balancesTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'balances');
+  // const totalsTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'totals');
   const payTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'pay');
+  // Cleared once the charges below have loaded (or there are none to load).
   const [chargesLoading, setChargesLoading] = useState(true);
   const handleScroll = useCallback(e => {
     tourScrollYRef.current = e.nativeEvent.contentOffset.y;
@@ -55,6 +83,8 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   }, [onScrollUpdate]);
 
   const [charges, setCharges] = useState([]);
+  // Off while a finger is on the parts catalog dropdown, so its own list gets the drag.
+  const [pageScrollEnabled, setPageScrollEnabled] = useState(true);
   const [partsSaleAmt, setPartsSaleAmt] = useState('');
   const [laborAmt, setLaborAmt] = useState('$0.00');
   const [taxAmt, setTaxAmt] = useState('');
@@ -64,17 +94,12 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
+  const [applyMultiple, setApplyMultiple] = useState(false);
+  const [paymentSplits, setPaymentSplits] = useState([]);
   const [expandedLines, setExpandedLines] = useState({});
+  const [itemsVisible, setItemsVisible] = useState(false);
 
-  const allInvoiceLinesExpanded = INVOICE_LINE_KEYS.every(key => expandedLines[key]);
 
-  const toggleAllInvoiceLines = () => {
-    const next = !allInvoiceLinesExpanded;
-    setExpandedLines(prev => ({
-      ...prev,
-      ...INVOICE_LINE_KEYS.reduce((acc, key) => ({ ...acc, [key]: next }), {}),
-    }));
-  };
 
   const handleChargesLoaded = data => {
     const partsSaleAmtValue = data?.PartsSaleAmt ?? data?.partsSaleAmt;
@@ -96,6 +121,23 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
       setLaborAmt(`$ ${laborCharge.amount}`);
     }
   };
+
+
+  const partsChangeSignal = usePartsStore(state => state.partsChangeSignal);
+  const partsChangeNonce = String(partsChangeSignal.sono) === String(sono) ? partsChangeSignal.nonce : 0;
+  useEffect(() => {
+    if (!interfacenumber) {
+      setChargesLoading(false);
+      return;
+    }
+    getAdditionalChargeFields(interfacenumber)
+      .then(data => {
+        handleChargesChange(buildChargesList(data));
+        handleChargesLoaded(data);
+      })
+      .catch(err => console.error('getAdditionalChargeFields error:', err))
+      .finally(() => setChargesLoading(false));
+  }, [interfacenumber, partsChangeNonce]);
 
   const parseAmount = val => parseFloat(String(val).replace(/[$,]/g, '')) || 0;
 
@@ -168,21 +210,33 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         ref={scrollRef}
         onScroll={handleScroll}
         scrollEventThrottle={16}
-        style={{}}
-        stickyHeaderIndices={[0]}
+        scrollEnabled={pageScrollEnabled}
+        // style={{}}
+        // stickyHeaderIndices={[0]}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
         showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
 
-        {/* Sticky Work Order title */}
-        <View style={styles.stickyTitleWrap}>
-          <Text style={styles.woName}>
-            Work Order# {interfacenumber ?? sono}
-          </Text>
-          
-        </View>
 
-        {/* Invoices */}
-        <View ref={invoiceTourRef} collapsable={false} style={styles.invoicesSection}>
+
+        <PaymentSummaryCard
+          totalDue={balanceDue}
+          previousTotal={computedTotalDeposits}
+          remainingAmount={remainingAmount}
+          currentAmount={currentAmount}
+          onCurrentAmountChange={handleCurrentAmountChange}
+          partsAmt={partsSaleAmt}
+          laborAmt={laborAmt}
+          additionalAmt={computedAdditionalChargeTotal}
+          taxAmt={taxAmt}
+          totalDeposits={previousAmount}
+          netAmount={computedSaleOrderTotal}
+          itemsVisible={itemsVisible}
+          onToggleItems={() => setItemsVisible(v => !v)}
+          onInputFocus={onInputFocus}
+        >
+          {/* Tour target for the invoice lines; hidden until Show Items, so the
+              tour skips it while they're collapsed. */}
+          <View ref={invoiceTourRef} collapsable={false}>
           <InvoiceCardData
             interfacenumber={interfacenumber}
             sono={sono}
@@ -192,53 +246,39 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
             customerName={customerName}
             custNo={custNo}
             assignmentId={assignmentId}
+            woObject={woObject}
             charges={charges}
             hideTitle
             expandedLines={expandedLines}
             onExpandedLinesChange={setExpandedLines}
+            onCatalogListTouch={active => setPageScrollEnabled(!active)}
           />
-        </View>
+          </View>
+        </PaymentSummaryCard>
 
-        {/* Additional Charges */}
-        <View ref={chargesTourRef} collapsable={false}>
-          <AdditionalChargesTable
-            interfacenumber={interfacenumber}
-            onChargesChange={handleChargesChange}
-            onDataLoaded={handleChargesLoaded}
-            onLoadingChange={setChargesLoading}
-          />
-        </View>
 
-        {/* Balances */}
-        <View ref={balancesTourRef} collapsable={false}>
-          <BalanceChargeTable
-            previousAmount={previousAmount}
-            currentAmount={currentAmount}
-            remainingAmount={remainingAmount}
-            onCurrentAmountChange={handleCurrentAmountChange}
-            onInputFocus={onInputFocus}
-          />
-        </View>
+
+        <PaymentDetailsSection
+          workOrderId={sono}
+          previousAmount={previousAmount}
+          onChangeMethod={() => setPaymentModalVisible(true)}
+          applyMultiple={applyMultiple}
+          onApplyMultipleChange={setApplyMultiple}
+          onSplitsChange={setPaymentSplits}
+        />
 
       </ScrollView>
 
       {/* Footer */}
       <View style={styles.footer}>
-        <View ref={totalsTourRef} collapsable={false}>
-          <TotalChargesTable
-            partsSaleAmt={partsSaleAmt}
-            laborAmt={laborAmt}
-            additionalChargeTotal={computedAdditionalChargeTotal}
-            saleOrderTotal={computedSaleOrderTotal}
-            taxAmt={taxAmt}
-            totalDeposits={computedTotalDeposits}
-          />
-        </View>
+
         <View ref={payTourRef} collapsable={false}>
           <DynamicButton
             testID={payments_test_ids.go_to_payment_button}
-            title="Go To Payment"
-            Icon={CreditCardIcon}
+            // title="Go To Payment"
+            title="Collect"
+            // Icon={CreditCardIcon}
+            Icon={DollarCircleIcon}
             onPress={handleCollectPayment}
             style={styles.collectBtn}
           />
@@ -301,27 +341,29 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  itemsSection: {
+    marginTop: 6,
+  },
+  hidden: {
+    display: 'none',
+  },
   invoicesSection: {
     paddingHorizontal: 14,
   },
-  stickyTitleWrap: {
-    flexDirection: 'row',
+  dollarCircle: {
+    borderWidth: 1.5,
+    borderColor: Colors.black3,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 4,
-    backgroundColor: Colors.white,
-    paddingHorizontal: 14,
-    paddingVertical: 2,
+    justifyContent: 'center',
   },
-  woName: {
-    flexShrink: 1,
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.base,
+  dollarCircleText: {
     color: Colors.black3,
+    includeFontPadding: false,
   },
+ 
   footer: {
     borderTopWidth: 1,
-    borderTopColor: Colors.blue7,
+    borderTopColor: Colors.gray5,
     paddingHorizontal: 14,
     paddingTop: 8,
     paddingBottom: 12,

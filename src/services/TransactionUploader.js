@@ -317,6 +317,13 @@ const runUploadTransactions = async () => {
             `Note rejected for ${transaction.transaction_id}: ${notesResponse}`,
           );
         }
+        // The middleware answers a refused customer edit with success: false;
+        // keep it queued rather than marking the edit synced.
+        if (transaction.table_name === tableName?.customer && result?.success === false) {
+          throw new Error(
+            `Customer edit rejected for ${transaction.transaction_id}: ${result?.reason}`,
+          );
+        }
         const timelineWoId = await laborTimelineWorkOrderId(transaction).catch(() => null);
         if (timelineWoId != null) {
           laborTimelineWorkOrderIds.add(String(timelineWoId));
@@ -596,6 +603,11 @@ const buildPayload = async (transaction) => {
     transType = transaction.transaction_type === transactionType?.TYPE_ADD
       ? transactionType?.TYPE_ADD_CONTACT
       : transactionType?.TYPE_EDIT_CONTACT;
+
+  } else if (transaction.table_name === tableName?.customer) {
+
+    bodyData = jsonData;
+    transType = transactionType?.TYPE_EDIT_CUSTOMER;
 
   } else if (transaction.table_name === tableName?.update_workorder_primary_contact) {
 

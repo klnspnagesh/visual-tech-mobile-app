@@ -12,40 +12,43 @@ import {
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
 import { scale, responsiveFont } from '../utils/Responsive';
-import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../assets/Images/CloseRound.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import DynamicButton from '../components/DynamicButton';
 import MultiSelectDropDown from '../components/MultiSelectDropDown';
 import CustomTextInputField from '../components/CustomTextInputField';
-import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
 import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
+import ModalHeader from '../components/molecules/ModalHeader';
 import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
-/**
- * onCatalogSelect: optional - shows the "Sort by" catalog switch (Parts /
- * Labors / Miscellaneous) when the catalog was opened to pick for another
- * screen; called with the chosen catalog type.
- */
 const STOCK_OPTIONS = [
   { id: 'in_stock', name: 'In Stock' },
   { id: 'no_stock', name: 'No Stock' },
 ];
 
 
-const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
-  const [partNumber, setPartNumber] = useState('');
+const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialFilters }) => {
+  // initialFilters: last saved { partNumber, selectedWarehouses, selectedStock }, or null
+  const [partNumber, setPartNumber] = useState(initialFilters?.partNumber ?? '');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-  const [selectedWarehouses, setSelectedWarehouses] = useState([]);
+  const [selectedWarehouses, setSelectedWarehouses] = useState(
+    initialFilters?.selectedWarehouses ?? [],
+  );
   const [warehouseData, setWarehouseData] = useState([]);
   const [warehouseLoading, setWarehouseLoading] = useState(false);
-  const [selectedStock, setSelectedStock] = useState([STOCK_OPTIONS[0]]);
-  const [validationVisible, setValidationVisible] = useState(false);
+  const [selectedStock, setSelectedStock] = useState(
+    initialFilters?.selectedStock ?? [STOCK_OPTIONS[0]],
+  );
+  // const [validationVisible, setValidationVisible] = useState(false);
+  // Inline error under the Warehouse dropdown, shown when Save is pressed with none checked
+  const [warehouseError, setWarehouseError] = useState(false);
   const warehouseFetchedRef = useRef(false);
+  // Saved filters win over the login-warehouse preselect
+  const hasSavedFiltersRef = useRef(initialFilters != null);
 
   useEffect(() => {
     if (visible && !warehouseFetchedRef.current) {
@@ -61,6 +64,24 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
             })),
           ];
           setWarehouseData(mapped);
+          if (hasSavedFiltersRef.current) {
+            return;
+          }
+          // Preselect the logged-in technician's warehouse on first load;
+          // with no (or unknown) warehouse code at login, preselect all warehouses
+          const rawWhsCode = String(
+            useLoginDetailsStore.getState()[Strings.WAREHOUSECODE] ?? '',
+          ).trim();
+          const loginWhsCode =
+            rawWhsCode === 'null' || rawWhsCode === 'undefined' ? '' : rawWhsCode;
+          const loginWarehouse = loginWhsCode
+            ? mapped.find(w => w.id != null && String(w.id).trim() === loginWhsCode)
+            : null;
+          // "All Warehouses" alone (empty list) is not a real selection
+          const fallback = mapped.length > 1 ? mapped : [];
+          setSelectedWarehouses(prev =>
+            prev.length > 0 ? prev : loginWarehouse ? [loginWarehouse] : fallback,
+          );
         })
         .catch(() => {
           warehouseFetchedRef.current = false;
@@ -70,6 +91,13 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
         });
     }
   }, [visible]);
+
+  // Clear the warehouse error as soon as a warehouse is checked
+  useEffect(() => {
+    if (selectedWarehouses.length > 0) {
+      setWarehouseError(false);
+    }
+  }, [selectedWarehouses]);
 
   const handleWarehouseSelect = (newItems) => {
     const prevHadAll = selectedWarehouses.some(w => w.id === null);
@@ -101,8 +129,9 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
   };
 
   const handleApply = () => {
-    if (selectedWarehouses.length === 0 && partNumber.trim() === '') {
-      setValidationVisible(true);
+    // Save stays enabled; with no warehouse checked, show the inline error instead
+    if (selectedWarehouses.length === 0) {
+      setWarehouseError(true);
       return;
     }
     const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
@@ -114,6 +143,7 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
       warehouseList: true,
       WarehouseCode: warehouseCode,
       selectedWarehouses,
+      selectedStock,
       inHandCount,
     };
     onApply && onApply(data);
@@ -130,17 +160,13 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
         <View style={styles.container}>
 
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Filters</Text>
-            <Pressable
-              testID={parts_test_ids.parts_filter_modal_close}
-              accessible={true}
-              accessibilityLabel={parts_test_ids.parts_filter_modal_close}
-              onPress={onClose}
-              hitSlop={8}>
-              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Filters"
+            onClose={onClose}
+            closeTestID={parts_test_ids.parts_filter_modal_close}
+            inset={scale(10)}
+            radius={scale(16)}
+          />
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -195,6 +221,16 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
                 preferancesVisibilty={true}
                 hideActions={true}
               />
+            )}
+
+            {warehouseError && (
+              <Text
+                testID={parts_test_ids.parts_filter_modal_warehouse_error}
+                accessible={true}
+                accessibilityLabel={parts_test_ids.parts_filter_modal_warehouse_error}
+                style={styles.errorText}>
+                Please select at least one warehouse
+              </Text>
             )}
 
             <View style={{ height: scale(5) }} />
@@ -259,14 +295,7 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
           </View>
         </View>
       </KeyboardAvoidingView>
-      {validationVisible && (
-        <ShowMessageModal
-          messageModalVisible={validationVisible}
-          showMessage="Fields should not be empty"
-          primaryResponseButton="OK"
-          handleMessageModal={() => setValidationVisible(false)}
-        />
-      )}
+
     </Modal>
   );
 };
@@ -286,15 +315,10 @@ const styles = StyleSheet.create({
     padding: scale(10),
     maxHeight: '85%',
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    // marginBottom: scale(12),
-  },
   title: {
       fontSize: theme.fontSize.lg,
     fontWeight: '600',
+    // color: Colors.modalHeaderText,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -317,6 +341,12 @@ const styles = StyleSheet.create({
     fontSize: responsiveFont(12),
     color: '#4c7bd9',
     fontWeight: '500',
+  },
+  errorText: {
+    color: Colors.red,
+    fontSize: theme.fontSize.px13,
+    marginTop: 2,
+    marginLeft: 4,
   },
   footer: {
     flexDirection: 'row',
