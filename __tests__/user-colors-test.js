@@ -77,6 +77,49 @@ describe('mergeUserSettingAsync', () => {
   });
 });
 
+describe('syncUserThemeColorsAsync', () => {
+  const {syncUserThemeColorsAsync} = require('../src/services/UserService');
+  const {clearThemeColors, getThemeColors, setThemeColorsFromLogin} = require('../src/store/themeColorStore');
+  const {DEFAULT_THEME_PALETTE} = require('../src/theme/themeColors');
+
+  afterEach(() => {
+    delete global.fetch;
+    clearThemeColors();
+  });
+
+  it('applies colours saved from web since login, setting_data as a JSON string included', async () => {
+    setThemeColorsFromLogin({user_setting: {setting_data: {colors: {user_secondary_color: '#111111'}}}});
+    global.fetch = jest.fn().mockResolvedValueOnce(
+      jsonResponse({
+        success: true,
+        data: {setting_data: JSON.stringify([{colors: {user_secondary_color: '#7ED321'}}])},
+      }),
+    );
+
+    await syncUserThemeColorsAsync();
+    expect(getThemeColors().header).toBe('#7ED321');
+  });
+
+  it('clears the user colours when the user has no setting row', async () => {
+    setThemeColorsFromLogin({user_setting: {setting_data: {colors: {user_secondary_color: '#111111'}}}});
+    global.fetch = jest.fn().mockResolvedValueOnce(jsonResponse({success: false, reason: 'No setting found'}));
+
+    await syncUserThemeColorsAsync();
+    expect(getThemeColors().header).toBe(DEFAULT_THEME_PALETTE.header);
+  });
+
+  it('keeps the colours as they were when the fetch fails (offline, expired token)', async () => {
+    setThemeColorsFromLogin({user_setting: {setting_data: {colors: {user_secondary_color: '#111111'}}}});
+    global.fetch = jest.fn().mockRejectedValueOnce(new Error('Network request failed'));
+    await syncUserThemeColorsAsync();
+    expect(getThemeColors().header).toBe('#111111');
+
+    global.fetch = jest.fn().mockResolvedValueOnce(jsonResponse({success: false, reason: 'Token expired'}));
+    await syncUserThemeColorsAsync();
+    expect(getThemeColors().header).toBe('#111111');
+  });
+});
+
 describe('picker colour maths', () => {
   const {hexToRgb, hsvToHex, rgbToHex, rgbToHsv} = require('../src/screens/ProfileUser/components/utils/UserColorPickerModal');
 

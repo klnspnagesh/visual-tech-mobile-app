@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import {
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
 import {theme} from '../../theme';
+import { BodyColorContext } from '../../theme/SurfaceTint';
 import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import {  passcodeKeyPad, Varaitions, WINDOWWIDTH } from '../../utils/constants';
@@ -29,6 +30,8 @@ const codeLength = 4;
 
 const PinLogin = () => {
   const { fontSize } = useFontSize();
+  // The tenant body colour while it is not white, else null (default theme looks as before).
+  const tenantBody = useContext(BodyColorContext);
   const completePinSetup = useGlobalSessionStore((state) => state.completePinSetup)
   const verifyPasscode = useGlobalSessionStore((state) => state.verifyPasscode)
 
@@ -196,7 +199,17 @@ const PinLogin = () => {
               editable={false}
               renderCell={({ index, symbol }) => (
                 // A progress dot drawn with a glyph, not text to read.
-                <Text key={index} allowFontScaling={false} style={[styles.renderCell, { color: symbol ? '#000' : 'gray' }]}>
+                // On a tenant body colour both inks are repainted to the same contrast
+                // colour, so an empty dot is dimmed to tell it from an entered one.
+                <Text
+                  key={index}
+                  allowFontScaling={false}
+                  style={[
+                    styles.renderCell,
+                    { color: symbol ? '#000' : 'gray' },
+                    !symbol && tenantBody && styles.renderCellEmptyTinted,
+                  ]}
+                >
                   {'●'}
                 </Text>
               )}
@@ -252,8 +265,11 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  // No fill of its own: the screen sits on the tenant body colour (Navigation's
+  // theme background), as EnterPassCode does.
   scrollViewInnerContainer:{
-     flex: 1, backgroundColor: 'white' 
+     flex: 1,
+     // backgroundColor: 'white'
   },
   numberPad: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -299,6 +315,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginHorizontal: 10,
     paddingVertical: 5,
+  },
+  renderCellEmptyTinted: {
+    opacity: 0.35,
   },
   mainSubView: { justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
   // The left action wraps onto a second line rather than run into "Delete".
