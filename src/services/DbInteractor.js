@@ -1007,6 +1007,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       }
       break;
 
+    case transactionType.TYPE_UPDATE_WORKFLOW_STEP_CONTACT:
+      // The step row already holds the contact (saved when it was tied offline).
+      await UpdateTransactionFun(
+        transID,
+        JSON.stringify(data),
+        JSON.parse(transactionData)?.StepId,
+      );
+      break;
+
     case transactionType.TYPE_ADD_LINK_RELATION: {
       // clientId is the temporary link_relation_id given to the link offline.
       await UpdateTransactionFun(transID, JSON.stringify(data), data?.link_relation_id);
@@ -1502,14 +1511,15 @@ export const getTransactions = async (excludeTransactionIds = []) => {
             WHEN table_name = 'automation step complete'THEN 7
             WHEN table_name = 'equipment' THEN 8
             WHEN table_name = 'updateWoWfEquipment' THEN 9
-            WHEN table_name = 'Notes' THEN 10
-            WHEN table_name = 'tags' THEN 11
-            WHEN table_name = 'attachment' THEN 12
-            WHEN table_name = 'step complete' THEN 13
-            WHEN table_name = 'workflow_complete' THEN 14
-            WHEN table_name = 'update_customer_primary_contact' THEN 15
-            WHEN table_name = 'update_workorder_primary_contact' THEN 16
-            ELSE 17
+            WHEN table_name = 'update_workflow_step_contact' THEN 10
+            WHEN table_name = 'Notes' THEN 11
+            WHEN table_name = 'tags' THEN 12
+            WHEN table_name = 'attachment' THEN 13
+            WHEN table_name = 'step complete' THEN 14
+            WHEN table_name = 'workflow_complete' THEN 15
+            WHEN table_name = 'update_customer_primary_contact' THEN 16
+            WHEN table_name = 'update_workorder_primary_contact' THEN 17
+            ELSE 18
           END,
           priority ASC,
           transaction_id ASC

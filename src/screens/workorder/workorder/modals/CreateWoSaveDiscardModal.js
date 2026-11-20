@@ -9,8 +9,6 @@ import {
 } from 'react-native';
 import {
   ModalPositions,
-  JustifyContentProps,
-  FlexProps,
 } from '../../../../utils/Values';
 import {scale} from '../../../../utils/Responsive';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
@@ -20,6 +18,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import DynamicButton from '../../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 
 const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton,discardText}) => {
@@ -59,7 +58,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                   </Text>
                 </View>
                 <View>
-                  <View style={styles.buttons}>
+                  <DynamicButtonGroup style={styles.buttons}>
                     <DynamicButton
                       testID={wo_list_modal_test_ids.create_wo_discard_modal_cancel_button}
                       title={'Cancel'}
@@ -76,7 +75,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                         handleDiscardButton();
                       }}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -89,12 +88,9 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
 
 export default CreateWoSaveDiscardModal;
 const styles = StyleSheet.create({
-
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
-    flexWrap: 'wrap',
-    rowGap: 8,
+    paddingHorizontal: scale(4),
+    paddingBottom: scale(4),
   },
 });

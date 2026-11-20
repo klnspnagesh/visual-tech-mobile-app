@@ -58,8 +58,18 @@ export const DbContactUpdate = async (custContact, contact_id) => {
             'DELETE FROM contact WHERE contact_id = ? AND contact_id != ?',
             [String(custContact?.contact_id), String(contact_id)],
           );
+          // A Create Contact step tied to this contact offline still holds its uuid.
+          // Its failure must not roll back the contact update below.
+          if (custContact?.contact_id != null) {
+            tx.executeSql(
+              'UPDATE work_order_workflow_step SET contact_id = ? WHERE contact_id = ?',
+              [custContact.contact_id, contact_id],
+              () => {},
+              () => false,
+            );
+          }
           tx.executeSql(
-            `UPDATE contact SET 
+            `UPDATE contact SET
               sponsor_id = ?,
               name = ?,
               created_date = ?,

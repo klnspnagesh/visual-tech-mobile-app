@@ -62,7 +62,9 @@ const FILE_PICKER_TYPES = [
 ].flat();
 const ANDROID_DOWNLOADS_DIRECTORY_URI =
   'content://com.android.externalstorage.documents/document/primary%3ADownload';
-import {theme} from '../../../theme';
+// OLD: import {theme} from '../../../theme';
+import {theme, useThemeColors, Surface} from '../../../theme';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   FlexProps,
   alignProps,
@@ -115,6 +117,10 @@ const AttachPickerModal = ({
   const {sono, custNo} = route?.params ? route?.params : route;
  
   const {fontSize} = useFontSize();
+  const themeColors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const optionCircle = [styles.viewStyles, {backgroundColor: themeColors.header}];
+  const sheetBottomPad = {paddingBottom: 16 + (Platform.OS === 'ios' ? insets.bottom : 0)};
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
   const uuid_id = Uuid();
@@ -474,7 +480,8 @@ case PickerTypes.PICKERAUDIO: {
           style={styles.modalContainer}
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
-          <View style={styles.modalContent}>
+          {/* OLD: <View style={styles.modalContent}> */}
+          <View style={[styles.modalContent, sheetBottomPad]}>
             <ModalHeader
               title={Strings.ATTACH}
               centerTitle
@@ -501,12 +508,14 @@ case PickerTypes.PICKERAUDIO: {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
                     <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.CAMERA}
-                          size={theme.iconSize.px25}
-                          style={{color: Colors.white}}
-                        />
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.CAMERA}
+                            size={theme.iconSize.px25}
+                            color={themeColors.headerText}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.CAMERA}
@@ -521,12 +530,14 @@ case PickerTypes.PICKERAUDIO: {
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_video}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
                     <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.YOUTUBE}
-                          color={Colors.PICKERVIDEO}
-                          size={theme.iconSize.px22}
-                        />
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.YOUTUBE}
+                            color={themeColors.headerText}
+                            size={theme.iconSize.px22}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.VIDEO}
@@ -541,12 +552,14 @@ case PickerTypes.PICKERAUDIO: {
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_gallery}
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'gallery')}>
                     <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.DOCUMENT}
-                          size={theme.iconSize.px25}
-                          style={{color: Colors.white}}
-                        />
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.GALLERYIMAGE}
+                            size={theme.iconSize.px25}
+                            color={themeColors.headerText}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.GALLERY}
@@ -561,12 +574,14 @@ case PickerTypes.PICKERAUDIO: {
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_files}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO,'files')}>
                     <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.FOLDER}
-                          size={theme.iconSize.px25}
-                          style={{color: Colors.white}}
-                        />
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.FOLDER}
+                            size={theme.iconSize.px25}
+                            color={themeColors.headerText}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.FILES}
@@ -591,7 +606,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   modalContent: {
-    backgroundColor: Colors.PickerbgColor,
+    backgroundColor: Colors.white,
     minHeight: 150,
     width: '100%',
     paddingHorizontal: 20,
@@ -624,10 +639,11 @@ const styles = StyleSheet.create({
   viewStyles: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 30,
+    // OLD: marginTop: 30,
+    marginTop: 12,
+    marginBottom: 6,
     height: 50,
     width: 50,
-    backgroundColor: Colors.black3,
     borderRadius: 25,
   },
 
@@ -637,7 +653,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   txtStyles: fontSize => ({
-    color: Colors.white,
+    color: Colors.black,
     textAlign: alignProps.ITEMSCENTER,
     // The tile's width, so a label grown with the text size shrinks to fit
     // it (numberOfLines + adjustsFontSizeToFit) instead of spilling past it.

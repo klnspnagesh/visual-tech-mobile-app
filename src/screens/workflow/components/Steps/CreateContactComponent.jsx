@@ -14,7 +14,7 @@ import SignatureAttachmentCard from './SignatureAttachmentCard';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { itemValidation } from '../utils/workflowStepUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { gateStepAction, processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
@@ -78,7 +78,7 @@ const CreateContactComponent = ({ item, route, sono, navigation, assignmentId })
     }
   }, [updateStep, sono, assignmentId]);
 
-  const handleAddContact = useCallback(() => {
+  const navigateToAddContact = useCallback(() => {
     if (!canAddContact) return;
     SubNavigation({
       to: WORKFLOWADDCONTACT,
@@ -91,6 +91,22 @@ const CreateContactComponent = ({ item, route, sono, navigation, assignmentId })
       },
     });
   }, [canAddContact, navigation, route, sono, item, effectiveWoWfId, assignmentId]);
+
+  // In a completed workflow this asks to reopen it first, as the other steps do.
+  const handleAddContact = useCallback(async () => {
+    if (!canAddContact) return;
+    try {
+      await gateStepAction({
+        specificStep: item,
+        sono,
+        assignmentId,
+        onProceed: navigateToAddContact,
+      });
+    } catch (error) {
+      // The check itself failed (e.g. starting the timer): open the screen as before.
+      navigateToAddContact();
+    }
+  }, [canAddContact, item, sono, assignmentId, navigateToAddContact]);
 
   const handleOpenAttachPicker = useCallback(() => {
     const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];

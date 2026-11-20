@@ -12,7 +12,7 @@ import {
 // import Icon from 'react-native-vector-icons/Ionicons';
 // import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import CreditCardIcon from '../../../assets/Images/Creditcard.svg';
@@ -81,6 +81,7 @@ const PaymentProcessModal = ({
   onPaymentComplete,
   onViewReceipt,
 }) => {
+  const themeColors = useThemeColors();
   const permissionsReady = useRolePermissionsReady();
   const collectPermission = useRolePermission('workOrders.details.paymentCollection.collect');
   const canCollectPayment = permissionsReady && collectPermission;
@@ -260,8 +261,7 @@ const PaymentProcessModal = ({
             accessibilityLabel={payments_test_ids.payment_process_modal_backdrop}
           />
           <View style={styles.container}>
-            <View style={styles.dragHandle} />
-
+            {/* <View style={styles.dragHandle} /> */}
             <ModalHeader
               title={
                 <Text style={[styles.title, styles.modalHeaderTitle]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
@@ -271,7 +271,13 @@ const PaymentProcessModal = ({
               onClose={handleClose}
               closeTestID={payments_test_ids.payment_process_modal_close}
               inset={{ top: 0, horizontal: 0 }}
-              radius={0}
+              // radius={0}
+              radius={20}
+              style={styles.modalHeaderBar}
+            />
+            <View
+              pointerEvents="none"
+              style={[styles.dragHandle, {backgroundColor: themeColors.headerText}]}
             />
 
             <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
@@ -352,12 +358,18 @@ const styles = StyleSheet.create({
     maxHeight: '95%',
   },
   dragHandle: {
+    position: 'absolute',
+    top: 6,
+    left: '50%',
+    marginLeft: -20,
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.gray5,
-    alignSelf: 'center',
-    marginVertical: 8,
+    opacity: 0.6,
+  },
+  modalHeaderBar: {
+    // Room above the title for the drag handle.
+    paddingTop: 14,
   },
   header: {
     flexDirection: 'row',
