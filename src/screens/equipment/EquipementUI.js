@@ -125,6 +125,12 @@ import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail'
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getRolePermission } from '../../utils/rolePermissions';
 
+// Returns a valid moment for a stored equipment date, or null for null/"null"/unparseable values.
+const parseEquipDate = value => {
+  if (!value || ['null', 'undefined'].includes(String(value).trim())) return null;
+  const parsedDate = moment(value, [moment.ISO_8601, 'YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'], true);
+  return parsedDate.isValid() ? parsedDate : null;
+};
 
 const EquipementUI = ({
   data,
@@ -777,8 +783,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
               : {}),
       );
 
-      setWarrantyDate(equipObject?.warranty_date);
-      setInstallDate(equipObject?.installed_date);
+      // Drop null/unparseable dates so the picker never gets an Invalid Date and bad values aren't saved back
+      setWarrantyDate(parseEquipDate(equipObject?.warranty_date) ? equipObject?.warranty_date : '');
+      setInstallDate(parseEquipDate(equipObject?.installed_date) ? equipObject?.installed_date : '');
 
       if (typeof equipObject?.active === 'object') {
         const val = statusArray?.find(
@@ -2732,7 +2739,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 accessible={true}
                 accessibilityLabel={equipment_test_ids.equipment_serial}
                 placeholder={equipementUI_keys.SerialNumber_Placeholder}
-                value={serial || String(equipSeqNo)}
+                value={serial || (equipSeqNo ? String(equipSeqNo) : '')}
                 editable={!Boolean(activeDropdownId)}
                 maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, 50)}
                 label={
@@ -3102,7 +3109,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             mode={Strings.DATEE}
             // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
-            date={new Date(installDate || previousDate)}
+            date={parseEquipDate(installDate)?.toDate() ?? new Date(previousDate)}
             onCancel={() => handleDatePickerModal()}
             // onReset={() => {
             //   setInstallDate('');
@@ -3120,7 +3127,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
             mode={Strings.DATEE}
             onConfirm={handleDateConfirmWarranty}
-            date={new Date(warrantyDate || previousWarrentyDate)}
+            date={parseEquipDate(warrantyDate)?.toDate() ?? new Date(previousWarrentyDate)}
             // minimumDate={new Date()}
             onCancel={() => handleDatePickerModalWarranty()}
             // onReset={() => {
