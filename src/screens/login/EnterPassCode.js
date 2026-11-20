@@ -28,6 +28,7 @@ import { PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import { fetchRolePermissionsAsync, getModifiedWoByDate, loginAsync } from '../../services/AuthService';
 import { syncDataplateAliases } from '../../services/AIServices';
+import { syncUserThemeColorsAsync } from '../../services/UserService';
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
@@ -209,6 +210,9 @@ const EnterPassCode = ({ navigation }) => {
             getbackgroundDBdata();
             if (isConnected) {
               syncDataplateAliases();
+              // An unlock does not log in again, so colours the user changed
+              // from web since then come from usersetting/fetch instead.
+              syncUserThemeColorsAsync();
             }
             verifyPasscode()
             if (storedAuthToken && !isComPDFInitialized()) {

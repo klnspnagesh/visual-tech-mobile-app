@@ -29,6 +29,7 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
 import DynamicButton from '../../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import ShareIcon from '../../../../assets/Images/share.svg';
 import QrIcon from '../../../../assets/Images/QrCode.svg';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
@@ -195,7 +196,7 @@ const handleQuickShare = async () => {
                   />
                 </Pressable>
               </View>
-              <View style={styles.buttonsView}>
+              <DynamicButtonGroup style={styles.buttonsView}>
                  <DynamicButton
                   testID={wo_list_modal_test_ids.sharing_options_quick_share_button}
                   title={'Quick Share'}
@@ -209,9 +210,9 @@ const handleQuickShare = async () => {
                   Icon={QrIcon}
                   btnSizeValue={iconSizeValue}
                   onPress={generateQRFun}
-                 
+
                 />
-              </View>
+              </DynamicButtonGroup>
             </View>
           </View>
         </TouchableWithoutFeedback>
@@ -295,12 +296,9 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   buttonsView: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-    gap: moderateScale(20),
-    padding: moderateScale(10),
-
+    paddingTop: 10,
+    paddingHorizontal: moderateScale(4),
+    paddingBottom: moderateScale(4),
   },
 
   textStyleHeading: fontSize => ({

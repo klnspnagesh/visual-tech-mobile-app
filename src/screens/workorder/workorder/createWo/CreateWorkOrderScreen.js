@@ -37,8 +37,8 @@ import { notesTagsTypes } from '../../../../utils/constants';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const getDisplayId = item => {
-  const interfaceNo = Number(item?.interface_number);
-  return interfaceNo > 0 ? interfaceNo : item?.work_order_id;
+  const interfaceNo = item?.interface_number;
+  return !interfaceNo || interfaceNo == '0' ? item?.work_order_id : interfaceNo;
 };
 
 // Rows from fetchWoListBasedOnTech have no `id`; assignment_id is unique per row.

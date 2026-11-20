@@ -59,8 +59,10 @@ const useWorkflowAsyncStore = create(() => ({
       // filter) are absent from workflowsById — walk the chain to register every nested
       // level, not just the direct children of these top-level steps.
       await fetchAutomationChildrenDeep(sono, assignmentId);
+      return true;
     } catch (err) {
       console.error("fetchWorkflows error", err);
+      return false;
     } finally {
       setUI.setLoading(false);
       setUI.setInitialLoading(false);
