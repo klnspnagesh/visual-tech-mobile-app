@@ -687,6 +687,12 @@ const buildPayload = async (transaction) => {
         ? transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
         : transactionType?.TRANSACTION_UNKNOWN;
 
+  } else if (transaction.table_name === tableName?.update_workflow_step_contact) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_UPDATE_WORKFLOW_STEP_CONTACT;
+
   } else if (
     transaction.table_name === transactionType?.TYPE_WORKFLOW_ORDER
   ) {
@@ -719,7 +725,8 @@ const buildPayload = async (transaction) => {
   } else if (
     transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW ||
     transType === transactionType?.UPDATE_WO_STATUS ||
-    transType === transactionType?.UPDATE_WO_PRIMARY_CONTACT
+    transType === transactionType?.UPDATE_WO_PRIMARY_CONTACT ||
+    transType === transactionType?.TYPE_UPDATE_WORKFLOW_STEP_CONTACT
   ) {
     apiMethod = APIMETHODS.PUT;
   }
