@@ -116,4 +116,41 @@ describe('the body colour wrappers', () => {
     TestRenderer.act(() => tree.update(screen(from)));
     expect(mounts).toBe(1);
   });
+
+  // The body colour itself turning on or off (a tenant login, a profile
+  // colour save, logout) must not remount the app either: Login remounted
+  // mid-sign-in lost its loader and ran its mount-time logout.
+  it.each(['View', 'Pressable', 'ScrollView', 'FlatList'])(
+    'keeps %s content and its state when the body colour turns on and off',
+    name => {
+      const Component = RN[name];
+      let mounts = 0;
+      let setLoading;
+      const Child = () => {
+        const [loading, set] = React.useState(false);
+        setLoading = set;
+        React.useEffect(() => {
+          mounts++;
+        }, []);
+        return <RN.Text testID="state">{loading ? 'loading' : 'idle'}</RN.Text>;
+      };
+      const props =
+        name === 'FlatList' ? {data: [1], renderItem: () => <Child />, keyExtractor: String} : {};
+      const screen = body => (
+        <BodyColorContext.Provider value={body}>
+          <Component {...props}>{name === 'FlatList' ? null : <Child />}</Component>
+        </BodyColorContext.Provider>
+      );
+      let tree;
+      TestRenderer.act(() => {
+        tree = TestRenderer.create(screen(null));
+      });
+      TestRenderer.act(() => setLoading(true));
+      TestRenderer.act(() => tree.update(screen(BODY)));
+      TestRenderer.act(() => tree.update(screen(null)));
+
+      expect(mounts).toBe(1);
+      expect(tree.root.findByProps({testID: 'state'}).props.children).toBe('loading');
+    },
+  );
 });
