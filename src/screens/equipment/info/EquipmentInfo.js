@@ -92,6 +92,22 @@ import {
 } from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
 import {AddTagFace} from '../../../components/molecules/AddTagChip';
 
+// Matches web: missing/blank values render as an em dash instead of empty or "Invalid date".
+const EMPTY_VALUE = '—';
+
+const isBlankValue = value =>
+  value === undefined ||
+  value === null ||
+  ['', 'null', 'undefined'].includes(String(value).trim());
+
+const displayValue = value => (isBlankValue(value) ? EMPTY_VALUE : value);
+
+const formatEquipDate = value => {
+  if (isBlankValue(value)) return EMPTY_VALUE;
+  const parsedDate = moment(value, [moment.ISO_8601, 'YYYY/MM/DD', 'MM/DD/YYYY'], true);
+  return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : EMPTY_VALUE;
+};
+
 const EquipmentInfo = ({route, navigation}) => {
   const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
   const canViewLocationField = getRolePermission('equipment.details.fields.location.view');
@@ -595,14 +611,15 @@ const EquipmentInfo = ({route, navigation}) => {
     (fieldViewPermissionsByMasterField[field] ?? true) &&
     visibleSet.has(field) && (value === undefined || value === null || value === true || !!value);
 
+  // Model, serial, dates and location always render when allowed; empty values show EMPTY_VALUE.
   const fieldMap = {
-    shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL, equiObject?.model_number],
+    shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL],
     shouldShowEquipmentType: [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, equiObject?.equipment_type],
-    shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, equiObject?.serial_number],
+    shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL],
     shouldShowManufacturerCode: [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER, equiObject?.manufacturer_code],
-    shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE, equiObject?.installed_date],
-    shouldShowLocation: [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION, equiObject?.location],
-    shouldShowWarrantyDate: [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE, equiObject?.warranty_date],
+    shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE],
+    shouldShowLocation: [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION],
+    shouldShowWarrantyDate: [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE],
     shouldShowStatus: [ORIGINALEQPTMASTERFIELDS.EQPTSTATUS],
     shouldShowNote: [ORIGINALEQPTMASTERFIELDS.EQPTNOTE],
   };
@@ -908,7 +925,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       <View style={styles.modalSerialView}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject?.model_number}
+                          {displayValue(equiObject?.model_number)}
                         </Text>
                       </View>
                     )}
@@ -919,7 +936,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           {'Serial :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject?.serial_number}
+                          {displayValue(equiObject?.serial_number)}
                         </Text>
                       </View>
                     )}
@@ -930,9 +947,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           {'Installed :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {moment(equiObject?.installed_date).format(
-                            'MM/DD/YY',
-                          )}
+                          {formatEquipDate(equiObject?.installed_date)}
                         </Text>
                       </View>
                     )}
@@ -943,19 +958,18 @@ const EquipmentInfo = ({route, navigation}) => {
                           {'Warranty :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {moment(equiObject?.warranty_date).format('MM/DD/YY')}
+                          {formatEquipDate(equiObject?.warranty_date)}
                         </Text>
                       </View>
                     )}
 
-                     {visibleFields.shouldShowLocation &&
-                      !!equiObject?.location && (
+                     {visibleFields.shouldShowLocation && (
                         <View style={styles.serialView}>
                            <Text style={styles.labelText(fontSize)}>
                           {'Location :'}
                         </Text>
                          <Text style={styles.valueText(fontSize)}>
-                        {equiObject?.location}
+                        {displayValue(equiObject?.location)}
                         </Text>
                         </View>
                       )}
