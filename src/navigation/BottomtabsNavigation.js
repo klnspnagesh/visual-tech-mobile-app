@@ -572,7 +572,7 @@ useEffect(() => {
           name={Strings.DASHBOARD}
           component={DashboardScreen}
           options={{
-            tabBarIcon: ({focused}) => focused ? <DashboardIcon {...iconSizeValue} /> : <DashboardOutlineIcon {...iconSizeValue} />,
+            tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(DashboardIcon) : <DashboardOutlineIcon {...iconSizeValue} />,
           }}
         />
       )}
