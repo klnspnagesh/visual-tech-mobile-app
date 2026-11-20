@@ -642,7 +642,8 @@ const getTitleConfig = () => {
   if (title === APPLY_COLLECT_PAYMENTS) {
     return {
       onPress: onPressHandler,
-      labelPrefix: APPLY_COLLECT_PAYMENTS,
+      // labelPrefix: APPLY_COLLECT_PAYMENTS,
+      labelPrefix: 'Collect Payment',
       labelSuffix: '',
       fullWidth: true,
     };
@@ -851,7 +852,8 @@ const closeSyncErrorModal = () => {
                 }
               ]}
             >
-              {onClose && title !== APPLY_COLLECT_PAYMENTS
+              {/* {onClose && title !== APPLY_COLLECT_PAYMENTS */}
+              {onClose
                 ? <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
                 : <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
               }

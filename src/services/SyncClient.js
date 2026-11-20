@@ -121,6 +121,7 @@ const applyChange = async change => {
         wflowId,
         multi_workflow,
         associated_workflow,
+        obj,
       );
     }
     return;

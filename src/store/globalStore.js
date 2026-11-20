@@ -16,6 +16,7 @@ import { clearLicenseCache, removeAllLicenseKeys } from '../screens/login/pinSto
 import { clockInOut } from '../services/StatusChangeService';
 import { setPendingClockOut } from './TimesheetClockInStore';
 import { useWoSignatureStore } from './WoSignatureStore';
+import { clearThemeColors } from './themeColorStore';
 
 export const useAuthStore = create((set) => ({
   token: null,
@@ -260,6 +261,9 @@ export const useGlobalSessionStore = create(
         useProposalStore.getState().resetProposals();
         useEstimateCartStore.getState().resetEstimateCarts();
         useEquipmentManualsStore.getState().clearManuals();
+        // Back to the application default, so the login screen never shows the
+        // previous tenant's colours.
+        clearThemeColors();
         clearAllTableData()
         clearAsyncStorageExceptMode()
         removeAllLicenseKeys()

@@ -2,49 +2,34 @@
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import {
-  getCustOriginalEquip,
-  initialworkorderListAsync,
-  workorderListAsync,
-  addDeviceDetailsfun,
   getModifiedWoByDate,
   fetchRolePermissionsAsync,
 } from '../../services/AuthService';
 import {
   formattedDateHandler,
-  syncAttachmentsForCustomers,
 } from '../../services/AttachmentServices';
+import { runInitialWorkOrderSync, waitForInitialWorkOrderSync } from '../../services/InitialWorkOrderSync';
 
 import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 
 import {theme} from '../../theme';
-import {
-  getPersistentDeviceId,
-} from '../../utils/Values';
 
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
-import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
+import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { waitForCriticalWrites } from '../../sqlDatabase/DbWriteQueue';
-import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { getWorkflowStepsWithAttachments } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
-import { getStepInstructionAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
+import {fetchOpenWoList, fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import DeviceInfo from 'react-native-device-info';
-import {Platform, View} from 'react-native';
-import { syncCustomerTagsNotesFromServer } from '../../services/CustomerService';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import {View} from 'react-native';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderEquipment';
 import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
-import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
 import CustomerModal from './modals/customermodal/CustomerModal';
@@ -62,7 +47,7 @@ const Workorder = ({navigation}) => {
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
   const { saveFlagForSocketRender } = useWebSocket();
   const { resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
-  const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
+  const { isInitialLogin } = UseAppContext();
 
   const isFirstLoad = useRef(true);
   const dateFilterListRef = useRef(null);
@@ -104,8 +89,6 @@ const Workorder = ({navigation}) => {
 
 
 const filterWorkOrdersByDateRange = useCallback(async () => {
-  let res;
-  let woIds = [];
   try {
     setLoading(true);
     // Login queues the work order insert as a blocking write; hydrating the
@@ -115,14 +98,12 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     // Estimates load behind the same skeleton so both card types show together.
     await Promise.all([fetchOpenWoList(), loadEstimatesForList()]);
 
-    if (isInitialLogin) {
-      res = await initialworkorderListAsync();
-      woIds = Array.from(
-        new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
-      );
-      await Promise.all(woIds.map(id => localdbTimeSheet(id)));
-
-    }
+    // The first-login sync is started by BottomtabsNavigation so it runs even
+    // when this lazy tab is never opened; the skeleton still covers its
+    // timesheet step. On a first mount alongside the tabs this effect runs
+    // before the parent's, so it may be the one that starts it.
+    await (isInitialLogin ? runInitialWorkOrderSync() : waitForInitialWorkOrderSync())
+      .catch(error => console.warn('[Workorder] initial work order sync failed', error?.message));
 
     getWorkoOrderPreferences();
 
@@ -130,154 +111,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     setLoading(false);
     isFirstLoad.current = false;
   }
-
-  // Only on first login: defer heavy API sync + DB writes until after UI is interactive
-  if (isInitialLogin) {
-    setTimeout(() => {
-      runCriticalBackgroundTasks(res, woIds);
-      startBackgroundTask(res);
-    }, 0);
-  }
-  handleSetInitialLogin(false);
 }, [isInitialLogin]);
-
- 
-  const runCriticalBackgroundTasks = async (resList, woIds) => {
-    const batchUpsertEquipmentsForWo = useWorkOrderListStore.getState().batchUpsertEquipmentsForWo;
-
-    /* -------- customer critical part -------- */
-    const uniqueCustomers = await deduplicateByCustomerId(resList?.data || []);
-
-    await Promise.all(uniqueCustomers.map(async (customer) => {
-      const customerId = customer?.Customer?.id;
-      if (!customerId) return;
-
-      const custData = await getCustOriginalEquip([customer]);
-      if (Array.isArray(custData) && custData.length > 0) {
-        for (const tableData of custData) {
-          if (tableData?.tableName && tableData?.objects?.length) {
-            await insertOrReplaceCrticalData(tableData.tableName, tableData.objects);
-          }
-        }
-
-      }
-       fetchMediaapi([customer]);
-    }));
-
-    await Promise.all(woIds.map(async (workorderId) => {
-      try {
-        const equipments = await fetchEquipmentDetails(workorderId);
-        if (equipments?.length) {
-          await batchUpsertEquipmentsForWo(equipments, workorderId);
-        }
-      } catch { }
-    }));
-  };
-
-  const startBackgroundTask = async (resList) => {
-   
-
-    try {
-      // fire and forget
-      (async () => {
-        try {
-          /* -------- initial sync -------- */
-          // Always fetch — syncAttachmentsForCustomers pulls work-order-step-level
-          // attachments (e.g. signatures), which have no other cold-start sync path.
-          // insertOrReplaceBulkObjects is skipped on initial login since that data
-          // was already populated via initialworkorderListAsync above.
-          const res = await workorderListAsync();
-
-          if (res?.data) {
-            if (!isInitialLogin) {
-              await insertOrReplaceBulkObjects(res.data);
-            }
-            await syncAttachmentsForCustomers(res.data);
-          }
-
-          /* -------- non‑critical workorder stuff -------- */
-          const woIds = Array.from(
-            new Set(resList?.data?.map(o => o?.id).filter(Boolean) || [])
-          );
-
-          // Attachments are now synced after login via syncAllAttachmentsAfterLogin
-          // No need for individual API calls per equipment/step
-
-          try {
-            const stepList = await getWorkflowStepsWithAttachments();
-            // Patch Zustand store so StepInstruction renders without needing re-login
-            const { stepsById, updateStep } = useWorkflowDataStore.getState();
-            await Promise.all(
-              Object.entries(stepsById ?? {}).map(async ([workorderStepId, step]) => {
-                try {
-                  const attachments = await getStepInstructionAttachments(step?.workflow_step_id);
-                  if (attachments?.length > 0) {
-                    updateStep(workorderStepId, { step_instruction_list: attachments });
-                  }
-                } catch {}
-              })
-            );
-          } catch { }
-
-          /* -------- device info -------- */
-          const deviceName =
-            Platform.OS === 'ios'
-              ? DeviceInfo.getModel()
-              : await DeviceInfo.getDeviceName();
-
-          const deviceId =
-            Platform.OS === 'ios'
-              ? await getPersistentDeviceId()
-              : await DeviceInfo.getUniqueId();
-
-          if (woIds.length) {
-            addDeviceDetailsfun({
-              name:
-                Platform.OS === 'ios'
-                  ? deviceName.replace(/\s+/g, '')
-                  : deviceName || 'UnknownDevice',
-              device_id: deviceId,
-              device_detail_id: 0,
-              longitude: 0,
-              latitude: 0,
-              created_date: getFormattedDate(),
-              work_order_ids: woIds,
-            });
-          }
-
-          formattedDateHandler();
-
-          /* -------- non‑critical customer data -------- */
-          const uniqueCustomers = await deduplicateByCustomerId(resList?.data || []);
-
-          for (const customer of uniqueCustomers) {
-            try {
-              await syncCustomerTagsNotesFromServer(MathTruncHandler(customer?.Customer?.id));
-            } catch { }
-          }
-        } finally {
-        }
-      })();
-    } catch { }
-  };
-
-
-  const fetchMediaapi = async res => {
-    // Attachments are now synced after login via syncAllAttachmentsAfterLogin
-    // No need for individual API calls per customer
-  };
-
-
-
-
-
-  const deduplicateByCustomerId = async (data) => {
-    return data.filter(
-      (item, index, self) =>
-        self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index,
-    );
-  };
-
 
 
   const refreshRolePermissions = async () => {

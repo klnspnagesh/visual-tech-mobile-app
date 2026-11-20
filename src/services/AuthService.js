@@ -732,6 +732,22 @@ export const getMultiplePdfs = async () => {
 
 };
 
+export const getDivisionMasterForm = async divisionId => {
+  const response = await middlewareApi.get('/Maintenance/division/masterform', {
+    params: { divisionId },
+  });
+  return response.data;
+};
+
+export const getMasterFormFieldValues = async payload => {
+  try {
+    const response = await ninePackApi.post('/pdf/masterform/fieldvalues', payload);
+    return response.data;
+  } catch (error) {
+    return error?.response?.data ?? { success: false, reason: error?.message };
+  }
+};
+
 
 export const getSpecificUserDetails = id => {
   return new Promise((resolve, reject) => {

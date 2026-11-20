@@ -20,6 +20,8 @@ import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { scale } from '../../../utils/Responsive';
 import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { notes_test_ids } from '../../../utils/AutomationTestId';
+import {theme} from '../../../theme';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
   const {fontSize} = useFontSize();
@@ -59,6 +61,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
       <View style={WorkFlowModalStyles.modalfirst}>
         <View style={WorkFlowModalStyles.centeredView}>
           <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
+            <ModalHeader title={Strings.DELETE_NOTE} radius={10} />
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
@@ -107,6 +110,11 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
 export default NoteDeleteModal;
 
 const styles = StyleSheet.create({
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: 'bold',
+    // color: Colors.modalHeaderText,
+  },
   buttons: {
     flexDirection: 'row',
     justifyContent: 'center',

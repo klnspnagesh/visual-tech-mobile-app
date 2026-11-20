@@ -15,6 +15,7 @@ import {
   RESET_PASSWORD,
   SURVEY_FORMS,
   TOP_TABS_NAVIGATION,
+  USERSCREEN,
   notesTagsTypes,
 } from '../../utils/constants';
 import UpdateModal from './UpdateModal';
@@ -24,7 +25,7 @@ import {
   alignProps,
   FlexProps,
 } from '../../utils/Values';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
@@ -68,6 +69,8 @@ const SettingsDrawerContent = props => {
   const {navigation} = props;
   const {fontSize, iconSize} = useFontSize();
   const isDrawerOpen = useDrawerStatus() === 'open';
+  // Total Hours bar: the tenant's header colour with its contrast text colour.
+  const themeColors = useThemeColors();
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
@@ -414,7 +417,10 @@ const SettingsDrawerContent = props => {
               accessible={true}
               accessibilityLabel={settings_modal_test_ids.settings_modal_user_profile}
               style={styles.headerProfileRow}
-              onPress={handleModal}
+              onPress={() => {
+                handleModal();
+                navigation.navigate(USERSCREEN);
+              }}
             >
               {userAvatar ? (
                 <Avatar.Image
@@ -582,12 +588,14 @@ const SettingsDrawerContent = props => {
 
           {/* TOTAL HOURS — same look as the LaborTimeSheet total bar */}
           {activityLines.length > 0 && (
-            <View style={styles.totalHoursBar}>
-              <Text style={styles.totalHoursLabel}>Total Hours:</Text>
+            <View style={[styles.totalHoursBar, {backgroundColor: themeColors.header}]}>
+              <Text style={[styles.totalHoursLabel, {color: themeColors.headerText}]}>
+                Total Hours:
+              </Text>
               <LaborTotalHoursText
                 items={activityLines}
                 enabled={isDrawerOpen}
-                style={styles.totalHoursValue}
+                style={[styles.totalHoursValue, {color: themeColors.headerText}]}
               />
             </View>
           )}

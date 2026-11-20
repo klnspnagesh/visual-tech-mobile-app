@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert, ScrollView } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Dimensions, Alert, ScrollView } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
@@ -21,6 +21,7 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { scale } from '../../utils/Responsive';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
+import ModalHeader from '../molecules/ModalHeader';
  
 export const signatureWebStyle = `
   .m-signature-pad {
@@ -318,29 +319,26 @@ const SignatureScreen = ({
             visible={isVisible}>
             <View style={styles.modalContainer}>
                 <View style={styles.modalMain(orientation, isLandscape, viewportWidth, viewportHeight, insets)}>
-                    <View style={styles.modalHeader}>
-                        <Text style={styles.headerText}>
-                        {signatureType.workflow
+                    <ModalHeader
+                        title={signatureType.workflow
                         ? 'Sign Off Workflow'
                         : signatureType.master_form
                         ? 'Sign Form'
                         : ''
                         }
-                        </Text>
-                        <Pressable
-                            onPress={onClose}
-                            disabled={isLoading}
-                            testID={reusable_component_test_ids.signature_close_button}
-                            accessible={true}
-                            accessibilityLabel={reusable_component_test_ids.signature_close_button}
-                        >
+                        onClose={onClose}
+                        closeDisabled={isLoading}
+                        closeTestID={reusable_component_test_ids.signature_close_button}
+                        closeIcon={
                             <CustomIcon
                                 imageUrl={CloseImg}
                                 imageStyle={styles.closeImgStyle(iconSize)}
                             />
-                        </Pressable>
-                    </View>
- 
+                        }
+                        inset={7}
+                        radius={5}
+                    />
+                   
                     {/* Capped and scrollable: a long instruction at a large text size
                         otherwise pushed the pad and its Save button out of the card. */}
                     <ScrollView style={styles.stepInfo}>
@@ -492,11 +490,22 @@ const styles = StyleSheet.create({
         alignItems: alignProps.ITEMSCENTER,
         justifyContent: JustifyContentProps.SPACEBETWEEN,
         // padding: 10,
+        // backgroundColor: Colors.modalHeaderBg,
+        // paddingHorizontal: 8,
+        // Cancel the modalMain padding so the red bar runs edge to edge.
+        marginTop: -7,
+        marginHorizontal: -7,
+        marginBottom: 8,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderTopLeftRadius: 5,
+        borderTopRightRadius: 5,
     },
     headerText: {
         fontSize: theme.fontSize.lg,
         fontWeight: 'bold',
         color: '#080808',
+        // color: Colors.modalHeaderText,
     },
     stepInfo: {
         flexGrow: 0,

@@ -23,6 +23,7 @@ import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import BriefCaseIcon from '../../../../assets/Images/BriefCase.svg';
 import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const SORT_OPTIONS = ['Date', 'Work Order Number', 'Status', 'Call Type'];
 
@@ -116,17 +117,17 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
           <View style={styles.grabber} />
 
           {/* HEADER */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Filters</Text>
-            <Pressable
-              testID={work_order_test_ids.work_order_list_filter_close}
-              accessible={true}
-              accessibilityLabel={work_order_test_ids.work_order_list_filter_close}
-              onPress={onClose}
-              hitSlop={8}>
-              <Icon name="close" size={scale(20)} color={Colors.black3} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Filters"
+            onClose={onClose}
+            closeTestID={work_order_test_ids.work_order_list_filter_close}
+            closeIcon={
+              <Icon name="close" size={scale(20)} color={Colors.modalHeaderText} />
+            }
+            inset={{top: 0, horizontal: scale(16)}}
+            radius={0}
+            style={styles.modalHeaderBar}
+          />
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -295,6 +296,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'flex-end',
   },
+  modalHeaderBar: {
+    marginBottom: scale(4),
+  },
   sheetContainer: {
     backgroundColor: Colors.white,
     borderTopLeftRadius: 16,
@@ -310,16 +314,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.gray4,
     marginBottom: scale(8),
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: scale(4),
-  },
   title: {
     fontSize: scale(18),
     fontWeight: '700',
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   },
   sectionTitle: {
     marginTop: scale(14),

@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Text,  StyleSheet, View,Pressable} from 'react-native';
-import {theme} from '../../../../theme';
+import {theme, Surface} from '../../../../theme';
 import {
   FlexProps,
   JustifyContentProps,
@@ -33,9 +33,11 @@ const TagItems = ({it, handlerLongClick}) => {
       onLongPress={() => handlerLongClick(it)}
       style={styles.touchableOpacity}>
       <View style={[styles.itemView, {backgroundColor: bgColor}]}>
-        <Text style={styles.itemText(fontSize, textColor)}>
-          {it?.name || it?.tag_data || EMPTY}
-        </Text>
+        <Surface color={bgColor}>
+          <Text style={styles.itemText(fontSize, textColor)}>
+            {it?.name || it?.tag_data || EMPTY}
+          </Text>
+        </Surface>
       </View>
     </Pressable>
   );
@@ -43,11 +45,7 @@ const TagItems = ({it, handlerLongClick}) => {
 
 const styles = StyleSheet.create({
   touchableOpacity: {
-    // marginTop: 6,
     marginLeft: 5,
-    // In the expanded (wrapping) tag row a long tag at a large text size
-    // wraps inside the row instead of running off the screen. Has no effect
-    // in the collapsed horizontal scroller, whose content has no set width.
     maxWidth: '100%',
   },
   itemView: {

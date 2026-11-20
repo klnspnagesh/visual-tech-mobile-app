@@ -208,6 +208,21 @@ export const getCustomerOnlineAsync = async customerId => {
   }
 };
 
+// An offline edit of this customer still waiting in the upload queue.
+const hasPendingCustomerEdit = async custId => {
+  const rows = await readRows(
+    'SELECT transaction_data FROM Transactions WHERE server_sync = 0 AND table_name = ?',
+    [tableName.customer],
+  );
+  return rows.some(row => {
+    try {
+      return Number(JSON.parse(row.transaction_data)?.data?.customer_id) === custId;
+    } catch {
+      return false;
+    }
+  });
+};
+
 // Downloads the customer record and upserts it into the local customer table.
 // The server row is laid over the existing local row so columns the API does not
 // return keep their local values instead of being blanked by the upsert.
@@ -219,6 +234,11 @@ export const syncCustomerRecordFromServer = async customerId => {
     }
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
+      return null;
+    }
+    // The server still holds the pre-edit values until the queued edit uploads;
+    // writing them now would undo the technician's offline edit on this device.
+    if (await hasPendingCustomerEdit(custId)) {
       return null;
     }
     const response = await getCustomerOnlineAsync(custId);
@@ -315,23 +335,25 @@ export const CreateWoDuplicate = async data => {
 
 
 
-export const updateWoPrimaryContact= async (woId, contactId, isConnected) => {
+
+export const updateWoPrimaryContact= async (woId, contactId, isConnected, contactList) => {
   let transaction_object;
   try {
     const uuidNo = await generateUuiduuidv4();
     const requestPath = `/workorder/primarycontactupdate/${MathTruncStringHandler(woId)}/${MathTruncStringHandler(contactId)}`;
     const url = Environment.ninePackUrl + requestPath;
+    const body = Array.isArray(contactList) ? { contact_list: contactList } : {};
     transaction_object = {
       table_name: tableName?.update_workorder_primary_contact,
       transaction_type: transactionType.TYPE_PUT,
       server_sync: false,
       client_id: uuidNo,
       request_uri: url,
-      transaction_data: JSON.stringify({}),
+      transaction_data: JSON.stringify(body),
       priority: priorityValc(transactionType.TYPE_PUT),
     }
     if (isConnected) {
-      const response = await ninePackApi.put(requestPath);
+      const response = await ninePackApi.put(requestPath, Array.isArray(contactList) ? body : undefined);
       const responseData = response.data;
       if (responseData?.success) {
         await insertTransactionFromObject(
@@ -663,37 +685,48 @@ export const customerEditFunAsync = async (customerData, addtionalFields) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 try {
   const uuidNo = await generateUuiduuidv4();
-  if (isConnected) {
-    const inpObj = {
-      device_local_db_id: 0,
-      device_id: '0',
-      action: APIMETHODS?.POST,
-      uuid: uuidNo,
-      reference_type: notesTagsTypes?.customer,
-      data: {
-        customer_id: customerData?.customer_id,
-        customer_name: customerData?.name,
-        email: customerData?.email,
-        customer_phone: customerData?.telephone,
-        contact_name: '',
-        contact_phone: '',
-        contact_email: '',
-        contact_department: '',
-        address: customerData?.address,
-        address2: customerData?.address2 || '',
-        city: customerData?.city,
-        state: customerData?.state,
-        country: customerData?.country,
-        zip_code: customerData?.zip_code,
-        note: customerData?.note ?? '', // ensure not null/undefined
-        ...Object.fromEntries(
-          addtionalFields.map((f, i) => [`extra_field_${i + 1}`, f?.value || ''])
-        ),
-      },
-    };
+  const inpObj = {
+    device_local_db_id: 0,
+    device_id: '0',
+    action: APIMETHODS?.POST,
+    uuid: uuidNo,
+    reference_type: notesTagsTypes?.customer,
+    data: {
+      customer_id: customerData?.customer_id,
+      customer_name: customerData?.name,
+      email: customerData?.email,
+      customer_phone: customerData?.telephone,
+      contact_name: '',
+      contact_phone: '',
+      contact_email: '',
+      contact_department: '',
+      address: customerData?.address,
+      address2: customerData?.address2 || '',
+      city: customerData?.city,
+      state: customerData?.state,
+      country: customerData?.country,
+      zip_code: customerData?.zip_code,
+      note: customerData?.note ?? '', // ensure not null/undefined
+      ...Object.fromEntries(
+        addtionalFields.map((f, i) => [`extra_field_${i + 1}`, f?.value || ''])
+      ),
+    },
+  };
 
+  const transaction_object = {
+    table_name: tableName?.customer,
+    transaction_type: transactionType.TYPE_EDIT,
+    server_sync: false,
+    client_id: uuidNo,
+    request_uri: `${Environment.middleWareUrl}/CommonIntegrations/Customer`,
+    transaction_data: JSON.stringify(inpObj),
+    priority: priorityValc(transactionType.TYPE_EDIT),
+  };
 
-
+  if (!isConnected) {
+    // Offline: queue the same request; TransactionUploader sends it on reconnect.
+    await insertTransactionFromObject(transaction_object, null);
+  } else {
     const resJson = await middlewareApi.post('/CommonIntegrations/Customer', inpObj)
       .then(resp => resp.data)
       .catch(err => {
@@ -705,6 +738,15 @@ try {
       Alert.alert(resJson?.reason || 'Failed to update customer.');
       return { success: false, reason: resJson?.reason || 'API failed' };
     }
+    await insertTransactionFromObject(
+      {
+        ...transaction_object,
+        server_sync: true,
+        server_id: customerData?.customer_id,
+        server_transaction_id: resJson?.mobileTranslog?.transaction_id,
+      },
+      null,
+    );
   }
 
   // ✅ Only reached if online + success OR offline

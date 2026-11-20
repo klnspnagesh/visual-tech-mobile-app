@@ -10,6 +10,7 @@ import { downloadMasterFields, downloadPreferences, initialBrowseData } from './
 import { generateUuiduuidv4 } from './Uuid';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../store/globalStore';
+import { setThemeColorsFromLogin } from '../store/themeColorStore';
 import { withStep } from '../store/ApiLogStore';
 import Strings from '../utils/Strings';
 import { equipmentAssignArr, FALLBACK_TYPE_OPTIONS, manufactureAssignArr } from '../utils/constants';
@@ -80,6 +81,10 @@ const storeLogo = async (logo) => {
 };
 
 export const applyLoginResponse = async (responseData, password) => {
+  // Before the awaits below, so the app is in the tenant's colours from the
+  // first screen after login.
+  setThemeColorsFromLogin(responseData);
+
   const rolePerms = await fetchRolePermissionsAsync(responseData?.user_id);
   setRolePermissions(rolePerms);
 

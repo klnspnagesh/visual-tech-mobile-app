@@ -19,6 +19,7 @@ import { toLocalFileName } from "../../../services/LocalDeviceStorage";
 import NetInfo from '@react-native-community/netinfo';
 import Environment from "../../../config/Environment";
 import { ensureFieldAppearances, extractFormFields, findStepForField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
+import { syncFormPdfFromStepAttachment } from "./formAttachmentSync";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -225,6 +226,8 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
 
   const newFileName = resolvePdfFileName(selectedstep, signaturePdfFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
+  // The step's form as last saved on any device, when newer than the copy here
+  await syncFormPdfFromStepAttachment(selectedstep, newFileName, newFilePath);
 
   if (!(await RNFS.exists(newFilePath))) {
     if (!originalPath || !(await RNFS.exists(originalPath))) {
@@ -821,6 +824,7 @@ export const getSignFormMappings = async (
   // The step's form PDF, the same file View Form fills and opens.
   let newFileName = resolvePdfFileName(viewFormStep);
   let newFilePath = `${getPdfFolderPath()}/${newFileName}`;
+  await syncFormPdfFromStepAttachment(viewFormStep, newFileName, newFilePath);
 
   if (!(await RNFS.exists(newFilePath))) {
     // No form PDF for the step yet (its first signature): start from the same
@@ -1200,6 +1204,7 @@ export const removeSignatureFromThegeneratedPdf = async (
   }
   newFileName = toLocalFileName(newFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
+  await syncFormPdfFromStepAttachment(viewFormStep, newFileName, newFilePath);
 
   const fileExists = await RNFS.exists(newFilePath);
 

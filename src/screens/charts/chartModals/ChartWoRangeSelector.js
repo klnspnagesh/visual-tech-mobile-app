@@ -18,6 +18,7 @@ import Colors from '../../../utils/Colors';
 import MultiSelectDropDown from '../../../components/MultiSelectDropDown';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import {charts_test_ids} from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const ChartWoRangeSelector = ({
   visible,
@@ -116,19 +117,18 @@ const ChartWoRangeSelector = ({
       onRequestClose={handleClose}>
       <View style={styles.backdrop}>
         <View style={styles.container}>
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle(fontSize)}>
-              Work Order Range Selection
-            </Text>
-            <Pressable
-              testID={charts_test_ids.chart_wo_selector_close}
-              accessible={true}
-              accessibilityLabel={charts_test_ids.chart_wo_selector_close}
-              onPress={handleClose} hitSlop={8}>
+        
+          <ModalHeader
+            title="Work Order Range Selection"
+            numberOfLines={2}
+            onClose={handleClose}
+            closeTestID={charts_test_ids.chart_wo_selector_close}
+            closeIcon={
               <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+            }
+            radius={12}
+            style={styles.modalHeaderBar}
+          />
 
           {/* Body */}
           <View style={styles.body}>
@@ -273,12 +273,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1.5,
     borderBottomColor: Colors.gray5,
+    // backgroundColor: Colors.modalHeaderBg,
+  },
+  modalHeaderBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 0,
   },
   headerTitle: fontSize => ({
     flex: 1,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
   }),
   body: {
     paddingHorizontal: 16,

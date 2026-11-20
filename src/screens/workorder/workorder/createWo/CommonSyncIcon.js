@@ -6,6 +6,7 @@ const SyncImg = require('../../../../assets/Images/syncImg.png');
 
 const CommonSyncIcon = ({
   SyncErrorMsgModal,
+  tintColor,
 }) => {
   return (
       <Pressable style={styles.containerStyle}
@@ -13,7 +14,7 @@ const CommonSyncIcon = ({
         accessible={true}
         accessibilityLabel={work_order_test_ids.common_sync_icon_button}
         onPress={SyncErrorMsgModal}>
-        <CustomIcon imageUrl={SyncImg} />
+        <CustomIcon imageUrl={SyncImg} imageStyle={tintColor ? {tintColor} : undefined} />
       </Pressable>
   );
 };

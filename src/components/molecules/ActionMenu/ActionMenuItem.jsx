@@ -1,6 +1,7 @@
 import React from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {ActivityIndicator, Pressable, Text, View} from 'react-native';
 import {theme} from '../../../theme';
+import Colors from '../../../utils/Colors';
 import {scaleIconBox} from '../../../utils/Values';
 import {useFontSize} from '../../FontSizeContext';
 import styles from './ActionMenu.styles';
@@ -21,6 +22,7 @@ const ActionMenuItem = ({
   reserveIconSpace = false,
   labelNumberOfLines = 1,
   disabled = false,
+  loading = false,
   testID,
 }) => {
   // Re-render on the icon-size setting so the slot keeps up with the icons.
@@ -48,7 +50,11 @@ const ActionMenuItem = ({
           {selected ? <TickIcon width={theme.iconSize.base} height={theme.iconSize.base} /> : null}
         </View>
       ) : null}
-      {Icon ? (
+      {loading ? (
+        <View style={iconSlotStyle}>
+          <ActivityIndicator size="small" color={Colors.blue7} />
+        </View>
+      ) : Icon ? (
         <Icon width={theme.iconSize.base} height={theme.iconSize.base} />
       ) : reserveIconSpace ? (
         <View style={iconSlotStyle} />

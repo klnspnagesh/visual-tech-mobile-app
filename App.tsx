@@ -38,6 +38,7 @@ import { useNetworkActivityDevTools } from '@rozenite/network-activity-plugin';
 import { useRozeniteSqlitePlugin } from '@rozenite/sqlite-plugin';
 import { rozeniteSqliteAdapter } from './src/sqlDatabase/RozeniteSqliteAdapter';
 import { setupDevOfflineMode } from './src/utils/DevOfflineMode';
+import { ThemeSurfaceRoot } from './src/theme/BodySurface';
 
 
 if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
@@ -177,6 +178,9 @@ function AppContent() {
     </View>
   </View>
  )} 
+          {/* The tenant body colour on every screen, like web's --bodycolor
+              (src/theme/SurfaceTint.js). */}
+          <ThemeSurfaceRoot>
           <FontSizeProvider>
             <WorkOrderProvider>
               <WorkflowProvider>
@@ -196,6 +200,7 @@ function AppContent() {
               </WorkflowProvider>
             </WorkOrderProvider>
           </FontSizeProvider>
+          </ThemeSurfaceRoot>
         </GestureHandlerRootView>
       </KeyboardProvider>
       {shakeVisible && isPasscodeVerified && (

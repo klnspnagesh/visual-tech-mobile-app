@@ -26,6 +26,7 @@ import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DynamicButton from '../../../../components/DynamicButton';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -70,6 +71,7 @@ const DeleteTagModal = ({
         <View style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
+              <ModalHeader title={Strings.DELETE_TAG} radius={10} />
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>

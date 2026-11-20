@@ -133,6 +133,12 @@ export default {
   woStatusRed: '#C62828',
   woStatusOrange: '#B85C00',
   woStatusIconBg: '#F0F0F0',
+  // Modal header bar and the title text on it. The bar is transparent so it
+  // shows the modal card's own background.
+  // modalHeaderBg: '#C62828',
+  // modalHeaderText: '#FFFFFF',
+  modalHeaderBg: 'transparent',
+  modalHeaderText: '#050709',
 };
 
 export const SERIES_COLORS = [

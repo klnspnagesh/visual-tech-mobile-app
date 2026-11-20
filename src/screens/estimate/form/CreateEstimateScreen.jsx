@@ -16,7 +16,7 @@ import toEstimateRequestData from './toEstimateRequestData';
 import {storeServerEstimate} from '../data/estimateLocalData';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import {scale} from '../../../utils/Responsive';
 import {create_estimate_test_ids} from '../../../utils/AutomationTestId';
 import EstimateFormInfoSection from './sections/EstimateFormInfoSection';
@@ -45,6 +45,7 @@ const TITLES = {
  *   uuid:          the estimate's uuid_id when editing, kept on save
  */
 const CreateEstimateScreen = ({route, navigation}) => {
+  const themeColors = useThemeColors();
   const mode = route?.params?.mode ?? CREATE_ESTIMATE_MODE.CREATE;
   const estimateId = mode === CREATE_ESTIMATE_MODE.EDIT ? route?.params?.estimateId ?? 0 : 0;
   // An edit keeps the estimate's own uuid; a new estimate gets one at save
@@ -270,7 +271,9 @@ const CreateEstimateScreen = ({route, navigation}) => {
   return (
     // App.tsx already insets top/left/right for every screen; only the bottom
     // (home indicator / gesture bar) is left to the screen.
-    <SafeAreaView style={styles.screen} edges={['bottom']}>
+    // SafeAreaView is not a body-colour wrapper: painted here, or a dark body
+    // leaves the screen white under body-coloured text.
+    <SafeAreaView style={[styles.screen, {backgroundColor: themeColors.body}]} edges={['bottom']}>
       <FormScreenHeader
         title={TITLES[mode]}
         onClose={handleClose}

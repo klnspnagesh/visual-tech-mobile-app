@@ -342,11 +342,149 @@ tokens, so each number is defined once. `__tests__/theme-tokens-test.js` pins
 their resolved values — if you change a token and that test fails, you were
 about to resize screens across the app.
 
+## Tenant coloration
+
+The mobile port of the web app's `features/theme/theme.js`. The `/auth/login`
+response carries three sets of theme colours, and each colour resolves on its
+own to the first valid one of:
+
+1. the **user's** (`user_setting.setting_data.colors`: `user_primary_color` /
+   `user_secondary_color` / `user_tertiary_color`, saved from web's User
+   Profile and User Setup; a response without `user_setting` keeps them)
+2. the **division's** (`color_primary` / `color_secondary` / `color_tertiary`)
+3. the **sponsor's** (`sponsor_color_*`)
+4. the application default (`#FFFFFF` / `#4189CD` / `#1A60A3`)
+
+The field names live in one place: `USER_SETTING_COLOR_FIELDS` and
+`LOGIN_COLOR_FIELDS` in `themeColors.js`.
+
+The roles are the same as web's:
+
+| Login colour      | Palette key | Paints | Web variable |
+| ----------------- | ----------- | ------ | ------------ |
+| `color_primary`   | `body`      | screen and card surfaces | `--bodycolor` |
+| `color_secondary` | `header`    | the header bar and filled buttons | `--headercolor` |
+| `color_tertiary`  | `tertiary`  | the active nav state: focused tab, underlines | `--tertiarycolor` |
+
+Each has a computed text colour (`bodyText`, `headerText`, `tertiaryText`):
+black or white, whichever reads on it. Never pair a tenant colour with a fixed
+text colour.
+
+```js
+const themeColors = useThemeColors();
+<View style={{backgroundColor: themeColors.header}}>
+  <SvgTint color={themeColors.headerText} surface={themeColors.header}>
+    <SearchIcon />            {/* repainted to read on the header */}
+  </SvgTint>
+</View>
+```
+
+`<SvgTint>` is how an icon takes its colour from the surface it sits on. Our
+`.svg` assets have hard-coded fills, so inside an `SvgTint` the `Svg` wrapper
+repaints them: ink goes to `color`, and light detail lines go to `surface`.
+Outside one, nothing changes.
+
+`ModalHeader` (every modal's title bar) is themed the same way as web's
+`.modal-header`: `header` fill, `headerText` title and icons. Content a caller
+passes into it (a node title, `right` actions, a vector `closeIcon`) should be
+coloured `Colors.modalHeaderText`; inside the bar that token becomes
+`headerText`.
+
+Buttons follow web's `.cmnbtn`: filled with `header` and its `headerText`, and
+`tertiary` while pressed. `DynamicButton` does this itself (unless the caller
+gives it its own `backgroundColor`); a hand-built button gets the same colours
+from `buttonPaint(useThemeColors(), pressed)`.
+
+The store (`src/store/themeColorStore.js`) is set in `applyLoginResponse` and
+cleared on logout. It persists only the three sources and always recomputes the
+palette from them.
+
+### The user's own colours (User Profile)
+
+Same as web's User Profile, the user edits their three colours on the
+Profile's **Details** tab (`ProfileUser/components/utils/UserColorsSection.jsx`
+and `UserColorPickerModal.jsx`). They load from `usersetting/fetch`
+(`setting_data.colors`) and the Details Save posts them with
+`mergeUserSettingAsync` (`UserService.js`), then calls `setUserThemeColors`, so
+the app re-themes at once. **Reset to Defaults** sets the colours that apply
+without the user's (division, then sponsor, then default:
+`useUserColorDefaults`). As on web, no two of the three may be the same.
+The picker matches web's SketchPicker: a saturation/brightness panel and a hue
+bar (react-native-svg gradients, dragged with a `PanResponder`), a preview,
+Hex/R/G/B fields and the same presets. There is no alpha, because theme colours
+are opaque `#RRGGBB`.
+
+`usersetting/add` replaces the whole `setting_data` blob, which also holds the
+schedule and web's table settings. Always save a section through
+`mergeUserSettingAsync`, never `saveUserSettingAsync` directly.
+
+### Body colour, app-wide
+
+Same as web, where `body { background-color: var(--bodycolor) }` and cards
+use it too, with text in `--bodycolortxt`. Mobile screens hard-code white, so
+`installScaling.js` also swaps react-native's `View`, `ScrollView`,
+`FlatList`, `SectionList`, `VirtualizedList`, `KeyboardAvoidingView`,
+`Pressable`, `TouchableOpacity`, `TouchableHighlight` and `ImageBackground`
+for wrappers (`SurfaceTint.js`) that, at render time:
+
+- paint an opaque white background (`style` and `contentContainerStyle`)
+  with the body colour. Pale greys, coloured fills and translucent white keep
+  their own colour;
+- make every element with a background of its own a surface. The Text,
+  TextInput and Svg wrappers repaint the neutral ink inside it for that
+  colour: unset, black or grey text and dark neutral `.svg` paint take the
+  contrast colour. Coloured ink (links, statuses, a red `*`) and pale greys
+  are left alone. On a light surface nothing is repainted;
+- treat inputs like web's: a white field takes the body colour, and its text
+  and placeholder read on it.
+
+`ThemeSurfaceRoot` (in `App.tsx`) turns this on, and `Navigation.js` gives
+the navigator the body colour as its background. While the body colour is
+white, the wrappers do no work at all and the app looks exactly as before.
+
+A `<Modal>` drops the opening screen's tint. Its own white cards are painted
+and tinted like any other surface.
+
+**Edges.** A body-coloured card over a body-coloured screen has no visible edge,
+so inside a `<Modal>` the first white (or `themeColors.body`) surface down each
+branch, the dialog card, gets a 1px border in the body's contrast colour at half
+strength (`modalEdgeColor`). Nothing inside the card is outlined. A full-screen
+page (`flex` with no rounded corners) gets no border, and a coloured border keeps
+its colour. An overlay that is not a `<Modal>` (a Paper `Portal`) wraps its
+content in `<ModalEdge>` to get the same treatment (see `TitleTooltipModal.js`).
+The drawer gets a right-edge border in the same colour (`DrawerNavigation.js`).
+
+What the wrappers cannot see needs a hand:
+
+- `Animated.View`, and components that render react-native internals
+  directly (react-native-paper, some third-party views), are not wrapped.
+  Paint them with `useThemeColors().body`, and wrap the content in
+  `<Surface color={fill}>` when the fill is not white.
+- A themed fill (buttons via `buttonPaint`, tag chips) wraps its content in
+  `<Surface color={fill}>`, so its computed text colour is not repainted.
+  `ThemedPressable`, `DynamicButton`, `AddTagFace` and `TagItems` already do.
+- PNG icons (`<Image>`) are not tinted. Web inverts them on a dark body
+  (`--bodyimg`); here, give them `tintColor` where they sit on the body.
+
+```js
+const themeColors = useThemeColors();
+<Animated.View style={{backgroundColor: themeColors.body}}>
+  <BodySurface>{/* text and icons read on it */}</BodySurface>
+</Animated.View>
+```
+
+About 150 files still use `Colors.blue7`, which is the tertiary default. Move a
+screen to `useThemeColors()` when you are working on it.
+
 ## Files
 
 | File               | Role |
 | ------------------ | ---- |
 | `tokens/`          | The design values. Start here. |
+| `themeColors.js`   | Tenant coloration: resolve order, contrast, palette. |
+| `SvgTint.js`       | Repaints `.svg` icons on a themed surface. |
+| `SurfaceTint.js`   | App-wide body colour: painted surfaces, tinted ink. |
+| `BodySurface.js`   | `ThemeSurfaceRoot` (turns it on) and `<BodySurface>`. |
 | `scaleConfig.js`   | Step arithmetic, clamping, icon-font registry. |
 | `scaleStore.js`    | Current steps + persistence (MMKV, synchronous so there is no resize flash on launch). |
 | `ScaledText.js`    | The `Text` / `TextInput` wrappers. |

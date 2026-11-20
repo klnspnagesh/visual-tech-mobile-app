@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Keyboard, Modal, Pressable, View} from 'react-native';
 import {useResponsive} from '../../../utils/Responsive';
 import {ScaleLimitReset} from '../../../theme/ScaleLimit';
+import {SvgTintReset} from '../../../theme/SvgTint';
 import styles, {POPOVER_ANCHOR_GAP, POPOVER_SCREEN_GUTTER} from './AnchoredPopover.styles';
 
 /**
@@ -141,8 +142,11 @@ const AnchoredPopover = ({
             style,
           ]}>
           {/* The panel is content: it grows fully even when its trigger sits
-              in size-limited chrome (theme/ScaleLimit). */}
-          <ScaleLimitReset>{children}</ScaleLimitReset>
+              in size-limited chrome (theme/ScaleLimit), and its icons keep
+              their own colours under a tinted header (theme/SvgTint). */}
+          <ScaleLimitReset>
+            <SvgTintReset>{children}</SvgTintReset>
+          </ScaleLimitReset>
         </View>
       </Pressable>
     </Modal>

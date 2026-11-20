@@ -3,6 +3,10 @@ import {ActivityIndicator} from 'react-native-paper';
 import React, { useState } from 'react';
 import AddEquipHeader from './AddEquipHeader';
 import {theme} from '../../../theme';
+import ThemedPressable, {
+  ButtonLabel,
+  useButtonPaint,
+} from '../../../components/atoms/ThemedPressable';
 import {
   JustifyContentProps,
   SearchDimensions,
@@ -55,6 +59,18 @@ import { getLinkedEquipmentsBySource } from '../../../sqlDatabase/LocalDbCompone
 import { useLoginDetailsStore } from '../../../store/globalStore';
 
 // const SEARCH_DEBOUNCE_DELAY = 1100;
+
+// The "+" of Create New Equipment, in its themed button's text colour.
+const CreateButtonIcon = () => {
+  const paint = useButtonPaint();
+  return (
+    <Icon
+      name={'add'}
+      size={theme.iconSize.sm}
+      style={{color: paint?.text ?? Colors.black}}
+    />
+  );
+};
 
 const AddEquipment = ({route, navigation}) => {
   // work order (default) or, opened from an estimate workflow, the estimate (WorkflowParent.js)
@@ -1075,7 +1091,21 @@ const RenderCustomerEquipment = () => {
         creation_type={route?.params.creation_type}
       />
       <View style={{minHeight: 37, marginTop: 10}}>
-        <Pressable
+        {/* Painted like web's buttons: the tenant's button colour with its
+            contrast text, tertiary while pressed (ThemedPressable). */}
+        <ThemedPressable
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          testID={equipment_test_ids.create_new_equipment_button}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.create_new_equipment_button}
+          onPress={handleCreateButton}
+          style={[styles.createView(orientation), styles.createButton]}>
+          <View style={{flexDirection: 'row',alignItems:'center',justifyContent:'center'}}>
+            <CreateButtonIcon />
+            <ButtonLabel style={styles.wobtn(fontSize)}>Create New Equipment</ButtonLabel>
+          </View>
+        </ThemedPressable>
+        {/* <Pressable
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={equipment_test_ids.create_new_equipment_button}
           accessible={true}
@@ -1092,7 +1122,7 @@ const RenderCustomerEquipment = () => {
               <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
             </View>
           </View>
-        </Pressable>
+        </Pressable> */}
       </View>
       {(pageName === 'workflows' || pageName === ADD_WORKFLOW_PAGE) && route?.params.creation_type !== 'Duplicate' && (
         <View>
@@ -1186,6 +1216,10 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   }),
 
+  // Hugs its label, as when the outline sat on an inner View of a row.
+  createButton: {
+    alignSelf: 'flex-start',
+  },
   wobtn: fontSize => ({
     marginLeft: 4,
     marginTop: 1,

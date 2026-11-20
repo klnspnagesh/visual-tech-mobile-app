@@ -52,6 +52,7 @@ import { notes_test_ids } from '../../utils/AutomationTestId';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
+import ModalHeader from '../../components/molecules/ModalHeader';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -746,21 +747,21 @@ const AddEditNoteNewModal = React.memo(({
             )}
             pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
             <ContentWrapper {...contentWrapperProps}>
-            <View style={styles.settingstxtView}>
-              <CustomText
-                txtStyle={styles.headertext(fontSize)}
-                text={isEdited ? `Edit Note` : `Add Note`}
-              />
-
-                  <AiEnableDisableHandler
-                    isConnected={isConnected}
-                    aiLoading={aiLoading}
-                    aiHandler={aiHandler}
-                    handleCancelButton={handleCancelButton}
-                    iconSizeValue={22} // optional
-                  />
-
-                </View>
+            <ModalHeader
+              title={isEdited ? `Edit Note` : `Add Note`}
+              right={
+                <AiEnableDisableHandler
+                  isConnected={isConnected}
+                  aiLoading={aiLoading}
+                  aiHandler={aiHandler}
+                  handleCancelButton={handleCancelButton}
+                  iconSizeValue={22} // optional
+                />
+              }
+              // A ScrollView clips negative margins, so no inset inside it.
+              inset={isScrollWrapper ? 0 : 10}
+              radius={isScrollWrapper ? 0 : 14}
+            />
 
               {isDetailsNotes && (
                 <View style={styles.dropdownWrapper}>
@@ -963,11 +964,22 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modal padding (10) so the red bar runs edge to edge.
+    marginTop: -10,
+    marginHorizontal: -10,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
   },
   settingsmodalView: (orientation, inputHeight, keyboardVisible, screenWidth, screenHeight) => {
     const isLandscape = orientation === Varaitions.LANDSCAPE;
