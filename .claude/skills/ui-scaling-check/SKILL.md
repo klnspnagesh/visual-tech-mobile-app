@@ -35,6 +35,15 @@ changing the default-size design, and every control must keep an automation id.
   `numberOfLines` + `ellipsizeMode="tail"` - never shrink-to-fit.
 - **Modals / sheets**: put the body in a `ScrollView` so it fits at 2x text,
   with the primary buttons always reachable.
+- **Rows of action buttons** (modal footers, Cancel/Save, Discard/Keep): wrap the
+  `DynamicButton`s in `DynamicButtonGroup`
+  (`src/components/molecules/DynamicButtonGroup.jsx`). Each button takes an equal
+  share of the row (`flex: 1`) and the group's `gap` (default 10) sets the
+  spacing, so don't give the buttons a fixed `width`, `marginHorizontal` or
+  `justifyContent: 'space-between'` spacing; pass layout (padding, top margin)
+  through the group's `style`. The `DynamicButton` label is `theme.fontSize.base`
+  and wraps inside its share at large text - don't override its `fontSize`.
+  Single buttons and buttons that aren't `DynamicButton` stay outside the group.
 - **Single-line Android inputs with a long placeholder**: use the
   `src/components/atoms/InputPlaceholder.js` overlay (CustomTextInputField,
   FormTextInput, Search and MapModal already do).
