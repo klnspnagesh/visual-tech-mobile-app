@@ -17,6 +17,7 @@ import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 
 import DynamicButton from '../../../components/DynamicButton';
+import ButtonRow from '../../../components/molecules/ButtonRow';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../assets/Images/save.svg';
@@ -393,7 +394,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
               </View>
               </ScrollView>
 
-              <View style={styles.footer}>
+              <ButtonRow style={styles.footer}>
                 <DynamicButton
                   testID={customer_test_ids.customer_creation_cancel}
                   title="Cancel"
@@ -408,7 +409,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                   btnSizeValue={iconSizeValue}
                   onPress={handleSave}
                 />
-              </View>
+              </ButtonRow>
             </View>
           </View>
         </SafeAreaView>
@@ -488,13 +489,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   footer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: 8,
-    justifyContent: 'space-between',
-    paddingHorizontal: scale(12),
-    paddingTop: scale(6),
-    paddingBottom: scale(10),
+    padding: 10,
     backgroundColor: Colors.white,
   },
 });

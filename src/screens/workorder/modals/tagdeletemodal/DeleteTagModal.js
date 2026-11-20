@@ -4,6 +4,7 @@ import {
   Text,
   Modal,
   ScrollView,
+  StyleSheet,
 } from 'react-native';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
@@ -25,6 +26,7 @@ import {Varaitions, WINDOWHEIGHT} from '../../../../utils/constants';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DynamicButton from '../../../../components/DynamicButton';
+import ButtonRow from '../../../../components/molecules/ButtonRow';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 
@@ -90,7 +92,7 @@ const DeleteTagModal = ({
                       </Text>
                     </ScrollView>
 
-                    <View style={WorkFlowModalStyles.buttons}>
+                    <ButtonRow style={styles.buttons}>
                       <DynamicButton
                         testID={wo_list_modal_test_ids.delete_tag_modal_cancel_button}
                         title={Strings.CANCEL}
@@ -105,7 +107,7 @@ const DeleteTagModal = ({
                         btnSizeValue={iconSizeValue}
                         onPress={DeleteTag}
                        />
-                    </View>
+                    </ButtonRow>
                   </View>
                 </View>
                 <View></View>
@@ -119,3 +121,9 @@ const DeleteTagModal = ({
 };
 
 export default DeleteTagModal;
+
+const styles = StyleSheet.create({
+  buttons: {
+    marginVertical: 10,
+  },
+});

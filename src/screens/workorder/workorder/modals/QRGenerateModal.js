@@ -23,6 +23,7 @@ import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
 import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import DynamicButton from '../../../../components/DynamicButton';
+import ButtonRow from '../../../../components/molecules/ButtonRow';
 import Strings from '../../../../utils/Strings';
 import { isTablet, moderateScale } from '../../../../utils/Responsive';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
@@ -148,17 +149,13 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                   resizeMode="cover"
                 />
               </View>
-              <View style={styles.buttonsView}>
+              <ButtonRow style={styles.buttonsView}>
 
                   <DynamicButton
                       testID={wo_list_modal_test_ids.qr_generate_modal_cancel_button}
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       onPress={closeModal}
-                      style={{
-                        container: styles.btn,
-                        text: styles.btnText,
-                      }}
                     />
 
                     <DynamicButton
@@ -167,12 +164,8 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                       Icon={DownloadIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={downloadQRCode}
-                      style={{
-                        container: styles.btn,
-                        text: styles.btnText,
-                      }}
                     />
-              </View>
+              </ButtonRow>
             </View>
           </View>
         </TouchableWithoutFeedback>
@@ -218,12 +211,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonsView: {
-    flexDirection: 'row',
-    width: '95%',
-    alignSelf: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    rowGap: 8,
+    marginTop: 10,
+    paddingHorizontal: 2,
+    paddingBottom: 2,
   },
 
   textStyleHeading: {

@@ -16,6 +16,7 @@ import Strings from '../../utils/Strings';
 import LaborIcon from '../../assets/Images/Technician.svg';
 import MiscIcon from '../../assets/Images/miscoutline.svg';
 import DynamicButton from '../../components/DynamicButton';
+import ButtonRow from '../../components/molecules/ButtonRow';
 import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const { width } = Dimensions.get('window');
@@ -124,7 +125,7 @@ const LaborDetails = ({ navigation }) => {
         <Text style={[styles.footerText, { fontSize: fontSize }]}>
           Need other items?
         </Text>
-       <View style={styles.buttons}>
+       <ButtonRow style={styles.buttons}>
   <DynamicButton
   testID={labor_test_ids.labor_details_add_parts}
   accessible={true}
@@ -133,11 +134,6 @@ const LaborDetails = ({ navigation }) => {
     Icon={LaborIcon}  // or PartIcon if you have a specific icon
     btnSizeValue={btnSizeValue}
     onPress={() => {}}
-    style={{
-      container: styles.cancelButton,
-      text: styles.buttonText2,
-      icon: { marginLeft: 8 },
-    }}
   />
 
   <DynamicButton
@@ -148,13 +144,8 @@ const LaborDetails = ({ navigation }) => {
     Icon={MiscIcon}
     btnSizeValue={btnSizeValue}
     onPress={() => {}}
-    style={{
-      container: styles.cancelButton,
-      text: styles.buttonText2,
-      icon: { marginLeft: 8 },
-    }}
   />
-</View>
+</ButtonRow>
       </View>
     </>
   );
@@ -235,8 +226,6 @@ const styles = StyleSheet.create({
     color:Colors.blue7,
   },
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
   },
   cancelButton: {

@@ -125,6 +125,7 @@ import { moderateScale, responsiveFont, scale } from '../../utils/Responsive';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import DynamicButton from '../../components/DynamicButton';
+import ButtonRow from '../../components/molecules/ButtonRow';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import EditMainIcon from '../../assets/Images/EditPencil.svg';
 import { WORK_ORDER_PARENT, workflowReferenceTypes, getActiveWorkflowParent } from './WorkflowParent';
@@ -1665,7 +1666,7 @@ const HandleWrkflwErrClose = () => {
             <Text style={styles.discardMessage}>
               You have unsaved workflow selections. Going back will discard them.
             </Text>
-            <View style={styles.discardActions}>
+            <ButtonRow>
               <DynamicButton
                 testID={modal_test_ids.workflow_folder_discard_changes}
                 accessible={true}
@@ -1679,10 +1680,6 @@ const HandleWrkflwErrClose = () => {
                   enableBackButton(navigation);
                   navigation.goBack();
                 }}
-                style={{
-                  container: styles.btn,
-                  text: styles.btnText,
-                }}
               />
 
               <DynamicButton
@@ -1693,12 +1690,8 @@ const HandleWrkflwErrClose = () => {
                 Icon={EditMainIcon}
                 btnSizeValue={18}
                 onPress={() => setDiscardModalVisible(false)}
-                style={{
-                  container: styles.btn,
-                  text: styles.btnText,
-                }}
               />
-            </View>
+            </ButtonRow>
           </Pressable>
         </Pressable>
       </Modal>
@@ -1863,10 +1856,6 @@ const styles = StyleSheet.create({
     marginBottom: scale(20),
     lineHeight: scale(19),
     textAlign: 'center',
-  },
-  discardActions: {
-    flexDirection: 'row',
-    gap: scale(10),
   },
       btn: {
         flex: 1,

@@ -48,6 +48,7 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import DynamicButton from '../../components/DynamicButton';
+import ButtonRow from '../../components/molecules/ButtonRow';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -885,7 +886,7 @@ const AddEditNoteNewModal = React.memo(({
             </View>
           )}
 
-            <View style={styles.buttons}>
+            <ButtonRow style={styles.buttons}>
               <DynamicButton
                 testID={notes_test_ids.note_cancel_button}
                 accessible={true}
@@ -911,7 +912,7 @@ const AddEditNoteNewModal = React.memo(({
                       : addEditNoteFun
                 }
               />
-            </View>
+            </ButtonRow>
             </ContentWrapper>
           </View>
         </View>
@@ -956,8 +957,6 @@ const styles = StyleSheet.create({
   alignItems: 'center',
 },
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
   },
   headertext: fontSize => ({

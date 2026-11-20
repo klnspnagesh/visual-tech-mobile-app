@@ -23,6 +23,7 @@ import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
 import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
 import ModalHeader from '../components/molecules/ModalHeader';
+import ButtonRow from '../components/molecules/ButtonRow';
 import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
 const STOCK_OPTIONS = [
@@ -267,18 +268,14 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
           </ScrollView>
 
           {/* Footer */}
-          <View style={styles.footer}>
+
+          <ButtonRow>
             <DynamicButton
               testID={parts_test_ids.parts_filter_modal_cancel}
               onPress={onClose}
               title={'Cancel'}
               Icon={CloseRoundIcon}
               btnSizeValue={20}
-              style={{
-                container: styles.cancelBtn,
-                text: styles.buttonText2,
-                icon: { marginLeft: 8 },
-              }}
             />
             <DynamicButton
               testID={parts_test_ids.parts_filter_modal_apply}
@@ -286,13 +283,8 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
               Icon={SaveIcon}
               btnSizeValue={20}
               onPress={handleApply}
-              style={{
-                container: styles.cancelBtn,
-                text: styles.buttonText2,
-                icon: { marginLeft: 8 },
-              }}
             />
-          </View>
+          </ButtonRow>
         </View>
       </KeyboardAvoidingView>
 
@@ -347,11 +339,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px13,
     marginTop: 2,
     marginLeft: 4,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
   },
   cancelBtn: {
     padding: scale(10),

@@ -43,6 +43,7 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { modal_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
 import ModalHeader from '../../components/molecules/ModalHeader';
+import ButtonRow from '../../components/molecules/ButtonRow';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -418,7 +419,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                   ))}
                 </View>
 
-                <View style={styles.buttons}>
+                <ButtonRow style={styles.buttons}>
                     <DynamicButton
                       testID={modal_test_ids.tag_cancel}
                       accessible={true}
@@ -429,10 +430,11 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                       disabled={isTagSaving}
                       onPress={!isTagSaving ? handleCancelColor : undefined}
                     activeOpacity={0.7}
-                      style={{
-                        container: styles.btn,
-                        text: styles.btnText,
-                      }}
+                      // DynamicButton takes a plain style, not {container, text}; styles.btn is undefined.
+                      // style={{
+                      //   container: styles.btn,
+                      //   text: styles.btnText,
+                      // }}
                     />
 
                     <DynamicButton
@@ -445,12 +447,12 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                       onPress={handleSaveColor}
                       disabled={isTagSaving}
                       loading={isTagSaving}
-                      style={{
-                        container: styles.btn,
-                        text: styles.btnText,
-                      }}
+                      // style={{
+                      //   container: styles.btn,
+                      //   text: styles.btnText,
+                      // }}
                     />
-                  </View>
+                  </ButtonRow>
                 </View>
               </View>
             </View>
@@ -552,8 +554,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.regular,
   }),
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
     marginTop: 10,
   },
   saveButton: {

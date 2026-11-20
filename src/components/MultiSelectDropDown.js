@@ -24,6 +24,7 @@ import { Dimensions } from 'react-native';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
 import DynamicButton from './DynamicButton';
 import EmptyListView from './molecules/EmptyListView';
+import ButtonRow from './molecules/ButtonRow';
 
 const { width, height: screenHeight } = Dimensions.get('screen');
 const IS_TABLET = Math.min(width, screenHeight) >= 768; // iPads & Android tablets
@@ -338,7 +339,7 @@ const MultiSelectDropDown = forwardRef(
             />
 
             {!hideActions && (
-              <View style={styles.bottomFixedContainer}>
+              <ButtonRow style={styles.bottomFixedContainer}>
                 <DynamicButton
                   testID={reusable_component_test_ids.multi_select_dropdown_cancel(dropDownLabel)}
                   title={Strings.CANCEL}
@@ -372,7 +373,7 @@ const MultiSelectDropDown = forwardRef(
                     Keyboard.dismiss();
                   }}
                 />
-              </View>
+              </ButtonRow>
             )}
           </View>
         )}
@@ -460,16 +461,10 @@ dropdownWrapper:
     borderBottomColor: '#eee',
   },
   checkMark:{ color: 'white', fontSize: theme.fontSize.xs },
-  // In flow under the list (which shrinks to make room), not floated over its
-  // last rows: the buttons grow with the text size, so no fixed padding under
-  // the list could keep them clear.
+
   bottomFixedContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
     backgroundColor: 'white',
-    paddingVertical: 10,
-    alignItems: 'center',
-    gap: 12,
+    padding: 10,
     zIndex: 10,
   },
 DescriptionText:{color:Colors.INGRAY, fontSize: theme.fontSize.px11},

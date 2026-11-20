@@ -30,6 +30,7 @@ import ArrowDownIcon from '../../assets/Images/ArrowDown.svg';
 import LogoIcon from '../../assets/Images/9PackLogo.svg';
 import DynamicButton from '../DynamicButton';
 import ModalHeader from '../molecules/ModalHeader';
+import ButtonRow from '../molecules/ButtonRow';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
 /**
@@ -321,7 +322,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
             <Text style={styles.resetText}>{textManagerModalValues.Reset}</Text>
           </Pressable>
 
-          <View style={styles.footerView}>
+          <ButtonRow style={styles.footerView}>
             <DynamicButton
               testID={settings_modal_test_ids.text_manager_cancel_button}
               title={Strings.CANCEL}
@@ -336,7 +337,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
               btnSizeValue={theme.iconSize.sm}
               onPress={handleSaveButton}
             />
-          </View>
+          </ButtonRow>
         </Pressable>
         </ScaleLimit>
       </Pressable>
@@ -478,10 +479,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
   },
   footerView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: moderateScale(14),
+    marginTop: 10,
   },
   hitSlop: {top: 10, bottom: 10, left: 10, right: 10},
 });

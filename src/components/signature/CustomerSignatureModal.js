@@ -5,6 +5,7 @@ import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import CloseXIcon from '../../assets/Images/CloseX.svg';
 import CloseOverlayIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveXIcon from '../../assets/Images/SaveX.svg';
+import ClearIcon from '../../assets/Images/Refresh.svg';
 import DynamicButton from '../DynamicButton';
 import Colors from '../../utils/Colors';
 import { theme, SvgTint } from '../../theme';
@@ -14,6 +15,7 @@ import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import { signatureWebStyle } from './signature';
 import Strings from '../../utils/Strings';
 import ModalHeader from '../molecules/ModalHeader';
+import ButtonRow from '../molecules/ButtonRow';
 import { sanitizeDisplayName } from '../../services/AttachmentServices';
 
 const CustomerSignatureModal = ({
@@ -231,14 +233,21 @@ const CustomerSignatureModal = ({
             </View>
           </View>
 
-          <View style={[styles.footer, isViewMode && viewOnly && styles.footerSingle]}>
+          <ButtonRow
+            style={styles.footer}
+            // A lone Close button fills the row inside ButtonRow, so centring has no effect.
+            // style={[styles.footer, isViewMode && viewOnly && styles.footerSingle]}
+          >
             {!(isViewMode && viewOnly) && (
               <DynamicButton
                 testID={reusable_component_test_ids.customer_signature_clear_button}
                 accessible={true}
                 accessibilityLabel={reusable_component_test_ids.customer_signature_clear_button}
                 title="Clear"
-                Icon={CloseXIcon}
+                // Reset arrow, as on the app's other Reset/Discard buttons, so Clear
+                // doesn't share Close's X.
+                // Icon={CloseXIcon}
+                Icon={ClearIcon}
                 btnSizeValue={20}
                 disabled={saving}
                 onPress={!saving ? handleClear : undefined}
@@ -251,7 +260,10 @@ const CustomerSignatureModal = ({
                 accessible={true}
                 accessibilityLabel={reusable_component_test_ids.customer_signature_footer_close_button}
                 title={Strings.CLOSE}
-                Icon={CloseOverlayIcon}
+                // CloseOverlay is the header's grey-circle X with a fixed thin stroke; in a
+                // filled footer button it renders small and faint next to Clear's CloseX.
+                // Icon={CloseOverlayIcon}
+                Icon={CloseXIcon}
                 btnSizeValue={20}
                 onPress={onClose}
                 iconStyle={styles.footerButtonIcon}
@@ -270,7 +282,7 @@ const CustomerSignatureModal = ({
                 iconStyle={styles.footerButtonIcon}
               />
             )}
-          </View>
+          </ButtonRow>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -418,16 +430,14 @@ const styles = StyleSheet.create({
     color: Colors.requiredRed,
     fontSize: theme.fontSize.xs,
   },
+  // The card has no padding of its own; body's bottom padding is the gap above.
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: scale(16),
-    paddingBottom: scale(16),
-    paddingTop: scale(4),
+    paddingHorizontal: 10,
+    paddingBottom: 10,
   },
-  footerSingle: {
-    justifyContent: 'center',
-  },
+  // footerSingle: {
+  //   justifyContent: 'center',
+  // },
   footerButtonIcon: {
     // CloseX/SaveX are currentColor-based SVGs, not react-native-vector-icons —
     // color has to come through style to match DynamicButton's default text color.

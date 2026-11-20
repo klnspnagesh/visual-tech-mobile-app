@@ -12,6 +12,7 @@ import {
   ModalPositions,
 } from '../../../utils/Values';
 import ModalHeader from '../../../components/molecules/ModalHeader';
+import ButtonRow from '../../../components/molecules/ButtonRow';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
 
@@ -19,7 +20,6 @@ import DeleteIcon from '../../../assets/Images/Delete.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton.jsx';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId.js';
-import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles.js';
 import Strings from '../../../utils/Strings.js';
 
 
@@ -73,7 +73,7 @@ const WorningCancelDeleteModal = ({
                   </Text>
                 </View>
                 <View>
-                  <View style={WorkflowIsOnWorkOrderModalStyles.iconTop}>
+                  <ButtonRow style={styles.buttons}>
                       <DynamicButton
                       testID={workflows_test_ids.workflow_ison_workorder_cancel}
                       accessible={true}
@@ -82,10 +82,6 @@ const WorningCancelDeleteModal = ({
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}
                      onPress={onClose}
-                      style={{
-                        container: WorkflowIsOnWorkOrderModalStyles.btn,
-                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
-                      }}
                     />
 
                     <DynamicButton
@@ -96,12 +92,8 @@ const WorningCancelDeleteModal = ({
                       Icon={DeleteIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={() => takeAction('DELETE')}
-                      style={{
-                        container: WorkflowIsOnWorkOrderModalStyles.btn,
-                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
-                      }}
                     />
-                  </View>
+                  </ButtonRow>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -117,5 +109,8 @@ export default WorningCancelDeleteModal;
 const styles = StyleSheet.create({
   modalHeaderBar: {
     marginBottom: 6,
+  },
+  buttons: {
+    marginTop: 10,
   },
 });

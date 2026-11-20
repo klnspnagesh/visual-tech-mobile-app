@@ -21,6 +21,7 @@ import DeleteIcon from '../../../assets/Images/Delete.svg';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
 import {theme} from '../../../theme';
 import ModalHeader from '../../../components/molecules/ModalHeader';
+import ButtonRow from '../../../components/molecules/ButtonRow';
 
 const EquipmentDeleteModal = ({
   eqpDeletemodalVisible,
@@ -74,7 +75,7 @@ const EquipmentDeleteModal = ({
                   </View>
                 </View>
                 <View>
-                  <View style={WorkFlowModalStyles.buttons}>
+                  <ButtonRow style={styles.buttonRow}>
                     <DynamicButton
                       testID={equipment_test_ids.equipment_delete_modal_cancel}
                       title={Strings.CANCEL}
@@ -89,7 +90,7 @@ const EquipmentDeleteModal = ({
                       btnSizeValue={iconSizeValue}
                       onPress={HandleEquipdelete}
                     />
-                  </View>
+                  </ButtonRow>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -114,6 +115,11 @@ const EquipmentDeleteModal = ({
 
 export default EquipmentDeleteModal;
 
+const styles = StyleSheet.create({
+  buttonRow: {
+    padding: 10,
+  },
+});
 
 
 EquipmentDeleteModal.propTypes = {

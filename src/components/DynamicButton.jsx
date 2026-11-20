@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import { View, Text, StyleSheet, Pressable,ActivityIndicator } from 'react-native';
 import Colors from '../utils/Colors';
 import {theme, Surface, SvgTint, buttonPaint, useThemeColors} from '../theme';
@@ -7,6 +7,7 @@ import {
   JustifyContentProps,
   alignProps,
 } from '../utils/Values';
+import {ButtonRowContext} from './molecules/ButtonRow';
 
 
 const hasOwnBackground = style =>
@@ -29,6 +30,7 @@ const DynamicButton = ({
 }) => {
   const isDisabled = disabled || loading;
   const themeColors = useThemeColors();
+  const inButtonRow = useContext(ButtonRowContext);
   const themed = !hasOwnBackground(style);
   // Fill and text colour for the current press state, or null when the caller
   // owns the colours.
@@ -40,6 +42,7 @@ const DynamicButton = ({
         const p = paint(pressed && !isDisabled);
         return [
           styles.buttonContainer,
+          inButtonRow && styles.rowFill,
           isDisabled && styles.disabledBtn,
           style,
           // After the caller's style: the default grey border some callers
@@ -118,6 +121,11 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     borderBottomWidth: 3,
   },
+  // Inside a ButtonRow: share the row equally, the row's gap sets the spacing.
+  rowFill: {
+    flex: 1,
+    width: undefined,
+  },
   // The label wraps inside the button's fixed share of the row rather than
   // spilling past its edges at a large text size.
   innerView: {
@@ -128,6 +136,9 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     flexShrink: 1,
+    // Body size, so the label grows with the text setting like the text
+    // around it; with no size it sat on RN's default 14 and barely moved.
+    fontSize: theme.fontSize.base,
     textAlign: 'center',
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,

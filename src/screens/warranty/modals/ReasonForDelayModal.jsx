@@ -12,6 +12,7 @@ import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
+import ButtonRow from '../../../components/molecules/ButtonRow';
 // import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
@@ -100,7 +101,7 @@ const ReasonForDelayModal = ({ visible, delays, onCancel, onContinue }) => {
             </View>
           </ScrollView>
 
-          <View style={styles.footer}>
+          <ButtonRow style={styles.footer}>
             <DynamicButton
               title="Cancel"
               Icon={CloseSVGIcon}
@@ -117,7 +118,7 @@ const ReasonForDelayModal = ({ visible, delays, onCancel, onContinue }) => {
               style={styles.footerButton}
               testID={reason_for_delay_modal_test_ids.continue_button}
             />
-          </View>
+          </ButtonRow>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -183,15 +184,10 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingHorizontal: 10,
+    paddingBottom: 10,
   },
   footerButton: {
-    flex: 1,
-    width: undefined,
     paddingHorizontal: 16,
   },
 });

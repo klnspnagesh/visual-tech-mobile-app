@@ -11,7 +11,7 @@ import {refreshAuthToken} from '../../services/AuthService';
 import {useRolePermission} from '../../utils/rolePermissions';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {getThemeColors, theme, useThemeColors} from '../../theme';
+import {buttonPaint, getThemeColors, Surface, theme, useThemeColors} from '../../theme';
 import {
   confirmDiscardDashboardChanges,
   registerDashboardDiscard,
@@ -264,13 +264,34 @@ const DashboardScreen = ({navigation}) => {
             <Text style={styles.messageText}>
               {isConnected ? Strings.DASHBOARD_UNAVAILABLE : Strings.DASHBOARD_OFFLINE}
             </Text>
-            <Pressable
+            {/* <Pressable
               accessible
               accessibilityRole="button"
               accessibilityLabel={Strings.RETRY}
               style={styles.retryButton}
               onPress={reload}>
               <Text style={styles.retryText}>{Strings.RETRY}</Text>
+            </Pressable> */}
+            {/* Tenant button colours: header fill, tertiary while pressed. */}
+            <Pressable
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={Strings.RETRY}
+              style={({pressed}) => [
+                styles.retryButton,
+                {backgroundColor: buttonPaint(themeColors, pressed).fill},
+              ]}
+              onPress={reload}>
+              {({pressed}) => {
+                const paint = buttonPaint(themeColors, pressed);
+                return (
+                  <Surface color={paint.fill}>
+                    <Text style={[styles.retryText, {color: paint.text}]}>
+                      {Strings.RETRY}
+                    </Text>
+                  </Surface>
+                );
+              }}
             </Pressable>
           </>
         )}

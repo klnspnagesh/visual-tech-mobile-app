@@ -8,13 +8,13 @@ import {
 } from 'react-native';
 import { CreateWoSaveDiscardStyles } from '../../workorder/workorder/modals/CreateWoSaveDiscardStyles';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { FlexProps, JustifyContentProps } from '../../../utils/Values';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import { labor_test_ids } from '../../../utils/AutomationTestId';
 import { scale } from '../../../utils/Responsive';
 import ModalHeader from '../../../components/molecules/ModalHeader';
+import ButtonRow from '../../../components/molecules/ButtonRow';
 
 const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
   const { fontSize } = useFontSize();
@@ -49,7 +49,7 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
             </Text>
 
             {/* Buttons */}
-            <View style={styles.buttons}>
+            <ButtonRow style={styles.buttons}>
               <DynamicButton
                 testID={labor_test_ids.labor_discard_modal_cancel}
                 accessible={true}
@@ -68,7 +68,7 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
                 btnSizeValue={iconSizeValue}
                 onPress={onSave}
               />
-            </View>
+            </ButtonRow>
           </View>
         </>
       </Pressable>
@@ -80,10 +80,8 @@ export default TimeSheetDiscardModal;
 
 const styles = StyleSheet.create({
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    flexWrap: 'wrap',
-    gap: 10,
     marginTop: 10,
+    paddingHorizontal: 4,
+    paddingBottom: 4,
   },
 });
