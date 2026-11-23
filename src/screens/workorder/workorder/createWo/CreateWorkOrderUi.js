@@ -146,9 +146,8 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { getUUidBasedOnId, getWorkOrderColumnValues, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore, useSubscribedPackagesStore } from '../../../../store/globalStore';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
-import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { openMapsWithPriority } from '../../../../components/molecules/MapUtil';
 import MapModal from '../../../../components/molecules/MapModal';
 import { WORK_ORDER_PARENT } from '../../../workflow/WorkflowParent';
@@ -212,7 +211,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [mapLocation, setMapLocation] = useState(null);
 
   const ContextData = WorkOrderUseContext();
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const IsConnected = useIsConnected();
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];

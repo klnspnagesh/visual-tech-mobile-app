@@ -58,10 +58,9 @@ import { getUsersActiveWo, getActivityLines, clockInOut } from '../../services/S
 import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
-import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
+import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
-import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
 
 
@@ -80,7 +79,7 @@ const SettingsDrawerContent = props => {
   const [currentMode, setCurrentMode] = useState('production');
   const [forceOffline, setForceOfflineState] = useState(isForceOffline());
   const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
-  const {subscribedPackages} = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const canOpenSurveyForms = useCanOpenSurveyForms();
   const aiFabHidden = useAiFabStore(state => state.fabHidden);
   const setAiFabHidden = useAiFabStore(state => state.setFabHidden);

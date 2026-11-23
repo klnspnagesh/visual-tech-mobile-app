@@ -5,17 +5,17 @@
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { useRolePermission } from '../../../utils/rolePermissions';
 import { CUSTOMER_SURVEY_PERMISSION } from '../../../utils/constants';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
 import { SURVEY_KIOSK } from '../surveyKioskStrings';
+import { useSubscribedPackagesStore } from '../../../store/globalStore';
 
 /** True when the logged-in user's packages include Visual Tech Survey. */
 export const useHasSurveyPackage = () => {
-  const { subscribedPackages } = UseAppContext() || {};
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   return subscribedPackages?.hasSurvey === true;
 };
 

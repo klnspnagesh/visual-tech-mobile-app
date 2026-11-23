@@ -13,7 +13,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initEnvironment } from './src/config/Environment';
 import { PaperProvider } from 'react-native-paper';
 import {theme} from './src/theme';
-import { useGlobalSessionStore, useLoginDetailsStore, setToken } from './src/store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore, setToken, useSubscribedPackagesStore } from './src/store/globalStore';
 import { getAuthToken } from './src/screens/login/pinStore';
 import {
   checkAndApplySchemaUpdate,
@@ -68,7 +68,7 @@ function AppContent() {
   const [shakeEnabled, setShakeEnabled] = useState(true);
   const [isCheckingSchema, setIsCheckingSchema] = useState(true);
   const [isAppUpdating, setIsAppUpdating] = useState(false);
-  const { handleSetInitialLogin, handleSubscribedPackages } = UseAppContext();
+  const { handleSetInitialLogin } = UseAppContext();
 
   const runAppUpdateRefresh = async (schemaChanged: boolean) => {
     const apiLogsEnabled = (await AsyncStorage.getItem(API_LOGS_ENABLED_KEY)) === 'true';
@@ -79,7 +79,7 @@ function AppContent() {
       const outcome = await refreshAfterAppUpdate({
         schemaChanged,
         onValidated: (res: any) => {
-          handleSubscribedPackages(res?.data?.packageAccess);
+          useSubscribedPackagesStore.getState().setSubscribedPackages(res?.data?.packageAccess);
           handleSetInitialLogin(true);
         },
         onFailed: () => handleSetInitialLogin(false),

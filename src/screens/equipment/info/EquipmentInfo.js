@@ -70,13 +70,12 @@ import RNFS from 'react-native-fs';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
-import { useAuthStore } from '../../../store/globalStore';
+import { useAuthStore, useSubscribedPackagesStore } from '../../../store/globalStore';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
 import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { useRegisterAiContext } from '../../../store/AiAssistantStore';
-import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
@@ -212,7 +211,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = 24;
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   // Only this one piece of equipment is in scope here, so there is nothing to
   // choose. The work order fields are read server side from sono - this screen
