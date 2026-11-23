@@ -20,7 +20,7 @@ jest.mock('../src/utils/rolePermissions', () => ({
   getRolePermission: key => mockGranted.has(key),
 }));
 
-// The plugin's read-only check (react-native-sqlite-storage READ_ONLY_REGEX).
+// The database adapter's read-only check (READ_ONLY_REGEX in src/sqlDatabase/SqliteStorageCompat.js).
 const READ_ONLY_REGEX = /^(\s|;)*(?:alter|create|delete|drop|insert|reindex|replace|update)/i;
 const mockDb = { database: null };
 jest.mock('../src/sqlDatabase/SqliteMainDb', () => ({

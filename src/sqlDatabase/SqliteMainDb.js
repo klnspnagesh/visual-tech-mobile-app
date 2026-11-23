@@ -1,4 +1,4 @@
-import SQLite from 'react-native-sqlite-storage';
+import SQLite from './SqliteStorageCompat';
 import { EventRegister } from 'react-native-event-listeners';
 
 // Logs EVERY statement (SQL + params) to the JS console. Loading a workflow runs
@@ -27,6 +27,9 @@ const applyPerformancePragmas = () => {
     'PRAGMA synchronous = NORMAL',
     'PRAGMA temp_store = MEMORY',
     'PRAGMA cache_size = -8000', // ~8 MB page cache
+    // Read pages straight from the memory-mapped file instead of copying each
+    // one into SQLite's cache. Address space, not RAM: the OS pages it in.
+    'PRAGMA mmap_size = 134217728', // 128 MB
   ];
   pragmas.forEach(pragma => {
     db.executeSql(pragma, [], null, error => {
@@ -80,7 +83,22 @@ export const ensurePerformanceIndexes = () =>
     ),
   );
 
-ensurePerformanceIndexes();
+// Without statistics (sqlite_stat1) the query planner guesses which index to
+// use, and on joins it can guess wrong. PRAGMA optimize with 0x10002 analyses
+// any table whose statistics are missing or stale; analysis_limit keeps that to
+// a sample of each index, so it costs milliseconds even on a large database.
+// Runs once per launch after the indexes exist; a fresh install has nothing to
+// analyse yet and gets its statistics on the next launch.
+export const refreshQueryPlannerStats = () =>
+  new Promise(resolve => {
+    db.executeSql('PRAGMA analysis_limit = 400', [], null, () => resolve(false));
+    db.executeSql('PRAGMA optimize = 0x10002', [], () => resolve(true), error => {
+      console.warn(error, 'PRAGMA optimize failed');
+      resolve(false);
+    });
+  });
+
+ensurePerformanceIndexes().then(refreshQueryPlannerStats);
 
 let writeTransactionCount = 0;
 let isWriting = false;

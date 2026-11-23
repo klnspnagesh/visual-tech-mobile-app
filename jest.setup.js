@@ -34,30 +34,16 @@ jest.mock('react-native-orientation-locker', () => ({
   removeAllListeners: jest.fn(),
 }));
 
-// The local database opens at import (SqliteMainDb). A database whose
-// queries succeed with no rows.
-jest.mock('react-native-sqlite-storage', () => {
-  const emptyResult = { rows: { length: 0, item: () => null, raw: () => [] }, rowsAffected: 0 };
-  const tx = { executeSql: (sql, params, ok) => ok && ok(tx, emptyResult) };
-  const db = {
-    transaction: (fn, err, ok) => {
-      fn(tx);
-      ok && ok();
-    },
-    readTransaction: (fn, err, ok) => {
-      fn(tx);
-      ok && ok();
-    },
-    executeSql: (sql, params, ok) => (ok ? ok(emptyResult) : Promise.resolve([emptyResult])),
-    close: () => Promise.resolve(),
-  };
-  return {
-    enablePromise: jest.fn(),
-    DEBUG: jest.fn(),
-    openDatabase: jest.fn(() => db),
-    default: { enablePromise: jest.fn(), DEBUG: jest.fn(), openDatabase: jest.fn(() => db) },
-  };
-});
+// The local database opens at import (SqliteMainDb, through
+// SqliteStorageCompat). op-sqlite installs JSI bindings at import, so it is
+// replaced by a connection whose queries succeed with no rows.
+// __tests__/sqlite-storage-compat-test.js swaps in a real SQLite instead.
+jest.mock('@op-engineering/op-sqlite', () => ({
+  open: jest.fn(() => ({
+    execute: jest.fn(() => Promise.resolve({ rows: [], rowsAffected: 0 })),
+    close: jest.fn(),
+  })),
+}));
 
 jest.mock('react-native-device-info', () =>
   require('react-native-device-info/jest/react-native-device-info-mock'),

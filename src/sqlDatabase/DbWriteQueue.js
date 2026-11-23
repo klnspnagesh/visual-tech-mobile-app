@@ -13,11 +13,12 @@ export const WritePriority = {
   NORMAL: 1,
 };
 
-// Each tx.executeSql call is a separate JS -> native round trip with its own
-// callbacks, so rows are packed into multi-row INSERTs instead of one statement
-// per row. SQLite allows 999 bind parameters per statement.
-const MAX_BIND_PARAMS = 900;
-const MAX_ROWS_PER_STATEMENT = 250;
+// Rows are packed into multi-row INSERTs instead of one statement per row:
+// SQLite parses, plans and steps each statement separately. The SQLite bundled
+// with op-sqlite allows 32,766 bind parameters per statement (the old system
+// SQLite on Android allowed 999); 8,000 keeps each statement's memory modest.
+const MAX_BIND_PARAMS = 8000;
+const MAX_ROWS_PER_STATEMENT = 500;
 
 // Log slow batches so a regression is visible without a profiler.
 const SLOW_WRITE_MS = 1500;
