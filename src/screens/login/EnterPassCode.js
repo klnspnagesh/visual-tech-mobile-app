@@ -34,7 +34,7 @@ import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import { reusable_component_test_ids, passcode_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {  getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
+import {  getAuthToken, getFeatureFlags, getPassCodePin, removePassCodePin } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
 import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
@@ -64,7 +64,6 @@ const EnterPassCode = ({ navigation }) => {
   const { fontSize } = useFontSize();
   // The tenant body colour while it is not white, else null (default theme looks as before).
   const tenantBody = useContext(BodyColorContext);
-  const storedPackages = useFeatureFlags();
   const resetAllWorkOrdersFromStore = useWorkOrderListStore((state) => state.resetAllWorkOrdersFromStore);
 
   const [value, setValue] = useState('');
@@ -196,7 +195,7 @@ const EnterPassCode = ({ navigation }) => {
       const storedPassCode = await getPassCodePin(); // Keychain
       const storedAuthToken = await getAuthToken();
       setToken(storedAuthToken)
-      handleSubscribedPackages(storedPackages)
+      handleSubscribedPackages(await getFeatureFlags())
       const correct = storedPassCode && next === storedPassCode;
       resetAllWorkOrdersFromStore();
 
