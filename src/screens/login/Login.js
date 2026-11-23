@@ -70,7 +70,7 @@ const Login = ({ navigation }) => {
   const [signInLoad, setSignInLoad] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
-  const {handleSetInitialLogin, handleSubscribedPackages } = UseAppContext();
+  const {handleSetInitialLogin } = UseAppContext();
   const triggerStoreLogin = useGlobalSessionStore((state) => state.login);
   const logout = useGlobalSessionStore((state) => state.logout);
   
@@ -240,7 +240,7 @@ const Login = ({ navigation }) => {
         uuidNo,
         traningCheck
       );
-      handleSubscribedPackages(res?.data?.packageAccess)
+      useSubscribedPackagesStore.getState().setSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
       if (apiLogsEnabled) {
         useApiLogStore.getState().startCapture();
@@ -255,7 +255,7 @@ const Login = ({ navigation }) => {
       setIsLoading(false);
       setSignInLoad(false);
     }
-  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler, apiLogsEnabled]);
+  }, [username, password, isConnected, traningCheck, onlineLoginHandler, apiLogsEnabled]);
 
   const handlePwdEyeIcon = useCallback(() => {
     setPwdEye(prev => !prev);

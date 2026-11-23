@@ -36,7 +36,7 @@ import { reusable_component_test_ids, passcode_test_ids } from '../../utils/Auto
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {  getAuthToken, getFeatureFlags, getPassCodePin, removePassCodePin } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions } from '../../store/globalStore';
+import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions, useSubscribedPackagesStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
@@ -51,7 +51,6 @@ import { SocketChangesFunction } from '../../components/SocketChanges';
 
 const EnterPassCode = ({ navigation }) => {
   const {
-    handleSubscribedPackages,
     handleResetAppContext,
   } = UseAppContext();
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
@@ -195,7 +194,7 @@ const EnterPassCode = ({ navigation }) => {
       const storedPassCode = await getPassCodePin(); // Keychain
       const storedAuthToken = await getAuthToken();
       setToken(storedAuthToken)
-      handleSubscribedPackages(await getFeatureFlags())
+      useSubscribedPackagesStore.getState().setSubscribedPackages(await getFeatureFlags())
       const correct = storedPassCode && next === storedPassCode;
       resetAllWorkOrdersFromStore();
 

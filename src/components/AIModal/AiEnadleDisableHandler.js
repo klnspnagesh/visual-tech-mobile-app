@@ -5,9 +5,9 @@ import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import Colors from '../../utils/Colors';
 import { modal_test_ids } from '../../utils/AutomationTestId';
-import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { scale } from '../../utils/Responsive';
+import { useSubscribedPackagesStore } from '../../store/globalStore';
 
 const AiEnableDisableHandler = ({
   isConnected,
@@ -18,7 +18,7 @@ const AiEnableDisableHandler = ({
   showCloseButton = true,
   disabled 
 }) => {
-  const {subscribedPackages} = UseAppContext()
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   // On a themed bar (ModalHeader's `right`), the bar's text colour.
   const tint = useContext(SvgTintContext);
 

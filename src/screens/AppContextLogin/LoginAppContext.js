@@ -10,7 +10,6 @@ export const initialState = {
 
 const AppProvider = ({children}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const subscribedPackages = useSubscribedPackagesStore(s => s.subscribedPackages);
 
   const handleSetInitialLogin = (value) => {
     dispatch({ type: 'SET_INITIAL_LOGIN', payload: value });
@@ -23,18 +22,13 @@ const AppProvider = ({children}) => {
     });
     useSubscribedPackagesStore.getState().clearSubscribedPackages();
   }
-  const handleSubscribedPackages = (data) => {
-    useSubscribedPackagesStore.getState().setSubscribedPackages(data);
-  }
 
   return (
     <AppContext.Provider
       value={{
         ...state,
-        subscribedPackages,
         handleSetInitialLogin,
         handleResetAppContext,
-        handleSubscribedPackages
       }}>
       {children}
     </AppContext.Provider>
