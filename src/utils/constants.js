@@ -429,6 +429,24 @@ export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
 export const CUSTOMER_SURVEY_LIST = 'Customer Surveys';
 export const CUSTOMER_SURVEY_KIOSK = 'Customer Survey';
 export const SURVEY_FORMS = 'Survey Forms';
+
+const SURVEY_BLACK_TEXT = '#000000';
+export const surveyThemeVars = palette => ({
+  '--bodycolor': palette.body,
+  '--bodycolortxt': palette.bodyText,
+  '--bodyimg': palette.bodyText === SURVEY_BLACK_TEXT ? 'invert(0)' : 'invert(1)',
+  '--errorcolor': palette.error,
+  '--placeholdercolor': palette.placeholder,
+  '--headercolor': palette.header,
+  '--headercolortxt': palette.headerText,
+  '--headerimg': palette.headerText === SURVEY_BLACK_TEXT ? 'invert(1)' : 'invert(0)',
+  '--tertiarycolor': palette.tertiary,
+  '--tertiarycolortxt': palette.tertiaryText,
+  '--tertiarycolor15': palette.tertiary15,
+  '--tertiarycolor50': palette.tertiary50,
+  '--tertiarycolor50txt': palette.tertiary50Text,
+  '--tertiaryimg': palette.tertiaryText === SURVEY_BLACK_TEXT ? 'invert(1)' : 'invert(0)',
+});
 // Role permission leaf for the work order "Customer survey" action (kiosk).
 export const CUSTOMER_SURVEY_PERMISSION = 'workOrders.details.customerSurvey';
 export const TIME_LOG_EDIT_PERMISSION = 'workOrders.details.timeLog.edit';
