@@ -61,6 +61,7 @@ import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderLi
 import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
+import { useRolePermission } from '../../utils/rolePermissions';
 
 
 
@@ -94,6 +95,9 @@ const SettingsDrawerContent = props => {
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
   const [userAvatar, setUserAvatar] = useState(null);
   const isConnected = useIsConnected();
+  const canViewAi = useRolePermission('aiAssistant.view');
+
+  const showAiToggle = isConnected && !!subscribedPackages?.hasAI && canViewAi;
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
   const getUserFromStorage = async () => {
@@ -699,7 +703,7 @@ const SettingsDrawerContent = props => {
           )}
 
           {/* Brings back the AI button after it was dragged onto its X. */}
-          {subscribedPackages?.hasAI ? (
+          {showAiToggle ? (
             <View style={styles.firstView}>
               <View style={styles.menuRowLeft}>
                 <Icon name="sparkles-outline" size={theme.iconSize.sm} color={Colors.black3} />
