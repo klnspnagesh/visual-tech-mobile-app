@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   emptyText: {
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.regular,
     color: Colors.gray3,
     paddingVertical: scale(6),

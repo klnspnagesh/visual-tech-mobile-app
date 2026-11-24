@@ -473,6 +473,17 @@ const themeColors = useThemeColors();
 </Animated.View>
 ```
 
+**A wrapper renders the same element tree on every path.** The body colour
+turns on and off at runtime (login applies the tenant's colours, logout clears
+them, a User Profile save changes them). If a wrapper returns `<Base/>` while
+the body is white and `<Provider><Base/></Provider>` once it is coloured, React
+sees a new element type and remounts everything under it, the whole navigator
+included: screens lose their state and mount effects run again. That once re-ran
+`Login`'s mount `logout()` mid-sign-in and wiped the device id and token. So the
+fast path keeps the providers and passes the inherited values through
+(`makeSurfacePainted` in `SurfaceTint.js`); do the same in any new wrapper, and
+add a case to `__tests__/theme-body-surface-test.js`.
+
 About 150 files still use `Colors.blue7`, which is the tertiary default. Move a
 screen to `useThemeColors()` when you are working on it.
 

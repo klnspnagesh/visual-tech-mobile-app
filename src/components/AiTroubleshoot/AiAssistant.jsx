@@ -19,10 +19,9 @@ import PlusIcon from '../../assets/Images/plus.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
-import { useGlobalSessionStore } from '../../store/globalStore';
+import { useGlobalSessionStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import { useCurrentAiContext } from '../../store/AiAssistantStore';
 import useIsConnected from '../atoms/useIsConnected';
-import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 import useAiTroubleshoot, { AiStages } from './useAiTroubleshoot';
 import AiTroubleshootSection from './AiTroubleshootSection';
 import { toPlainText } from './AiTroubleshootChatModal';
@@ -398,7 +397,7 @@ const AiAssistant = ({ navigation }) => {
   const registered = useCurrentAiContext();
   const isPasscodeVerified = useGlobalSessionStore(state => state.isPasscodeVerified);
   const isConnected = useIsConnected();
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   // A work order picked from the assistant's own list, until the assistant is
   // closed. A screen's own record still wins.
   const [picked, setPicked] = React.useState(null);

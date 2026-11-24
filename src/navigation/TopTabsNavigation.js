@@ -16,7 +16,6 @@ import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
-import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
 import { BodySurface, useThemeColors } from '../theme';
@@ -38,6 +37,7 @@ import { getReadOnlyParams } from '../screens/workorder/workorder/workOrderUtils
 import WoSignatureHost from '../components/signature/WoSignatureHost';
 import { useWoCompletionSignatureMissing, useWoSignatureMissing, useWoSignatureStore } from '../store/WoSignatureStore';
 import { WorkflowTabVisibleProvider } from '../screens/workflow/WorkflowContext';
+import { useSubscribedPackagesStore } from '../store/globalStore';
 
 const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
 
@@ -80,7 +80,7 @@ const LibraryComponent = ({ params, navigation, isReadOnly, onReadOnlyPress }) =
 const TopTabsNavigation = ({ route, navigation }) => {
 const { workorderPreferences } = route.params;
 const customerNameField = workorderPreferences?.find(item => item.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || {};
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const layout = useWindowDimensions();
   // The tab bar and the labour status strip sit on the body colour, as web.
   const themeColors = useThemeColors();

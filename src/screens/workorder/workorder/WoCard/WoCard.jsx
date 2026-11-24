@@ -31,12 +31,11 @@ import WoCardAddress from './../WoCard/WoCardAddress';
 import WoCardSchedule from './../WoCard/WoCardSchedule';
 import WoCardStatsRow from './../WoCard/WoCardStatsRow';
 import { useAssignmentCustomer, useAssignmentTags } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
-import { useAuthStore } from '../../../../store/globalStore';
+import { useAuthStore, useSubscribedPackagesStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { scale } from '../../../../utils/Responsive';
-import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { canDownloadRemoteWorkOrder, downloadRemoteWorkOrder } from '../workOrderUtils/RemoteWorkOrderPreview';
@@ -48,7 +47,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     (state) => state.workOrdersById[assignmentId],
     shallow
   );
- const { subscribedPackages } = UseAppContext();
+ const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
  const canDeleteWoListTag = getRolePermission('workOrders.list.tags.delete');
 
   const orientation = HandleModeChange();

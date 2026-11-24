@@ -95,6 +95,11 @@ describe('resolve order: user -> division -> sponsor -> default', () => {
     expect(userColorsFromSettingData({colors})).toEqual(expected);
     // web also accepts setting_data as a one-element array
     expect(userColorsFromSettingData([{colors}])).toEqual(expected);
+    // and as a JSON string of either, as usersetting/fetch can return it
+    expect(userColorsFromSettingData(JSON.stringify([{colors}]))).toEqual(expected);
+    expect(userColorsFromSettingData(JSON.stringify({colors}))).toEqual(expected);
+    expect(themeSourcesFromLogin({user_setting: {setting_data: JSON.stringify({colors})}}).user).toEqual(expected);
+    expect(userColorsFromSettingData('not json').color_primary).toBe('');
     expect(themeSourcesFromLogin(userSetting(colors)).user).toEqual(expected);
     // the old flat fields are not where the API puts them
     expect(themeSourcesFromLogin({user_color_primary: '#101010'}).user.color_primary).toBe('');
@@ -568,6 +573,28 @@ describe('app-wide body colour', () => {
       const props = render(null, {style});
       expect(props.style).toBe(style);
       expect(seen[0]).toBeNull();
+    });
+
+    // A login whose body colour is not white turned the colour on under a
+    // mounted Login screen; a re-mount re-ran its logout() and lost the colours.
+    it('keeps its content mounted when the body colour turns on or off', () => {
+      let mounts = 0;
+      const Screen = () => {
+        React.useEffect(() => {
+          mounts += 1;
+        }, []);
+        return null;
+      };
+      const h = React.createElement;
+      const tree = body =>
+        h(BodyColorContext.Provider, {value: body}, h(PaintedBox, {style: {backgroundColor: '#fff'}}, h(Screen)));
+      let rendered;
+      TestRenderer.act(() => {
+        rendered = TestRenderer.create(tree(null));
+      });
+      TestRenderer.act(() => rendered.update(tree('#000000')));
+      TestRenderer.act(() => rendered.update(tree(null)));
+      expect(mounts).toBe(1);
     });
   });
 

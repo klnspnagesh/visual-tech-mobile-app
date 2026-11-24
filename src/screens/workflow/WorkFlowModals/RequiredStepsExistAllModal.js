@@ -36,6 +36,29 @@ import { getIsManualWorkflow } from '../../../utils/rolePermissions';
 import { numericIdOrRaw } from '../../../components/MathTruncHandler';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
+export const DIRECT_COMMIT_SKIP_STATUSES = ['DONE', 'DEPARTED', 'LUNCH', 'LUNCHCOMPLETE'];
+
+export const commitWoStatusAfterWorkflows = async ({
+  status,
+  workOrderId,
+  assignmentId,
+  wflows,
+  forciblyCompletesAll,
+  onClose,
+}) => {
+  const gate = await ensureSignatureForStatus({
+    sono: workOrderId,
+    targetStatus: status,
+    closeCurrentModal: () => onClose(assignmentId),
+  });
+  if (!gate.proceed) return false;
+  const applied = await forciblyCompletesAll(wflows, workOrderId, status);
+  if (!applied) return false;
+  EventRegister.emit('Wo status change', status);
+  useWorkOrderListStore.getState().updateWorkOrderField(assignmentId, 'status', status);
+  return true;
+};
+
 const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
   const {fontSize} = useFontSize();
   const iconSizeValue = 24;
@@ -43,7 +66,6 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
 
   const forciblyCompletesLocalAll = async () => {
     const setLoadingStatus = useLabourStore.getState().setLoadingStatus;
-    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     setLoadingStatus(status)
     try{
     if (status == 'DONE') {
@@ -59,23 +81,14 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
     } else {
-     const gate = await ensureSignatureForStatus({
-      sono: work_order_id,
-      targetStatus: status,
-      closeCurrentModal: () => onClose(assignmentId),
-     });
-     if (!gate.proceed) return;
-     EventRegister.emit(
-      'Wo status change',
-      status,
-    );
-    updateWorkOrderFields(assignmentId, 'status', status);
-    await forciblyCompletesAll(
-      wflows,
-      work_order_id,
-      status,
-    );
-
+      await commitWoStatusAfterWorkflows({
+        status,
+        workOrderId: work_order_id,
+        assignmentId,
+        wflows,
+        forciblyCompletesAll,
+        onClose,
+      });
     }
   } catch (error) {
         console.error("Error in forciblyCompletesLocalAll:", error);

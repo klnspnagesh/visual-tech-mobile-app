@@ -645,7 +645,7 @@ export const fetchLocalWorkOrderAndAssignment = async (workOrderId, assignments)
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM assignment WHERE work_order_id = ? AND interface_number = ? LIMIT 1',
-            [Number(woRow?.work_order_id), Number(woRow?.interface_number)],
+            [Number(woRow?.work_order_id), woRow?.interface_number],
             (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
             () => resolve(null),
           );

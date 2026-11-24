@@ -12,6 +12,7 @@ import { theme } from '../../../theme';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import { getTechnicianAync } from '../../../services/TechnicianService';
@@ -189,7 +190,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
             </View>
           </ScrollView>
 
-          <View style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               title="Cancel"
               Icon={CloseSVGIcon}
@@ -208,7 +209,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               style={styles.saveButton}
               testID={add_warranty_labor_modal_test_ids.save_button}
             />
-          </View>
+          </DynamicButtonGroup>
         </View>
       </KeyboardAvoidingView>
 
@@ -271,24 +272,19 @@ const styles = StyleSheet.create({
     padding: 10,
     paddingBottom: 0,
   },
+  // The card has no padding: 10 to the sides and bottom, dimWrapper's
+  // bottom padding is the 10 above.
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingHorizontal: 10,
+    paddingBottom: 10,
   },
   dimWrapper: {
     padding: 10,
   },
   cancelButton: {
-    flex: 1,
-    width: undefined,
     paddingHorizontal: 16,
   },
   saveButton: {
-    flex: 1,
-    width: undefined,
     paddingHorizontal: 16,
   },
 });

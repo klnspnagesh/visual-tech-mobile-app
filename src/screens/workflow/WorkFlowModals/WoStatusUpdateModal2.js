@@ -6,7 +6,7 @@ import {
   StyleSheet,
   Text,
   ActivityIndicator,
-  Animated,
+  // Animated,
   FlatList,
   useWindowDimensions,
   Pressable,
@@ -46,13 +46,16 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
-import { moderateScale, scale } from '../../../utils/Responsive';
+import { moderateScale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 import ModalHeader from '../../../components/molecules/ModalHeader';
+import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { useRolePermission } from '../../../utils/rolePermissions';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -70,6 +73,8 @@ const WoStatusUpdateModal2 = ({
       shallow
     );
   const { fontSize } = useFontSize();
+  const { handleWorkFlowModalOpen } = WorkOrderUseContext();
+  const canChangeWoStatus = useRolePermission('workOrders.details.statusChange');
   const insets = useSafeAreaInsets();
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = useState(true);
@@ -140,6 +145,7 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
+    if (!canChangeWoStatus) return;
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     try {
       const updatedStatus = allStatus.find(it => it.status === newstatus);
@@ -159,6 +165,7 @@ const WoStatusUpdateModal2 = ({
             'EventListener for work order status change',
             newstatus,
           );
+          handleWorkFlowModalOpen({ status: newstatus, sono });
         } else {
           const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
           if (!gate.proceed) return;
@@ -307,7 +314,7 @@ const WoStatusUpdateModal2 = ({
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
-      <Animated.View style={styles.fixedBottomButtons}>
+      <DynamicButtonGroup style={styles.fixedBottomButtons}>
      <DynamicButton
           testID={modal_test_ids.update_work_order_2_status_modal_cancel}
           accessible={true}
@@ -331,7 +338,7 @@ const WoStatusUpdateModal2 = ({
           disabled={disabled}
         />
 
-      </Animated.View>
+      </DynamicButtonGroup>
     );
   };
 
@@ -378,7 +385,7 @@ const WoStatusUpdateModal2 = ({
                 </View>
                 <View style={{flex: 1, minHeight: 0}}>
                   {allStatus?.length > 10 &&
-                    <View onLayout={e => setSearchBarH(e.nativeEvent.layout.height)}>
+                    <View onLayout={e => setSearchBarH(e.nativeEvent.layout.height)} style={styles.searchBarWrap}>
                       <Search
                         onChangeText={text => searchFilterFunction(text)}
                         placeholder={Strings.SEARCH}
@@ -474,6 +481,11 @@ const styles = StyleSheet.create({
   modalHeaderBar: {
     marginBottom: 0,
   },
+  // Gap between the modal header and the search bar (the header's own
+  // marginBottom is 0 here).
+  searchBarWrap: {
+    paddingTop: 8,
+  },
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -497,13 +509,12 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
+  // The card has no side padding and only 5 at the bottom, so the row pads
+  // itself to a 10 gap on all four sides.
   fixedBottomButtons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    flexWrap: 'wrap',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    gap: scale(10),
-    paddingVertical: 8,
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    paddingBottom: 5,
   },
   actionButton: {
     width: 145,

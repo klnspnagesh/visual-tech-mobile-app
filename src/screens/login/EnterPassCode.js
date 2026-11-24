@@ -28,14 +28,15 @@ import { PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import { fetchRolePermissionsAsync, getModifiedWoByDate, loginAsync } from '../../services/AuthService';
 import { syncDataplateAliases } from '../../services/AIServices';
+import { syncUserThemeColorsAsync } from '../../services/UserService';
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import { reusable_component_test_ids, passcode_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {  getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
+import {  getAuthToken, getFeatureFlags, getPassCodePin, removePassCodePin } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions } from '../../store/globalStore';
+import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions, useSubscribedPackagesStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
@@ -50,7 +51,6 @@ import { SocketChangesFunction } from '../../components/SocketChanges';
 
 const EnterPassCode = ({ navigation }) => {
   const {
-    handleSubscribedPackages,
     handleResetAppContext,
   } = UseAppContext();
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
@@ -63,7 +63,6 @@ const EnterPassCode = ({ navigation }) => {
   const { fontSize } = useFontSize();
   // The tenant body colour while it is not white, else null (default theme looks as before).
   const tenantBody = useContext(BodyColorContext);
-  const storedPackages = useFeatureFlags();
   const resetAllWorkOrdersFromStore = useWorkOrderListStore((state) => state.resetAllWorkOrdersFromStore);
 
   const [value, setValue] = useState('');
@@ -195,7 +194,7 @@ const EnterPassCode = ({ navigation }) => {
       const storedPassCode = await getPassCodePin(); // Keychain
       const storedAuthToken = await getAuthToken();
       setToken(storedAuthToken)
-      handleSubscribedPackages(storedPackages)
+      useSubscribedPackagesStore.getState().setSubscribedPackages(await getFeatureFlags())
       const correct = storedPassCode && next === storedPassCode;
       resetAllWorkOrdersFromStore();
 
@@ -209,6 +208,9 @@ const EnterPassCode = ({ navigation }) => {
             getbackgroundDBdata();
             if (isConnected) {
               syncDataplateAliases();
+              // An unlock does not log in again, so colours the user changed
+              // from web since then come from usersetting/fetch instead.
+              syncUserThemeColorsAsync();
             }
             verifyPasscode()
             if (storedAuthToken && !isComPDFInitialized()) {

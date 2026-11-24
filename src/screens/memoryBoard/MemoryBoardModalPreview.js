@@ -61,10 +61,10 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import ModalHeader from '../../components/molecules/ModalHeader';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { memory_board_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { workflowReferenceTypes } from '../workflow/WorkflowParent';
+import { useSubscribedPackagesStore } from '../../store/globalStore';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -101,7 +101,7 @@ const MemoryBoardModalPreview = ({
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   const IsConnected = useIsConnected();
   const memoryPreviewNoteRef = useRef(null);

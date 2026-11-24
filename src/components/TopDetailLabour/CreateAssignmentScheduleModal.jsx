@@ -27,6 +27,7 @@ import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import { createAssignmentSchedule } from '../../services/StatusChangeService';
 import { labor_test_ids } from '../../utils/AutomationTestId';
 import ModalHeader from '../molecules/ModalHeader';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
 
 const CreateAssignmentScheduleModal = ({
   visible,
@@ -256,7 +257,7 @@ const CreateAssignmentScheduleModal = ({
                 {!!saveError && <Text style={styles.errorText}>{saveError}</Text>}
 
                 {/* ===== Footer ===== */}
-                <View style={styles.footer}>
+                <DynamicButtonGroup style={styles.footer}>
                   <DynamicButton
                     testID={labor_test_ids.labor_schedule_modal_cancel}
                     title="Cancel"
@@ -274,7 +275,7 @@ const CreateAssignmentScheduleModal = ({
                     loading={saving}
                     disabled={saving}
                   />
-                </View>
+                </DynamicButtonGroup>
               </View>
             )}
           </View>
@@ -351,9 +352,6 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
     marginTop: 10,
   },
   errorText: {

@@ -11,10 +11,7 @@ import {
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {theme} from '../../../../theme';
 import {
-  FlexProps,
-  JustifyContentProps,
   ModalPositions,
-  alignProps,
   creationTypes,
 } from '../../../../utils/Values';
 import Strings from '../../../../utils/Strings';
@@ -39,6 +36,7 @@ import DynamicButton from '../../../../components/DynamicButton';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { work_order_test_ids, utils_shared_test_ids } from '../../../../utils/AutomationTestId';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
@@ -427,7 +425,7 @@ const DuplicateWoCreationModal = ({
                     );
                   })}
                 </ScrollView>
-                <View style={styles.footerViewMedia}>
+                <DynamicButtonGroup style={styles.footerViewMedia}>
                  
                   <DynamicButton
                     testID={work_order_test_ids.duplicate_wo_modal_cancel_button}
@@ -447,7 +445,7 @@ const DuplicateWoCreationModal = ({
                       onPress={handleConform}
                     />
 
-                </View>
+                </DynamicButtonGroup>
               </View>
             </View>
           </View>
@@ -486,18 +484,9 @@ const styles = StyleSheet.create({
     letterSpacing: theme.letterSpacing.wider,
     fontSize: theme.fontSize.sm,
   }),
-
   footerViewMedia: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '77%',
-    flexWrap: 'wrap',
-    rowGap: 8,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignSelf: 'center',
-    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
-    marginTop: 5,
-    paddingBottom: 10,
+    padding: 10,
   },
 
   copyNote: {

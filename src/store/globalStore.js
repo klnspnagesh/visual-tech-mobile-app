@@ -208,6 +208,24 @@ export const mmkvStorage = {
 };
 
 
+export const useSubscribedPackagesStore = create(
+  persist(
+    (set) => ({
+      subscribedPackages: {},
+      setSubscribedPackages: (packages) =>
+        set({
+          subscribedPackages: packages && typeof packages === 'object' ? packages : {},
+        }),
+      clearSubscribedPackages: () => set({ subscribedPackages: {} }),
+    }),
+    {
+      name: 'subscribed-packages-storage',
+      storage: createJSONStorage(() => mmkvStorage),
+      partialize: (state) => ({ subscribedPackages: state.subscribedPackages }),
+    }
+  )
+);
+
 // Login navigation flow and Passcode Store (persisted)
 export const useGlobalSessionStore = create(
   persist(
@@ -261,6 +279,7 @@ export const useGlobalSessionStore = create(
         useProposalStore.getState().resetProposals();
         useEstimateCartStore.getState().resetEstimateCarts();
         useEquipmentManualsStore.getState().clearManuals();
+        useSubscribedPackagesStore.getState().clearSubscribedPackages();
         // Back to the application default, so the login screen never shows the
         // previous tenant's colours.
         clearThemeColors();

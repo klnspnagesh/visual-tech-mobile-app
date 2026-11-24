@@ -20,7 +20,7 @@ import LogOutIcon from '../../assets/Images/logout.svg';
 import Avatar from '../../components/atoms/Avatar';
 import DynamicButton from '../../components/DynamicButton';
 import ModalHeader from '../../components/molecules/ModalHeader';
-import { scale } from '../../utils/Responsive';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const TechnicianModal = ({...props}) => {
@@ -85,7 +85,7 @@ const modalWidth =
             />
            
             {/* Buttons */}
-            <View style={styles.buttonsRow}>
+            <DynamicButtonGroup>
               <DynamicButton
                   testID={technicians_test_ids.technician_modal_call_button}
                   title={'Call'}
@@ -105,7 +105,7 @@ const modalWidth =
                     props.deleteTechFormDetails}
                 />
               )}
-            </View>
+            </DynamicButtonGroup>
           </View>
         </TouchableWithoutFeedback>
       </Pressable>
@@ -161,13 +161,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     // color: Colors.modalHeaderText,
   }),
-
-  buttonsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap:scale(10)
-  },
 });
 
  

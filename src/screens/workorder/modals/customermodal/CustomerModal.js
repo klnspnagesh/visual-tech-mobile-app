@@ -27,12 +27,12 @@ import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';
 import Avatar from '../../../../components/atoms/Avatar';
-import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
+import { useSubscribedPackagesStore } from '../../../../store/globalStore';
 
 
 const ButtonFace = ({pressed, label, Icon, iconSize, iconStyle, fontSize}) => {
@@ -56,7 +56,7 @@ const CustomerModal = ({
   const navigation = useNavigation();
   const orientation = HandleModeChange();
   const {height: windowHeight} = useWindowDimensions();
-  const {subscribedPackages} = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const custItem = customerItem?.id;
   const wonum = customerItem?.sono;
