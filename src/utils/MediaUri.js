@@ -54,9 +54,28 @@ const BASE64_IMAGE_SIGNATURES = [
   ['77u/PD94bW', 'image/svg+xml'], // BOM + "<?xml"
 ];
 
+// An SVG can open with whitespace, a comment (e.g. "<!-- Generator: Adobe
+// Illustrator -->") or a DOCTYPE before <svg>, none of which the signatures
+// above catch; look for the <svg tag in the first few hundred decoded bytes.
+const SVG_SNIFF_BASE64_CHARS = 1024; // multiple of 4, ~768 bytes
+const looksLikeSvg = base64 => {
+  if (typeof global.atob !== 'function') return false;
+  try {
+    // Slice before stripping whitespace: callers pass whole attachments.
+    const head = base64
+      .slice(0, SVG_SNIFF_BASE64_CHARS * 2)
+      .replace(/\s/g, '')
+      .slice(0, SVG_SNIFF_BASE64_CHARS);
+    return /<svg[\s>/]/i.test(global.atob(head.slice(0, head.length - (head.length % 4))));
+  } catch {
+    return false;
+  }
+};
+
 export const sniffImageMime = base64 => {
   if (typeof base64 !== 'string') return null;
   const head = base64.slice(0, 16).trimStart();
   const match = BASE64_IMAGE_SIGNATURES.find(([prefix]) => head.startsWith(prefix));
-  return match ? match[1] : null;
+  if (match) return match[1];
+  return looksLikeSvg(base64) ? 'image/svg+xml' : null;
 };
