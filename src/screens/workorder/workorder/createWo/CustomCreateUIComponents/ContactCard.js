@@ -23,10 +23,10 @@ import CreateWoUiStyles from '../CreateWoUiStyles';
 import { useContactAvatar } from '../../../../../Hooks/useContactAvatar';
 import { useFontSize } from '../../../../../components/FontSizeContext';
 import { getSponsorCountry } from '../../../../../services/LocalStorage';
-import { UseAppContext } from '../../../../AppContextLogin/LoginAppContext';
 import { moderateScale, scale } from '../../../../../utils/Responsive';
 import Workorderstyles from '../../WorkorderStyles';
 import { work_order_test_ids } from '../../../../../utils/AutomationTestId';
+import { useSubscribedPackagesStore } from '../../../../../store/globalStore';
 
 const ContactCard = ({
   item,
@@ -43,7 +43,7 @@ const ContactCard = ({
 }) => {
 
   const { fontSize } = useFontSize();  
-const {subscribedPackages} = UseAppContext()
+const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   const avatar = useContactAvatar(item?.contact_id);
   const processedPicture = avatar?.uri ?? null;

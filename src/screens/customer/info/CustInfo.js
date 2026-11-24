@@ -63,10 +63,9 @@ import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal
 import { customerContactDelete, customerContactDeleteInLocalDb, syncCustomerContactsFromServer, syncCustomerRecordFromServer, syncCustomerTagsNotesFromServer } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
-import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { isTablet } from 'react-native-device-info';
 import DynamicTagRow from '../../../components/DynamicTagRow';
-import { useLoginDetailsStore } from '../../../store/globalStore';
+import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../../store/globalStore';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import useCustInfoStore from './CustInfoStore';
@@ -274,7 +273,7 @@ const CustInfo = ({ route, navigation }) => {
       setCustomerNotesData(prevNotes => [targetObj, ...prevNotes]);
     }
   };
-  const { subscribedPackages } = UseAppContext()
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const funExpand = item => {
     switch (item) {
       case Strings.WODETAILSDETAILS:
