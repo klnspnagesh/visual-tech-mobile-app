@@ -58,6 +58,7 @@ import WoSignatureThumbnails from '../../../../components/signature/WoSignatureT
 import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
 import { selectSignatureMissing, useWoSignatureEntry, useWoSignatureStore } from '../../../../store/WoSignatureStore';
 import {AddTagFace} from '../../../../components/molecules/AddTagChip';
+import { getFieldLabel } from '../../../workorder/workorder/createWo/WorkOrderFields';
 
 // Renders nothing without an assignment. The check lives here, not in the
 // content, so every hook below always runs in the same order.
@@ -224,6 +225,21 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     });
 
     return map;
+  }, [showHideFields]);
+
+  // Labels come from the work-order field setup (same source as Create Work
+  // Order), so an org that renames e.g. "reason" sees its own label here.
+  const fieldLabels = useMemo(() => {
+    const format = (fieldName, defaultLabel) =>
+      getFieldLabel(fieldName, defaultLabel, showHideFields)
+        ?.replace(/_/g, ' ')
+        ?.replace(/\b\w/g, c => c.toUpperCase());
+    return {
+      reason: format(ORIGINALWOMASTERFIELDS.WOREASON, 'Reason'),
+      description: format(ORIGINALWOMASTERFIELDS.WODESCRIPTION, 'Description'),
+      workComment: format(ORIGINALWOMASTERFIELDS.WOCOMMENT, 'Work Comment'),
+      billComment: format(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 'Bill Comment'),
+    };
   }, [showHideFields]);
 
   // Generic master_field-keyed role-permission lookup, ANDed onto the existing
@@ -1072,7 +1088,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                     },
                   ]}>
                   <Text style={WoDetailsStyles.descView(fontSize)}>
-                    Reason :
+                    {fieldLabels.reason} :
                     <Text style={WoDetailsStyles.servicetypeReasonText(
                       fontSize,
                     )}>
@@ -1093,7 +1109,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                 }>
                 <View>
                   <Text  style={WoDetailsStyles.descView(fontSize)}>
-                    Description :
+                    {fieldLabels.description} :
                   </Text>
                 </View>
                 <View style={{ marginTop: 1, }}>
@@ -1112,7 +1128,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
               <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize)}>
-                  Work Comment :
+                  {fieldLabels.workComment} :
                 </Text>
 
                 <View style={{ flexShrink: 1 }}>
@@ -1129,7 +1145,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
               <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize)}>
-                  Bill Comment :
+                  {fieldLabels.billComment} :
                 </Text>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={styles.woBillVaule(fontSize)}>

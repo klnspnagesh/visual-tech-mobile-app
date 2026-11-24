@@ -131,6 +131,7 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../../utils/phoneFormat';
 import { getAiNotesApiHandler } from '../../../../services/AuthService';
 import { downloadWorkOrderWorkflows } from '../../../../services/WorkOrderService';
 import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds, hasEmptyNoteContent } from '../../../../services/NotesService';
@@ -958,7 +959,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       );
 
       // Unparseable numbers are left as the user typed them.
-      return parsedNumber?.isValid() ? parsedNumber.formatNational() : telephone;
+      return parsedNumber?.isValid() ? toNationalDisplay(parsedNumber) : telephone;
     } catch (error) {
       console.error('Error fetching or formatting phone number:', error);
       return telephone; // Fallback to original phone number if there's an error
