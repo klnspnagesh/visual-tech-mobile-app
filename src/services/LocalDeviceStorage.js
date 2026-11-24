@@ -36,6 +36,50 @@ export const getCompanyLogoPath = async () => {
   return null;
 };
 
+const IMAGE_MIME_EXTENSIONS = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/bmp': 'bmp',
+};
+
+// file:// URI of a copy of the company logo in the cache directory, named by
+// the logo file's size and mtime: a new tenant's logo gets a new name (and so
+// a fresh image-cache entry), while the same logo keeps reusing one copy. The
+// cache directory is wiped at logout. Null if the copy can't be made.
+const companyLogoCopyUri = async (path, mime) => {
+  let copyPath = null;
+  try {
+    const {size, mtime} = await RNFS.stat(path);
+    const stamp = new Date(mtime).getTime() || 0;
+    const ext = IMAGE_MIME_EXTENSIONS[mime] || 'jpg';
+    copyPath = `${RNFS.CachesDirectoryPath}/CompanyLogo_${size}_${stamp}.${ext}`;
+    if (!(await RNFS.exists(copyPath))) {
+      // Logout unlinks the whole cache directory, so make sure it's back.
+      await RNFS.mkdir(RNFS.CachesDirectoryPath);
+      // Copy under a temporary name and rename it into place, so a screen
+      // asking at the same moment never gets a half-written copy.
+      const tempPath = `${copyPath}.${Date.now()}${Math.random().toString(36).slice(2, 8)}.tmp`;
+      try {
+        await RNFS.copyFile(path, tempPath);
+        await RNFS.moveFile(tempPath, copyPath);
+      } finally {
+        await RNFS.unlink(tempPath).catch(() => {});
+      }
+    }
+    return `file://${copyPath}`;
+  } catch (error) {
+    // Another screen made the same copy first (iOS won't move onto an
+    // existing file): that copy is complete, so use it.
+    if (copyPath && (await RNFS.exists(copyPath).catch(() => false))) {
+      return `file://${copyPath}`;
+    }
+    console.warn('companyLogoCopyUri failed:', error);
+    return null;
+  }
+};
+
 // Image source for the parts placeholder logo: the downloaded company logo,
 // or NINE_PACK_LOGO when there isn't one on this device (renderers draw
 // <NinePackLogo> for it). The logo is
@@ -47,8 +91,19 @@ export const getCompanyLogoSource = async () => {
   if (!path) return NINE_PACK_LOGO;
   try {
     const base64 = await RNFS.readFile(path, 'base64');
-    if (sniffImageMime(base64) === 'image/svg+xml') {
-      return {uri: `data:image/svg+xml;base64,${base64}`};
+    // Every logo is saved at the same path, so a file:// source is served from
+    // the image cache and a new tenant's logo would show the previous one's.
+    // An SVG goes out as a data URI (keyed by its content); any other image as
+    // a copy named after the file's size and mtime, so lists of cards share one
+    // cached decode instead of each decoding the inline base64.
+    const mime = sniffImageMime(base64);
+    if (mime === 'image/svg+xml') {
+      return {uri: `data:${mime};base64,${base64}`};
+    }
+    if (mime) {
+      const copyUri = await companyLogoCopyUri(path, mime);
+      if (copyUri) return {uri: copyUri};
+      return {uri: `data:${mime};base64,${base64}`};
     }
   } catch (error) {
     console.warn('getCompanyLogoSource failed:', error);
