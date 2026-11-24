@@ -56,8 +56,15 @@ const BASE64_IMAGE_SIGNATURES = [
 
 // An SVG can open with whitespace, a comment (e.g. "<!-- Generator: Adobe
 // Illustrator -->") or a DOCTYPE before <svg>, none of which the signatures
-// above catch; look for the <svg tag in the first few hundred decoded bytes.
+// above catch; decode the first few hundred bytes and accept <svg only when
+// nothing but those (plus a BOM and an <?xml ?> declaration) comes before it,
+// so an HTML page with an inline <svg> isn't taken for one. Each part can
+// match only one way (a comment can't run past its first "-->", a DOCTYPE's
+// [ ] past its first "]"): with overlapping parts, a run of comments and no
+// <svg> backtracks exponentially and freezes the JS thread.
 const SVG_SNIFF_BASE64_CHARS = 1024; // multiple of 4, ~768 bytes
+const SVG_PROLOG_RE =
+  /^(?:\xEF\xBB\xBF)?\s*(?:(?:<\?xml[^>]*\?>|<!--(?:[^-]|-(?!->))*-->|<!DOCTYPE[^>[]*(?:\[[^\]]*\]\s*)?>)\s*)*<svg[\s>/]/i;
 const looksLikeSvg = base64 => {
   if (typeof global.atob !== 'function') return false;
   try {
@@ -66,7 +73,7 @@ const looksLikeSvg = base64 => {
       .slice(0, SVG_SNIFF_BASE64_CHARS * 2)
       .replace(/\s/g, '')
       .slice(0, SVG_SNIFF_BASE64_CHARS);
-    return /<svg[\s>/]/i.test(global.atob(head.slice(0, head.length - (head.length % 4))));
+    return SVG_PROLOG_RE.test(global.atob(head.slice(0, head.length - (head.length % 4))));
   } catch {
     return false;
   }

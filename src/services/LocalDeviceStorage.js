@@ -49,18 +49,32 @@ const IMAGE_MIME_EXTENSIONS = {
 // a fresh image-cache entry), while the same logo keeps reusing one copy. The
 // cache directory is wiped at logout. Null if the copy can't be made.
 const companyLogoCopyUri = async (path, mime) => {
+  let copyPath = null;
   try {
     const {size, mtime} = await RNFS.stat(path);
     const stamp = new Date(mtime).getTime() || 0;
     const ext = IMAGE_MIME_EXTENSIONS[mime] || 'jpg';
-    const copyPath = `${RNFS.CachesDirectoryPath}/CompanyLogo_${size}_${stamp}.${ext}`;
+    copyPath = `${RNFS.CachesDirectoryPath}/CompanyLogo_${size}_${stamp}.${ext}`;
     if (!(await RNFS.exists(copyPath))) {
       // Logout unlinks the whole cache directory, so make sure it's back.
       await RNFS.mkdir(RNFS.CachesDirectoryPath);
-      await RNFS.copyFile(path, copyPath);
+      // Copy under a temporary name and rename it into place, so a screen
+      // asking at the same moment never gets a half-written copy.
+      const tempPath = `${copyPath}.${Date.now()}${Math.random().toString(36).slice(2, 8)}.tmp`;
+      try {
+        await RNFS.copyFile(path, tempPath);
+        await RNFS.moveFile(tempPath, copyPath);
+      } finally {
+        await RNFS.unlink(tempPath).catch(() => {});
+      }
     }
     return `file://${copyPath}`;
   } catch (error) {
+    // Another screen made the same copy first (iOS won't move onto an
+    // existing file): that copy is complete, so use it.
+    if (copyPath && (await RNFS.exists(copyPath).catch(() => false))) {
+      return `file://${copyPath}`;
+    }
     console.warn('companyLogoCopyUri failed:', error);
     return null;
   }
