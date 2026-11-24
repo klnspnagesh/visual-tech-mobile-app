@@ -55,6 +55,7 @@ import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import parsePhoneNumberFromString from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../utils/phoneFormat';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import AddIcon from '../../../assets/Images/plus.svg'
@@ -651,7 +652,7 @@ const fetchFormattedPhone = async (contactList) => {
 
       const parsedNumber = parsePhoneNumberFromString(telephone, region);
       return parsedNumber?.isValid()
-        ? { ...item, telephone: parsedNumber.formatNational() }
+        ? { ...item, telephone: toNationalDisplay(parsedNumber) }
         : item;
     });
   } catch (error) {
