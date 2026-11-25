@@ -903,10 +903,16 @@ const styles = StyleSheet.create({
     elevation: 0,
     shadowOpacity: 0,
   },
+  // DrawerContentScrollView pads its content by 12 + the safe-area inset on the
+  // drawer side. App.tsx's SafeAreaView already clears the notch, so in iPhone
+  // landscape that inset was applied twice and the options sat right of the
+  // header. Plain 12 keeps them lined up with stickyHeader (12 + modalContainer's).
   scrollContent: {
     flexGrow: 1,
     paddingTop: 0,
     paddingBottom: moderateScale(10),
+    paddingStart: 12,
+    paddingEnd: 12,
   },
   headertext: fontSize => ({
     fontSize: theme.fontSize.px17,
