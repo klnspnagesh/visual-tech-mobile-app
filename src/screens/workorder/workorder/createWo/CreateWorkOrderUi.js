@@ -2466,7 +2466,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     const isBrowse =
       item?.additional === true &&
       item?.name &&
-      item?.control_type === 'Browse';
+      (item?.control_type === 'Browse' || Number(item?.browse) > 0);
 
     const hasError = dynamicFieldErrors[item?.field_id];
 
