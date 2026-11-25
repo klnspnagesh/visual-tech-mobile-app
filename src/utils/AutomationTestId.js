@@ -793,6 +793,9 @@ export const labor_test_ids = {
   labor_add_line_conflict_notice: 'labor_add_line_conflict_notice',
   labor_add_line_auto_adjust: 'labor_add_line_auto_adjust_button',
   labor_add_line_fix_in_list: 'labor_add_line_fix_in_list_button',
+  // FormSelect derives the rest: _search, _option_<code>, _close, _backdrop
+  labor_add_line_activity_code: 'labor_add_line_activity_code',
+  labor_add_line_activity_code_retry: 'labor_add_line_activity_code_retry_button',
   labor_add_line_error: 'labor_add_line_error',
   labor_add_line_cancel: 'labor_add_line_cancel_button',
   labor_add_line_submit: 'labor_add_line_add_button',

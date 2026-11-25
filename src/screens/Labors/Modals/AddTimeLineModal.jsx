@@ -16,6 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
+import 'react-native-get-random-values'; // crypto.getRandomValues for uuid
+import { v4 as uuidv4 } from 'uuid';
 
 import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
@@ -24,7 +26,9 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { labor_test_ids } from '../../../utils/AutomationTestId';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
+import { FormField, FormSelect } from '../../../components/form';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../assets/Images/save.svg';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
@@ -36,6 +40,7 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import { findOpenItem, nowInStoredTimeConvention } from '../laborTotals';
 import { getSearchedWoByDatesAsync } from '../../../services/AuthService';
+import { getActivityCodes } from '../../../services/StatusChangeService';
 
 const BTN_ICON_SIZE = 22;
 
@@ -63,6 +68,8 @@ const readAssignedWorkOrders = () => {
     seen.add(String(id));
     list.push({
       work_order_id: id,
+      // sent as the labor line's assignment_id
+      assignment_id: Number(assignmentId) || 0,
       interface_number: wo.interfacenumber || wo.id || id,
       name: wo.name || '',
       status: wo.status || '',
@@ -90,6 +97,7 @@ const fromSearchResult = (item) => {
 
 const woLabel = (wo) =>
   wo ? `#${wo.interface_number}${wo.name ? ` - ${wo.name}` : ''}` : '';
+
 
 /* Times are stored as local wall-clock values in UTC form (see formatTo12Hour),
    so a picked hh:mm on the shown day becomes that same hh:mm in UTC. */
@@ -156,9 +164,8 @@ const AddTimeLineModal = ({
   visible,
   lineDate,
   existingLines = [],
-  // timeLog.edit: without it an overlap is a plain error, with no way to change other lines
-  canEditExisting = false,
   onClose,
+  // adds the line to the list, to be saved with the list's Save
   onAdd,
 }) => {
   const insets = useSafeAreaInsets();
@@ -178,6 +185,35 @@ const AddTimeLineModal = ({
   const [error, setError] = useState('');
   // existing lines the new line overlaps; shown with Auto-adjust / Fix in list instead of Add
   const [conflicts, setConflicts] = useState([]);
+
+  // Activity codes (middleware /Maintenance/ActivityCode), loaded each time the overlay opens
+  const [activityCodes, setActivityCodes] = useState([]);
+  const [loadingActivityCodes, setLoadingActivityCodes] = useState(false);
+  const [activityCodesError, setActivityCodesError] = useState('');
+  const [activityCode, setActivityCode] = useState(null); // { code, description }
+  const activityLoadSeqRef = useRef(0);
+
+  const loadActivityCodes = useCallback(async () => {
+    const seq = ++activityLoadSeqRef.current;
+    setLoadingActivityCodes(true);
+    setActivityCodesError('');
+    try {
+      const codes = await getActivityCodes();
+      if (seq !== activityLoadSeqRef.current) return;
+      setActivityCodes(codes);
+      if (codes.length === 0) setActivityCodesError('No activity codes are set up.');
+    } catch (e) {
+      if (seq !== activityLoadSeqRef.current) return;
+      setActivityCodes([]);
+      setActivityCodesError("Couldn't load activity codes.");
+    } finally {
+      if (seq === activityLoadSeqRef.current) setLoadingActivityCodes(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (visible) loadActivityCodes();
+  }, [visible, loadActivityCodes]);
 
   const day = lineDate || new Date();
   const workOrders = useMemo(
@@ -239,6 +275,7 @@ const AddTimeLineModal = ({
     setEndTime(null);
     setError('');
     setConflicts([]);
+    setActivityCode(null);
   }, [visible]);
 
   const handleClose = () => {
@@ -283,6 +320,7 @@ const AddTimeLineModal = ({
       setError(message);
       return null;
     };
+    if (!activityCode?.code) return fail('Choose an activity code.');
     if (!startTime) return fail('Choose a start time.');
     if (!endTime) return fail('Choose an end time.');
     const startIso = toStoredIso(day, startTime);
@@ -302,26 +340,28 @@ const AddTimeLineModal = ({
     sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR],
     technician_code: technicianCode,
     work_order_id: workOrder.work_order_id,
+    // the technician's assignment on this work order; a searched work order has none
+    assignment_id: workOrder.assignment_id || 0,
+    // made once per line so a retried save sends the same uuid and can't create a duplicate
+    uuid: uuidv4(),
     work_order_interface_number: workOrder.interface_number,
     work_order_name: workOrder.name,
     work_order_workflow_id: workflow?.work_order_workflow_id ?? null,
+    // sent as the labor line's actcode
+    activity_code: activityCode.code,
     start_time: startIso,
     end_time: endIso,
   });
 
+  /* Overlaps are checked here against the lines on screen and offered Auto-adjust / Fix in
+     list, for every role. The line is saved with the list's Save, after the edits;
+     the create API's own overlap check is the second check there. */
   const onSubmit = () => {
     const times = validTimes();
     if (!times) return;
     const overlapping = findOverlappingLines(existingLines, technicianCode, times.startIso, times.endIso);
     if (overlapping.length > 0) {
-      if (!canEditExisting) {
-        const first = overlapping[0];
-        return setError(
-          `This time overlaps your existing time on ${lineWoLabel(first)} ` +
-            `(${formatStoredTime(first.start_time)} - ${formatStoredTime(first.end_time)}). ` +
-            'Choose a start and end time outside the existing lines.'
-        );
-      }
+      // every role gets Auto-adjust / Fix in list (the list opens time edits for Fix in list)
       setError('');
       return setConflicts(overlapping);
     }
@@ -386,6 +426,12 @@ const AddTimeLineModal = ({
     </Pressable>
   );
 
+  // FormSelect options: { value, label, description }
+  const activityOptions = useMemo(
+    () => activityCodes.map((item) => ({ value: item.code, label: item.code, description: item.description })),
+    [activityCodes]
+  );
+
   const isListStep = step === STEP_WORK_ORDER;
 
   return (
@@ -414,32 +460,26 @@ const AddTimeLineModal = ({
 
           <View style={styles.container(orientation, isListStep)}>
             {/* ===== Header ===== */}
-            <View style={styles.header}>
-              {!isListStep && (
-                <Pressable
-                  testID={labor_test_ids.labor_add_line_back}
-                  accessible={true}
-                  accessibilityLabel={labor_test_ids.labor_add_line_back}
-                  onPress={() => setStep(STEP_WORK_ORDER)}
-                  hitSlop={10}
-                  style={styles.backBtn}
-                >
-                  <ArrowIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-                </Pressable>
-              )}
-              <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-                {isListStep ? 'Select Work Order' : 'New Time Line'}
-              </Text>
-              <Pressable
-                testID={labor_test_ids.labor_add_line_close}
-                accessible={true}
-                accessibilityLabel={labor_test_ids.labor_add_line_close}
-                onPress={handleClose}
-                hitSlop={10}
-              >
-                <CloseIcon width={BTN_ICON_SIZE} height={BTN_ICON_SIZE} />
-              </Pressable>
-            </View>
+            <ModalHeader
+              title={isListStep ? 'Select Work Order' : 'New Time Line'}
+              onClose={handleClose}
+              closeTestID={labor_test_ids.labor_add_line_close}
+              inset={16}
+              radius={12}
+              left={
+                !isListStep ? (
+                  <Pressable
+                    testID={labor_test_ids.labor_add_line_back}
+                    accessible={true}
+                    accessibilityLabel={labor_test_ids.labor_add_line_back}
+                    onPress={() => setStep(STEP_WORK_ORDER)}
+                    hitSlop={10}
+                  >
+                    <ArrowIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+                  </Pressable>
+                ) : null
+              }
+            />
 
             {isListStep ? (
               /* ── Step 1: work order list ── */
@@ -519,6 +559,35 @@ const AddTimeLineModal = ({
                     isDisabled
                     multiline={false}
                   />
+
+                  {/* Activity code — sent as the labor line's actcode */}
+                  <FormField label="Activity Code" required error={activityCodesError}>
+                    <FormSelect
+                      testID={labor_test_ids.labor_add_line_activity_code}
+                      value={activityCode?.code}
+                      options={activityOptions}
+                      onChange={(code, option) => {
+                        setActivityCode({ code, description: option?.description || '' });
+                        setError('');
+                      }}
+                      placeholder="Select"
+                      searchable
+                      searchPlaceholder="Search activity codes"
+                      isLoading={loadingActivityCodes}
+                      disabled={!loadingActivityCodes && activityOptions.length === 0}
+                      hasError={!!error && !activityCode}
+                      statusBarTranslucent
+                    />
+                  </FormField>
+                  {!loadingActivityCodes && !!activityCodesError && (
+                    <DynamicButtonGroup style={styles.retryRow}>
+                      <DynamicButton
+                        testID={labor_test_ids.labor_add_line_activity_code_retry}
+                        title="Retry"
+                        onPress={loadActivityCodes}
+                      />
+                    </DynamicButtonGroup>
+                  )}
 
                   <Pressable
                     testID={labor_test_ids.labor_add_line_start_time}
@@ -608,7 +677,7 @@ const AddTimeLineModal = ({
                 {/* ===== Footer ===== */}
                 {conflicts.length > 0 ? (
                   /* Overlap found: resolve here or in the list (the X still cancels) */
-                  <View style={styles.footer}>
+                  <DynamicButtonGroup style={styles.footer}>
                     <DynamicButton
                       testID={labor_test_ids.labor_add_line_fix_in_list}
                       title="Fix in list"
@@ -625,9 +694,9 @@ const AddTimeLineModal = ({
                       loading={loadingWorkflow}
                       disabled={loadingWorkflow}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 ) : (
-                  <View style={styles.footer}>
+                  <DynamicButtonGroup style={styles.footer}>
                     <DynamicButton
                       testID={labor_test_ids.labor_add_line_cancel}
                       title="Cancel"
@@ -644,7 +713,7 @@ const AddTimeLineModal = ({
                       loading={loadingWorkflow}
                       disabled={loadingWorkflow}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 )}
               </>
             )}
@@ -691,24 +760,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     elevation: 12,
   }),
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  backBtn: {
-    flexShrink: 0,
-    marginRight: 8,
-  },
-  headerTitle: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    minWidth: 0,
-    fontSize: theme.fontSize.lg,
-    fontFamily: theme.fontFamily.medium,
-    color: Colors.black3,
-  },
   list: {
     flex: 1,
     marginTop: 8,
@@ -750,10 +801,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
     marginTop: 10,
+  },
+  retryRow: {
+    marginTop: 4,
   },
   conflictNotice: {
     marginTop: 8,

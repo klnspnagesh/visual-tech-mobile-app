@@ -33,6 +33,7 @@ import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
 import AddTimeLineModal from "./Modals/AddTimeLineModal";
 import ShowMessageModal from "../workflow/WorkFlowModals/ShowMessageModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
+import { MathTruncStringHandler } from "../../components/MathTruncHandler";
 import { getLocalActivityLinesForToday } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import EmptyListView from "../../components/molecules/EmptyListView";
 import Loader from "../../utils/Loader";
@@ -58,6 +59,11 @@ export default function LaborTimeSheet({ route, navigation }) {
   const styles = getStyles(fontSize, iconSize);
   // Without timeLog.edit the times are read-only: no time picker, no lock toggles
   const canEditTimeLog = useRolePermission(TIME_LOG_EDIT_PERMISSION);
+  /* "Fix in list" from the + overlay is offered to every role. Until that change is saved, the
+     times can be edited (picker only; the lock toggles still need timeLog.edit) so the
+     overlap can actually be fixed. */
+  const [fixingOverlap, setFixingOverlap] = useState(false);
+  const canEditTimes = canEditTimeLog || fixingOverlap;
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -180,11 +186,11 @@ export default function LaborTimeSheet({ route, navigation }) {
   }, []);
 
   const onEdit = useCallback((item, type) => {
-    if (!canEditTimeLog) return;
+    if (!canEditTimes) return;
     setSelectedItem(item);
     setSelectedType(type);
     setTimePickerVisible(true);
-  }, [canEditTimeLog]);
+  }, [canEditTimes]);
 
   const toggleWorkflow = useCallback((key) => {
     setExpandedWorkflows((prev) => {
@@ -594,7 +600,7 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   /* ── hand-added time lines ("+" in the filter row) ── */
   const openAddLine = async () => {
-    // online only until the create API is final
+    // online only: Save sends the new lines to the create API
     const network = await InternetConnectionCheck();
     if (!network) {
       showAppMessage("No Connection", "Connect to the internet to add a time line.");
@@ -603,6 +609,7 @@ export default function LaborTimeSheet({ route, navigation }) {
     setAddLineVisible(true);
   };
 
+  // A line from the "+" overlay, saved with the list's Save (edits first, then creates).
   // adjustments: overlapping lines the user chose to auto-adjust, with their trimmed times.
   // fixInList: the line overlaps others and the user will fix those times in the list.
   const handleAddLine = (line, { adjustments = [], fixInList = false } = {}) => {
@@ -654,6 +661,7 @@ export default function LaborTimeSheet({ route, navigation }) {
       // Fixing in the list means editing single records, and a locked edit shifts every
       // line, so unlock. Then the overlaps show in red and Save waits until they're fixed.
       if (fixInList && isLocked) setIsLocked(false);
+      if (fixInList) setFixingOverlap(true);
       // same gap/overlap highlighting an unlocked edit gets
       if (!isLocked || fixInList) {
         setFlaggedIds(computeBoundaryFlags(withLine(filteredData)));
@@ -705,8 +713,10 @@ export default function LaborTimeSheet({ route, navigation }) {
         }
 
         let failedLines = [];
+        let createErrors = {};
         if (newLines.length > 0) {
-          const { created, failed } = await ActivityLineCreate(newLines);
+          const { created, failed, errors } = await ActivityLineCreate(newLines);
+          createErrors = errors || {};
           failedLines = newLines.filter((l) => failed.includes(getEntryId(l)));
           if (created.length > 0) {
             messages.push(`${created.length} new time line(s) added.`);
@@ -721,14 +731,29 @@ export default function LaborTimeSheet({ route, navigation }) {
           );
           setAlteredRecords(failedLines);
           setHasChanges(true);
+          // the rejected lines are fixed one by one in the list, whatever the role (see fixingOverlap)
+          setIsLocked(false);
+          setFixingOverlap(true);
+          // the server's reason per line (e.g. an overlap), so the technician knows what to change
+          const reasons = failedLines.map((l) => {
+            const wo = l.work_order_interface_number || MathTruncStringHandler(l.work_order_id);
+            const times = `${moment.utc(l.start_time).format('h:mm A')} - ${moment.utc(l.end_time).format('h:mm A')}`;
+            const reason = createErrors[getEntryId(l)] || "The server didn't say why.";
+            return `• #${wo} (${times}): ${reason}`;
+          });
           showAppMessage(
             'Some Lines Not Added',
-            [...messages, `${failedLines.length} new time line(s) couldn't be added. They're still in the list; tap Save to try again.`].join('\n\n')
+            [
+              ...messages,
+              `${failedLines.length} new time line(s) couldn't be added:\n${reasons.join('\n')}`,
+              "They're still in the list. Fix the times and tap Save to try again.",
+            ].join('\n\n')
           );
         } else {
           showAppMessage('Changes Saved', messages.join('\n\n'), () => fetchData());
           setHasChanges(false);
           setAlteredRecords([]);
+          setFixingOverlap(false);
         }
       } else {
         showAppMessage('No Changes to Save', "You haven't made any changes to these time entries.");
@@ -908,7 +933,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             expandedWorkflows={expandedWorkflows}
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
-            canEdit={canEditTimeLog}
+            canEdit={canEditTimes}
             flaggedIds={flaggedIds}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -919,7 +944,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             expandedWorkflows={expandedWorkflows}
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
-            canEdit={canEditTimeLog}
+            canEdit={canEditTimes}
             flaggedIds={flaggedIds}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -928,7 +953,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           <LaborTypeTime
             sortedData={sortedData}
             onEdit={onEdit}
-            canEdit={canEditTimeLog}
+            canEdit={canEditTimes}
             orientation={orientation}
             flaggedIds={flaggedIds}
             isLocked={isLocked}
@@ -1013,8 +1038,6 @@ export default function LaborTimeSheet({ route, navigation }) {
           // every line on screen (today's, this technician's), including unsaved edits and
           // hand-added lines, so a new line can't overlap any of them on any work order
           existingLines={data}
-          // Auto-adjust / Fix in list change other lines' times, so they need timeLog.edit
-          canEditExisting={canEditTimeLog}
           onClose={() => setAddLineVisible(false)}
           onAdd={handleAddLine}
         />

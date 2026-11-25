@@ -1,4 +1,6 @@
 import moment from "moment";
+import 'react-native-get-random-values'; // crypto.getRandomValues for uuid
+import { v4 as uuidv4 } from 'uuid';
 import { MathTruncHandler, MathTruncStringHandler, numericIdOrRaw } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
@@ -132,19 +134,83 @@ export const toCreateLaborLinePayload = (line) => {
   const end = moment.utc(line.end_time);
   const hours = Math.max(0, end.diff(start, 'seconds')) / 3600;
   return {
-    employee: String(line.technician_code ?? useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''),
-    actcode: '',
-    sono: String(line.work_order_interface_number ?? ''),
+    technician_code: String(line.technician_code ?? useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''),
+    work_order_id: Number(line.work_order_id),
+    // the technician's assignment on the work order, 0 when there isn't one
+    assignment_id: Number(line.assignment_id) || 0,
+    // picked from the Activity Code dropdown (getActivityCodes)
+    actcode: String(line.activity_code ?? ''),
     billstarttime: start.format('HH:mm'),
     billstoptime: end.format('HH:mm'),
-    billhrs: String(Number(hours.toFixed(2))),
+    billhrs: hours.toFixed(2),
     userid: String(useLoginDetailsStore.getState()?.[Strings.USER_ID] ?? ''),
-    schrowid: 0,
     lineno: 0,
+    work_order_workflow_id: Number(line.work_order_workflow_id) || 0,
+    sheetdate: start.format('YYYY-MM-DD'),
+    uuid: line.uuid || uuidv4(),
+    reference_type: 0,
   };
 };
 
-// Resolves with the ids that were and weren't created, so a failed line can be kept for a retry.
+/* Activity codes for the Time Log "+" overlay's Activity Code dropdown. The middleware returns the
+   jsonb from vt_get_activity_code as is, so the list and field names are read leniently and
+   normalised to { code, description }. */
+const firstArray = (data) => {
+  if (Array.isArray(data)) return data;
+  if (!data || typeof data !== 'object') return [];
+  const preferred = data.data ?? data.records ?? data.result ?? data.activity_codes;
+  if (Array.isArray(preferred)) return preferred;
+  return Object.values(data).find(Array.isArray) ?? [];
+};
+
+export const getActivityCodes = async () => {
+  const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const response = await middlewareApi.get('/Maintenance/ActivityCode', {
+    params: { sponsor_id: sponsorId },
+  });
+  const seen = new Set();
+  return firstArray(response?.data)
+    .map((item) => ({
+      code: String(item?.actcode ?? item?.activity_code ?? item?.code ?? item?.activity_id ?? '').trim(),
+      description: String(
+        item?.activity_description ?? item?.description ?? item?.actdesc ?? item?.name ?? ''
+      ).trim(),
+    }))
+    .filter((item) => item.code && !seen.has(item.code) && seen.add(item.code));
+};
+
+/* The server's reason a labor line wasn't created (e.g. it overlaps existing time), read from
+   an error body or a 200 body that reports failure. Field names are read leniently. */
+const laborLineMessage = (body) => {
+  if (!body) return '';
+  if (typeof body === 'string') return body.trim();
+  // LaborLine/Create: { success: false, reason: "...", data: { overlap: {...} } }
+  const direct =
+    body.reason ?? body.Reason ?? body.message ?? body.Message ?? body.error ?? body.Error ??
+    body.detail ?? body.title;
+  if (typeof direct === 'string' && direct.trim()) return direct.trim();
+  if (direct && typeof direct === 'object') return laborLineMessage(direct);
+  // ASP.NET validation shape: { errors: { field: ["..."] } } or a plain list
+  const errors = body.errors ?? body.Errors;
+  if (Array.isArray(errors)) return errors.map(laborLineMessage).filter(Boolean).join('\n');
+  if (errors && typeof errors === 'object') return Object.values(errors).flat().filter(Boolean).join('\n');
+  // no reason text: describe the overlap the server returned
+  const overlap = body.data?.overlap;
+  if (overlap?.bill_start && overlap?.bill_stop) {
+    const time = (value) => moment(value, 'YYYY-MM-DD HH:mm').format('h:mm A');
+    return `Overlaps your time on work order #${overlap.work_order_number ?? ''} ` +
+      `(${time(overlap.bill_start)} - ${time(overlap.bill_stop)}).`;
+  }
+  return '';
+};
+
+const reportsFailure = (body) =>
+  !!body && typeof body === 'object' &&
+  (body.success === false || body.Success === false || body.isSuccess === false ||
+    body.IsSuccess === false || body.status === false);
+
+/* Resolves with the ids that were and weren't created, so a failed line can be kept for a retry,
+   and the server's message for each failed id. Online, the server is what rejects overlaps. */
 export const ActivityLineCreate = async (lines = []) => {
   const results = await Promise.allSettled(
     lines.map((line) =>
@@ -153,16 +219,21 @@ export const ActivityLineCreate = async (lines = []) => {
   );
   const created = [];
   const failed = [];
+  const errors = {};
   results.forEach((result, i) => {
     const id = lines[i]?.workflow_activity_id;
-    if (result.status === 'fulfilled') {
+    const body = result.status === 'fulfilled' ? result.value?.data : result.reason?.response?.data;
+    if (result.status === 'fulfilled' && !reportsFailure(body)) {
       created.push(id);
-    } else {
-      failed.push(id);
-      console.error('CreateLaborLine failed:', result.reason?.response?.data || result.reason?.message);
+      return;
     }
+    failed.push(id);
+    errors[id] =
+      laborLineMessage(body) ||
+      (result.reason?.response ? '' : "Couldn't reach the server.");
+    console.error('CreateLaborLine failed:', body || result.reason?.message);
   });
-  return { created, failed };
+  return { created, failed, errors };
 };
 
 export const ActivityLineUpdate = async (payload) => {
