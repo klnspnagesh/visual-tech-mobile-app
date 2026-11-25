@@ -118,16 +118,20 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     }
   };
 
+  // In Stock and No Stock can both be checked, so the pick is kept as-is
   const handleStockSelect = (newItems) => {
-    if (newItems.length <= 1) {
-      setSelectedStock(newItems);
-      return;
-    }
-    const newlyAdded = newItems.find(
-      item => !selectedStock.some(s => s.id === item.id)
-    );
-    setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
+    setSelectedStock(newItems);
   };
+  // const handleStockSelect = (newItems) => {
+  //   if (newItems.length <= 1) {
+  //     setSelectedStock(newItems);
+  //     return;
+  //   }
+  //   const newlyAdded = newItems.find(
+  //     item => !selectedStock.some(s => s.id === item.id)
+  //   );
+  //   setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
+  // };
 
   const handleApply = () => {
     // Save stays enabled; with no warehouse checked, show the inline error instead
@@ -138,7 +142,10 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
     const codes = selectedWarehouses.map(w => w.id).filter(Boolean);
     const warehouseCode = codes.length > 0 ? codes.join(',') : whsCode;
-    const inHandCount = selectedStock?.some(s => s.id === 'in_stock') ?? true;
+    // Only "In Stock" narrows the list to parts on hand; "No Stock" or both checked sends false
+    const inHandCount =
+      selectedStock?.length === 1 && selectedStock[0].id === 'in_stock';
+    // const inHandCount = selectedStock?.some(s => s.id === 'in_stock') ?? true;
     const data = {
       partNumber,
       warehouseList: true,
