@@ -418,6 +418,7 @@ export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
 export const NETWORKLOGS = 'NetworkLogs';
+export const ALL_LOGS = 'AllLogs';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
