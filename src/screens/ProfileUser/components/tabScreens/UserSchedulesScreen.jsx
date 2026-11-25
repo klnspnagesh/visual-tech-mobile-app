@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Switch } from 'react-native';
 import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
+import ClockIcon from '../../../../assets/Images/clock.svg';
 import AddIcon from '../../../../assets/Images/AddIcon.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
@@ -10,6 +11,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import { UserMainHeader } from '../utils/UserMainHeader';
+import { breakDurationFromDate, breakDurationToDate } from '../utils/breakDuration';
 import { user_profile_test_ids } from '../../../../utils/AutomationTestId';
 import Loader from '../../../../utils/Loader';
 import { WorkFlowStyles } from '../../../workflow/WorkFlowStyles';
@@ -73,7 +75,13 @@ const findOverlappingPair = shifts => {
 // (or smaller) there is no minimum and the row is unchanged.
 const SCHEDULE_FIELD_MIN_WIDTH = 96;
 
-const renderCalendarLogo = () => <CalendarIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />;
+// The Break field shares the Start / End clock picker; its value is a length of
+// time, not a time of day.
+const BREAK_FIELD = 'breakMinutes';
+
+// OLD: Start / End used the calendar icon; all three time fields now use the clock.
+// const renderCalendarLogo = () => <CalendarIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />;
+const renderClockLogo = () => <ClockIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />;
 const NOOP = () => {};
 
 const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockInEnabled, onAutoClockInChange }) => {
@@ -97,8 +105,9 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
   };
 
   const openTimePicker = (day, shiftIndex, field) => {
-    // Open on the block's current time, not the clock's.
-    setPickerDate(timeToDate(getShifts(day)[shiftIndex]?.[field]));
+    // Open on the block's current time, not the clock's. A break of 1h 30m opens at 01:30.
+    const current = getShifts(day)[shiftIndex]?.[field];
+    setPickerDate(field === BREAK_FIELD ? breakDurationToDate(current) : timeToDate(current));
     setActiveDay(day);
     setActiveShiftIndex(shiftIndex);
     setActiveField(field);
@@ -106,8 +115,12 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
   };
 
   const handleTimeConfirm = date => {
-    // 24-hour "HH:mm" - the format usersetting/fetch returns and usersetting/add expects.
-    const formatted = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    // Start / End: 24-hour "HH:mm" - the format usersetting/fetch returns and usersetting/add expects.
+    // Break: the same label the web stores ("1h", "30m", "1h 30m"; "" for 00:00).
+    const formatted =
+      activeField === BREAK_FIELD
+        ? breakDurationFromDate(date)
+        : `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
     if (activeDay && activeShiftIndex !== null && activeField) {
       updateShift(activeDay, activeShiftIndex, activeField, formatted);
     }
@@ -224,7 +237,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             editable={false}
             errorBorder={isConflict}
             rightIconRequire
-            LogoComponent={renderCalendarLogo}
+            LogoComponent={renderClockLogo}
           />
         </Pressable>
         <Pressable
@@ -243,9 +256,10 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             editable={false}
             errorBorder={isConflict}
             rightIconRequire
-            LogoComponent={renderCalendarLogo}
+            LogoComponent={renderClockLogo}
           />
         </Pressable>
+        {/* OLD: free-text break input
         <View style={[styles.scheduleRowItem, scheduleFieldWidth]}>
           <CustomTextInputField
             testID={user_profile_test_ids.schedule_break_input(day, shiftIndex)}
@@ -256,7 +270,27 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             onChangeText={val => updateShift(day, shiftIndex, 'breakMinutes', val)}
             multiline={false}
           />
-        </View>
+        </View> */}
+        {/* Same clock picker as Start / End, 24-hour: 01:30 is saved as "1h 30m",
+            the label the web stores. Older typed values are shown as they are. */}
+        <Pressable
+          style={[styles.scheduleRowItem, scheduleFieldWidth]}
+          onPress={() => openTimePicker(day, shiftIndex, BREAK_FIELD)}
+          testID={user_profile_test_ids.schedule_break_field(day, shiftIndex)}
+          accessible={false}
+        >
+          <CustomTextInputField
+            testID={user_profile_test_ids.schedule_break_input(day, shiftIndex)}
+            label="Break"
+            placeholder="Select"
+            value={shift.breakMinutes ?? ''}
+            onChangeText={NOOP}
+            multiline={false}
+            editable={false}
+            rightIconRequire
+            LogoComponent={renderClockLogo}
+          />
+        </Pressable>
       </View>
       <View style={styles.noteRow}>
         <View style={styles.noteField}>
@@ -366,6 +400,10 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
           isVisible={timePickerVisible}
           mode="time"
           date={pickerDate}
+          // Break is hours + minutes, so no AM/PM: 24-hour on Android (is24Hour)
+          // and iOS (a 24-hour locale).
+          is24Hour={activeField === BREAK_FIELD}
+          locale={activeField === BREAK_FIELD ? 'en_GB' : undefined}
           onConfirm={handleTimeConfirm}
           onCancel={() => setTimePickerVisible(false)}
         />

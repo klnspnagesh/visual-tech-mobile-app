@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, FlatList, ScrollView, Pressable, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import parsePhoneNumberFromString from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../utils/phoneFormat';
 import Search from '../../workorder/search/Search';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
@@ -70,7 +71,7 @@ const WorkflowAddContact = ({ navigation, route }) => {
             const telephone = contact?.telephone;
             if (typeof telephone !== 'string' || !telephone.trim()) return contact;
             const parsed = parsePhoneNumberFromString(telephone, region);
-            return { ...contact, formattedPhone: parsed?.isValid() ? parsed.formatNational() : telephone };
+            return { ...contact, formattedPhone: parsed?.isValid() ? toNationalDisplay(parsed) : telephone };
           })
           .sort((a, b) => getContactName(a).toLowerCase().localeCompare(getContactName(b).toLowerCase()));
         if (!cancelled) setAllContacts(formatted);
