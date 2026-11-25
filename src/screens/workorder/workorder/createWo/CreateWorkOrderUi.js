@@ -672,7 +672,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     }
     // Status not in the list: keep the work order's own value (as web does)
     // so the field isn't blank and saving doesn't swap in the default status.
-    const rawStatus = field_setup?.toString().trim();
+    const rawStatus = field_setup?.toString()?.trim();
     setStatusTypeObj(rawStatus ? { status: rawStatus } : {});
     return rawStatus || undefined;
   };
