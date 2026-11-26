@@ -35,6 +35,7 @@ import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
 } from 'libphonenumber-js';
+import { toNationalDisplay, toStoredPhone } from '../../../../utils/phoneFormat';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import { useContactAvatar } from '../../../../Hooks/useContactAvatar';
@@ -78,6 +79,7 @@ import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -182,7 +184,7 @@ const CreateContactModal = ({
           getCountryCodeFromName(sponsorCountry?.country) || country
         );
         if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
-          setPhNum(parsedNumber.formatNational());
+          setPhNum(toNationalDisplay(parsedNumber));
           setvalidationErrors(prev => ({ ...prev, PhoneErr: false }));
         } else {
           setPhNum(rawNumber);
@@ -301,7 +303,10 @@ const CreateContactModal = ({
         existed_uuid = await getContactByContactId(editData?.contact_id);
       }
       const uuidNo = await generateUuiduuidv4();
-      const rawTelephone = phNum.replace(/[^\d]/g, '');
+      // Save the number's own digits, not the display text: stripping the
+      // formatted field kept display-only characters such as the trunk "0".
+      const sponsorCountry = await getSponsorCountry();
+      const rawTelephone = toStoredPhone(phNum, getCountryCodeFromName(sponsorCountry?.country));
       const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       
@@ -421,7 +426,7 @@ const CreateContactModal = ({
           }
         }
         setNewContact({ ...custdata.data, telephone: phNum, uuid: custdata?.uuid });
-        upsertContactById({ ...custdata.data, telephone: phNum, name: resolvedName, uuid: custdata?.uuid }, null);
+        upsertContactById({ ...custdata.data, name: resolvedName, uuid: custdata?.uuid }, null);
         resetFields();
         if (!setPrimaryContact) {
           closeModalAndNavigateBack();
@@ -741,7 +746,7 @@ const CreateContactModal = ({
     };
 
     return (
-      <View style={styles.footerView}>
+      <DynamicButtonGroup style={styles.footerView}>
         <DynamicButton
           testID={work_order_test_ids.contact_modal_footer_cancel}
           title={Strings.CANCEL}
@@ -759,7 +764,7 @@ const CreateContactModal = ({
           loading={loading}
           disabled={loading}
         />
-      </View>
+      </DynamicButtonGroup>
     );
   };
 
@@ -1224,11 +1229,7 @@ const styles = StyleSheet.create({
   },
 
   footerView: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: 8,
-    justifyContent: 'space-between',
-    marginTop: 14,
+    marginTop: 10,
   },
 
   button: {

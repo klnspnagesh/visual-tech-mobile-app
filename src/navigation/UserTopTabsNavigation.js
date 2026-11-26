@@ -38,6 +38,7 @@ import { setUserThemeColors } from '../store/themeColorStore';
 
 import {
   getUserSettingAsync,
+  userSettingAnswered,
   getUserSetupAsync,
   saveUserSetupAsync,
   mergeUserSettingAsync,
@@ -322,6 +323,8 @@ const UserTopTabsNavigation = ({ navigation }) => {
     const userColors = userColorsFromSettingData(data?.setting_data);
     loadedColorsRef.current = JSON.stringify(userColors);
     setFormValues(prev => ({ ...prev, schedule, autoClockInEnabled, userColors }));
+    // Not on an expired token or error reply: its empty colours would wipe the user's.
+    if (userSettingAnswered(resp)) setUserThemeColors(userColors);
   };
 
   const loadUserDetails = async () => {

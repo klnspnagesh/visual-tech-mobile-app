@@ -40,7 +40,7 @@ npm run release          # cd android && gradlew assembleRelease (Windows-style;
 | `src/components/{atoms,molecules,organisms}/` | Shared UI |
 | `src/services/` | HTTP services; `ApiClient.js` builds `ninePackApi` and the middleware client |
 | `src/sqlDatabase/` | SQLite schema and local DB access (`SqliteMainDb.js`, `DbWriteQueue.js`, `LocalDbComponents/`) |
-| `src/store/` | zustand stores (`globalStore.js` holds session, login and role permissions) |
+| `src/store/` | zustand stores (`globalStore.js` holds session, login, role permissions and subscribed packages); read `src/store/README.md` first |
 | `src/theme/` | Design tokens and the text/icon scaling system; read `src/theme/README.md` first |
 | `src/config/Environment.js` | dev / staging / production backend URLs |
 | `src/utils/AutomationTestId.js` | All `testID` constants |
@@ -65,6 +65,11 @@ npm run release          # cd android && gradlew assembleRelease (Windows-style;
   Renaming one breaks Appium tests. Add new ids there, not inline strings.
 - **Text and icon sizes scale with a user setting**: `installScaling` swaps RN `Text`/`TextInput` for
   scaling wrappers. Use the tokens in `src/theme/tokens/`; see `src/theme/README.md`.
+- **Subscribed packages (`packageAccess`) live only in `useSubscribedPackagesStore`** (MMKV-persisted), not in
+  `AppContext`. Read with a selector, write only at login / PIN unlock / app-update refresh; see `src/store/README.md`.
+- **Theme wrappers render the same element tree on every path**: a wrapper that returns a bare `<Base/>` on one
+  path and a Provider-wrapped one on another remounts the whole navigator when the body colour changes. See
+  "Body colour, app-wide" in `src/theme/README.md`.
 
 ## Large files (sample, don't read whole)
 

@@ -16,7 +16,6 @@ import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
-import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
 import { BodySurface, useThemeColors } from '../theme';
@@ -38,6 +37,7 @@ import { getReadOnlyParams } from '../screens/workorder/workorder/workOrderUtils
 import WoSignatureHost from '../components/signature/WoSignatureHost';
 import { useWoCompletionSignatureMissing, useWoSignatureMissing, useWoSignatureStore } from '../store/WoSignatureStore';
 import { WorkflowTabVisibleProvider } from '../screens/workflow/WorkflowContext';
+import { useSubscribedPackagesStore } from '../store/globalStore';
 import Walkthrough from '../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughTarget } from '../components/organisms/walkthrough/walkthroughRegistry';
 import { WORK_ORDER_DETAILS_TOUR_ID, WORK_ORDER_DETAILS_WALKTHROUGH_STEPS } from '../screens/workorderdetails/WorkOrderDetailsWalkthrough';
@@ -96,7 +96,7 @@ const LibraryComponent = ({ params, navigation, isReadOnly, onReadOnlyPress, wal
 const TopTabsNavigation = ({ route, navigation }) => {
 const { workorderPreferences } = route.params;
 const customerNameField = workorderPreferences?.find(item => item.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || {};
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const layout = useWindowDimensions();
   // The tab bar and the labour status strip sit on the body colour, as web.
   const themeColors = useThemeColors();

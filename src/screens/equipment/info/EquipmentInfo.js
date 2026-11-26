@@ -70,13 +70,12 @@ import RNFS from 'react-native-fs';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
-import { useAuthStore } from '../../../store/globalStore';
+import { useAuthStore, useSubscribedPackagesStore } from '../../../store/globalStore';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
 import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { useRegisterAiContext } from '../../../store/AiAssistantStore';
-import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
@@ -100,6 +99,22 @@ import {
   EQUIPMENT_DETAILS_TOUR_ID,
   EQUIPMENT_DETAILS_WALKTHROUGH_STEPS,
 } from './EquipmentDetailsWalkthrough';
+
+// Matches web: missing/blank values render as an em dash instead of empty or "Invalid date".
+const EMPTY_VALUE = '—';
+
+const isBlankValue = value =>
+  value === undefined ||
+  value === null ||
+  ['', 'null', 'undefined'].includes(String(value).trim());
+
+const displayValue = value => (isBlankValue(value) ? EMPTY_VALUE : value);
+
+const formatEquipDate = value => {
+  if (isBlankValue(value)) return EMPTY_VALUE;
+  const parsedDate = moment(value, [moment.ISO_8601, 'YYYY/MM/DD', 'MM/DD/YYYY'], true);
+  return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : EMPTY_VALUE;
+};
 
 // walkthroughActive: passed by TopEquipTabsNavigation (true while the Details
 // tab is on screen). Left out, the page tour registers nothing and stays off.
@@ -217,7 +232,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
 
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = 24;
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   // Only this one piece of equipment is in scope here, so there is nothing to
   // choose. The work order fields are read server side from sono - this screen
@@ -616,14 +631,15 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
     (fieldViewPermissionsByMasterField[field] ?? true) &&
     visibleSet.has(field) && (value === undefined || value === null || value === true || !!value);
 
+  // Model, serial, dates and location always render when allowed; empty values show EMPTY_VALUE.
   const fieldMap = {
-    shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL, equiObject?.model_number],
+    shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL],
     shouldShowEquipmentType: [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, equiObject?.equipment_type],
-    shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, equiObject?.serial_number],
+    shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL],
     shouldShowManufacturerCode: [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER, equiObject?.manufacturer_code],
-    shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE, equiObject?.installed_date],
-    shouldShowLocation: [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION, equiObject?.location],
-    shouldShowWarrantyDate: [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE, equiObject?.warranty_date],
+    shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE],
+    shouldShowLocation: [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION],
+    shouldShowWarrantyDate: [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE],
     shouldShowStatus: [ORIGINALEQPTMASTERFIELDS.EQPTSTATUS],
     shouldShowNote: [ORIGINALEQPTMASTERFIELDS.EQPTNOTE],
   };
@@ -936,7 +952,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
                       <View style={styles.modalSerialView}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject?.model_number}
+                          {displayValue(equiObject?.model_number)}
                         </Text>
                       </View>
                     )}
@@ -947,7 +963,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
                           {'Serial :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject?.serial_number}
+                          {displayValue(equiObject?.serial_number)}
                         </Text>
                       </View>
                     )}
@@ -958,9 +974,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
                           {'Installed :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {moment(equiObject?.installed_date).format(
-                            'MM/DD/YY',
-                          )}
+                          {formatEquipDate(equiObject?.installed_date)}
                         </Text>
                       </View>
                     )}
@@ -971,19 +985,18 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
                           {'Warranty :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {moment(equiObject?.warranty_date).format('MM/DD/YY')}
+                          {formatEquipDate(equiObject?.warranty_date)}
                         </Text>
                       </View>
                     )}
 
-                     {visibleFields.shouldShowLocation &&
-                      !!equiObject?.location && (
+                     {visibleFields.shouldShowLocation && (
                         <View style={styles.serialView}>
                            <Text style={styles.labelText(fontSize)}>
                           {'Location :'}
                         </Text>
                          <Text style={styles.valueText(fontSize)}>
-                        {equiObject?.location}
+                        {displayValue(equiObject?.location)}
                         </Text>
                         </View>
                       )}

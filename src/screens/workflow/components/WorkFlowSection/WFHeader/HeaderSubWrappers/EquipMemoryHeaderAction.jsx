@@ -14,10 +14,9 @@ import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentS
 import { scaleIconBox } from '../../../../../../utils/Values';
 import { fetchAssignmentStatusFromdb } from '../../../../../../services/StatusChangeService';
 import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlowTimer';
-import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
 import { getAssignmentStatus, handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
-import { useLoginDetailsStore } from '../../../../../../store/globalStore';
+import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../../../../../store/globalStore';
 import { moderateScale, scale } from '../../../../../../utils/Responsive';
 import { workflows_test_ids } from '../../../../../../utils/AutomationTestId';
 import { gateStepAction } from '../../../utils/CompletionUtils/wfCompleteEvaluation';
@@ -45,7 +44,7 @@ const EquipMemoryHeaderAction = ({
 }) => {
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
-    const { subscribedPackages } = UseAppContext();
+    const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
     const iconSizeValue = 24;
     const assignmentStatus = useLabourStore(state => state.assignmentStatus);
     const canUseWorkflowTimer = getRolePermission(workflowPermission('timer'));

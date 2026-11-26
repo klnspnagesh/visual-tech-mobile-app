@@ -33,12 +33,18 @@ const Reducer = (state, action) => {
       return {
         ...state,
         workFlowModal: true,
+        workFlowModalStatus: action.payload?.status ?? null,
+        workFlowModalSono: action.payload?.sono ?? null,
+        workFlowModalRequestedAt: action.payload?.requestedAt ?? null,
       };
 
     case 'WORK_FLOW_MODAL_CLOSE':
       return {
         ...state,
         workFlowModal: false,
+        workFlowModalStatus: null,
+        workFlowModalSono: null,
+        workFlowModalRequestedAt: null,
       };
 
     case 'TRANSACTION_STATUS_INPROGRESSION':

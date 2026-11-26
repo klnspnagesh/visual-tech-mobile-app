@@ -58,15 +58,15 @@ import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../utils/phoneFormat';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
 import { customerContactDelete, customerContactDeleteInLocalDb, syncCustomerContactsFromServer, syncCustomerRecordFromServer, syncCustomerTagsNotesFromServer } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
-import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { isTablet } from 'react-native-device-info';
 import DynamicTagRow from '../../../components/DynamicTagRow';
-import { useLoginDetailsStore } from '../../../store/globalStore';
+import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../../store/globalStore';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import useCustInfoStore from './CustInfoStore';
@@ -293,7 +293,7 @@ const CustInfo = ({ route, navigation, tourActive = false }) => {
       setCustomerNotesData(prevNotes => [targetObj, ...prevNotes]);
     }
   };
-  const { subscribedPackages } = UseAppContext()
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const funExpand = item => {
     switch (item) {
       case Strings.WODETAILSDETAILS:
@@ -429,7 +429,7 @@ const fetchFormattedPhone = async (contactList) => {
 
         const formattedPhone =
           parsedNumber && isValidPhoneNumber(parsedNumber.number)
-            ? parsedNumber.formatNational()
+            ? toNationalDisplay(parsedNumber)
             : item?.telephone;
 
         return { ...item, telephone: formattedPhone };
@@ -890,7 +890,7 @@ const navigateToCommuncation = useCallback(() => {
 
     return parsed.country && parsed.country !== phoneRegion
       ? parsed.formatInternational()
-      : parsed.formatNational();
+      : toNationalDisplay(parsed);
   };
 
   const renderCustomerDetails = (item) => {

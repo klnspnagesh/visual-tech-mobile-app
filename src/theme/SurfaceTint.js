@@ -223,18 +223,27 @@ export const makeSurfacePainted = (Base, styleProps = ['style']) => {
     const body = useContext(BodyColorContext);
     const outer = useContext(SurfaceTintContext);
     const edgePending = useContext(ModalEdgeContext);
-    const first = props[firstKey];
+    const first = props[firstKey]
     const second = secondKey === undefined ? undefined : props[secondKey];
     const paint = useMemo(
       () => (body ? paintStyleProps(styleProps, [first, second], body, edgePending) : null),
       [body, edgePending, first, second],
     );
+    // Both paths render the same element tree: had the fast path returned
+    // <Base> bare, a body colour turning on or off (a tenant login, a profile
+    // colour save, logout) would remount everything under every painted View.
     if (!paint) {
-      return <Base ref={ref} {...props} />;
+      return (
+        <SurfaceTintContext.Provider value={outer}>
+          <ModalEdgeContext.Provider value={edgePending}>
+            <Base ref={ref} {...props} />
+          </ModalEdgeContext.Provider>
+        </SurfaceTintContext.Provider>
+      );
     }
 
     const {overrides, surface, edged} = paint;
-   
+
     const own = surface === undefined ? undefined : surfaceTintFor(surface);
     return (
       <SurfaceTintContext.Provider value={own === undefined ? outer : own}>

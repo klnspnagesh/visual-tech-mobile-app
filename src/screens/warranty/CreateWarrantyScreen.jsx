@@ -471,6 +471,17 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     setLoadingManufacturerData(false);
   }, [warrantyVendor, handleChange, infoFields]);
 
+
+  const equipmentMfgCode = String(selectedEquipment?.manufacturer_code || '').trim().toLowerCase();
+  useEffect(() => {
+    if (viewWarranty || isViewMode || !equipmentMfgCode || !manufacturerOptions.length) return;
+    const match = manufacturerOptions.find(
+      option => String(option.name || '').trim().toLowerCase() === equipmentMfgCode,
+    );
+    if (!match || match.name === latestRef.current.infoValues.manufactureCode) return;
+    handleManufacturerSelect(match);
+  }, [equipmentMfgCode, manufacturerOptions]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleEquipSelection = useCallback(equipment => {
     setSelectedEquipment(equipment);
     setInfoValues(prev => ({

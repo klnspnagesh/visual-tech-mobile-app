@@ -19,10 +19,12 @@ import DynamicButton from '../DynamicButton';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
-import { scale } from '../../utils/Responsive';
+// Only the commented-out footerButton cap used scale.
+// import { scale } from '../../utils/Responsive';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import ModalHeader from '../molecules/ModalHeader';
- 
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
+
 export const signatureWebStyle = `
   .m-signature-pad {
     box-shadow: none;
@@ -404,7 +406,7 @@ const SignatureScreen = ({
                         </View>
  
  
-                        <View style={styles.footer(isLandscape)}>
+                        <DynamicButtonGroup style={styles.footer}>
                             <DynamicButton
                                 title={'Clear'}
                                 Icon={CloseMainIcon}
@@ -412,7 +414,8 @@ const SignatureScreen = ({
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleGoBack}
                                 disabled={isLoading}
-                                style={isLandscape && styles.footerButton}
+                                // DynamicButtonGroup shares the width equally; a maxWidth cap would leave the buttons short of the row.
+                                // style={isLandscape && styles.footerButton}
                             />
                             <DynamicButton
                                 title="Save"
@@ -421,9 +424,9 @@ const SignatureScreen = ({
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleSave}
                                 loading={isLoading}
-                                style={isLandscape && styles.footerButton}
+                                // style={isLandscape && styles.footerButton}
                             />
-                        </View>
+                        </DynamicButtonGroup>
                     </View>
                 </View>
             </View>
@@ -516,18 +519,17 @@ const styles = StyleSheet.create({
         fontFamily: theme.fontFamily.medium,
         // fontWeight:"bold"
     },
-    footer: isLandscape => ({
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: scale(10),
-        paddingBottom: isLandscape ? scale(8) : scale(15),
-        paddingTop: isLandscape ? scale(8) : scale(12),
-    }),
+    // modalMain pads 7 and container adds 5 below, so 3 more on the sides
+    // makes the side gaps 10 like the gap between the buttons.
+    footer: {
+        paddingTop: 10,
+        paddingHorizontal: 3,
+    },
     // DynamicButton's own width is 45% of its parent; on a landscape-width
     // container that balloons into oversized, far-apart buttons, so cap it.
-    footerButton: {
-        maxWidth: scale(160),
-    },
+    // footerButton: {
+    //     maxWidth: scale(160),
+    // },
     dashedBorder: {
         position: 'absolute',
         top: 0,

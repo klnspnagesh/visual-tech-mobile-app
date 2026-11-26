@@ -9,10 +9,14 @@ import {
   Pressable,
   Alert,
 } from 'react-native';
-import CustomButton from '../../../../components/atoms/CustomButton';
+// import CustomButton from '../../../../components/atoms/CustomButton';
+import DynamicButton from '../../../../components/DynamicButton';
+import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import {alignProps, attachDeleteProp, ModalPositions, scaleIconBox} from '../../../../utils/Values';
+import {alignProps, attachDeleteProp, ModalPositions} from '../../../../utils/Values';
+// import {scaleIconBox} from '../../../../utils/Values';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
@@ -63,6 +67,7 @@ const AttachmentDeleteModal = ({
   const orientation = HandleModeChange();
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
+  const iconSizeValue = 22;
 
   const attachmentsDelete = async () => {
     let showingMessage = false;
@@ -262,7 +267,7 @@ else {
                 </View>
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
-                    <CustomButton
+                    {/* <CustomButton
                       testID={wo_list_image_test_ids.wo_image_delete_modal_cancel}
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
@@ -293,6 +298,28 @@ else {
                           : require('../../../../assets/Images/trash.png')
                       }
                       imageStyle={ErrorModalStyles.deleteimageStyle(scaleIconBox(20))}
+                    /> */}
+                    <DynamicButton
+                      testID={wo_list_image_test_ids.wo_image_delete_modal_cancel}
+                      title={Strings.CANCEL}
+                      Icon={CloseMainIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={AttachmentCloseModal}
+                      disabled={attachDeleteProgress}
+                    />
+                    <DynamicButton
+                      testID={wo_list_image_test_ids.wo_image_delete_modal_confirm}
+                      title={
+                        attachDeleteProgress
+                          ? Strings.DELETING
+                          : attachType === attachDeleteProp.contactProfile
+                          ? Strings.REMOVE
+                          : Strings.DELETION
+                      }
+                      Icon={attachDeleteProgress ? null : DeleteIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={handleImageDelete}
+                      disabled={attachDeleteProgress}
                     />
                   </View>
                 </View>

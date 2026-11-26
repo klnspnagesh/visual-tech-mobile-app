@@ -68,7 +68,7 @@ import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEqu
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
 import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { useLoginDetailsStore } from '../../store/globalStore';import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import { fetchDetails, getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
 import { moderateScale, scale } from '../../utils/Responsive';
@@ -235,7 +235,7 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
     };
   }, []);
 
-  const {subscribedPackages} = UseAppContext()
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
  
   // Additional fields are read straight from SQLite, not the store, so re-read
   // them whenever the store entry for this assignment changes.

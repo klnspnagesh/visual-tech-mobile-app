@@ -51,9 +51,17 @@ export const pickThemeColors = source =>
 export const hasThemeColors = colors =>
   THEME_COLOR_KEYS.some(key => validThemeColor(colors?.[key]));
 
-/** The user's colours from user_setting.setting_data (an object, or web's [object]). */
+/** The user's colours from user_setting.setting_data (an object, web's [object], or a JSON string of either). */
 export const userColorsFromSettingData = settingData => {
-  const data = Array.isArray(settingData) ? settingData[0] : settingData;
+  let data = settingData;
+  if (typeof data === 'string') {
+    try {
+      data = JSON.parse(data);
+    } catch {
+      data = null;
+    }
+  }
+  data = Array.isArray(data) ? data[0] : data;
   return Object.fromEntries(
     THEME_COLOR_KEYS.map(key => [
       key,

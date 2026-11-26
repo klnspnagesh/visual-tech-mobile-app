@@ -23,6 +23,7 @@ import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
 import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
 import ModalHeader from '../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../components/molecules/DynamicButtonGroup';
 import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
 const STOCK_OPTIONS = [
@@ -117,16 +118,20 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     }
   };
 
+  // In Stock and No Stock can both be checked, so the pick is kept as-is
   const handleStockSelect = (newItems) => {
-    if (newItems.length <= 1) {
-      setSelectedStock(newItems);
-      return;
-    }
-    const newlyAdded = newItems.find(
-      item => !selectedStock.some(s => s.id === item.id)
-    );
-    setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
+    setSelectedStock(newItems);
   };
+  // const handleStockSelect = (newItems) => {
+  //   if (newItems.length <= 1) {
+  //     setSelectedStock(newItems);
+  //     return;
+  //   }
+  //   const newlyAdded = newItems.find(
+  //     item => !selectedStock.some(s => s.id === item.id)
+  //   );
+  //   setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
+  // };
 
   const handleApply = () => {
     // Save stays enabled; with no warehouse checked, show the inline error instead
@@ -137,7 +142,10 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
     const codes = selectedWarehouses.map(w => w.id).filter(Boolean);
     const warehouseCode = codes.length > 0 ? codes.join(',') : whsCode;
-    const inHandCount = selectedStock?.some(s => s.id === 'in_stock') ?? true;
+    // Only "In Stock" narrows the list to parts on hand; "No Stock" or both checked sends false
+    const inHandCount =
+      selectedStock?.length === 1 && selectedStock[0].id === 'in_stock';
+    // const inHandCount = selectedStock?.some(s => s.id === 'in_stock') ?? true;
     const data = {
       partNumber,
       warehouseList: true,
@@ -267,18 +275,14 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
           </ScrollView>
 
           {/* Footer */}
-          <View style={styles.footer}>
+
+          <DynamicButtonGroup>
             <DynamicButton
               testID={parts_test_ids.parts_filter_modal_cancel}
               onPress={onClose}
               title={'Cancel'}
               Icon={CloseRoundIcon}
               btnSizeValue={20}
-              style={{
-                container: styles.cancelBtn,
-                text: styles.buttonText2,
-                icon: { marginLeft: 8 },
-              }}
             />
             <DynamicButton
               testID={parts_test_ids.parts_filter_modal_apply}
@@ -286,13 +290,8 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
               Icon={SaveIcon}
               btnSizeValue={20}
               onPress={handleApply}
-              style={{
-                container: styles.cancelBtn,
-                text: styles.buttonText2,
-                icon: { marginLeft: 8 },
-              }}
             />
-          </View>
+          </DynamicButtonGroup>
         </View>
       </KeyboardAvoidingView>
 
@@ -347,11 +346,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px13,
     marginTop: 2,
     marginLeft: 4,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
   },
   cancelBtn: {
     padding: scale(10),

@@ -21,9 +21,8 @@ import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
-import {useLoginDetailsStore} from '../../../store/globalStore';
+import {useLoginDetailsStore, useSubscribedPackagesStore } from '../../../store/globalStore';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {UseAppContext} from '../../AppContextLogin/LoginAppContext';
 import {
   buildStoredWorkOrderParams,
   findStoredAssignmentKey,
@@ -104,7 +103,7 @@ const CustSettings = ({route, navigation, tourActive = false}) => {
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
-  const {subscribedPackages} = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   const searchOnlineWorkOrders = useCallback(async text => {
     try {

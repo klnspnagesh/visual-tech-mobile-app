@@ -60,6 +60,9 @@ colour with a fixed text or icon colour**, and never the other way round.
   `tertiary` while pressed). A hand-built button gets its colours from
   `buttonPaint(themeColors, pressed)` and wraps its content in
   `<Surface color={fill}>` so the computed text colour is not repainted.
+  A row of `DynamicButton`s (modal footer actions) goes in `DynamicButtonGroup`
+  (`src/components/molecules/DynamicButtonGroup.jsx`); it only lays them out and
+  leaves their theme colours alone (layout rules in `ui-scaling-check`).
 - **Active / selected state** (tabs, underlines, selected chip or row,
   segmented control): `tertiary`. The active icon, its label and its underline
   all use the same colour (`TopTabsTabBar.js`, `TopCustTabsNavigation.js`,

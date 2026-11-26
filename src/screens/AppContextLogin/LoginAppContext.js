@@ -1,11 +1,11 @@
 import React, {createContext, useContext, useReducer} from 'react';
 import reducer from './Reducer';
+import { useSubscribedPackagesStore } from '../../store/globalStore';
 
 const AppContext = createContext();
 
 export const initialState = {
   isInitialLogin: false,
-  subscribedPackages:{},
 };
 
 const AppProvider = ({children}) => {
@@ -20,12 +20,7 @@ const AppProvider = ({children}) => {
     dispatch({
       type: 'RESET_APP_CONTEXT_STATE'
     });
-  }
-  const handleSubscribedPackages = (data) => {
-    dispatch({
-      type: 'SUBSCRIBED_PACKAGES',
-      payload: data
-    });
+    useSubscribedPackagesStore.getState().clearSubscribedPackages();
   }
 
   return (
@@ -34,7 +29,6 @@ const AppProvider = ({children}) => {
         ...state,
         handleSetInitialLogin,
         handleResetAppContext,
-        handleSubscribedPackages
       }}>
       {children}
     </AppContext.Provider>

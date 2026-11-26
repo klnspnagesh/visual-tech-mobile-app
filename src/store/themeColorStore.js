@@ -65,7 +65,10 @@ export const setThemeColorsFromLogin = loginData => {
  */
 export const setUserThemeColors = colors => {
   const { sources, setThemeSources } = useThemeColorStore.getState();
-  setThemeSources({ ...sources, user: pickThemeColors(colors) });
+  const user = pickThemeColors(colors);
+  // Unchanged colours keep the palette, so its subscribers don't all re-render.
+  if (JSON.stringify(user) === JSON.stringify(pickThemeColors(sources?.user))) return;
+  setThemeSources({ ...sources, user });
 };
 
 /** What applies without the user's colours: Division -> Sponsor -> default (web's userColorDefaults). */
@@ -74,7 +77,13 @@ export const useUserColorDefaults = () => {
   return useMemo(() => resolveThemeColors({ ...sources, user: null }), [sources]);
 };
 
+// Bumped on every clear (logout), so a colour fetch started before it can tell
+// its answer belongs to the session that ended.
+let clearCount = 0;
+export const themeColorsClearCount = () => clearCount;
+
 export const clearThemeColors = () => {
+  clearCount += 1;
   useThemeColorStore.getState().clearThemeColors();
 };
 

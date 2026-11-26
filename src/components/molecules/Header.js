@@ -26,7 +26,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import DataSyncModal from '../organisms/DataSyncModal';
 import {EventRegister} from 'react-native-event-listeners';
-import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import useIsConnected from '../atoms/useIsConnected';
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 
@@ -43,7 +42,7 @@ import Avatar from '../atoms/Avatar';
 import { reusable_component_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
-import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
@@ -75,7 +74,7 @@ const Header = ({
   const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
   const filterOpen = assignmentFilterMode === 'open';
   const IsConnected = useIsConnected();
-  const { subscribedPackages} = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const getIsWriting = useSyncLoader();
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing)

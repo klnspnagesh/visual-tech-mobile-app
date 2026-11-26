@@ -49,10 +49,21 @@ export const getWorkOrderAddedParts = async (interfaceNumber, sono) => {
   });
 };
 
-const selectAddPartsStepIds = state =>
+const getAddPartsStepIds = stepsById =>
+  Object.values(stepsById)
+    .filter(s => s?.type === ContentTypes.ADDPARTS)
+    .map(s => s.workorder_step_id);
+
+// Ids plus note/attachment counts: a required note or attachment added to the
+// step has to re-run the check, the step's own note/attachment flow can't
+// complete an Add Parts step (checkStepRules has no parts rule). step_complete
+// too: a reload can bring a step back unchecked from the DB/server after it
+// was checked here. A string, so a reload of other workflows (a new
+// stepsByWorkflowId) doesn't re-render the Workflows screen or refetch parts.
+const selectAddPartsStepsSig = state =>
   Object.values(state.stepsById)
     .filter(s => s?.type === ContentTypes.ADDPARTS)
-    .map(s => s.workorder_step_id)
+    .map(s => `${s.workorder_step_id}:${s.step_complete ?? 0}:${s.notes?.workorder_workflow_step_notes?.length ?? 0}:${s.attachment_list?.length ?? 0}`)
     .join(',');
 
 /**
@@ -63,12 +74,15 @@ const selectAddPartsStepIds = state =>
  * else re-evaluates it).
  */
 const useAddPartsStepSync = ({sono, interfaceNumber, assignmentId, enabled = true}) => {
-  const addPartsStepIds = useWorkflowDataStore(selectAddPartsStepIds);
+  const addPartsStepsSig = useWorkflowDataStore(selectAddPartsStepsSig);
   const runningRef = useRef(false);
   const rerunRef = useRef(false);
+  // The focus effect already runs the check on mount.
+  const sigFirstRunRef = useRef(true);
 
   const syncSteps = useCallback(async () => {
-    if (!enabled || !interfaceNumber || !addPartsStepIds) return;
+    if (!enabled || !interfaceNumber) return;
+    if (getAddPartsStepIds(useWorkflowDataStore.getState().stepsById).length === 0) return;
     // One run at a time; a trigger that lands mid-run queues one more pass so
     // two runs can't both see the step open and complete it twice.
     if (runningRef.current) {
@@ -80,7 +94,9 @@ const useAddPartsStepSync = ({sono, interfaceNumber, assignmentId, enabled = tru
       do {
         rerunRef.current = false;
         const hasParts = (await getWorkOrderAddedParts(interfaceNumber, sono)).length > 0;
-        for (const stepId of addPartsStepIds.split(',')) {
+        // Read the ids per pass: a rerun queued by a nested workflow loading
+        // mid-run must see the steps it added, not this run's closure.
+        for (const stepId of getAddPartsStepIds(useWorkflowDataStore.getState().stepsById)) {
           const {stepsById, updateStep} = useWorkflowDataStore.getState();
           const step = stepsById[stepId] ?? stepsById[Number(stepId)];
           if (!step) continue;
@@ -106,15 +122,24 @@ const useAddPartsStepSync = ({sono, interfaceNumber, assignmentId, enabled = tru
     } finally {
       runningRef.current = false;
     }
-  }, [enabled, interfaceNumber, addPartsStepIds, sono, assignmentId]);
+  }, [enabled, interfaceNumber, sono, assignmentId]);
 
-  // Coming back from the Parts screen, and whenever the set of Add Parts steps
-  // changes (workflows loaded, a nested workflow fetched).
+  // Coming back from the Parts screen.
   useFocusEffect(
     useCallback(() => {
       syncSteps();
     }, [syncSteps]),
   );
+
+  // Workflows loaded/reloaded, a nested workflow fetched, a step brought back
+  // unchecked, or a note/attachment added to an Add Parts step.
+  useEffect(() => {
+    const firstRun = sigFirstRunRef.current;
+    sigFirstRunRef.current = false;
+    if (!addPartsStepsSig || firstRun) return;
+    syncSteps();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addPartsStepsSig]);
 
   // Registry is a sibling TabView scene, so adds/deletes there never fire a
   // focus event — PartsStore's signal covers them.

@@ -7,6 +7,7 @@ import {
   Pressable,
   Switch,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import {DrawerContentScrollView, useDrawerStatus} from '@react-navigation/drawer';
 import { VERSION } from '@env';
@@ -58,12 +59,11 @@ import { getUsersActiveWo, getActivityLines, clockInOut } from '../../services/S
 import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
-import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
+import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import { useWalkthroughStore } from '../../store/walkthroughStore';
 import { WALKTHROUGH_LABELS } from './walkthrough/walkthroughText';
 import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
-import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
 
 
@@ -71,6 +71,11 @@ const SettingsDrawerContent = props => {
   const {navigation} = props;
   const {fontSize, iconSize} = useFontSize();
   const isDrawerOpen = useDrawerStatus() === 'open';
+  // useWindowDimensions re-renders on rotation, so the clock card and Total Hours
+  // switch between stacked (portrait) and side by side (landscape).
+  const {width, height} = useWindowDimensions();
+  const isLandscape = width > height;
+  const headerHalf = isLandscape && styles.headerHalfLandscape;
   // Total Hours bar: the tenant's header colour with its contrast text colour.
   const themeColors = useThemeColors();
   const [textManagerModal, setTextManagerModal] = React.useState(false);
@@ -82,7 +87,7 @@ const SettingsDrawerContent = props => {
   const [currentMode, setCurrentMode] = useState('production');
   const [forceOffline, setForceOfflineState] = useState(isForceOffline());
   const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
-  const {subscribedPackages} = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const canOpenSurveyForms = useCanOpenSurveyForms();
   const aiFabHidden = useAiFabStore(state => state.fabHidden);
   const setAiFabHidden = useAiFabStore(state => state.setFabHidden);
@@ -413,16 +418,28 @@ const SettingsDrawerContent = props => {
     </Pressable>
   );
 
+  // TOTAL HOURS — same look as the LaborTimeSheet total bar. In landscape with an active WO it
+  // sits in the card's button row instead of below the card, to save height.
+  const totalHoursInCard = isLandscape && !!activeWo?.interface_number;
+  const renderTotalHours = extraStyle =>
+    activityLines.length > 0 && (
+      <View style={[styles.totalHoursBar, extraStyle, {backgroundColor: themeColors.header}]}>
+        <Text style={[styles.totalHoursLabel, {color: themeColors.headerText}]}>
+          Total Hours:
+        </Text>
+        <LaborTotalHoursText
+          items={activityLines}
+          enabled={isDrawerOpen}
+          style={[styles.totalHoursValue, {color: themeColors.headerText}]}
+        />
+      </View>
+    );
+
   return (
     <>
       <View style={styles.drawerRoot}>
-      <DrawerContentScrollView
-        {...props}
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.modalContainer}>
+        {/* Sticky: header, profile, clock and total hours stay put while the options scroll. */}
+        <View style={styles.stickyHeader}>
           {/* HEADER */}
           <View style={styles.settingstxtView}>
             <Pressable
@@ -479,11 +496,12 @@ const SettingsDrawerContent = props => {
               </Text>
             </View>
           )}
+          <View style={isLandscape && styles.clockTotalRowLandscape}>
 
           {/* ACTIVE WORK ORDER / CLOCK CARD */}
           {activeWo?.interface_number ? (
-            <View style={styles.activeWoCard}>
-              <View style={styles.activeWoCardTopRow}>
+            <View style={[styles.activeWoCard, headerHalf]}>
+              <View style={[styles.activeWoCardTopRow, isLandscape && styles.activeWoCardTopRowInline]}>
                 <Pressable
                   testID={settings_modal_test_ids.settings_modal_active_work_order}
                   accessible={true}
@@ -503,9 +521,14 @@ const SettingsDrawerContent = props => {
                     {`WO#${activeWo.interface_number}`}
                   </Text>
                 </Pressable>
+                {isLandscape && activeWo?.clock_In_start_time && (
+                  <Text style={[styles.profileInfo(fontSize), styles.clockedInInline]} numberOfLines={1}>
+                    Clocked In : {formatTimeHHMM(activeWo.clock_In_start_time)}
+                  </Text>
+                )}
               </View>
 
-              {activeWo?.clock_In_start_time && (
+              {!isLandscape && activeWo?.clock_In_start_time && (
                 <Text style={styles.profileInfo(fontSize)}>
                   Clocked In : {formatTimeHHMM(activeWo.clock_In_start_time)}
                 </Text>
@@ -559,11 +582,13 @@ const SettingsDrawerContent = props => {
                 >
                   <LunchIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
                 </Pressable>
+
+                {totalHoursInCard && renderTotalHours(styles.totalHoursInCard)}
               </View>
             </View>
           ) : (
             clockText && (
-              <View style={[styles.clockActionsRow, styles.clockActionsRowStandalone]}>
+              <View style={[styles.clockActionsRow, styles.clockActionsRowStandalone, headerHalf]}>
                 <Pressable
                   testID={settings_modal_test_ids.settings_modal_clock_in_out}
                   accessible={true}
@@ -599,20 +624,17 @@ const SettingsDrawerContent = props => {
             )
           )}
 
-          {/* TOTAL HOURS — same look as the LaborTimeSheet total bar */}
-          {activityLines.length > 0 && (
-            <View style={[styles.totalHoursBar, {backgroundColor: themeColors.header}]}>
-              <Text style={[styles.totalHoursLabel, {color: themeColors.headerText}]}>
-                Total Hours:
-              </Text>
-              <LaborTotalHoursText
-                items={activityLines}
-                enabled={isDrawerOpen}
-                style={[styles.totalHoursValue, {color: themeColors.headerText}]}
-              />
-            </View>
-          )}
+          {!totalHoursInCard && renderTotalHours(headerHalf)}
+          </View>
+        </View>
 
+      <DrawerContentScrollView
+        {...props}
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.modalContainer}>
           {/* OPTIONS */}
 
           {menuRow(
@@ -866,7 +888,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     backgroundColor: Colors.white,
-    marginTop: moderateScale(10),
+    marginTop: 0,
     paddingTop: 0,
     paddingHorizontal: moderateScale(4),
     paddingBottom: moderateScale(14),
@@ -879,10 +901,57 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
+  // Horizontal padding = DrawerContentScrollView's 12 start/end + modalContainer's own,
+  // so the sticky block lines up with the scrolling options below it.
+  stickyHeader: {
+    backgroundColor: Colors.white,
+    paddingTop: moderateScale(8),
+    paddingHorizontal: 12 + moderateScale(4),
+  },
+  clockTotalRowLandscape: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: moderateScale(10),
+  },
+  // Each side takes half the row; same bottom margin on both so the stretched heights match.
+  headerHalfLandscape: {
+    flex: 1,
+    width: 'auto',
+    marginBottom: moderateScale(10),
+    // centres a wrapped Total Hours label/value vertically when the tile is stretched
+    alignContent: 'center',
+  },
+  activeWoCardTopRowInline: {
+    justifyContent: 'flex-start',
+  },
+  clockedInInline: {
+    marginTop: 0,
+    marginLeft: moderateScale(12),
+    flexShrink: 1,
+  },
+  // Total Hours inside the active WO card (landscape): same height and corners as the
+  // Clock Out / icon buttons beside it, and wider than Clock Out so label + time fit on one line.
+  totalHoursInCard: {
+    flex: 1.6,
+    alignSelf: 'stretch',
+    alignContent: 'center',
+    paddingVertical: 0,
+    paddingHorizontal: moderateScale(10),
+    marginBottom: 0,
+    borderRadius: moderateScale(6),
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+  // DrawerContentScrollView pads its content by 12 + the safe-area inset on the
+  // drawer side. App.tsx's SafeAreaView already clears the notch, so in iPhone
+  // landscape that inset was applied twice and the options sat right of the
+  // header. Plain 12 keeps them lined up with stickyHeader (12 + modalContainer's).
   scrollContent: {
     flexGrow: 1,
-    paddingTop: moderateScale(8),
+    paddingTop: 0,
     paddingBottom: moderateScale(10),
+    paddingStart: 12,
+    paddingEnd: 12,
   },
   headertext: fontSize => ({
     fontSize: theme.fontSize.px17,
