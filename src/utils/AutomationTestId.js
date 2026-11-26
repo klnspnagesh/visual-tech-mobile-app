@@ -1186,6 +1186,7 @@ export const all_logs_test_ids = {
   row: 'all_logs_row',
   empty: 'all_logs_empty',
   total_text: 'all_logs_total_text',
+  record_text: 'all_logs_record_text',
   picker_backdrop: 'all_logs_picker_backdrop',
   picker_option: 'all_logs_picker_option',
 };

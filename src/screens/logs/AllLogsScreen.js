@@ -16,7 +16,8 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import ArrowIcon from '../../assets/Images/arrow.svg';
-import FilterIcon from '../../assets/Images/Filter.svg';
+// OLD: header filter button removed; filters are always shown.
+// import FilterIcon from '../../assets/Images/Filter.svg';
 import ModalHeader from '../../components/molecules/ModalHeader';
 import EmptyListView from '../../components/molecules/EmptyListView';
 // OLD: import InputPlaceholder, {showsPlaceholderOverlay} from '../../components/atoms/InputPlaceholder';
@@ -32,6 +33,7 @@ import {useRolePermission, useRolePermissionsReady} from '../../utils/rolePermis
 import {getActivityLog, getActivityLogFilters} from '../../services/ActivityLogService';
 import {isInvertedRange, rangeParams} from './activityLogRange';
 import {ACTIVITY_LOG} from './activityLogStrings';
+import {recordLogParams, rowMatchesRecord} from './recordLogParams';
 
 // All Logs: mobile version of web's Settings > Logs. Every change people in
 // this sponsor made, newest first - who changed what, on which record, and
@@ -211,12 +213,21 @@ export const LogRow = React.memo(({row}) => {
   );
 });
 
-const AllLogsScreen = ({navigation}) => {
+// route.params {recordType, recordId}: opened from a details page's Logs arrow,
+// so the list shows that one record's changes - by anyone, from the start of
+// the log (Custom range with no dates) - instead of my last 24 hours.
+const AllLogsScreen = ({navigation, route}) => {
   const themeColors = useThemeColors();
   const permissionsReady = useRolePermissionsReady();
   const canView = useRolePermission(ALL_LOGS_PERMISSION);
 
-  const [preset, setPreset] = useState('24h');
+  const recordType = route?.params?.recordType;
+  const recordId = route?.params?.recordId;
+  // {record_type, record_id, ...} for VTAPI, or null for the whole log.
+  const record = useMemo(() => recordLogParams(recordType, recordId), [recordType, recordId]);
+
+  // OLD: const [preset, setPreset] = useState('24h');
+  const [preset, setPreset] = useState(() => (record ? 'custom' : '24h'));
   const [customFrom, setCustomFrom] = useState('');
   const [customTo, setCustomTo] = useState('');
   // The User filter opens on the logged-in user every time. Ids are kept as
@@ -225,10 +236,12 @@ const AllLogsScreen = ({navigation}) => {
   const loginTechId = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const loginUserName = useLoginDetailsStore(state => state?.[Strings.TECH_NAME]);
   const loginUserIdStr = loginUserId ? String(loginUserId) : '';
-  // OLD: const [userId, setUserId] = useState('');
-  const [userId, setUserId] = useState('');
-  // Once the user has picked from the User filter, the default no longer applies.
-  const userPickedRef = useRef(false);
+  // OLD: set to the logged-in user by an effect once the filters loaded, so the
+  // first request went out as "All users" and a second followed for me.
+  // const [userId, setUserId] = useState('');
+  // const userPickedRef = useRef(false);
+  // The User filter's pick; null until one is made, so the default applies.
+  const [pickedUserId, setPickedUserId] = useState(null);
   const [eventKey, setEventKey] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -239,6 +252,9 @@ const AllLogsScreen = ({navigation}) => {
   const [filtersLoaded, setFiltersLoaded] = useState(false);
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
+  // Narrowed to a record: whether every row VTAPI sent so far was that
+  // record's. When some were dropped, VTAPI's total counted them too.
+  const [allRowsMatched, setAllRowsMatched] = useState(true);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -247,8 +263,10 @@ const AllLogsScreen = ({navigation}) => {
 
   const [picker, setPicker] = useState(null); // {key, title, options, value}
   const [datePicker, setDatePicker] = useState(null); // 'from' | 'to'
-  // The range / user / change-type filters sit behind the header's filter icon.
-  const [showFilters, setShowFilters] = useState(false);
+  // OLD: the range / user / change-type filters sat behind the header's filter icon.
+  // const [showFilters, setShowFilters] = useState(false);
+  // Filters are always shown under the intro; the header has no filter button.
+  const showFilters = true;
   // OLD: const filtersActive = preset !== '24h' || !!userId || !!eventKey;
   // (now declared below myUserId)
 
@@ -293,13 +311,18 @@ const AllLogsScreen = ({navigation}) => {
     return me ? String(me.user_id) : loginUserIdStr;
   }, [filters.actors, loginUserIdStr, loginTechId, loginUserName]);
 
-  useEffect(() => {
-    if (filtersLoaded && !userPickedRef.current) setUserId(myUserId);
-  }, [filtersLoaded, myUserId]);
+  // OLD: applied the default a render late, after the list had already asked.
+  // useEffect(() => {
+  //   if (filtersLoaded && !userPickedRef.current) setUserId(myUserId);
+  // }, [filtersLoaded, myUserId]);
+  // Until a pick: everyone on a record's log, else the logged-in user. The list
+  // waits for filtersLoaded, so its first request already has this.
+  const userId = pickedUserId ?? (record ? '' : myUserId);
 
   // The User filter's default is the logged-in user, so only another pick counts as active.
-  const userFilterActive = filtersLoaded && userId !== myUserId;
-  const filtersActive = preset !== '24h' || userFilterActive || !!eventKey;
+  // OLD: both only fed the header filter button's dot, which is gone.
+  // const userFilterActive = filtersLoaded && userId !== myUserId;
+  // const filtersActive = preset !== '24h' || userFilterActive || !!eventKey;
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(searchInput.trim()), SEARCH_DEBOUNCE_MS);
@@ -313,6 +336,8 @@ const AllLogsScreen = ({navigation}) => {
       try {
         const data = await getActivityLog({
           ...rangeParams(preset, {customFrom, customTo}),
+          record_type: record?.record_type,
+          record_id: record?.record_id,
           user_id: userId || undefined,
           event_key: eventKey || undefined,
           search: search || undefined,
@@ -320,9 +345,16 @@ const AllLogsScreen = ({navigation}) => {
           page_size: PAGE_SIZE,
         });
         if (requestId !== requestRef.current) return;
-        const next = data?.items || [];
+        // OLD: const next = data?.items || [];
+        const received = data?.items || [];
+        // As on the details page: never show another record's row.
+        const next = record
+          ? received.filter(row => rowMatchesRecord(row, recordType, recordId))
+          : received;
+        const matched = next.length === received.length;
         setItems(prev => (pageNo === 1 ? next : [...prev, ...next]));
         setTotal(data?.total || 0);
+        setAllRowsMatched(prev => (pageNo === 1 ? matched : prev && matched));
         setPage(pageNo);
       } catch (err) {
         if (requestId !== requestRef.current) return;
@@ -339,7 +371,9 @@ const AllLogsScreen = ({navigation}) => {
         }
       }
     },
-    [preset, customFrom, customTo, userId, eventKey, search],
+    // record follows recordType / recordId.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [preset, customFrom, customTo, userId, eventKey, search, recordType, recordId],
   );
 
   // Any filter change starts over at page 1.
@@ -351,6 +385,10 @@ const AllLogsScreen = ({navigation}) => {
       setItems([]);
       setTotal(0);
       setLoading(false);
+      // The request these were waiting on is now stale, and its finally won't
+      // clear them.
+      setLoadingMore(false);
+      setRefreshing(false);
       return;
     }
     setLoading(true);
@@ -364,7 +402,9 @@ const AllLogsScreen = ({navigation}) => {
   };
 
   const handleEndReached = () => {
-    if (loading || loadingMore || refreshing || error || items.length >= total) return;
+    // OLD: ... || items.length >= total - rows dropped as another record's
+    // never count towards the total, so a record's list kept asking.
+    if (loading || loadingMore || refreshing || error || page * PAGE_SIZE >= total) return;
     setLoadingMore(true);
     load(page + 1);
   };
@@ -389,10 +429,8 @@ const AllLogsScreen = ({navigation}) => {
 
   const handlePickerSelect = value => {
     if (picker?.key === 'range') setPreset(value || '24h');
-    if (picker?.key === 'user') {
-      userPickedRef.current = true;
-      setUserId(value || '');
-    }
+    // OLD: userPickedRef.current = true; setUserId(value || '');
+    if (picker?.key === 'user') setPickedUserId(value || '');
     if (picker?.key === 'action') setEventKey(value || '');
     setPicker(null);
   };
@@ -418,13 +456,20 @@ const AllLogsScreen = ({navigation}) => {
   const listHeader = (
     <View style={styles.filters}>
       <Text style={styles.intro}>{ACTIVITY_LOG.INTRO}</Text>
+      {record ? (
+        <Text testID={all_logs_test_ids.record_text} style={styles.recordText} numberOfLines={1}>
+          {`${ACTIVITY_LOG.RECORD}: ${ACTIVITY_LOG.RECORD_FALLBACK[record.record_type]}${record.record_id}`}
+        </Text>
+      ) : null}
       {showFilters && (
         <View style={styles.chipRow}>
           <FilterChip
             testID={all_logs_test_ids.range_chip}
             title={ACTIVITY_LOG.RANGE}
             label={optionLabel(RANGE_OPTIONS, preset)}
-            active={preset !== '24h'}
+            // A time range always narrows the list (24 hours included), so it is always coloured.
+            // OLD: active={preset !== '24h'}
+            active={true}
             onPress={() =>
               setPicker({key: 'range', title: ACTIVITY_LOG.RANGE, options: RANGE_OPTIONS, value: preset})
             }
@@ -444,7 +489,9 @@ const AllLogsScreen = ({navigation}) => {
             testID={all_logs_test_ids.action_chip}
             title={ACTIVITY_LOG.ACTION}
             label={optionLabel(actionOptions, eventKey)}
-            active={!!eventKey}
+            // Always coloured, "All changes" included, to match the other filters.
+            // OLD: active={!!eventKey}
+            active={true}
             onPress={() =>
               setPicker({key: 'action', title: ACTIVITY_LOG.ACTION, options: actionOptions, value: eventKey})
             }
@@ -518,7 +565,8 @@ const AllLogsScreen = ({navigation}) => {
         </Text>
       ) : null}
 
-      {!loading && total > 0 ? (
+      {/* OLD: {!loading && total > 0 ? ( - with rows dropped, VTAPI's total isn't this record's. */}
+      {!loading && total > 0 && allRowsMatched ? (
         <Text testID={all_logs_test_ids.total_text} style={styles.total}>
           {ACTIVITY_LOG.SHOWING(items.length, total)}
         </Text>
@@ -611,7 +659,9 @@ const AllLogsScreen = ({navigation}) => {
               {ACTIVITY_LOG.TITLE}
             </Text>
           </View>
+          {/* Empty right slot, the same width as the back button's, keeps the title centred. */}
           <View style={[styles.headerSide, {width: sideWidth}]}>
+            {/* OLD: filter button that showed / hid the filters - they are always shown now.
             {permissionsReady && canView ? (
               <Pressable
                 testID={all_logs_test_ids.filter_button}
@@ -623,10 +673,9 @@ const AllLogsScreen = ({navigation}) => {
                 onPress={() => setShowFilters(v => !v)}
                 style={[styles.headerButton, {width: sideWidth}]}>
                 <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.black3} />
-                {/* A filter is applied while the panel is closed. */}
                 {filtersActive && <View style={styles.filterDot} />}
               </Pressable>
-            ) : null}
+            ) : null} */}
           </View>
         </View>
       </ScaleLimit>
@@ -721,6 +770,11 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.gray2,
+  },
+  recordText: {
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black3,
   },
   // OLD: flexWrap: 'wrap' with chip minWidth '30%' - each chip sized to its text,
   // so Time range / User / Type of change stacked one per line.

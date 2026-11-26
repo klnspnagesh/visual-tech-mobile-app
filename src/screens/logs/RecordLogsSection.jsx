@@ -155,7 +155,11 @@ const RecordLogsSection = ({
     }
   };
 
-  const visible = !!params && permissionsReady && canView;
+  // OLD: const visible = !!params && permissionsReady && canView; - offline the
+  // section stayed, reading "Logs are available when you are online".
+  // Offline the whole section is hidden (as the All Logs entries are); it comes
+  // back with what it had loaded once the device is online.
+  const visible = !!params && permissionsReady && canView && isConnected;
 
   // Whenever the section opens (its own tap or the page's Expand all): first
   // open, or a different record, loads page 1. Reopening keeps the list, but
@@ -186,7 +190,9 @@ const RecordLogsSection = ({
   // OLD: const showAllLogsArrow = isCapped && !error && total > maxItems;
   // - VTAPI's total for a customer also counts other customers' rows (dropped
   // above), so a customer with one log showed the arrow.
-  const showAllLogsArrow = isCapped && !error && allRowsMatched && total > maxItems;
+  // OLD: const showAllLogsArrow = isCapped && !error && allRowsMatched && total > maxItems;
+  // Offline the arrow is hidden: All Logs is read from VTAPI only.
+  const showAllLogsArrow = isCapped && isConnected && !error && allRowsMatched && total > maxItems;
 
   // In the header's right slot, the same box as the other sections' "+" button.
   const renderAllLogsArrow = style => (
@@ -196,22 +202,25 @@ const RecordLogsSection = ({
       accessibilityLabel={`${record_logs_test_ids.view_all}${suffix}`}
       accessibilityRole="button"
       hitSlop={styles.hitSlop}
-      onPress={() => navigation.navigate(ALL_LOGS)}
+      // OLD: onPress={() => navigation.navigate(ALL_LOGS)} - opened on my last
+      // 24 hours, which often didn't hold this record's changes.
+      onPress={() => navigation.navigate(ALL_LOGS, {recordType, recordId})}
       style={style}>
       <Icon name="arrow-forward" size={HEADER_ICON_SIZE} color={Colors.shadow} />
     </Pressable>
   );
 
   const renderBody = () => {
-    if (!isConnected && items.length === 0) {
-      return (
-        <EmptyListView
-          message={RECORD_LOGS.OFFLINE}
-          testID={`${record_logs_test_ids.offline}${suffix}`}
-          style={styles.empty}
-        />
-      );
-    }
+    // OLD: offline message - the section is hidden offline now (see visible).
+    // if (!isConnected && items.length === 0) {
+    //   return (
+    //     <EmptyListView
+    //       message={RECORD_LOGS.OFFLINE}
+    //       testID={`${record_logs_test_ids.offline}${suffix}`}
+    //       style={styles.empty}
+    //     />
+    //   );
+    // }
     if (loading && items.length === 0) {
       return <ActivityIndicator style={styles.spinner} color={Colors.gray3} />;
     }

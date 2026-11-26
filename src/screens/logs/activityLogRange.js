@@ -9,14 +9,22 @@ export const RANGE_PRESETS = {
   '30d': 30 * 24 * 60 * 60 * 1000,
 };
 
+// A custom range with no From date ("Any date") reaches back to the start of
+// the log; without a `from` VTAPI would answer with the last 24 hours only.
+export const ALL_TIME_FROM = new Date(0).toISOString();
+
 // { from, to } as ISO strings for the API. A preset ends "now" (no `to`, so
 // changes keep showing up). A custom range covers whole local days: from the
-// start of `customFrom` to the end of `customTo` (both 'YYYY-MM-DD'); either
-// end may be blank.
+// start of `customFrom` to the end of `customTo` (both 'YYYY-MM-DD'); a blank
+// From means the start of the log, a blank To means now.
 export const rangeParams = (preset, {customFrom, customTo} = {}, now = Date.now()) => {
   if (preset === 'custom') {
-    const params = {};
-    if (customFrom) params.from = new Date(`${customFrom}T00:00:00`).toISOString();
+    // OLD: const params = {}; - a blank From sent no `from`, so VTAPI fell back
+    // to the last 24 hours while the chip said "Any date".
+    // if (customFrom) params.from = new Date(`${customFrom}T00:00:00`).toISOString();
+    const params = {
+      from: customFrom ? new Date(`${customFrom}T00:00:00`).toISOString() : ALL_TIME_FROM,
+    };
     if (customTo) params.to = new Date(`${customTo}T23:59:59.999`).toISOString();
     return params;
   }
