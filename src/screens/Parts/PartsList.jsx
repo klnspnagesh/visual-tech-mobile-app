@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import usePartsStore from '../../store/PartsStore';
+import useRegistryStore from '../../store/RegistryStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
 import { deletePartAsync } from '../../services/PartsService';
@@ -36,7 +37,24 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter, pendingSerialUncheck, clearSerialUncheckQueue, lineStatusByKey, setLineStatus } = usePartsStore();
 
     const getLineStatus = (item) => lineStatusByKey[item.part_number + (item?.WhsCode || '')] ?? item?.LineStatus;
-    
+
+    // Opened from a WO's Registry: the catalog count starts at 0, so the
+    // over-stock check also adds what the WO already has of this part in this
+    // warehouse (5 in stock, 6 on the WO, adding 1 here warns).
+    const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
+    const fromRegistry = !!route?.params?.fromRegistry;
+    const getSavedQty = React.useCallback((item) => {
+        if (!fromRegistry) return 0;
+        return Object.values(RegistrycartCounter || {}).reduce(
+            (sum, entry) =>
+                String(entry?.part_number ?? '') === String(item?.part_number ?? '') &&
+                String(entry?.whscode ?? '') === String(item?.WhsCode ?? '')
+                    ? sum + (entry?.count || 0)
+                    : sum,
+            0,
+        );
+    }, [fromRegistry, RegistrycartCounter]);
+
     const getInitialData = async () => {
         setPartslogo(await getCompanyLogoSource());
     }
@@ -455,6 +473,7 @@ if (viewMode === 'grid') {
                 partSerialChecksApiData={partSerialChecksApiData}
                 onEditCost={handleEditCost}
                 getCounterKey={(item) => (item?.part_number || '') + (item?.WhsCode || '')}
+                getSavedQty={getSavedQty}
                 loadMore={loadMore}
                 loadingMore={loadingMore}
                 isWoCompleted={isWoCompleted}
@@ -489,6 +508,7 @@ if (viewMode === 'grid') {
       handleIncrement={handleIncrement}
       handleManualChange={handleManualChange}
       value={cartCounter[section.part_number + (section?.WhsCode || '')]?.['count'] || 0}
+      savedQty={getSavedQty(section)}
       partDelLoader={partDelLoader}
       setPartDelLoader={setPartDelLoader}
       partslogo={partslogo}
