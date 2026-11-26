@@ -49,6 +49,23 @@ import { useFontSize } from "../../components/FontSizeContext";
 import { calculateTotalSeconds, diffSecondsExact } from "./laborTotals";
 import LaborTotalHoursText from "./LaborTotalHoursText";
 
+/* The API returns lines in workflow_activity_id order, so a hand-added line (newest id)
+   comes back last. Show them by start time instead. The sort is stable, so lines that start
+   at the same moment (Clock In, a zero-length Suspended, ...) keep the API's order;
+   lines without a start time go last. */
+const sortByStartTime = (lines) => {
+  if (!Array.isArray(lines)) return [];
+  const startMs = (line) => {
+    const t = line?.start_time ? moment(line.start_time).valueOf() : NaN;
+    return Number.isNaN(t) ? Infinity : t;
+  };
+  return [...lines].sort((a, b) => {
+    const sa = startMs(a);
+    const sb = startMs(b);
+    return sa === sb ? 0 : sa < sb ? -1 : 1;
+  });
+};
+
 /* =======================================================
     MAIN COMPONENT
 ======================================================= */
@@ -119,7 +136,7 @@ export default function LaborTimeSheet({ route, navigation }) {
         const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         res = { data: await getLocalActivityLinesForToday(techCode) };
       }
-      setData(res?.data || []);
+      setData(sortByStartTime(res?.data));
       setClockText(res?.Clock || '');
     } catch (err) {
     } finally {

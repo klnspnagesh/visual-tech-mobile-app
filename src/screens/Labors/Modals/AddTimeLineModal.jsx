@@ -153,6 +153,42 @@ const suggestAdjustment = (line, isOpen, startIso, endIso) => {
   return newStart.diff(lineStart) >= lineEnd.diff(newEnd) ? keepHead : keepTail;
 };
 
+/* When a new line sits inside an existing one, the trim drops one side of it, leaving a
+   gap. The line that touched that dropped side is stretched over the gap so no time is lost:
+   - tail dropped (line now ends at the new start): the line that started where it used to
+     end now starts where the new line ends;
+   - head dropped (line now starts at the new end): the line that ended where it used to
+     start now ends where the new line starts.
+   Returns the neighbour with its stretched times, or null when nothing touched that side. */
+const stretchNeighbourOverGap = (lines, technicianCode, line, trimmed, skip, startIso, endIso) => {
+  if (!Array.isArray(lines) || !line?.end_time) return null;
+  const sameMinute = (a, b) =>
+    a && b && moment.utc(a).startOf('minute').isSame(moment.utc(b).startOf('minute'));
+  const tailDropped = !sameMinute(trimmed.end_time, line.end_time);
+  const headDropped = !sameMinute(trimmed.start_time, line.start_time);
+  if (tailDropped === headDropped) return null; // nothing dropped, or not an inside trim
+  const isCandidate = (other) =>
+    other &&
+    other !== line &&
+    !skip.has(other) &&
+    other.start_time &&
+    !isClockLine(other) &&
+    !(other.technician_code != null && technicianCode &&
+      String(other.technician_code) !== String(technicianCode));
+  const endOf = (l) => (l.end_time ? moment.utc(l.end_time) : nowInStoredTimeConvention());
+  if (tailDropped) {
+    // several can start at that minute (e.g. a zero-length Suspended row); take the first
+    const next = lines
+      .filter((o) => isCandidate(o) && sameMinute(o.start_time, line.end_time))
+      .sort((a, b) => endOf(a).diff(endOf(b)))[0];
+    return next ? { ...next, start_time: endIso, __source: next } : null;
+  }
+  const prev = lines
+    .filter((o) => isCandidate(o) && o.end_time && sameMinute(o.end_time, line.start_time))
+    .sort((a, b) => moment.utc(b.start_time).diff(moment.utc(a.start_time)))[0];
+  return prev ? { ...prev, end_time: startIso, __source: prev } : null;
+};
+
 const lineWoLabel = (line) => {
   const number = line?.work_order_interface_number || MathTruncStringHandler(line?.work_order_id);
   return number ? `work order #${number}` : 'another line';
@@ -374,11 +410,15 @@ const AddTimeLineModal = ({
     if (!times) return;
     const openLine = findOpenItem(existingLines);
     const adjustments = [];
+    const trimmedPairs = [];
     const untrimmable = [];
     conflicts.forEach((line) => {
       const next = suggestAdjustment(line, line === openLine, times.startIso, times.endIso);
-      if (next) adjustments.push({ ...line, ...next });
-      else untrimmable.push(line);
+      if (next) {
+        const trimmed = { ...line, ...next };
+        adjustments.push(trimmed);
+        trimmedPairs.push({ line, trimmed });
+      } else untrimmable.push(line);
     });
     if (untrimmable.length > 0) {
       return setError(
@@ -387,6 +427,18 @@ const AddTimeLineModal = ({
           "so it can't be trimmed. Use Fix in list, or change the new line's times."
       );
     }
+    // close the gap an inside trim leaves by stretching the line next to it
+    const touched = new Set(conflicts);
+    trimmedPairs.forEach(({ line, trimmed }) => {
+      if (line === openLine) return;
+      const stretched = stretchNeighbourOverGap(
+        existingLines, technicianCode, line, trimmed, touched, times.startIso, times.endIso
+      );
+      if (!stretched) return;
+      touched.add(stretched.__source);
+      delete stretched.__source;
+      adjustments.push(stretched);
+    });
     onAdd(buildLine(times), { adjustments });
   };
 
@@ -661,7 +713,8 @@ const AddTimeLineModal = ({
                       ))}
                       <Text style={styles.conflictHint}>
                         Auto-adjust trims those lines so they end where the new line starts, or
-                        start where it ends. Fix in list adds the new line and highlights the
+                        start where it ends; any time left over moves to the next line so
+                        nothing is lost. Fix in list adds the new line and highlights the
                         overlapping times in red for you to edit before saving.
                       </Text>
                     </View>
