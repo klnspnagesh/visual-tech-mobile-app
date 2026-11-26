@@ -6,7 +6,7 @@ import PartsCatalogCard from './PartsCatalogCard';
 import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
 import { deletePartAsync } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
+import { completedStatus, LOCK_PARTS_WHEN_WO_LOCKED, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
@@ -23,7 +23,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
   loadingMore,viewMode, isOffline }) => {
     const navigation = useNavigation();
     const route = useRoute()
-    const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
+    const isWoCompleted = LOCK_PARTS_WHEN_WO_LOCKED && completedStatus.includes(route?.params?.woObject?.status);
     const [partDelLoader, setPartDelLoader] = useState(false);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
