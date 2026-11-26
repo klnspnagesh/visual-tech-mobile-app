@@ -192,6 +192,11 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     // elevation: 5,
   },
 
+  // Lets the Total Hours bar and its label give way at a large text size.
+  shrink: {
+    flexShrink: 1,
+  },
+
   /* ── floating current total bar (unlock mode) — sits to the left of floatingBottom ── */
   floatingCurrentTotal: {
     backgroundColor: "#555",

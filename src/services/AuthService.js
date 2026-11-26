@@ -420,6 +420,8 @@ export const getSearchedWoByDatesAsync = async (workOrderNum, page = 1, pageSize
     workorder_id: workOrderNum || null,
     Page: page,
     count: pageSize,
+    // the middleware's WorkOrderByIdSearchRequest reads the page size from `pagesize`
+    pagesize: pageSize,
   };
   try {
     // TODO: dummy route until the backend endpoint for date-filtered work orders is available
@@ -729,6 +731,22 @@ export const getMultiplePdfs = async () => {
     return [];
   }
 
+};
+
+export const getDivisionMasterForm = async divisionId => {
+  const response = await middlewareApi.get('/Maintenance/division/masterform', {
+    params: { divisionId },
+  });
+  return response.data;
+};
+
+export const getMasterFormFieldValues = async payload => {
+  try {
+    const response = await ninePackApi.post('/pdf/masterform/fieldvalues', payload);
+    return response.data;
+  } catch (error) {
+    return error?.response?.data ?? { success: false, reason: error?.message };
+  }
 };
 
 

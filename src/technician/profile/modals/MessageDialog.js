@@ -15,6 +15,7 @@ import {BOTTOM_TAB_NAVIGATION} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { message_dialog_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const {width, height} = Dimensions.get('window');
 
@@ -44,6 +45,16 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
     <Modal visible={isVisible} transparent animationType="slide" supportedOrientations={['portrait', 'landscape']}     >
       <View style={styles.mainView}>
         <View style={styles.messageDialog}>
+          {/* Red header bar with the technician's name (moved up from the
+              text column beside the avatar). */}
+          <ModalHeader
+            title={techname || Strings.MESSAGE}
+            radius={5}
+            style={styles.modalHeaderBar}
+          />
+          {/* <View style={styles.titleBar}> */}
+          {/*   <Text style={styles.titleBarText}>{techname || Strings.MESSAGE}</Text> */}
+          {/* </View> */}
           <View style={styles.hdrSubView}>
             {/* Header */}
             <View style={styles.redView} />
@@ -66,7 +77,7 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
             {/* Text and buttons */}
             <View style={styles.textAndButtons}>
               {/* Header Text */}
-              <Text style={styles.headerText(fontSize)}>{techname}</Text>
+              {/* <Text style={styles.headerText(fontSize)}>{techname}</Text> */}
               <View style={styles.spaceText}>
                 {/* Body Text */}
                 <Text style={styles.bodyText(fontSize)}>ID: #{techid}</Text>
@@ -163,11 +174,34 @@ const styles = {
     padding: 0,
     width: width - 20,
     maxWidth: 306,
-    height: height * 0.25,
+    // height: height * 0.25,
+    // minHeight so the header added above the stripes can't push the
+    // buttons past the clipped bottom edge.
+    minHeight: height * 0.25,
     backgroundColor: '#F2F2F2',
     borderRadius: 5,
     overflow: 'hidden',
     marginTop: height * -0.05,
+  },
+  // Red header bar across the top of the card (messageDialog has no padding
+  // and aligns children to flex-start, hence alignSelf stretch).
+  titleBar: {
+    alignSelf: 'stretch',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  // ModalHeader override: the stripes sit right under the bar, no gap.
+  modalHeaderBar: {
+    marginBottom: 0,
+  },
+  titleBarText: {
+    fontFamily: theme.fontFamily.bold,
+    fontWeight: theme.fontWeight.bold,
+    fontSize: theme.fontSize.lg,
+    // color: Colors.modalHeaderText,
   },
   header: {
     width: '100%',

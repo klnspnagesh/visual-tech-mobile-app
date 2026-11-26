@@ -1,6 +1,6 @@
+
 import {
   StyleSheet,
-  Text,
   View,
   Modal,
   TouchableWithoutFeedback,
@@ -25,6 +25,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Keyboard } from 'react-native';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
+import ModalHeader from '../../components/molecules/ModalHeader';
 
 const CancelIcon = require('../../assets/Images/AddMain.png');
 const SaveIcon = require('../../assets/Images/save.png');
@@ -69,24 +70,20 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
-                <View style={styles.headerView}>
-                  <View>
-                    <Text style={styles.headerText(fontSize)}>Add Tag</Text>
-                  </View>
-
-                  <Pressable onPress={closeModalAndNavigateBack}
-                    testID={work_order_test_ids.work_order_tag_modal_close}
-                    accessible={true}
-                    accessibilityLabel={work_order_test_ids.work_order_tag_modal_close}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <ModalHeader
+                  title="Add Tag"
+                  onClose={closeModalAndNavigateBack}
+                  closeTestID={work_order_test_ids.work_order_tag_modal_close}
+                  closeIcon={
                     <Image
                       source={require('../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline(iconSize)}
                     />
-                  </Pressable>
-                </View>
-
-                {/* Create Contact first name view */}
+                  }
+                  inset={8}
+                  radius={8}
+                />
+                
                 <View>
                   <View style={styles.InputView}>
                     <View style={CreateWoUiStyles.textinputIcon}>
@@ -162,8 +159,11 @@ const styles = StyleSheet.create({
     display: 'flex',
     width: 345,
     borderRadius: 8,
-    paddingVertical: '2%',
-    paddingHorizontal: '2%',
+    // paddingVertical: '2%',
+    // paddingHorizontal: '2%',
+    // Fixed padding so headerView can cancel it exactly.
+    paddingVertical: 8,
+    paddingHorizontal: 8,
   },
 
   mediamodalView: {
@@ -186,6 +186,16 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: 'center',
     flexDirection: 'row',
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel pswdmodalView's padding so the red bar runs edge to edge.
+    marginTop: -8,
+    marginHorizontal: -8,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
   },
 
   headerText: fontSize => ({
@@ -194,6 +204,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     lineHeight: 21,
     color: '#050709',
+    // color: Colors.modalHeaderText,
   }),
 
   imageline: iconSize => ({

@@ -13,7 +13,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initEnvironment } from './src/config/Environment';
 import { PaperProvider } from 'react-native-paper';
 import {theme} from './src/theme';
-import { useGlobalSessionStore, useLoginDetailsStore, setToken } from './src/store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore, setToken, useSubscribedPackagesStore } from './src/store/globalStore';
 import { getAuthToken } from './src/screens/login/pinStore';
 import {
   checkAndApplySchemaUpdate,
@@ -38,6 +38,7 @@ import { useNetworkActivityDevTools } from '@rozenite/network-activity-plugin';
 import { useRozeniteSqlitePlugin } from '@rozenite/sqlite-plugin';
 import { rozeniteSqliteAdapter } from './src/sqlDatabase/RozeniteSqliteAdapter';
 import { setupDevOfflineMode } from './src/utils/DevOfflineMode';
+import { ThemeSurfaceRoot } from './src/theme/BodySurface';
 
 
 if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
@@ -67,7 +68,7 @@ function AppContent() {
   const [shakeEnabled, setShakeEnabled] = useState(true);
   const [isCheckingSchema, setIsCheckingSchema] = useState(true);
   const [isAppUpdating, setIsAppUpdating] = useState(false);
-  const { handleSetInitialLogin, handleSubscribedPackages } = UseAppContext();
+  const { handleSetInitialLogin } = UseAppContext();
 
   const runAppUpdateRefresh = async (schemaChanged: boolean) => {
     const apiLogsEnabled = (await AsyncStorage.getItem(API_LOGS_ENABLED_KEY)) === 'true';
@@ -78,7 +79,7 @@ function AppContent() {
       const outcome = await refreshAfterAppUpdate({
         schemaChanged,
         onValidated: (res: any) => {
-          handleSubscribedPackages(res?.data?.packageAccess);
+          useSubscribedPackagesStore.getState().setSubscribedPackages(res?.data?.packageAccess);
           handleSetInitialLogin(true);
         },
         onFailed: () => handleSetInitialLogin(false),
@@ -177,6 +178,9 @@ function AppContent() {
     </View>
   </View>
  )} 
+          {/* The tenant body colour on every screen, like web's --bodycolor
+              (src/theme/SurfaceTint.js). */}
+          <ThemeSurfaceRoot>
           <FontSizeProvider>
             <WorkOrderProvider>
               <WorkflowProvider>
@@ -196,6 +200,7 @@ function AppContent() {
               </WorkflowProvider>
             </WorkOrderProvider>
           </FontSizeProvider>
+          </ThemeSurfaceRoot>
         </GestureHandlerRootView>
       </KeyboardProvider>
       {shakeVisible && isPasscodeVerified && (

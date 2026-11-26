@@ -5,18 +5,19 @@ import {
   Modal,
   TouchableWithoutFeedback,
   Pressable,
+  StyleSheet,
 } from 'react-native';
 import {
   ModalPositions,
 } from '../../../utils/Values';
-import CustomText from '../../../components/atoms/CustomText';
 import {WorningNotSelectedModalStyles} from './WorningNotSeinModalStyles';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import ArrowIcon from '../../../assets/Images/arrowLeft.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
-import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles';
 import Strings from '../../../utils/Strings';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
     const iconSizeValue = 20;
@@ -38,14 +39,11 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
           <View>
             <TouchableWithoutFeedback>
               <View style={WorningNotSelectedModalStyles.modalView}>
-                <View style={WorningNotSelectedModalStyles.ImageGalleryView}>
-                  <View style={WorningNotSelectedModalStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={WorningNotSelectedModalStyles.ImageGallerytxt}
-                      text={'Not selected !!!'}
-                    />
-                  </View>
-                </View>
+                {/* <View style={WorningNotSelectedModalStyles.ImageGalleryView}> */}
+                <ModalHeader
+                  title={'Not selected !!!'}
+                  radius={8}
+                />
 
                 <View>
                   <Text
@@ -58,7 +56,7 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                   </Text>
                 </View>
                 <View>
-                  <View style={WorkflowIsOnWorkOrderModalStyles.iconTop}>
+                  <DynamicButtonGroup style={styles.buttons}>
 
                       <DynamicButton
                       testID={workflows_test_ids.workflow_ison_workorder_cancel}
@@ -68,10 +66,6 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}
                      onPress={onClose}
-                      style={{
-                        container: WorkflowIsOnWorkOrderModalStyles.btn,
-                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
-                      }}
                     />
 
                     <DynamicButton
@@ -82,12 +76,8 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                       Icon={ArrowIcon}
                       btnSizeValue={iconSizeValue}
                        onPress={() => navigation.goBack()}
-                      style={{
-                        container: WorkflowIsOnWorkOrderModalStyles.btn,
-                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
-                      }}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -99,3 +89,10 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
 };
 
 export default WorningNotSelectedModal;
+
+const styles = StyleSheet.create({
+  buttons: {
+    padding: 10,
+  },
+});
+

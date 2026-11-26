@@ -21,6 +21,9 @@ import DynamicButton from '../../../components/DynamicButton';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { reusable_component_test_ids } from '../../../utils/AutomationTestId';
+import { theme } from '../../../theme';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const ContactDeleteModal = ({
     isDeleteModal,
@@ -62,13 +65,19 @@ const ContactDeleteModal = ({
                     
   
   <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
+                            {/* <View style={ErrorModalStyles.header}> */}
+                                {/* <Text style={ErrorModalStyles.headerText}> */}
+                                    {/* {Strings.CONFIRM_DELETE} */}
+                                {/* </Text> */}
+                            {/* </View> */}
+                            <ModalHeader title={Strings.CONFIRM_DELETE} radius={10} />
                             <View style={WorkFlowModalStyles.completeWoView}>
                                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                                     {deleteText}
                                 </Text>
                             </View>
                             <View>
-                                <View style={WorkFlowModalStyles.buttons}>
+                                <DynamicButtonGroup style={ErrorModalStyles.buttonRow}>
 
                                     <DynamicButton
                                         testID={reusable_component_test_ids.contact_delete_modal_cancel}
@@ -92,7 +101,7 @@ const ContactDeleteModal = ({
                                         loading={deleteCartLoader}
                                     />
 
-                                </View>
+                                </DynamicButtonGroup>
                             </View>
                         </View>
                     </TouchableWithoutFeedback>
@@ -117,4 +126,23 @@ const ErrorModalStyles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   }),
   ThumbView: { height: 65, width: 65, borderRadius: 35 },
+  // Red header bar. The card (DelEqptmodalView) has no padding, so the bar
+  // sits flush with its edges and only needs the card's top corner radius.
+  header: {
+    alignSelf: 'stretch',
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    // color: Colors.modalHeaderText,
+  },
+  buttonRow: {
+    padding: 10,
+  },
 });

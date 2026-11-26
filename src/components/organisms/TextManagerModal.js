@@ -22,13 +22,15 @@ import {textManagerModalValues} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import {isTablet, moderateScale, scale} from '../../utils/Responsive';
 
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import ArrowUpIcon from '../../assets/Images/ArrowUp.svg';
 import ArrowDownIcon from '../../assets/Images/ArrowDown.svg';
 import LogoIcon from '../../assets/Images/9PackLogo.svg';
 import DynamicButton from '../DynamicButton';
+import ModalHeader from '../molecules/ModalHeader';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
 /**
@@ -241,22 +243,15 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
           accessible={false}
           onPress={() => {}}
           style={[styles.card, {width: containerWidth}]}>
-          <View style={styles.headerView}>
-            <Text
-              testID={settings_modal_test_ids.text_manager_title}
-              style={styles.headerText}>
-              {textManagerModalValues.HeaderText}
-            </Text>
-            <Pressable
-              testID={settings_modal_test_ids.text_manager_modal_close}
-              accessible={true}
-              accessibilityLabel={settings_modal_test_ids.text_manager_modal_close}
-              accessibilityRole="button"
-              onPress={handleCancel}
-              hitSlop={styles.hitSlop}>
-              <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title={textManagerModalValues.HeaderText}
+            titleTestID={settings_modal_test_ids.text_manager_title}
+            onClose={handleCancel}
+            closeTestID={settings_modal_test_ids.text_manager_modal_close}
+            inset={{top: scale(12), horizontal: scale(14)}}
+            radius={moderateScale(10)}
+          />
+         
 
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -327,7 +322,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
             <Text style={styles.resetText}>{textManagerModalValues.Reset}</Text>
           </Pressable>
 
-          <View style={styles.footerView}>
+          <DynamicButtonGroup style={styles.footerView}>
             <DynamicButton
               testID={settings_modal_test_ids.text_manager_cancel_button}
               title={Strings.CANCEL}
@@ -342,7 +337,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
               btnSizeValue={theme.iconSize.sm}
               onPress={handleSaveButton}
             />
-          </View>
+          </DynamicButtonGroup>
         </Pressable>
         </ScaleLimit>
       </Pressable>
@@ -371,12 +366,22 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     marginBottom: moderateScale(6),
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the card padding so the red bar runs edge to edge.
+    marginTop: -scale(12),
+    marginHorizontal: -scale(14),
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(8),
+    borderTopLeftRadius: moderateScale(10),
+    borderTopRightRadius: moderateScale(10),
   },
   headerText: {
     flex: 1,
     letterSpacing: theme.letterSpacing.wide,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontSize: theme.fontSize.lg,
   },
   scrollContent: {
@@ -474,10 +479,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
   },
   footerView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: moderateScale(14),
+    marginTop: 10,
   },
   hitSlop: {top: 10, bottom: 10, left: 10, right: 10},
 });

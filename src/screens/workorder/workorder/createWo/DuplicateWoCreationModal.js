@@ -6,19 +6,14 @@ import {
   StyleSheet,
   Alert,
   ScrollView,
-  ActivityIndicator,
   Pressable,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
 import {theme} from '../../../../theme';
 import {
-  FlexProps,
-  JustifyContentProps,
   ModalPositions,
-  alignProps,
   creationTypes,
 } from '../../../../utils/Values';
-import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import Colors from '../../../../utils/Colors';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
@@ -27,14 +22,12 @@ import {
   getWorkOrderTech,
   getWorkOrderWorkFlow,
 } from '../../../../services/CreateWoService';
-import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import CustomCheckbox from '../../../../utils/CustomCheckbox';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
-import SaveIcon from '../../../../assets/Images/save.svg';
 import CheckMarkFilledIcon from '../../../../assets/Images/CheckmarkFilled.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
@@ -42,6 +35,8 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import DynamicButton from '../../../../components/DynamicButton';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { work_order_test_ids, utils_shared_test_ids } from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
@@ -51,7 +46,7 @@ const DuplicateWoCreationModal = ({
   navigation,
   customerId,
 }) => {
-  const {fontSize} = useFontSize();
+  // const {fontSize} = useFontSize();
   const iconSizeValue = 20;
   const [work, setWork] = useState([]);
   const [customerDetails, setCustomerDetails] = React.useState(null);
@@ -218,41 +213,20 @@ const DuplicateWoCreationModal = ({
           <View style={CustomerModalStyles.viewAlign1(orientation)}>
             <View style={CustomerModalStyles.viewAlign2(orientation)}>
               <View>
-                <View style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  paddingHorizontal:scale(4)}}>
-                  {/* Shrinks so a title wrapped by the text size leaves the close button on screen. */}
-                  <View style={{flexShrink: 1}}>
-                    <CustomText
-                      txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
-                      text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
-                    />
-                  </View>
-             
-
-                <View>
-                  <Pressable disabled={loading}
-                    testID={work_order_test_ids.duplicate_wo_modal_close}
-                    accessible={true}
-                    accessibilityLabel={work_order_test_ids.duplicate_wo_modal_close}
-                    onPress={() => {
-                      handleDuplicateModal();
-                    }}
-                    style={
-                      {
-                        height: 30,
-                        width: 30,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }
-                    }>
-                      <View>
-                        <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-                      </View>
-                  </Pressable>
-                </View>
-              </View>
+               
+                <ModalHeader
+                  title={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
+                  numberOfLines={2}
+                  onClose={handleDuplicateModal}
+                  closeDisabled={loading}
+                  closeTestID={work_order_test_ids.duplicate_wo_modal_close}
+                  closeIcon={
+                    <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                  }
+                  inset={{top: 4, horizontal: 0}}
+                  radius={5}
+                  style={styles.modalHeaderBar}
+                />
                  </View>
 
               <View style={styles.copyNote}>
@@ -451,53 +425,8 @@ const DuplicateWoCreationModal = ({
                     );
                   })}
                 </ScrollView>
-                <View style={styles.footerViewMedia}>
-                  {/* <View style={{width: '50%'}}>
-                    <Pressable
-                      style={[styles.customBtn, loading && {opacity: 0.6}]}
-                      onPress={handleDuplicateModal}
-                      disabled={loading}>
-                      <Text style={styles.buttonText(fontSize)}>
-                        {Strings.CANCEL}
-                      </Text>
-                      <CloseMainIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                      />
-                    </Pressable>
-                  </View>
-                  <View
-                    style={{
-                      position: 'relative',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      width: '50%',
-                    }}>
-                    <Pressable
-                      style={styles.customBtn}
-                      onPress={handleConform}
-                      disabled={loading} // optional: disable while loading
-                    >
-                      {loading ? (
-                        <ActivityIndicator
-                          size="small"
-                          color={Colors.blue7} // change color as needed
-                          style={{marginLeft: 8}} // optional spacing
-                        />
-                      ) : (
-                        <View style={{flexDirection: 'row'}}>
-                          <Text style={styles.buttonText(fontSize)}>
-                            {Strings.CONFIRM}
-                          </Text>
-                          <SaveIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </View>
-                      )}
-                    </Pressable>
-                  </View> */}
-
+                <DynamicButtonGroup style={styles.footerViewMedia}>
+                 
                   <DynamicButton
                     testID={work_order_test_ids.duplicate_wo_modal_cancel_button}
                     title={Strings.CANCEL}
@@ -516,7 +445,7 @@ const DuplicateWoCreationModal = ({
                       onPress={handleConform}
                     />
 
-                </View>
+                </DynamicButtonGroup>
               </View>
             </View>
           </View>
@@ -529,6 +458,9 @@ const DuplicateWoCreationModal = ({
 export default DuplicateWoCreationModal;
 
 const styles = StyleSheet.create({
+  modalHeaderBar: {
+    marginBottom: 6,
+  },
   btn: {
     borderRadius: moderateScale(8),
     borderWidth: 1,
@@ -552,18 +484,9 @@ const styles = StyleSheet.create({
     letterSpacing: theme.letterSpacing.wider,
     fontSize: theme.fontSize.sm,
   }),
-
   footerViewMedia: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '77%',
-    flexWrap: 'wrap',
-    rowGap: 8,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignSelf: 'center',
-    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
-    marginTop: 5,
-    paddingBottom: 10,
+    padding: 10,
   },
 
   copyNote: {

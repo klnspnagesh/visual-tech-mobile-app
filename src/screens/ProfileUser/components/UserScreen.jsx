@@ -6,8 +6,11 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
-import { dynamic_screen_header_test_ids } from '../../../utils/AutomationTestId';
+import {theme, useThemeColors} from '../../../theme';
+import { ScaleLimit, HEADER_SCALE_LIMIT } from '../../../theme/ScaleLimit';
+import { dynamic_screen_header_test_ids, user_profile_test_ids } from '../../../utils/AutomationTestId';
+import { useFontSize } from '../../../components/FontSizeContext';
+import { scaleIconBox } from '../../../utils/Values';
 import UserDetailsScreen from './tabScreens/UserDetailsScreen';
 import UserSchedulesScreen from './tabScreens/UserSchedulesScreen';
 import { UserMainHeader } from './utils/UserMainHeader';
@@ -18,6 +21,7 @@ const { width } = Dimensions.get('window');
 const AVATAR_HEADER_HEIGHT = 180;
 const AVATAR_HEADER_FINAL_HEIGHT = 70;
 const AVATAR_SIZE = 100;
+const AVATAR_EDIT_BADGE_SIZE = 24;
 const AVATAR_TOP_PADDING = 30;
 const NAME_DOWN_OFFSET = 16;
 const NAME_LEFT_GAP = 16;
@@ -49,6 +53,9 @@ const keyExtractor = item => item.id;
 const AUTO_CLOCK_IN_TRACK_COLOR = { true: Colors.blue7 };
 
 const UserScreen = ({ navigation }) => {
+  // Re-renders on a size-setting change so the edit badge (scaleIconBox) tracks its icon.
+  useFontSize();
+  const themeColors = useThemeColors();
   const [formValues, setFormValues] = useState({});
   const [nameTextWidth, setNameTextWidth] = useState(0);
   const [detailsExpanded, setDetailsExpanded] = useState(true);
@@ -161,9 +168,13 @@ const UserScreen = ({ navigation }) => {
 
   const displayName = `${formValues.firstName ?? ''} ${formValues.lastName ?? ''}`.trim() || 'Your Name';
   const initials = getInitials(displayName === 'Your Name' ? 'Y N' : displayName);
+  const editBadgeSize = scaleIconBox(AVATAR_EDIT_BADGE_SIZE);
+  const editBadgeBox = { width: editBadgeSize, height: editBadgeSize, borderRadius: editBadgeSize / 2 };
 
   const renderAvatarHeader = () => (
-    <Animated.View style={[styles.avatarHeader, { height: avatarHeaderHeight }]}>
+    // Animated.View is not a body-colour wrapper: painted here so the header
+    // isn't a white strip on a coloured body.
+    <Animated.View style={[styles.avatarHeader, { height: avatarHeaderHeight, backgroundColor: themeColors.body }]}>
       <Animated.View
         style={[
           styles.avatarCircle,
@@ -173,9 +184,12 @@ const UserScreen = ({ navigation }) => {
         {formValues.userImage ? (
           <Image source={{ uri: getImageUri(formValues.userImage) }} style={styles.avatarImage} />
         ) : (
-          <Text style={styles.avatarInitials}>{initials}</Text>
+          // Initials sit in the fixed photo circle: shrink to fit it at a large text size.
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.avatarInitials}>
+            {initials}
+          </Text>
         )}
-        <View style={styles.avatarEditBadge}>
+        <View style={[styles.avatarEditBadge, editBadgeBox]}>
           <PenIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
         </View>
       </Animated.View>
@@ -191,30 +205,36 @@ const UserScreen = ({ navigation }) => {
     </Animated.View>
   );
 
+  // The bar grows with the size settings only up to HEADER_SCALE_LIMIT, like the
+  // app's other screen headers.
   const renderProfileHeader = () => (
-    <View style={styles.header}>
-      <Pressable
-        onPress={() => navigation.goBack()}
-        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-        style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-        testID={dynamic_screen_header_test_ids.back_button}
-        accessible={true}
-        accessibilityLabel={dynamic_screen_header_test_ids.back_button}
-      >
-        <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
-      </Pressable>
-      <Text style={styles.headerTitle}>Profile</Text>
-      <Pressable
-        onPress={handleSave}
-        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-        style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
-        testID={dynamic_screen_header_test_ids.save_button}
-        accessible={true}
-        accessibilityLabel={dynamic_screen_header_test_ids.save_button}
-      >
-        <SaveIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-      </Pressable>
-    </View>
+    <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+          testID={dynamic_screen_header_test_ids.back_button}
+          accessible={true}
+          accessibilityLabel={dynamic_screen_header_test_ids.back_button}
+        >
+          <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
+        </Pressable>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.headerTitle}>
+          Profile
+        </Text>
+        <Pressable
+          onPress={handleSave}
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
+          testID={dynamic_screen_header_test_ids.save_button}
+          accessible={true}
+          accessibilityLabel={dynamic_screen_header_test_ids.save_button}
+        >
+          <SaveIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+        </Pressable>
+      </View>
+    </ScaleLimit>
   );
 
   const renderItem = useCallback(
@@ -255,6 +275,9 @@ const UserScreen = ({ navigation }) => {
                     value={!!formValues.autoClockInEnabled}
                     onValueChange={handleAutoClockInChange}
                     trackColor={AUTO_CLOCK_IN_TRACK_COLOR}
+                    testID={user_profile_test_ids.schedule_auto_clock_in_switch}
+                    accessible={true}
+                    accessibilityLabel={user_profile_test_ids.schedule_auto_clock_in_switch}
                   />
                 </View>
               }
@@ -322,8 +345,10 @@ const styles = StyleSheet.create({
   autoClockInRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
   },
   autoClockInLabel: {
+    flexShrink: 1,
     marginRight: 8,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
@@ -340,16 +365,21 @@ const styles = StyleSheet.create({
   backButton: {
     padding: 5,
     marginLeft: 5,
+    flexShrink: 0,
   },
   saveButton: {
     padding: 5,
     marginRight: 5,
+    flexShrink: 0,
   },
   pressed: {
     opacity: 0.5,
   },
   headerTitle: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontSize: theme.fontSize.xl,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
@@ -386,13 +416,11 @@ const styles = StyleSheet.create({
     height: AVATAR_SIZE,
     borderRadius: AVATAR_SIZE / 2,
   },
+  // width/height/borderRadius come from scaleIconBox at render time.
   avatarEditBadge: {
     position: 'absolute',
     right: -4,
     bottom: -4,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: Colors.gray5,

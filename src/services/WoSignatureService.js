@@ -1,11 +1,11 @@
 import RNFS from 'react-native-fs';
 import { completedStatus, notesTagsTypes } from '../utils/constants';
-import { getLocalWorkOrderStatus, getStatusData } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getStatusData } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { generateUuidGlobal } from './Uuid';
 import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
-import { uploadMediaToBlob, sanitizeDisplayName, getFileTimestamp } from './AttachmentServices';
+import { uploadMediaToBlob, sanitizeDisplayName } from './AttachmentServices';
 
 // Emitted when a work order's signature rows change outside the signature flow
 // (socket sync, background download, the open WO's socket handler).
@@ -21,6 +21,7 @@ export const SIGNATURE_STAGES = [
     referenceType: notesTagsTypes.work_order_pre_signature,
     label: 'Pre-work Signature',
     noticeLabel: 'pre-work',
+    fileSuffix: 1,
   },
   {
     key: 'post',
@@ -28,6 +29,7 @@ export const SIGNATURE_STAGES = [
     referenceType: notesTagsTypes.work_order_post_signature,
     label: 'Post work Signature',
     noticeLabel: 'post-work',
+    fileSuffix: 2,
   },
 ];
 
@@ -36,6 +38,12 @@ const STAGES_BY_KEY = Object.fromEntries(SIGNATURE_STAGES.map(stage => [stage.ke
 export const SIGNATURE_REFERENCE_TYPES = SIGNATURE_STAGES.map(stage => stage.referenceType);
 
 export const getSignatureStage = key => STAGES_BY_KEY[key] || null;
+
+export const getSignatureSignerName = attachment =>
+  String(attachment?.file_name || '')
+    .replace(/\.[A-Za-z0-9]{1,6}$/, '')
+    .replace(/_(\d{8}T\d{9}|\d+)$/, '')
+    .trim();
 
 export const toWoId = sono => {
   const woId = MathTruncStringHandler(sono);
@@ -91,17 +99,17 @@ export const getMissingSignatureStage = async (sono, stageKeys) => {
 };
 
 // The signature a work order still needs before it can move into `targetStatus`.
-// Only a completing status (server complete_status, or the built-in completed
-// names) is gated. Both statuses' settings apply: the current one is where a
-// post-work signature is configured (the stage being finished), the target may
-// add its own.
+
+// const [target, current] = await Promise.all([
+//   getStatusSignatureRule(targetStatus),
+//   getLocalWorkOrderStatus(sono).then(getStatusSignatureRule),
+// ]);
+// if (!target.isCompletion) return null;
+// return getMissingSignatureStage(sono, getRequiredSignatureStages(current.settings, target.settings));
 export const getMissingSignatureStageForStatus = async (sono, targetStatus) => {
-  const [target, current] = await Promise.all([
-    getStatusSignatureRule(targetStatus),
-    getLocalWorkOrderStatus(sono).then(getStatusSignatureRule),
-  ]);
-  if (!target.isCompletion) return null;
-  return getMissingSignatureStage(sono, getRequiredSignatureStages(current.settings, target.settings));
+  const target = await getStatusSignatureRule(targetStatus);
+  if (!isStageRequired(target.settings, 'post')) return null;
+  return getMissingSignatureStage(sono, ['post']);
 };
 
 // Image sources for a signature thumbnail, best first. original_file_path holds
@@ -216,7 +224,8 @@ export const resolveSignatureDataUrl = async attachment => {
 
 export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByName }) => {
   const woId = toWoId(sono);
-  const referenceType = getSignatureStage(stageKey).referenceType;
+  const stage = getSignatureStage(stageKey);
+  const referenceType = stage.referenceType;
 
   // Snapshot whatever is already cached for this stage BEFORE uploading the
   // new one — each save inserts its own attachment row, but the OLD local cache
@@ -228,7 +237,7 @@ export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByN
 
   const uuidNo = await generateUuidGlobal();
   const fileBase = sanitizeDisplayName(signedByName) || String(woId);
-  const filename = `${fileBase}_${getFileTimestamp()}.png`;
+  const filename = `${fileBase}_${stage.fileSuffix}.png`;
 
   const localPath = await storeLocalDeviceAttachments(
     'original_' + filename,
@@ -238,7 +247,9 @@ export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByN
   // On an edit, pass the previous signature's real attachment_id so the backend
   // updates that record in place. Only a REAL numeric server id is safe to send —
   // an unsynced offline record's id is a temporary uuid the server doesn't know.
-  const previousIsRealServerId = /^\d+$/.test(String(latestPreviousAttachment?.attachment_id ?? ''));
+  const previousAttachmentId = MathTruncStringHandler(latestPreviousAttachment?.attachment_id);
+  const previousIsRealServerId = /^\d+$/.test(String(previousAttachmentId ?? ''));
+  const previousServerId = previousIsRealServerId ? previousAttachmentId : null;
   await uploadMediaToBlob(localPath, {
     reference_id: woId,
     reference_type: referenceType,
@@ -246,15 +257,22 @@ export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByN
     uuid_uuid: uuidNo,
     file_type: 'Signature',
     file_name: filename,
-    existing_attachment_id: previousIsRealServerId ? latestPreviousAttachment.attachment_id : null,
+    ...(previousServerId ? { attachment_id: previousServerId } : {}),
+    existing_attachment_id: previousServerId,
   });
 
   if (previousAttachments?.length) {
+    const toFsPath = p => (p && !p.startsWith('http') ? (p.startsWith('file://') ? p.slice(7) : p).split('?')[0] : null);
+    const currentAttachments = await getAttachmentsByReferenceIdAndType(woId, referenceType).catch(() => []);
+    const keepPaths = new Set(
+      [localPath, ...(currentAttachments || []).flatMap(row => [row.original_path_url, row.thumbnail_url])]
+        .map(toFsPath)
+        .filter(Boolean),
+    );
     await Promise.all(previousAttachments.map(async old => {
-      const cleanupPaths = [old.original_path_url, old.thumbnail_url];
-      await Promise.all(cleanupPaths.map(async p => {
-        if (!p || p.startsWith('http')) return;
-        const cleanPath = p.startsWith('file://') ? p.slice(7) : p;
+      await Promise.all([old.original_path_url, old.thumbnail_url].map(async p => {
+        const cleanPath = toFsPath(p);
+        if (!cleanPath || keepPaths.has(cleanPath)) return;
         await RNFS.unlink(cleanPath).catch(() => {});
       }));
     }));

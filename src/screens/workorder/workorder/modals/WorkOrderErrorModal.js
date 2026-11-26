@@ -18,8 +18,9 @@ import {WINDOWWIDTH} from '../../../../utils/constants';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const WorkOrderErrorModal = ({
   errorModal,
@@ -28,7 +29,7 @@ const WorkOrderErrorModal = ({
   modalErrors,
   onErrorPress,
 }) => {
-  const iconSizeValue = 22;
+  // const iconSizeValue = 22;
   const formatErrorLabel = (text) => {
   const map = {
     name: 'Name',
@@ -61,16 +62,14 @@ const WorkOrderErrorModal = ({
         visible={errorModal}>
         <View style={styles.modalContainer}>
           <View style={styles.modalMain}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.header}>Error Details</Text>
-              <Pressable
-                testID={wo_list_modal_test_ids.work_order_error_modal_close}
-                accessible={true}
-                accessibilityLabel={wo_list_modal_test_ids.work_order_error_modal_close}
-                onPress={HandleCloseErrorModal}>
-                <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-              </Pressable>
-            </View>
+            <ModalHeader
+              title="Error Details"
+              onClose={HandleCloseErrorModal}
+              closeTestID={wo_list_modal_test_ids.work_order_error_modal_close}
+              inset={7}
+              radius={4}
+            />
+          
             <ScrollView style={styles.errorList}>
               {modalErrors?.length > 0 &&
                 modalErrors?.map((error, index) => (
@@ -118,17 +117,7 @@ const styles = StyleSheet.create({
       height: 2,
     },
   },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 5,
-  },
-  header: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: 'bold',
-    color:Colors.black
-  },
+
   errorText: {
     color: 'red',
     fontWeight: '400',

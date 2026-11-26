@@ -42,7 +42,7 @@ import {getEquipInterfaceNumber, getWorkordersByEquipment} from '../../../servic
 import {useFontSize} from '../../../components/FontSizeContext';
 import {scale} from '../../../utils/Responsive';
 import {useWorkOrderListStore} from '../../workorder/Store/WorkOrderListStore';
-import { useLoginDetailsStore } from '../../../store/globalStore';
+import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../../store/globalStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { getEquipmentDataOnSearch } from '../../../services/GlobalSearchServices';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
@@ -51,7 +51,6 @@ import EquipmentWoCard from './EquipmentWoCard';
 import WoTableView from '../../../components/molecules/WoTableView';
 import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
-import {UseAppContext} from '../../AppContextLogin/LoginAppContext';
 import {
   buildStoredWorkOrderParams,
   findStoredAssignmentKey,
@@ -87,7 +86,7 @@ const EquipmentWorkFlows = ({
   const preSearchStateRef = useRef(null)
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
-  const {subscribedPackages} = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   const sono = EquipmentWorkFlows_Values.Static_SONO;
   const [workflows, setworkflows] = useState([]);

@@ -43,7 +43,8 @@ import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import ModalHeader from '../molecules/ModalHeader';
 import LunchIcon from '../../assets/Images/LunchOutline.svg';
 import { fetchDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
@@ -286,7 +287,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     }
   };
 
-  const iconSizeValue = 24;
+  // const iconSizeValue = 24;
 
   const navigateToWo = async () => {
     if (!activeWo?.interface_number || activeWoNavLoading) return;
@@ -383,24 +384,16 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         ]}
       >
           {/* HEADER */}
-          <View style={styles.settingstxtView}>
-            <CustomText
-              txtStyle={styles.headertext(fontSize)}
-              text={settingsTechName(
-                `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`,
-              )}
-            />
-            <Pressable
-             testID={settings_modal_test_ids.settings_modal_close}
-             accessible={true}
-             accessibilityLabel={settings_modal_test_ids.settings_modal_close}
-             hitSlop={styles.hitSlopAvatar}
-
-              onPress={handleModal}
-            >
-              <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title={settingsTechName(
+              `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`,
+            )}
+            onClose={handleModal}
+            closeTestID={settings_modal_test_ids.settings_modal_close}
+            inset={moderateScale(14)}
+            radius={moderateScale(12)}
+          />
+         
 
           {/* Everything under the title row scrolls: at a large text size the
               profile and clock block alone can fill the modal, which left the
@@ -806,12 +799,23 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modalContainer padding so the red bar runs edge to edge.
+    marginTop: -moderateScale(14),
+    marginHorizontal: -moderateScale(14),
+    marginBottom: moderateScale(8),
+    paddingHorizontal: moderateScale(12),
+    paddingVertical: moderateScale(8),
+    borderTopLeftRadius: moderateScale(12),
+    borderTopRightRadius: moderateScale(12),
   },
 
   profileView: {
@@ -939,6 +943,9 @@ const styles = StyleSheet.create({
   totalHoursBar: {
     justifyContent: 'center',
     flexDirection: 'row',
+    // The value drops under the label when both no longer fit the modal.
+    flexWrap: 'wrap',
+    rowGap: 2,
     alignItems: 'center',
     gap: 10,
     paddingVertical: 12,

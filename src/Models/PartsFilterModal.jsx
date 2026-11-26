@@ -12,25 +12,20 @@ import {
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
 import { scale, responsiveFont } from '../utils/Responsive';
-import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../assets/Images/CloseRound.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import DynamicButton from '../components/DynamicButton';
 import MultiSelectDropDown from '../components/MultiSelectDropDown';
 import CustomTextInputField from '../components/CustomTextInputField';
-// import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
 import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
+import ModalHeader from '../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../components/molecules/DynamicButtonGroup';
 import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
-/**
- * onCatalogSelect: optional - shows the "Sort by" catalog switch (Parts /
- * Labors / Miscellaneous) when the catalog was opened to pick for another
- * screen; called with the chosen catalog type.
- */
 const STOCK_OPTIONS = [
   { id: 'in_stock', name: 'In Stock' },
   { id: 'no_stock', name: 'No Stock' },
@@ -123,16 +118,20 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     }
   };
 
+  // In Stock and No Stock can both be checked, so the pick is kept as-is
   const handleStockSelect = (newItems) => {
-    if (newItems.length <= 1) {
-      setSelectedStock(newItems);
-      return;
-    }
-    const newlyAdded = newItems.find(
-      item => !selectedStock.some(s => s.id === item.id)
-    );
-    setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
+    setSelectedStock(newItems);
   };
+  // const handleStockSelect = (newItems) => {
+  //   if (newItems.length <= 1) {
+  //     setSelectedStock(newItems);
+  //     return;
+  //   }
+  //   const newlyAdded = newItems.find(
+  //     item => !selectedStock.some(s => s.id === item.id)
+  //   );
+  //   setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
+  // };
 
   const handleApply = () => {
     // Save stays enabled; with no warehouse checked, show the inline error instead
@@ -143,7 +142,10 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
     const codes = selectedWarehouses.map(w => w.id).filter(Boolean);
     const warehouseCode = codes.length > 0 ? codes.join(',') : whsCode;
-    const inHandCount = selectedStock?.some(s => s.id === 'in_stock') ?? true;
+    // Only "In Stock" narrows the list to parts on hand; "No Stock" or both checked sends false
+    const inHandCount =
+      selectedStock?.length === 1 && selectedStock[0].id === 'in_stock';
+    // const inHandCount = selectedStock?.some(s => s.id === 'in_stock') ?? true;
     const data = {
       partNumber,
       warehouseList: true,
@@ -166,17 +168,13 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
         <View style={styles.container}>
 
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Filters</Text>
-            <Pressable
-              testID={parts_test_ids.parts_filter_modal_close}
-              accessible={true}
-              accessibilityLabel={parts_test_ids.parts_filter_modal_close}
-              onPress={onClose}
-              hitSlop={8}>
-              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Filters"
+            onClose={onClose}
+            closeTestID={parts_test_ids.parts_filter_modal_close}
+            inset={scale(10)}
+            radius={scale(16)}
+          />
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -277,18 +275,14 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
           </ScrollView>
 
           {/* Footer */}
-          <View style={styles.footer}>
+
+          <DynamicButtonGroup>
             <DynamicButton
               testID={parts_test_ids.parts_filter_modal_cancel}
               onPress={onClose}
               title={'Cancel'}
               Icon={CloseRoundIcon}
               btnSizeValue={20}
-              style={{
-                container: styles.cancelBtn,
-                text: styles.buttonText2,
-                icon: { marginLeft: 8 },
-              }}
             />
             <DynamicButton
               testID={parts_test_ids.parts_filter_modal_apply}
@@ -296,24 +290,11 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
               Icon={SaveIcon}
               btnSizeValue={20}
               onPress={handleApply}
-              style={{
-                container: styles.cancelBtn,
-                text: styles.buttonText2,
-                icon: { marginLeft: 8 },
-              }}
             />
-          </View>
+          </DynamicButtonGroup>
         </View>
       </KeyboardAvoidingView>
-      {/* Replaced by the inline warehouse error under the dropdown */}
-      {/* {validationVisible && (
-        <ShowMessageModal
-          messageModalVisible={validationVisible}
-          showMessage="Fields should not be empty"
-          primaryResponseButton="OK"
-          handleMessageModal={() => setValidationVisible(false)}
-        />
-      )} */}
+
     </Modal>
   );
 };
@@ -333,15 +314,10 @@ const styles = StyleSheet.create({
     padding: scale(10),
     maxHeight: '85%',
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    // marginBottom: scale(12),
-  },
   title: {
       fontSize: theme.fontSize.lg,
     fontWeight: '600',
+    // color: Colors.modalHeaderText,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -370,11 +346,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px13,
     marginTop: 2,
     marginLeft: 4,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
   },
   cancelBtn: {
     padding: scale(10),

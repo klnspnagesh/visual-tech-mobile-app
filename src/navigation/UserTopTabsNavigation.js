@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   Alert,
   ActivityIndicator,
+  PixelRatio,
 } from 'react-native';
 import { TabView } from 'react-native-tab-view';
 
@@ -24,14 +25,23 @@ import CreditCardIcon from '../assets/Images/Creditcard.svg';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
 import {theme} from '../theme';
+import { ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT } from '../theme/ScaleLimit';
 import { scale } from '../utils/Responsive';
-import { dynamic_screen_header_test_ids } from '../utils/AutomationTestId';
+import { dynamic_screen_header_test_ids, top_tabs_test_ids } from '../utils/AutomationTestId';
+
+import {
+  pickThemeColors,
+  userColorsFromSettingData,
+  userColorsToSettingData,
+} from '../theme/themeColors';
+import { setUserThemeColors } from '../store/themeColorStore';
 
 import {
   getUserSettingAsync,
+  userSettingAnswered,
   getUserSetupAsync,
   saveUserSetupAsync,
-  saveUserSettingAsync,
+  mergeUserSettingAsync,
   getLocalUserAttachmentAsync,
   saveUserSignatureAsync,
   saveUserImageAsync,
@@ -170,6 +180,16 @@ const pickAttachmentUri = (localRow, serverAttachment) =>
 
 const flag = value => (value === true || Boolean(+value) ? '1' : '0');
 
+// usersetting/add body - setting_data holds just the sections being saved;
+// mergeUserSettingAsync keeps the rest of the stored blob.
+const userSettingPayload = settingData => ({
+  user_id: Number(useLoginDetailsStore.getState()?.[Strings.USER_ID]) || 0,
+  sponsor_id: `${useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? ''}`,
+  setting_type: 0,
+  description: '',
+  setting_data: settingData,
+});
+
 // maintenance/user/setup is the admin user-save endpoint and expects the full
 // record: everything this screen doesn't edit is sent back exactly as
 // user/setup/fetch returned it. Image/signature are not part of this API.
@@ -238,12 +258,23 @@ const UserTopTabsTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
             key={route.key}
             onPress={() => jumpTo(route.key)}
             style={[styles.tabItem, isLargeScreen && styles.landscapeItem]}
+            testID={top_tabs_test_ids.user_profile_top_tab(route.key)}
+            accessible={true}
+            accessibilityLabel={top_tabs_test_ids.user_profile_top_tab(route.key)}
           >
             <View style={{ opacity: focused ? 1 : 0.4 }}>
-              <Icon width={22} height={22} />
+              <Icon width={theme.iconSize.px22} height={theme.iconSize.px22} />
             </View>
             {focused && (
-              <Text style={[styles.tabLabel, { color: Colors.black3 }]}>{route.title}</Text>
+              // Tab label is chrome: one line, shrunk to fit its half of the bar.
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+                style={[styles.tabLabel, { color: Colors.black3 }]}
+              >
+                {route.title}
+              </Text>
             )}
           </Pressable>
         );
@@ -257,6 +288,10 @@ const UserTopTabsTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
 const UserTopTabsNavigation = ({ navigation }) => {
   const layout = useWindowDimensions();
   const IS_LARGE_SCREEN = layout.width > 500;
+  // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT) - sizes
+  // the spinner that stands in for the save icon, so the bar doesn't jump.
+  const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
+  const savingBox = PixelRatio.roundToNearestPixel(theme.iconSize.base * barIconScale);
 
   const [index, setIndex] = useState(0);
   const [formValues, setFormValues] = useState({});
@@ -270,6 +305,7 @@ const UserTopTabsNavigation = ({ navigation }) => {
   // What each tab last loaded, so Save only posts when that tab actually changed.
   const loadedDetailsRef = useRef(JSON.stringify(pickDetails({})));
   const loadedScheduleRef = useRef(JSON.stringify(buildSchedulePayload({}, false)));
+  const loadedColorsRef = useRef(JSON.stringify(pickThemeColors(null)));
   // Signature shown on load - a newly drawn one is a different data: URL.
   const loadedSignatureRef = useRef('');
 
@@ -283,7 +319,12 @@ const UserTopTabsNavigation = ({ navigation }) => {
     const autoClockInEnabled =
       typeof apiSchedule?.autoClockInEnabled === 'boolean' ? apiSchedule.autoClockInEnabled : true;
     loadedScheduleRef.current = JSON.stringify(buildSchedulePayload(schedule, autoClockInEnabled));
-    setFormValues(prev => ({ ...prev, schedule, autoClockInEnabled }));
+    // The user's own colours (setting_data.colors) - shown on the Details tab.
+    const userColors = userColorsFromSettingData(data?.setting_data);
+    loadedColorsRef.current = JSON.stringify(userColors);
+    setFormValues(prev => ({ ...prev, schedule, autoClockInEnabled, userColors }));
+    // Not on an expired token or error reply: its empty colours would wipe the user's.
+    if (userSettingAnswered(resp)) setUserThemeColors(userColors);
   };
 
   const loadUserDetails = async () => {
@@ -352,7 +393,9 @@ const UserTopTabsNavigation = ({ navigation }) => {
     const signatureChanged =
       !!formValues.signature?.startsWith('data:') && formValues.signature !== loadedSignatureRef.current;
     const imageChanged = !!formValues.newUserImage?.uri;
-    if (!fieldsChanged && !signatureChanged && !imageChanged) return;
+    const userColors = pickThemeColors(formValues.userColors);
+    const colorsChanged = JSON.stringify(userColors) !== loadedColorsRef.current;
+    if (!fieldsChanged && !signatureChanged && !imageChanged && !colorsChanged) return;
     if (fieldsChanged) {
       if (!details.firstName.trim() || !details.lastName.trim()) {
         Alert.alert('Details', 'First Name and Last Name are required.');
@@ -383,7 +426,18 @@ const UserTopTabsNavigation = ({ navigation }) => {
       });
       uploadPending = uploadPending || !!result?.isPending;
     }
-    await loadUserDetails();
+    // Colours go to the user setting (setting_data.colors), then re-theme the
+    // app at once - same as the web's profile save. Not reloaded from the
+    // server: that would also reset unsaved Schedule edits.
+    if (colorsChanged) {
+      await mergeUserSettingAsync(
+        userSettingPayload({ colors: userColorsToSettingData(userColors) }),
+        'Unable to save colors',
+      );
+      loadedColorsRef.current = JSON.stringify(userColors);
+      setUserThemeColors(userColors);
+    }
+    if (fieldsChanged || signatureChanged || imageChanged) await loadUserDetails();
     Alert.alert(
       'Details',
       uploadPending ? 'Saved. Your changes will upload when you are back online.' : 'Details saved.',
@@ -398,13 +452,9 @@ const UserTopTabsNavigation = ({ navigation }) => {
       Alert.alert('Schedule', `Select a start and end time for every time block on ${incompleteDay}.`);
       return;
     }
-    await saveUserSettingAsync({
-      user_id: Number(useLoginDetailsStore.getState()?.[Strings.USER_ID]) || 0,
-      sponsor_id: `${useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? ''}`,
-      setting_type: 0,
-      description: '',
-      setting_data: { schedule: schedulePayload },
-    });
+    // Merged, not replaced: a plain usersetting/add wiped the user's colours
+    // (and the web's table settings) on every schedule save.
+    await mergeUserSettingAsync(userSettingPayload({ schedule: schedulePayload }), 'Unable to save schedule');
     await loadUserSetting();
     Alert.alert('Schedule', 'Schedule saved.');
   };
@@ -438,6 +488,7 @@ const UserTopTabsNavigation = ({ navigation }) => {
               expanded
               loading={detailsLoading}
               fieldsLocked={detailsLocked}
+              colorsLoading={scheduleLoading}
             />
           </ScrollView>
         );
@@ -467,34 +518,49 @@ const UserTopTabsNavigation = ({ navigation }) => {
 
   return (
     <View style={styles.MainView}>
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => navigation.goBack()}
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-          testID={dynamic_screen_header_test_ids.back_button}
-          accessible
-          accessibilityLabel={dynamic_screen_header_test_ids.back_button}
-        >
-          <ArrowIcon width={28} height={28} />
-        </Pressable>
-        <Text style={styles.headerTitle}>{title}</Text>
-        <Pressable
-          onPress={handleSave}
-          disabled={saving}
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
-          testID={dynamic_screen_header_test_ids.save_button}
-          accessible
-          accessibilityLabel={dynamic_screen_header_test_ids.save_button}
-        >
-          {saving ? (
-            <ActivityIndicator size="small" color={Colors.blue7} style={styles.savingIndicator} />
-          ) : (
-            <SaveIcon width={24} height={24} />
-          )}
-        </Pressable>
-      </View>
+      {/* The bar grows with the size settings only up to HEADER_SCALE_LIMIT,
+          like the app's other screen headers; the tabs and content below grow fully. */}
+      <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => navigation.goBack()}
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+            testID={dynamic_screen_header_test_ids.back_button}
+            accessible
+            accessibilityLabel={dynamic_screen_header_test_ids.back_button}
+          >
+            <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
+          </Pressable>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}
+            style={styles.headerTitle}
+          >
+            {title}
+          </Text>
+          <Pressable
+            onPress={handleSave}
+            disabled={saving}
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
+            testID={dynamic_screen_header_test_ids.save_button}
+            accessible
+            accessibilityLabel={dynamic_screen_header_test_ids.save_button}
+          >
+            {saving ? (
+              <ActivityIndicator
+                size="small"
+                color={Colors.blue7}
+                style={{ width: savingBox, height: savingBox }}
+              />
+            ) : (
+              <SaveIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+            )}
+          </Pressable>
+        </View>
+      </ScaleLimit>
 
       <TabView
         navigationState={{ index, routes: ROUTES }}
@@ -534,21 +600,22 @@ const styles = StyleSheet.create({
   backButton: {
     padding: 5,
     marginLeft: 5,
+    flexShrink: 0,
   },
   saveButton: {
     padding: 5,
     marginRight: 5,
+    flexShrink: 0,
   },
   pressed: {
     opacity: 0.5,
   },
-  savingIndicator: {
-    width: 24,
-    height: 24,
-  },
   headerTitle: {
-    flex: 1,
-    fontSize: 20,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    fontSize: theme.fontSize.xl,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     letterSpacing: 0.5,

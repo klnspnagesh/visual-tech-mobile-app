@@ -1007,6 +1007,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       }
       break;
 
+    case transactionType.TYPE_UPDATE_WORKFLOW_STEP_CONTACT:
+      // The step row already holds the contact (saved when it was tied offline).
+      await UpdateTransactionFun(
+        transID,
+        JSON.stringify(data),
+        JSON.parse(transactionData)?.StepId,
+      );
+      break;
+
     case transactionType.TYPE_ADD_LINK_RELATION: {
       // clientId is the temporary link_relation_id given to the link offline.
       await UpdateTransactionFun(transID, JSON.stringify(data), data?.link_relation_id);
@@ -1502,14 +1511,15 @@ export const getTransactions = async (excludeTransactionIds = []) => {
             WHEN table_name = 'automation step complete'THEN 7
             WHEN table_name = 'equipment' THEN 8
             WHEN table_name = 'updateWoWfEquipment' THEN 9
-            WHEN table_name = 'Notes' THEN 10
-            WHEN table_name = 'tags' THEN 11
-            WHEN table_name = 'attachment' THEN 12
-            WHEN table_name = 'step complete' THEN 13
-            WHEN table_name = 'workflow_complete' THEN 14
-            WHEN table_name = 'update_customer_primary_contact' THEN 15
-            WHEN table_name = 'update_workorder_primary_contact' THEN 16
-            ELSE 17
+            WHEN table_name = 'update_workflow_step_contact' THEN 10
+            WHEN table_name = 'Notes' THEN 11
+            WHEN table_name = 'tags' THEN 12
+            WHEN table_name = 'attachment' THEN 13
+            WHEN table_name = 'step complete' THEN 14
+            WHEN table_name = 'workflow_complete' THEN 15
+            WHEN table_name = 'update_customer_primary_contact' THEN 16
+            WHEN table_name = 'update_workorder_primary_contact' THEN 17
+            ELSE 18
           END,
           priority ASC,
           transaction_id ASC
@@ -1724,6 +1734,21 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 transaction_data = JSON.stringify(parsedData);
               }else if (transData?.table_name === tableName.update_workorder_primary_contact) {
                 requestUrl = requestUrl?.replace(clientUuid, serverId);
+                // OLD: left transaction_data undefined here, so the save below wiped
+                // the body ({ contact_list }). Keep it, with the offline uuid swapped.
+                let parsedData = {};
+                try {
+                  parsedData = JSON.parse(transData?.transaction_data || '{}') || {};
+                } catch (e) {
+                  parsedData = {};
+                }
+                if (Array.isArray(parsedData?.contact_list)) {
+                  parsedData = {
+                    ...parsedData,
+                    contact_list: parsedData.contact_list.map(id => (String(id) === String(clientUuid) ? serverId : id)),
+                  };
+                }
+                transaction_data = JSON.stringify(parsedData);
               } else if (transData?.table_name === tableName.update_customer_primary_contact) {
                 const parsedData = JSON.parse(transData?.transaction_data);
                 if(parsedData?.contact_id == clientUuid){
@@ -1847,14 +1872,26 @@ const updateWorkorderTransactions = async (clientUuid, serverId) => {
 
             try {
                 const parsedData = JSON.parse(transData?.transaction_data);
-                if(parsedData?.contact_id == clientUuid){
-                  transaction_data = JSON.stringify({
-                  ...parsedData,
-                  contact_id: serverId,
-                })
-                }else{
-                 continue;
+                // OLD: only swapped the primary contact_id; a contact_list entry kept
+                // the offline uuid, which the server doesn't know.
+                // if(parsedData?.contact_id == clientUuid){
+                //   transaction_data = JSON.stringify({ ...parsedData, contact_id: serverId })
+                // }else{
+                //  continue;
+                // }
+                const primaryMatches = parsedData?.contact_id == clientUuid;
+                const listMatches = Array.isArray(parsedData?.contact_list)
+                  && parsedData.contact_list.some(id => String(id) === String(clientUuid));
+                if (!primaryMatches && !listMatches) {
+                  continue;
                 }
+                transaction_data = JSON.stringify({
+                  ...parsedData,
+                  ...(primaryMatches ? { contact_id: serverId } : {}),
+                  ...(listMatches
+                    ? { contact_list: parsedData.contact_list.map(id => (String(id) === String(clientUuid) ? serverId : id)) }
+                    : {}),
+                });
               if (requestUrl) {
                 updatePromises.push(
                   updateRemaningTransactionsWithWorkOrderId(

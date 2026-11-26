@@ -3,16 +3,18 @@ import {
   Modal,
   View,
   Text,
-  Pressable,
   StyleSheet,
   ScrollView,
 } from 'react-native';
 import IonIcon from 'react-native-vector-icons/Ionicons';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CancelButton from '../../../assets/Images/CloseMain.svg';
 import {theme} from '../../../theme';
+// import Colors from '../../../utils/Colors';
 import { update_modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const CancelIcon = ({ width }) => <CancelButton width={width} height={width} />;
 const SuspendIcon = ({ width }) => <IonIcon name="pause-circle" size={width} color="#000" />;
@@ -31,7 +33,7 @@ const LunchUpdateModal = ({
   actions = [],
   isPrevAssignment
 }) => {
-  const iconSizeValue = 22;
+  // const iconSizeValue = 22;
   const [loadingKey, setLoadingKey] = useState(null);
 
   const handleAction = async (actionKey) => {
@@ -55,21 +57,15 @@ const LunchUpdateModal = ({
         <View style={styles.container}>
 
           {/* ===== Header ===== */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>{title}</Text>
-            <Pressable
-              testID={workflow_modal_test_ids.workflow_lunch_close}
-              accessible={true}
-              accessibilityLabel={workflow_modal_test_ids.workflow_lunch_close}
-              onPress={loadingKey !== null ? undefined : handleModal} hitSlop={10} disabled={loadingKey !== null}>
-              <CloseIcon
-                width={iconSizeValue}
-                height={iconSizeValue}
-              />
-            </Pressable>
-          </View>
-          {/* ===== Body ===== */}
-          {/* Scrolls at a large text size so the buttons stay on screen. */}
+          <ModalHeader
+            title={title}
+            onClose={handleModal}
+            closeDisabled={loadingKey !== null}
+            closeTestID={workflow_modal_test_ids.workflow_lunch_close}
+            inset={0}
+            radius={10}
+          />
+         
           <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.body}>
             <Text style={styles.description}>
               {!isPrevAssignment
@@ -88,7 +84,7 @@ please complete the assignment that is already in progress.`}
           </ScrollView>
 
           {/* ===== Footer ===== */}
-          <View style={styles.footer}>
+          <DynamicButtonGroup style={styles.footer}>
             <DynamicButton
               testID={workflow_modal_test_ids.workflow_lunch_cancel}
               accessible={true}
@@ -112,7 +108,7 @@ please complete the assignment that is already in progress.`}
                 style={styles.footerBtn}
               />
             ))}
-          </View>
+          </DynamicButtonGroup>
         </View>
       </View>
     </Modal>
@@ -145,9 +141,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderColor: '#ddd',
+    // backgroundColor: Colors.modalHeaderBg,
   },
   headerTitle: {
     fontSize: theme.fontSize.px17,
+    // color: Colors.modalHeaderText,
     // Was `FontsFamily:` here - not a real style prop, so the face never
     // actually applied. Corrected to fontFamily, which is plainly the intent.
     fontFamily: theme.fontFamily.medium,
@@ -169,18 +167,13 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 
-  /* Footer */
   footer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    padding: 12,
-    gap: 10,
+    paddingHorizontal: 10,
+    paddingBottom: 10,
     // borderTopWidth: 1,
     borderColor: '#ddd',
   },
   footerBtn: {
-    width: 'auto',
     flexShrink: 1,
     paddingHorizontal: 10,
     paddingVertical: 8,

@@ -70,17 +70,17 @@ import RNFS from 'react-native-fs';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
-import { useAuthStore } from '../../../store/globalStore';
+import { useAuthStore, useSubscribedPackagesStore } from '../../../store/globalStore';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
 import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { useRegisterAiContext } from '../../../store/AiAssistantStore';
-import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
+import RecordLogsSection from '../../logs/RecordLogsSection';
 import WarrantyRecordsListModal from '../../warranty/modals/WarrantyRecordsListModal';
 import EquipmentCard from '../components/EquipmentCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
@@ -90,6 +90,23 @@ import {
   LINK_RELATION_UPDATED_EVENT,
   linkIdKey,
 } from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
+import {AddTagFace} from '../../../components/molecules/AddTagChip';
+
+// Matches web: missing/blank values render as an em dash instead of empty or "Invalid date".
+const EMPTY_VALUE = '—';
+
+const isBlankValue = value =>
+  value === undefined ||
+  value === null ||
+  ['', 'null', 'undefined'].includes(String(value).trim());
+
+const displayValue = value => (isBlankValue(value) ? EMPTY_VALUE : value);
+
+const formatEquipDate = value => {
+  if (isBlankValue(value)) return EMPTY_VALUE;
+  const parsedDate = moment(value, [moment.ISO_8601, 'YYYY/MM/DD', 'MM/DD/YYYY'], true);
+  return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : EMPTY_VALUE;
+};
 
 const EquipmentInfo = ({route, navigation}) => {
   const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
@@ -195,7 +212,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = 24;
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   // Only this one piece of equipment is in scope here, so there is nothing to
   // choose. The work order fields are read server side from sono - this screen
@@ -594,14 +611,15 @@ const EquipmentInfo = ({route, navigation}) => {
     (fieldViewPermissionsByMasterField[field] ?? true) &&
     visibleSet.has(field) && (value === undefined || value === null || value === true || !!value);
 
+  // Model, serial, dates and location always render when allowed; empty values show EMPTY_VALUE.
   const fieldMap = {
-    shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL, equiObject?.model_number],
+    shouldShowModelNumber: [ORIGINALEQPTMASTERFIELDS.EQPTMODAL],
     shouldShowEquipmentType: [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, equiObject?.equipment_type],
-    shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, equiObject?.serial_number],
+    shouldShowSerialNumber: [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL],
     shouldShowManufacturerCode: [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER, equiObject?.manufacturer_code],
-    shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE, equiObject?.installed_date],
-    shouldShowLocation: [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION, equiObject?.location],
-    shouldShowWarrantyDate: [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE, equiObject?.warranty_date],
+    shouldShowInstallDate: [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE],
+    shouldShowLocation: [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION],
+    shouldShowWarrantyDate: [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE],
     shouldShowStatus: [ORIGINALEQPTMASTERFIELDS.EQPTSTATUS],
     shouldShowNote: [ORIGINALEQPTMASTERFIELDS.EQPTNOTE],
   };
@@ -823,16 +841,8 @@ const EquipmentInfo = ({route, navigation}) => {
         setServiceId(sono);
       }}
     >
-      <View style={styles.addTagView} pointerEvents={
-        statusData?.complete_status == 1 ? 'none' : 'auto'
-      }>
-        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-        <Icon
-          name={Strings.ADDPLUS}
-          size={theme.iconSize.sm}
-          color={'black'}
-        />
-      </View>
+      <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'} />
+     
     </Pressable>
   );
 
@@ -878,7 +888,7 @@ const EquipmentInfo = ({route, navigation}) => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
-                      style={{marginRight: 10, marginTop: 10}}>
+                      style={{marginRight: 10, marginTop: 6}}>
                       <BlueMemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -892,7 +902,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
                       }}
-                      style={{marginRight: 10, marginTop: 10}}>
+                      style={{marginRight: 10, marginTop: 6}}>
                       <MemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -915,7 +925,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       <View style={styles.modalSerialView}>
                         <Text style={styles.labelText(fontSize)}>Model :</Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject?.model_number}
+                          {displayValue(equiObject?.model_number)}
                         </Text>
                       </View>
                     )}
@@ -926,7 +936,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           {'Serial :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {equiObject?.serial_number}
+                          {displayValue(equiObject?.serial_number)}
                         </Text>
                       </View>
                     )}
@@ -937,9 +947,7 @@ const EquipmentInfo = ({route, navigation}) => {
                           {'Installed :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {moment(equiObject?.installed_date).format(
-                            'MM/DD/YY',
-                          )}
+                          {formatEquipDate(equiObject?.installed_date)}
                         </Text>
                       </View>
                     )}
@@ -950,19 +958,18 @@ const EquipmentInfo = ({route, navigation}) => {
                           {'Warranty :'}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
-                          {moment(equiObject?.warranty_date).format('MM/DD/YY')}
+                          {formatEquipDate(equiObject?.warranty_date)}
                         </Text>
                       </View>
                     )}
 
-                     {visibleFields.shouldShowLocation &&
-                      !!equiObject?.location && (
+                     {visibleFields.shouldShowLocation && (
                         <View style={styles.serialView}>
                            <Text style={styles.labelText(fontSize)}>
                           {'Location :'}
                         </Text>
                          <Text style={styles.valueText(fontSize)}>
-                        {equiObject?.location}
+                        {displayValue(equiObject?.location)}
                         </Text>
                         </View>
                       )}
@@ -1130,6 +1137,8 @@ const EquipmentInfo = ({route, navigation}) => {
             {canViewReportsTab && (
               <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
               equiObject={equiObject}
+              collapsed={collapseStates.reportsHistory}
+              onToggleCollapsed={() => setCollapseState('reportsHistory', !collapseStates.reportsHistory)}
               />
             )}
             <EquipmentWarrantyClaims
@@ -1143,6 +1152,15 @@ const EquipmentInfo = ({route, navigation}) => {
               canAddClaim={canAddWarrantyClaim && statusData?.complete_status != 1}
               onAddClaim={handleAddWarrantyClaim}
               onPressClaim={canViewWarrantyDetails ? handleOpenWarrantyClaim : undefined}
+            />
+            {/* Logs, last: this equipment's change history, as on the work order details page. */}
+            <RecordLogsSection
+              recordType="equipment"
+              recordId={data?.equipment_id ?? route?.params?.equipmentId}
+              maxItems={5}
+              variant="equipment"
+              collapsed={collapseStates.logs}
+              onToggleCollapsed={() => setCollapseState('logs', !collapseStates.logs)}
             />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
@@ -1230,7 +1248,8 @@ export default EquipmentInfo;
 const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 8,
+    // OLD: marginTop: 8 - section gaps tightened on the Details tab.
+    marginTop: 4,
     flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,
@@ -1313,7 +1332,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 8,
+    // OLD: marginTop: 8
+    marginTop: 4,
   },
   linkedHeaderTitle: {
     flexDirection: FlexProps.DIRECTIONROW,

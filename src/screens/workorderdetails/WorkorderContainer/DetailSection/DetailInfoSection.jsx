@@ -5,7 +5,7 @@ import {
     CollapseHeader,
     CollapseBody,
 } from 'accordion-collapse-react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+// import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Avatar from '../../../../components/atoms/Avatar';
 import ClipBoardIcon from '../../../../assets/Images/list.svg';
@@ -19,7 +19,7 @@ import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import {theme} from '../../../../theme';
+import {theme, Surface} from '../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
@@ -57,6 +57,8 @@ import { getRolePermission } from '../../../../utils/rolePermissions';
 import WoSignatureThumbnails from '../../../../components/signature/WoSignatureThumbnails';
 import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
 import { selectSignatureMissing, useWoSignatureEntry, useWoSignatureStore } from '../../../../store/WoSignatureStore';
+import {AddTagFace} from '../../../../components/molecules/AddTagChip';
+import { getFieldLabel } from '../../../workorder/workorder/createWo/WorkOrderFields';
 
 // Renders nothing without an assignment. The check lives here, not in the
 // content, so every hook below always runs in the same order.
@@ -223,6 +225,21 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     });
 
     return map;
+  }, [showHideFields]);
+
+  // Labels come from the work-order field setup (same source as Create Work
+  // Order), so an org that renames e.g. "reason" sees its own label here.
+  const fieldLabels = useMemo(() => {
+    const format = (fieldName, defaultLabel) =>
+      getFieldLabel(fieldName, defaultLabel, showHideFields)
+        ?.replace(/_/g, ' ')
+        ?.replace(/\b\w/g, c => c.toUpperCase());
+    return {
+      reason: format(ORIGINALWOMASTERFIELDS.WOREASON, 'Reason'),
+      description: format(ORIGINALWOMASTERFIELDS.WODESCRIPTION, 'Description'),
+      workComment: format(ORIGINALWOMASTERFIELDS.WOCOMMENT, 'Work Comment'),
+      billComment: format(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 'Bill Comment'),
+    };
   }, [showHideFields]);
 
   // Generic master_field-keyed role-permission lookup, ANDed onto the existing
@@ -513,14 +530,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
      accessibilityLabel={work_order_test_ids.work_order_tag_add_button}
       onPress={addTagHandler}
     >
-      <View style={styles.addTagView}>
-        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-        <Icon
-          name={Strings.ADDPLUS}
-          size={theme.iconSize.sm}
-          color={'black'}
-        />
-      </View>
+      <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
     </Pressable>
   ) : null;
 
@@ -692,13 +702,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     </View>
   );
 
-  // Left values sit in a column beside the right values; each column stacks on
-  // its own, so a wrapped call type doesn't push the phone down. It starts with
-  // one left value per right value, then adjusts after layout: a left value that
-  // starts below the bottom of the right column moves out to full width, and
-  // while the left column is shorter the next value (email, address) moves in.
-  // A value can always move out, but never back into a count it was moved out
-  // of for the same values, so it can't loop. Column widths: infoColumnWidths.
+
   const infoSignature = JSON.stringify([
     infoLeftItems.map(item => item.text),
     infoRightItems.map(item => item.text),
@@ -713,13 +717,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
   const infoLeftIsShorter =
     infoLeftBeside.length > 0 && longestText(infoLeftBeside) <= longestText(infoRightItems);
 
-  // Column widths from each value's measured single-line size: try splits across
-  // the row and keep the one with the fewest lines in both columns together, then
-  // the one whose taller column is shortest. Left values that end up below the
-  // right column move out to full width (see adjustInfoBesideCount). The left
-  // column then shrinks to its widest wrapped line and
-  // the right column gets the rest. Until everything is measured, the
-  // length-based styles above are used.
+
   const infoColumnWidths = (() => {
     const rightPadding = 8;
     const sized = items => items.map(item => ({ item, size: infoNaturalSizes[item.key] }));
@@ -1090,7 +1088,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                     },
                   ]}>
                   <Text style={WoDetailsStyles.descView(fontSize)}>
-                    Reason :
+                    {fieldLabels.reason} :
                     <Text style={WoDetailsStyles.servicetypeReasonText(
                       fontSize,
                     )}>
@@ -1111,7 +1109,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                 }>
                 <View>
                   <Text  style={WoDetailsStyles.descView(fontSize)}>
-                    Description :
+                    {fieldLabels.description} :
                   </Text>
                 </View>
                 <View style={{ marginTop: 1, }}>
@@ -1130,7 +1128,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
               <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize)}>
-                  Work Comment :
+                  {fieldLabels.workComment} :
                 </Text>
 
                 <View style={{ flexShrink: 1 }}>
@@ -1147,7 +1145,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
               <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize)}>
-                  Bill Comment :
+                  {fieldLabels.billComment} :
                 </Text>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={styles.woBillVaule(fontSize)}>
@@ -1177,14 +1175,12 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                       onPress={handleAllTechnicians}
                       style={WoDetailsStyles.touchWrapper}>
-                      <View style={styles.addTagView}>
-                        <Text style={styles.tagText(fontSize)}>Add Technician</Text>
-                        <Icon
-                          name={Strings.ADDPLUS}
-                          size={theme.iconSize.sm}
-                          color={'black'}
-                        />
-                      </View>
+                      <AddTagFace
+                        label="Add Technician"
+                        style={styles.addTagView}
+                        textStyle={styles.tagText(fontSize)}
+                      />
+                      
                     </Pressable>
                   </View>
               </View>
@@ -1208,12 +1204,15 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>
                             <View style={styles.avatarSubView}>
-                              <Avatar.Text
-                                size={avatariconSizeValue}
-                                label={getNameInitials(item?.name)}
-                                style={styles.avatar}
-                                labelStyle={styles.labelStyles}
-                              />
+                              {/* A light grey circle: its own surface, dark initials. */}
+                              <Surface color={Colors.tochableColor}>
+                                <Avatar.Text
+                                  size={avatariconSizeValue}
+                                  label={getNameInitials(item?.name)}
+                                  style={styles.avatar}
+                                  labelStyle={styles.labelStyles}
+                                />
+                              </Surface>
                             </View>
                           </View>
 

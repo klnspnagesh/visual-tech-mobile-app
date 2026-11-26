@@ -16,6 +16,7 @@ import NumericTypeComponent from './components/Steps/NumericTypeComponent';
 import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import CollectPaymentComponent from './components/Steps/CollectPaymentComponent';
 import AddPartsComponent from './components/Steps/AddPartsComponent';
+import CreateContactComponent from './components/Steps/CreateContactComponent';
 import { workflowFeature } from './WorkflowParent';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import Strings from '../../utils/Strings';
@@ -52,7 +53,8 @@ const WorkFlowSteps = React.memo(
       SIGNATURE,
       COLLECTPAYMENT,
       ADDWARRENTY,
-      ADDPARTS
+      ADDPARTS,
+      CREATECONTACT
     } = ContentTypes;
 
     // Form, parts, payment and warranty steps need a work order (PDF forms, ERP cart,
@@ -212,6 +214,18 @@ const WorkFlowSteps = React.memo(
       case ADDPARTS:
         return (
           <AddPartsComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono,
+              assignmentId
+            }}
+          />
+        );
+      case CREATECONTACT:
+        return (
+          <CreateContactComponent
             item={step}
             {...{
               navigation,

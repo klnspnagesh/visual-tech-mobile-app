@@ -37,9 +37,8 @@ import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
 import { scale } from "../../utils/Responsive";
-import {theme} from '../../theme';
+import {theme, Surface, buttonPaint, useThemeColors} from '../../theme';
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
-import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
 import { useLoginDetailsStore } from "../../store/globalStore";
 import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
@@ -63,46 +62,69 @@ const STATUSES_ALLOWED_WITHOUT_SIGNATURE = ['Acknowledge', 'Travelling', 'Undo T
 //     return `${String(hours).padStart(2, "0")}${String(rounded).padStart(2, "0")}`;
 // };
 
+// Painted like web's buttons (theme/themeColors buttonPaint): the tenant's
+// button colour with its contrast text, tertiary while pressed. The current
+// status stays on the tertiary colour - the same "active" colour the tabs use.
+const statusPaint = (themeColors, active, pressed) =>
+    active
+        ? {fill: themeColors.tertiary, text: themeColors.tertiaryText}
+        : buttonPaint(themeColors, pressed);
+
 const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
         const iconName = ICONS[label];
+        const themeColors = useThemeColors();
         return (
             <Pressable
                 testID={labor_test_ids.labor_status_button(label)}
                 accessible={true}
                 accessibilityLabel={labor_test_ids.labor_status_button(label)}
                 disabled={active || loading}
-                style={[
-                    styles.tab,
-                    active && styles.activeTab,
-                    loading && styles.disabled
-                ]}
+                style={({ pressed }) => {
+                    const paint = statusPaint(themeColors, active, pressed);
+                    return [
+                        styles.tab,
+                        active && styles.activeTab,
+                        loading && styles.disabled,
+                        // The border takes the fill too, so no grey outline rings it.
+                        { backgroundColor: paint.fill, borderColor: paint.fill },
+                    ];
+                }}
                 onPress={onPress}
             >
-                {loading ? (
-                    <ActivityIndicator
-                        size="small"
-                        color={active ? "#fff" : "#555"}
-                        style={{ marginRight: active ? 6 : 4 }}
-                    />
-                )
-                : (
-                    iconName && (
-                        <Icon
-                            name={iconName}
-                            size={active ? 18 : 14}
-                            color={active ? "#fff" : "#555"}
-                            style={{marginRight: active ? undefined : 4}}
-                        />
-                    )
-                )
-                }
+                {({ pressed }) => {
+                    const paint = statusPaint(themeColors, active, pressed);
+                    return (
+                        <Surface color={paint.fill}>
+                            {loading ? (
+                                <ActivityIndicator
+                                    size="small"
+                                    color={paint.text}
+                                    // color={active ? "#fff" : "#555"}
+                                    style={{ marginRight: active ? 6 : 4 }}
+                                />
+                            )
+                            : (
+                                iconName && (
+                                    <Icon
+                                        name={iconName}
+                                        size={active ? 18 : 14}
+                                        color={paint.text}
+                                        // color={active ? "#fff" : "#555"}
+                                        style={{marginRight: active ? undefined : 4}}
+                                    />
+                                )
+                            )
+                            }
 
-                {!active && (
-                    <Text style={styles.tabText}>
-                        {label}
-                    </Text>
-                )}
+                            {!active && (
+                                <Text style={[styles.tabText, { color: paint.text }]}>
+                                    {label}
+                                </Text>
+                            )}
+                        </Surface>
+                    );
+                }}
             </Pressable>
         );
     },
@@ -126,7 +148,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
     const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
-    const { subscribedPackages } = UseAppContext();
     const [startedInfoModalVisible, setStartedInfoModalVisible] = useState(false);
     const [startedInfoMessage, setStartedInfoMessage] = useState('');
     const [assignmentScheduleModalVisible, setAssignmentScheduleModalVisible] = useState(false);
@@ -605,22 +626,22 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         borderWidth: 1,
-        borderColor: "#ccc",
+        // borderColor: "#ccc", - StatusButton paints the border with the fill.
         borderRadius: 8,
          paddingHorizontal: 4,
         paddingVertical: 4,
-        backgroundColor: "#fff",
+        // backgroundColor: "#fff", - StatusButton paints the theme's button colour.
     },
     activeTab: {
-        backgroundColor: "#2F80ED",
-        borderColor: "#2F80ED",
+        // backgroundColor: "#2F80ED", - StatusButton paints the tertiary colour.
+        // borderColor: "#2F80ED",
         paddingHorizontal: 12,
     },
     disabled: {
         opacity: 0.6,
     },
     tabText: {
-        color: "#555",
+        // color: "#555", - StatusButton uses the fill's contrast text colour.
         fontSize:theme.fontSize.md,
         fontFamily:theme.fontFamily.medium
     },

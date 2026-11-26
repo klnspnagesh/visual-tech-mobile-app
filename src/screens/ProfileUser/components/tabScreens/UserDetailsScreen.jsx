@@ -15,21 +15,53 @@ import SignatureScreen from '../../../../components/signature/signature';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import { UserMainHeader } from '../utils/UserMainHeader';
+import UserColorsSection from '../utils/UserColorsSection';
 import { getImageUri } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { user_profile_test_ids } from '../../../../utils/AutomationTestId';
 import { resolveSignatureDataUrl } from '../../../../services/WoSignatureService';
 import Loader from '../../../../utils/Loader';
 import { WorkFlowStyles } from '../../../workflow/WorkFlowStyles';
+import { useFontSize } from '../../../../components/FontSizeContext';
+import { scaleIconBox } from '../../../../utils/Values';
 
 const AVATAR_SIZE = 100;
+const AVATAR_EDIT_BADGE_SIZE = 24;
 
 // lockable: read-only once the user is linked to a technician_code - that data is
 // owned by the integration the technician came from (same lock as the web).
 const DETAILS_FIELDS = [
-  { key: 'firstName', label: 'First Name', required: true, lockable: true },
-  { key: 'lastName', label: 'Last Name', required: true, lockable: true },
-  { key: 'email', label: 'Email', keyboardType: 'email-address', lockable: true },
-  { key: 'phoneNumber', label: 'Phone Number', keyboardType: 'phone-pad', lockable: true },
+  {
+    key: 'firstName',
+    label: 'First Name',
+    required: true,
+    lockable: true,
+    testID: user_profile_test_ids.first_name_field,
+    inputTestID: user_profile_test_ids.first_name_input,
+  },
+  {
+    key: 'lastName',
+    label: 'Last Name',
+    required: true,
+    lockable: true,
+    testID: user_profile_test_ids.last_name_field,
+    inputTestID: user_profile_test_ids.last_name_input,
+  },
+  {
+    key: 'email',
+    label: 'Email',
+    keyboardType: 'email-address',
+    lockable: true,
+    testID: user_profile_test_ids.email_field,
+    inputTestID: user_profile_test_ids.email_input,
+  },
+  {
+    key: 'phoneNumber',
+    label: 'Phone Number',
+    keyboardType: 'phone-pad',
+    lockable: true,
+    testID: user_profile_test_ids.phone_number_field,
+    inputTestID: user_profile_test_ids.phone_number_input,
+  },
 ];
 const LOCKED_FIELD_TITLE = 'Edit on your Integration Platform';
 const LOCKED_FIELD_MESSAGE = 'You can’t edit this here. This can only be edited on your integration platform.';
@@ -56,7 +88,9 @@ const NOOP = () => {};
 const SIGNATURE_DATA = { name: 'Profile', step_instructions: '' };
 const SIGNATURE_TYPE = { master_form: true };
 
-const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLocked }) => {
+const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLocked, colorsLoading }) => {
+  // Re-renders on a size-setting change so the edit badge (scaleIconBox) tracks its icon.
+  useFontSize();
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   // Existing signature as a data: URL for the pad (null when there is none).
   const [existingSignatureUri, setExistingSignatureUri] = useState(null);
@@ -144,6 +178,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
     [onChange],
   );
   const closeMapModal = useCallback(() => setMapModalVisible(false), []);
+  const handleColorsChange = useCallback(colors => onChange('userColors', colors), [onChange]);
 
   if (!expanded) return null;
 
@@ -159,6 +194,8 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
   const displayName = `${formValues.firstName ?? ''} ${formValues.lastName ?? ''}`.trim() || 'Your Name';
   const initials = getInitials(displayName === 'Your Name' ? 'Y N' : displayName);
   const avatarSource = formValues.newUserImage?.uri || formValues.userImage;
+  const editBadgeSize = scaleIconBox(AVATAR_EDIT_BADGE_SIZE);
+  const editBadgeBox = { width: editBadgeSize, height: editBadgeSize, borderRadius: editBadgeSize / 2 };
 
   return (
     <View style={styles.section}>
@@ -176,13 +213,22 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
               {avatarSource ? (
                 <Image source={{ uri: toAvatarUri(avatarSource) }} style={styles.avatarImage} />
               ) : (
-                <Text style={styles.avatarInitials}>{initials}</Text>
+                // Initials sit in the fixed photo circle: shrink to fit it at a large text size.
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.5}
+                  style={styles.avatarInitials}
+                >
+                  {initials}
+                </Text>
               )}
               <Pressable
-                style={styles.avatarEditBadge}
+                style={[styles.avatarEditBadge, editBadgeBox]}
                 onPress={openImagePicker}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 testID={user_profile_test_ids.avatar_edit}
+                accessible={true}
                 accessibilityLabel={user_profile_test_ids.avatar_edit}
               >
                 <EditIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
@@ -200,8 +246,15 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
           {DETAILS_FIELDS.map(field => {
             const locked = fieldsLocked && field.lockable;
             return (
-              <Pressable key={field.key} disabled={!locked} onPress={showLockedFieldAlert}>
+              <Pressable
+                key={field.key}
+                disabled={!locked}
+                onPress={showLockedFieldAlert}
+                testID={field.testID}
+                accessible={false}
+              >
                 <CustomTextInputField
+                  testID={field.inputTestID}
                   label={field.label}
                   required={field.required}
                   placeholder={field.placeholder ?? 'Input Value'}
@@ -217,9 +270,11 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
           <Pressable
             onPress={handleMaps}
             testID={user_profile_test_ids.address_field}
+            accessible={false}
             accessibilityLabel={user_profile_test_ids.address_field}
           >
             <CustomTextInputField
+              testID={user_profile_test_ids.address_input}
               label="Address"
               placeholder="Input Address"
               value={formatAddress(formValues.addressData)}
@@ -233,6 +288,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
           <Pressable
             onPress={openSignatureModal}
             testID={user_profile_test_ids.signature_field}
+            accessible={false}
             accessibilityLabel={user_profile_test_ids.signature_field}
           >
             {formValues.signature ? (
@@ -252,6 +308,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
               </View>
             ) : (
               <CustomTextInputField
+                testID={user_profile_test_ids.signature_input}
                 label="Signature"
                 placeholder="Tap to sign"
                 value=""
@@ -263,6 +320,12 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
               />
             )}
           </Pressable>
+          {/* Same place as web: the colours sit in the Details section. */}
+          <UserColorsSection
+            colors={formValues.userColors}
+            onChange={handleColorsChange}
+            loading={colorsLoading}
+          />
         </>
       )}
 
@@ -369,13 +432,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
     alignSelf: 'center',
   },
+  // width/height/borderRadius come from scaleIconBox at render time.
   avatarEditBadge: {
     position: 'absolute',
     right: -4,
     bottom: -4,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: Colors.gray5,

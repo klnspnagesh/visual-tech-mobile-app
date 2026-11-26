@@ -15,11 +15,13 @@ import {generateUuidGlobal} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {notesTagsTypes, Varaitions} from '../../../utils/constants';
 import DynamicButton from '../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
-import { scale } from '../../../utils/Responsive';
 import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { notes_test_ids } from '../../../utils/AutomationTestId';
+import {theme} from '../../../theme';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
   const {fontSize} = useFontSize();
@@ -59,6 +61,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
       <View style={WorkFlowModalStyles.modalfirst}>
         <View style={WorkFlowModalStyles.centeredView}>
           <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
+            <ModalHeader title={Strings.DELETE_NOTE} radius={10} />
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
@@ -78,7 +81,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                       <Text style={{color: Colors.red}}> ?</Text>
                     </Text>
                   </ScrollView>
-                  <View style={styles.buttons}>
+                  <DynamicButtonGroup style={styles.buttons}>
                     <DynamicButton
                       testID={notes_test_ids.note_delete_confirm_cancel}
                       title={Strings.CANCEL}
@@ -93,7 +96,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                       btnSizeValue={iconSizeValue}
                       onPress={() => deleteNote(props?.noteId)}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </View>
@@ -107,11 +110,12 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
 export default NoteDeleteModal;
 
 const styles = StyleSheet.create({
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: 'bold',
+    // color: Colors.modalHeaderText,
+  },
   buttons: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-     marginTop: scale(6),
-     marginBottom: scale(6),
-     gap: scale(10),
+    marginVertical: 10,
   }
 });

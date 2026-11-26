@@ -61,7 +61,7 @@ const PaymentSummaryCard = ({
         accessible={true}
         accessibilityLabel={payments_test_ids.show_items_toggle}
       >
-        <Text style={styles.showItemsText}>{itemsVisible ? 'Hide Items' : 'Show Items'}</Text>
+        <Text style={styles.showItemsText} {...FIT_CELL}>{itemsVisible ? 'Hide Items' : 'Show Items'}</Text>
       </Pressable>
 
       <View style={itemsVisible ? styles.items : styles.hidden}>{children}</View>
@@ -134,13 +134,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
+  // The label wraps at a large text size; the amount beside it stays whole.
   totalLabel: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
   totalValue: {
-    flexShrink: 1,
+    flexShrink: 0,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.md,
     color: Colors.black3,

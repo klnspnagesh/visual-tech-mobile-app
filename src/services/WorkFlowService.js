@@ -1452,3 +1452,68 @@ export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
     );
   });
 };
+
+// The middleware binds these as int?: whole numbers go as numbers ("82894.0"
+// -> 82894); anything else (an offline uuid) is left for ApiClient's offline
+// id resolver to swap before the request is sent.
+const toRequestId = value => {
+  if (value === null || value === undefined || value === '') return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.trunc(num) : value;
+};
+
+// Ties a contact to a Create Contact step, or clears it when contactId is null.
+// StepId is the step's work_order_workflow_step_id.
+// Answers { success, data: [{ work_order_workflow_step_id, contact_id }], reason };
+// a 400 carries the same shape with success false, so that is returned too.
+// Offline, or when the request never reaches the server (including a contact or
+// step that is still waiting to sync), the change is queued for TransactionUploader
+// and reported as saved so the step updates locally.
+export const updateWorkflowStepContact = async ({ woId, woWfId, woStepId, contactId }) => {
+  const requestPath = '/WorkOrder/UpdateWorkflowStepContact';
+  const requestBody = {
+    WorkOrderId: toRequestId(woId),
+    WorkOrderWorkflowId: toRequestId(woWfId),
+    StepId: toRequestId(woStepId),
+    ContactId: toRequestId(contactId),
+  };
+  const transaction_object = {
+    table_name: tableName?.update_workflow_step_contact,
+    transaction_type: transactionType.TYPE_PUT,
+    server_sync: false,
+    client_id: await generateUuidV32(),
+    request_uri: Environment.middleWareUrl + requestPath,
+    transaction_data: JSON.stringify(requestBody),
+    priority: priorityValc(transactionType.TYPE_PUT),
+  };
+  const queuedResponse = { success: true, data: null, reason: '' };
+
+  const isConnected = await InternetConnectionCheck();
+  if (!isConnected) {
+    await insertTransactionFromObject(transaction_object);
+    return queuedResponse;
+  }
+  try {
+    const response = await middlewareApi.put(requestPath, requestBody);
+    const resJson = response.data;
+    if (resJson?.success !== false) {
+      await insertTransactionFromObject({
+        ...transaction_object,
+        server_sync: true,
+        server_id: requestBody.StepId,
+        transaction_data: JSON.stringify(resJson),
+      });
+    }
+    return resJson;
+  } catch (error) {
+    // Refused by the server: it would be refused again on every sync, so it isn't queued.
+    if (error?.response?.data && typeof error.response.data === 'object') {
+      return error.response.data;
+    }
+    if (error?.response) {
+      throw error;
+    }
+    await insertTransactionFromObject(transaction_object);
+    return queuedResponse;
+  }
+};

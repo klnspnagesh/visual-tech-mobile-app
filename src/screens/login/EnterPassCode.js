@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import {
   View,
   Text,
@@ -18,6 +18,7 @@ import {
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
 import {theme} from '../../theme';
+import { BodyColorContext } from '../../theme/SurfaceTint';
 import {
   getPersistentDeviceId,
   JustifyContentProps,
@@ -27,14 +28,15 @@ import { PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import { fetchRolePermissionsAsync, getModifiedWoByDate, loginAsync } from '../../services/AuthService';
 import { syncDataplateAliases } from '../../services/AIServices';
+import { syncUserThemeColorsAsync } from '../../services/UserService';
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
 import { reusable_component_test_ids, passcode_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import {  getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
+import {  getAuthToken, getFeatureFlags, getPassCodePin, removePassCodePin } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions } from '../../store/globalStore';
+import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions, useSubscribedPackagesStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
@@ -49,7 +51,6 @@ import { SocketChangesFunction } from '../../components/SocketChanges';
 
 const EnterPassCode = ({ navigation }) => {
   const {
-    handleSubscribedPackages,
     handleResetAppContext,
   } = UseAppContext();
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
@@ -60,7 +61,8 @@ const EnterPassCode = ({ navigation }) => {
   const orientation = HandleModeChange();
   const isConnected = useIsConnected()
   const { fontSize } = useFontSize();
-  const storedPackages = useFeatureFlags();
+  // The tenant body colour while it is not white, else null (default theme looks as before).
+  const tenantBody = useContext(BodyColorContext);
   const resetAllWorkOrdersFromStore = useWorkOrderListStore((state) => state.resetAllWorkOrdersFromStore);
 
   const [value, setValue] = useState('');
@@ -192,7 +194,7 @@ const EnterPassCode = ({ navigation }) => {
       const storedPassCode = await getPassCodePin(); // Keychain
       const storedAuthToken = await getAuthToken();
       setToken(storedAuthToken)
-      handleSubscribedPackages(storedPackages)
+      useSubscribedPackagesStore.getState().setSubscribedPackages(await getFeatureFlags())
       const correct = storedPassCode && next === storedPassCode;
       resetAllWorkOrdersFromStore();
 
@@ -206,6 +208,9 @@ const EnterPassCode = ({ navigation }) => {
             getbackgroundDBdata();
             if (isConnected) {
               syncDataplateAliases();
+              // An unlock does not log in again, so colours the user changed
+              // from web since then come from usersetting/fetch instead.
+              syncUserThemeColorsAsync();
             }
             verifyPasscode()
             if (storedAuthToken && !isComPDFInitialized()) {
@@ -325,7 +330,13 @@ const EnterPassCode = ({ navigation }) => {
                     key={index}
                     // A progress dot drawn with a glyph, not text to read.
                     allowFontScaling={false}
-                    style={[styles.renderCellComponent,{ color: symbol ? '#000' : 'gray', }]}
+                    // On a tenant body colour both inks are repainted to the same contrast
+                    // colour, so an empty dot is dimmed to tell it from an entered one.
+                    style={[
+                      styles.renderCellComponent,
+                      { color: symbol ? '#000' : 'gray' },
+                      !symbol && tenantBody && styles.renderCellEmptyTinted,
+                    ]}
                   >
                     {'●'}
                   </Text>
@@ -451,8 +462,14 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px35, textAlign: 'center',
     marginHorizontal: 10,
   },
+  renderCellEmptyTinted: {
+    opacity: 0.35,
+  },
   bottomPortrait: {
-    marginBottom: '45%',
+    // Was '45%': a % margin is measured against the width, so it left ~185dp
+    // of blank space under the actions and made the passcode screen scroll.
+    // marginBottom: '45%',
+    marginBottom: 16,
     width: WINDOWWIDTH,
   },
 

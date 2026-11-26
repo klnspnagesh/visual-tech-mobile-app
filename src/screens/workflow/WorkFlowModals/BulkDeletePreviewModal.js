@@ -9,7 +9,7 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import {theme} from '../../../theme';
-import { ModalPositions, FlexProps } from '../../../utils/Values';
+import { ModalPositions } from '../../../utils/Values';
 import { WINDOWWIDTH } from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -19,6 +19,8 @@ import Strings from '../../../utils/Strings';
 import { moderateScale } from '../../../utils/Responsive';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => {
   const { fontSize } = useFontSize();
@@ -37,7 +39,13 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
         style={styles.overlay} onPress={onCancel}>
         <TouchableWithoutFeedback>
           <View style={styles.container}>
-            <Text style={styles.title(fontSize)}>Delete Workflow</Text>
+           
+            <ModalHeader
+              title="Delete Workflow"
+              inset={16}
+              radius={8}
+              style={styles.modalHeaderBar}
+            />
             <Text style={styles.subtitle(fontSize)}>
               {'Deleting: '}
               <Text style={styles.parentName(fontSize)}>
@@ -62,7 +70,7 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
                 ))}
               </ScrollView>
             </View>
-            <View style={styles.buttons}>
+            <DynamicButtonGroup style={styles.buttons}>
               <DynamicButton
                 testID={modal_test_ids.tag_cancel}
                 title={Strings.CANCEL}
@@ -81,7 +89,7 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
                 onPress={onConfirm}
                 style={styles.btn}
               />
-            </View>
+            </DynamicButtonGroup>
           </View>
         </TouchableWithoutFeedback>
       </Pressable>
@@ -111,8 +119,14 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black3,
-    marginBottom: 8,
+    // marginBottom: 8,
   }),
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  modalHeaderBar: {
+    marginBottom: 10,
+  },
   subtitle: fontSize => ({
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
@@ -160,10 +174,6 @@ const styles = StyleSheet.create({
     flex: 1,
   }),
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    flexWrap: 'wrap',
-    rowGap: 8,
-    justifyContent: 'space-between',
     marginTop: 10,
   },
   btn: {

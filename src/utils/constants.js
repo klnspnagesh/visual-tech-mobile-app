@@ -321,7 +321,8 @@ export const ContentTypes = {
   SIGNATURE:"Signature",
   COLLECTPAYMENT:'Collect Payment',
   ADDWARRENTY:'Add Warranty',
-  ADDPARTS:'Add Part(s)'
+  ADDPARTS:'Add Part(s)',
+  CREATECONTACT:'Create Contact'
 };
 
 export const DocumentPickerTabs = {
@@ -403,6 +404,7 @@ export const FILEPREVIEW = 'FilePreviewScreen';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const CREATEWARRANTY = 'CreateWarranty';
 export const WARRANTYINFO = 'WarrantyInfo';
+export const WORKFLOWADDCONTACT = 'WorkflowAddContact';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';
@@ -416,6 +418,7 @@ export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
 export const NETWORKLOGS = 'NetworkLogs';
+export const ALL_LOGS = 'AllLogs';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
@@ -427,6 +430,24 @@ export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
 export const CUSTOMER_SURVEY_LIST = 'Customer Surveys';
 export const CUSTOMER_SURVEY_KIOSK = 'Customer Survey';
 export const SURVEY_FORMS = 'Survey Forms';
+
+const SURVEY_BLACK_TEXT = '#000000';
+export const surveyThemeVars = palette => ({
+  '--bodycolor': palette.body,
+  '--bodycolortxt': palette.bodyText,
+  '--bodyimg': palette.bodyText === SURVEY_BLACK_TEXT ? 'invert(0)' : 'invert(1)',
+  '--errorcolor': palette.error,
+  '--placeholdercolor': palette.placeholder,
+  '--headercolor': palette.header,
+  '--headercolortxt': palette.headerText,
+  '--headerimg': palette.headerText === SURVEY_BLACK_TEXT ? 'invert(1)' : 'invert(0)',
+  '--tertiarycolor': palette.tertiary,
+  '--tertiarycolortxt': palette.tertiaryText,
+  '--tertiarycolor15': palette.tertiary15,
+  '--tertiarycolor50': palette.tertiary50,
+  '--tertiarycolor50txt': palette.tertiary50Text,
+  '--tertiaryimg': palette.tertiaryText === SURVEY_BLACK_TEXT ? 'invert(1)' : 'invert(0)',
+});
 // Role permission leaf for the work order "Customer survey" action (kiosk).
 export const CUSTOMER_SURVEY_PERMISSION = 'workOrders.details.customerSurvey';
 export const TIME_LOG_EDIT_PERMISSION = 'workOrders.details.timeLog.edit';
@@ -750,6 +771,8 @@ export const EquipmentWorkFlows_Values = {
   Value_Required: 'Value Required',
   Create_Equipment: 'Create Equipment',
   Equipment_Required: 'Equipment Required',
+  Create_Contact: 'Create Contact',
+  Contact_Required: 'Contact Required',
   Create_Drop_Down: 'Create Drop Down',
   Choice_Required: 'Choice Required',
   YesNo_Selection: 'Yes/No Selection',
@@ -1093,6 +1116,7 @@ export const transactionType = {
   TYPE_UPDATE_EQUIPMENT_WORKLFLOW:'Upadte WorkFlow Equipment',
   TRANSACTION_UNKNOWN: 'Unknown Action',
   TYPE_UPDATE_WORKORDER_WORKFLOW: 'updateWoWfEquipment',
+  TYPE_UPDATE_WORKFLOW_STEP_CONTACT: 'Update Workflow Step Contact',
   TYPE_WORKFLOW_ORDER: 'workflow_order',
   TYPE_ADD_PARTS_CART: 'Add Parts Cart',
   TYPE_DELETE_PARTS_CART: 'Parts Cart Delete',
@@ -1159,6 +1183,7 @@ export const tableName = {
   link_relation: 'link_relation',
   update_workorder_status: 'update_workorder_status',
   update_workorder_workflow_equipment: 'updateWoWfEquipment',
+  update_workflow_step_contact: 'update_workflow_step_contact',
   update_workorder_primary_contact: 'update_workorder_primary_contact',
   update_customer_primary_contact: 'update_customer_primary_contact',
   labor_status_change: 'labor_status_change',

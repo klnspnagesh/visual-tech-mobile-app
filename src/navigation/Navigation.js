@@ -1,5 +1,7 @@
-import React from 'react';
-import {NavigationContainer} from '@react-navigation/native';
+import React, {useMemo} from 'react';
+import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
+import {useThemeColors} from '../theme';
+import {isOpaqueWhite} from '../theme/themeColors';
 import {navigationRef} from './NavigationRef';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Login from '../screens/login/Login';
@@ -34,6 +36,7 @@ import {
   CREATEEQUIPMENT,
   CREATEWARRANTY,
   WARRANTYINFO,
+  WORKFLOWADDCONTACT,
   ADD_WORKFLOW_PAGE,
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
@@ -54,7 +57,9 @@ import {
   // CUSTOMER_SURVEY_LIST,
   // CUSTOMER_SURVEY_KIOSK,
   SURVEY_FORMS,
+  ALL_LOGS,
 } from '../utils/constants';
+import AllLogsScreen from '../screens/logs/AllLogsScreen';
 import EditLabourTimeScreen from '../screens/Labors/EditLabourTimeScreen';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -79,6 +84,7 @@ import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import CreateWarrantyScreen from '../screens/warranty/CreateWarrantyScreen';
 import WarrantyInfo from '../screens/warranty/WarrantyDetails/WarrantyInfo';
+import WorkflowAddContact from '../screens/workflow/AddContact/WorkflowAddContact';
 import PinLogin from '../screens/login/PinLogin';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
@@ -209,11 +215,13 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={GLOBALSEARCH} component={GlobalSearch} />
       <ProtectedStack.Screen name={CREATEWARRANTY} component={CreateWarrantyScreen} />
       <ProtectedStack.Screen name={WARRANTYINFO} component={WarrantyInfo} />
+      <ProtectedStack.Screen name={WORKFLOWADDCONTACT} component={WorkflowAddContact} />
       <ProtectedStack.Screen name={APPLY_COLLECT_PAYMENTS} component={ApplyAndCollectPayments} />
       {/* <ProtectedStack.Screen name={CUSTOMER_SURVEY_LIST} component={CustomerSurveyListScreen} />
       <ProtectedStack.Screen name={CUSTOMER_SURVEY_KIOSK} component={CustomerSurveyKioskScreen} /> */}
       <ProtectedStack.Screen name={SURVEY_FORMS} component={SurveyFormsScreen} />
       <ProtectedStack.Screen name={NETWORKLOGS} component={NetworkLogsScreen} />
+      <ProtectedStack.Screen name={ALL_LOGS} component={AllLogsScreen} />
 
       
     </ProtectedStack.Navigator>
@@ -235,10 +243,25 @@ const Navigation = () => {
   // Enable React Navigation DevTools in development
   useReactNavigationDevTools({ ref: navigationRef });
 
+  // Every screen sits on the tenant's body colour, as web's
+  // `body { background-color: var(--bodycolor) }`.
+  const {body, bodyText} = useThemeColors();
+  // A white body keeps the default theme, so an untinted tenant looks as before.
+  const navigationTheme = useMemo(
+    () =>
+      isOpaqueWhite(body)
+        ? DefaultTheme
+        : {
+            ...DefaultTheme,
+            colors: {...DefaultTheme.colors, background: body, card: body, text: bodyText},
+          },
+    [body, bodyText],
+  );
+
 
   return (
 
-    <NavigationContainer key={'app'} ref={navigationRef}>
+    <NavigationContainer key={'app'} ref={navigationRef} theme={navigationTheme}>
        <RootStack.Navigator screenOptions={{ headerShown: false }}>
         {!isLoggedIn ? (
           // STEP 1: Logged Out

@@ -1,6 +1,8 @@
 import RNFS from 'react-native-fs';
 import Environment from '../config/Environment';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { setUserThemeColors, themeColorsClearCount } from '../store/themeColorStore';
+import { userColorsFromSettingData } from '../theme/themeColors';
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, notesTagsTypes } from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -33,9 +35,28 @@ export const getUserSettingAsync = async () => {
 };
 
 
-// The full user record (role, division, teams, packages, permissions, flags...)
-// that maintenance/user/setup expects back on save - same source the web's
-// profile page and admin User Setup modal use.
+
+const isNoSettingRow = resp => resp?.success === false && /no setting found/i.test(resp?.reason || '');
+
+// usersetting/fetch gave an answer to trust: the user's row, or none at all.
+// Anything else (token expired, an error) says nothing about their colours.
+export const userSettingAnswered = resp => resp?.success === true || isNoSettingRow(resp);
+
+// The user's colours as the server has them now, applied to the app. Login is
+// the only other place they are read, and a PIN unlock or relaunch does not
+// log in again, so a change saved from web would otherwise wait for the next
+// full sign-in. A failed fetch (offline) leaves the colours as they were.
+export const syncUserThemeColorsAsync = async () => {
+  const clears = themeColorsClearCount();
+  const resp = await getUserSettingAsync().catch(() => null);
+  // Logged out while the fetch was in flight: don't bring the colours back.
+  if (themeColorsClearCount() !== clears) return null;
+  if (!userSettingAnswered(resp)) return null;
+  const userColors = userColorsFromSettingData(isNoSettingRow(resp) ? null : (resp?.data ?? resp)?.setting_data);
+  setUserThemeColors(userColors);
+  return userColors;
+};
+
 export const getUserSetupAsync = async () => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
@@ -78,8 +99,45 @@ export const saveUserSetupAsync = payload =>
   postJson(Environment.ninePackUrl + '/maintenance/user/setup', payload, 'Unable to save user');
 
 // Schedule tab save - setting_data holds one key per section (currently "schedule").
-export const saveUserSettingAsync = payload =>
-  postJson(Environment.middleWareUrl + '/Maintenance/usersetting/add', payload, 'Unable to save schedule');
+export const saveUserSettingAsync = (payload, fallbackMessage = 'Unable to save schedule') =>
+  postJson(Environment.middleWareUrl + '/Maintenance/usersetting/add', payload, fallbackMessage);
+
+// setting_data as fetched: an object, web's [object], or a JSON string of either.
+const settingDataObject = raw => {
+  let value = raw;
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      value = null;
+    }
+  }
+  if (Array.isArray(value)) value = value[0];
+  return value && typeof value === 'object' ? value : {};
+};
+
+// usersetting/add replaces the whole setting_data blob (schedule, colors and the
+// web's tables/display/tutorials...), so a section save merges into what the
+// server has - same as the web's UserSettingMerge. No row yet starts from {};
+// any other failed fetch stops the save rather than wiping the other sections.
+export const mergeUserSettingAsync = async (payload, fallbackMessage) => {
+  const current = await getUserSettingAsync();
+  const hasRow = current?.success === true;
+  const noRow = current?.success === false && /no setting found/i.test(current?.reason || '');
+  if (!hasRow && !noRow) {
+    throw new Error(current?.reason || current?.message || fallbackMessage);
+  }
+  return saveUserSettingAsync(
+    {
+      ...payload,
+      setting_data: {
+        ...settingDataObject(hasRow ? current?.data?.setting_data : null),
+        ...(payload?.setting_data || {}),
+      },
+    },
+    fallbackMessage,
+  );
+};
 
 // Profile signature and image - attachments (reference_type user, reference_id
 // user_id), same as the web. Both share the reference type, so the file name

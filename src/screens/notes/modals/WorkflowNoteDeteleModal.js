@@ -13,7 +13,10 @@ import {
 } from '../../../services/NotesService';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import CustomButton from '../../../components/atoms/CustomButton';
+// import CustomButton from '../../../components/atoms/CustomButton';
+import DynamicButton from '../../../components/DynamicButton';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import DeleteIcon from '../../../assets/Images/Delete.svg';
 import {ModalPositions} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -23,15 +26,23 @@ import { notesTagsTypes, Varaitions } from '../../../utils/constants';
 import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { notes_test_ids } from '../../../utils/AutomationTestId';
 import { emitStepNotesUpdated } from '../useWoStepNotes';
+// import {theme} from '../../../theme';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const {fontSize } = useFontSize();
     const orientation = HandleModeChange();
+  const iconSizeValue = 22;
   const [deleting, setDeleting] = React.useState(false);
+  const deletingRef = React.useRef(false);
 
 
   const decisionMaking = async (noteId, referenceId, referenceType) => {
+    // A second tap before the button disables must not delete twice.
+    if (deletingRef.current) return;
+    deletingRef.current = true;
     setDeleting(true);
+    try {
     const uuidNo = await generateUuidGlobal();
             // if (res) {
     await props?.removeNoteForStep(noteId, referenceId, referenceType);
@@ -51,7 +62,13 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
 
 
     props.props(false);
-    setDeleting(false);
+    } catch (error) {
+      console.log(error, 'WorkflowNoteDeleteModal - delete error');
+    } finally {
+      // A failed delete leaves the modal open with its buttons usable again.
+      deletingRef.current = false;
+      setDeleting(false);
+    }
   };
 
   return (
@@ -69,6 +86,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
         <View style={WorkFlowModalStyles.centeredView}>
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView(orientation)}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
+              <ModalHeader title={Strings.DELETE_NOTE} radius={10} />
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                   {Strings.DELETEDESC1}
@@ -88,7 +106,29 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
               </View>
               <View>
                 <View style={WorkFlowModalStyles.buttons}>
-                  <CustomButton
+                  <DynamicButton
+                    testID={notes_test_ids.note_delete_confirm_cancel}
+                    title={Strings.CANCEL}
+                    Icon={CloseMainIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={props.props}
+                    disabled={deleting}
+                  />
+                  <DynamicButton
+                    testID={notes_test_ids.note_delete_confirm_delete}
+                    title={deleting ? Strings.DELETING : Strings.DELETE}
+                    Icon={DeleteIcon}
+                    btnSizeValue={iconSizeValue}
+                    disabled={deleting}
+                    onPress={() =>
+                      decisionMaking(
+                        props?.noteId,
+                        props?.workOrderWorkflowId,
+                        props?.workOrderStepId,
+                      )
+                    }
+                  />
+                  {/* <CustomButton
                     testID={notes_test_ids.note_delete_confirm_cancel}
                     btnStyle={WorkFlowModalStyles.customButton}
                     text={Strings.CANCEL}
@@ -122,7 +162,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                       marginLeft: 1,
                       marginLeft: 3,
                     }}
-                  />
+                  /> */}
                 </View>
               </View>
             </View>
@@ -132,5 +172,24 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     </Modal>
   );
 };
+
+// Red header bar across the top of the card (DelTAGmodalView has no padding,
+// so no negative margins are needed).
+// const styles = StyleSheet.create({
+  // header: {
+    // alignSelf: 'stretch',
+    // marginBottom: 8,
+    // paddingHorizontal: 12,
+    // paddingVertical: 8,
+    // // backgroundColor: Colors.modalHeaderBg,
+    // borderTopLeftRadius: 10,
+    // borderTopRightRadius: 10,
+  // },
+  // headerText: {
+    // fontSize: theme.fontSize.lg,
+    // fontWeight: 'bold',
+    // // color: Colors.modalHeaderText,
+  // },
+// });
 
 export default WorkflowNoteDeleteModal;

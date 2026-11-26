@@ -10,12 +10,7 @@ import {
 } from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 
-// What the Files option lets a technician pick: media, PDFs, Office files and
-// the text documents they are sent (CSV, HTML, XML, email, calendar invites,
-// contact cards, RTF, JSON, YAML, Markdown, logs and config files). Android
-// filters by MIME type and iOS by uniform type identifier; Android labels
-// many of these (.yml, .ini, .log, often .eml) as octet-stream, so that is
-// allowed too - the upload names them by extension.
+
 const FILE_PICKER_TYPES = [
   types.images,
   types.audio,
@@ -67,7 +62,9 @@ const FILE_PICKER_TYPES = [
 ].flat();
 const ANDROID_DOWNLOADS_DIRECTORY_URI =
   'content://com.android.externalstorage.documents/document/primary%3ADownload';
-import {theme} from '../../../theme';
+// OLD: import {theme} from '../../../theme';
+import {theme, useThemeColors, Surface} from '../../../theme';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   FlexProps,
   alignProps,
@@ -91,6 +88,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { VideoUploadProgressModal } from '../../../components/molecules/VideoUploadProgressModal';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { MIME_BY_EXT } from '../../../services/AttachmentServices';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -119,6 +117,10 @@ const AttachPickerModal = ({
   const {sono, custNo} = route?.params ? route?.params : route;
  
   const {fontSize} = useFontSize();
+  const themeColors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const optionCircle = [styles.viewStyles, {backgroundColor: themeColors.header}];
+  const sheetBottomPad = {paddingBottom: 16 + (Platform.OS === 'ios' ? insets.bottom : 0)};
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
   const uuid_id = Uuid();
@@ -478,7 +480,18 @@ case PickerTypes.PICKERAUDIO: {
           style={styles.modalContainer}
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
-          <View style={styles.modalContent}>
+          {/* OLD: <View style={styles.modalContent}> */}
+          <View style={[styles.modalContent, sheetBottomPad]}>
+            <ModalHeader
+              title={Strings.ATTACH}
+              centerTitle
+              inset={{top: 0, horizontal: 20}}
+              radius={50}
+              titleStyle={styles.headerTitle}
+            />
+            {/* <View style={styles.header}> */}
+            {/*   <Text style={styles.headerText}>{Strings.ATTACH}</Text> */}
+            {/* </View> */}
             <View>
               {loading ? (
                 <View style={styles.loadingStyle}>
@@ -495,12 +508,14 @@ case PickerTypes.PICKERAUDIO: {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
                     <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.CAMERA}
-                          size={theme.iconSize.px25}
-                          style={{color: Colors.white}}
-                        />
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.CAMERA}
+                            size={theme.iconSize.px25}
+                            color={themeColors.headerText}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.CAMERA}
@@ -515,12 +530,14 @@ case PickerTypes.PICKERAUDIO: {
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_video}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
                     <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.YOUTUBE}
-                          color={Colors.PICKERVIDEO}
-                          size={theme.iconSize.px22}
-                        />
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.YOUTUBE}
+                            color={themeColors.headerText}
+                            size={theme.iconSize.px22}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.VIDEO}
@@ -535,12 +552,14 @@ case PickerTypes.PICKERAUDIO: {
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_gallery}
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'gallery')}>
                     <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.DOCUMENT}
-                          size={theme.iconSize.px25}
-                          style={{color: Colors.white}}
-                        />
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.GALLERYIMAGE}
+                            size={theme.iconSize.px25}
+                            color={themeColors.headerText}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.GALLERY}
@@ -555,12 +574,14 @@ case PickerTypes.PICKERAUDIO: {
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_files}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO,'files')}>
                     <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.FOLDER}
-                          size={theme.iconSize.px25}
-                          style={{color: Colors.white}}
-                        />
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.FOLDER}
+                            size={theme.iconSize.px25}
+                            color={themeColors.headerText}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.FILES}
@@ -585,20 +606,44 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   modalContent: {
-    backgroundColor: Colors.PickerbgColor,
+    backgroundColor: Colors.white,
     minHeight: 150,
     width: '100%',
     paddingHorizontal: 20,
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
   },
+  // Red header bar, pulled out over the sheet's horizontal padding (20) so it
+  // runs edge to edge, with the sheet's top corner radius. The title is
+  // centred so it stays clear of the rounded corners.
+  header: {
+    marginHorizontal: -20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 50,
+    borderTopRightRadius: 50,
+  },
+  headerText: {
+    textAlign: 'center',
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    // color: Colors.modalHeaderText,
+  },
+  // The sheet is dark, so the default near-black header title is unreadable.
+  // Now the header bar is themed (ModalHeader, as on web), so its own computed
+  // text colour applies instead.
+  headerTitle: {
+    // color: Colors.white,
+  },
   viewStyles: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 30,
+    // OLD: marginTop: 30,
+    marginTop: 12,
+    marginBottom: 6,
     height: 50,
     width: 50,
-    backgroundColor: Colors.black3,
     borderRadius: 25,
   },
 
@@ -608,7 +653,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   txtStyles: fontSize => ({
-    color: Colors.white,
+    color: Colors.black,
     textAlign: alignProps.ITEMSCENTER,
     // The tile's width, so a label grown with the text size shrinks to fit
     // it (numberOfLines + adjustsFontSizeToFit) instead of spilling past it.

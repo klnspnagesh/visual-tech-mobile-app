@@ -12,19 +12,12 @@ import {
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 import {theme} from '../../theme';
-import {
-  JustifyContentProps,
-  alignProps,
-  FlexProps,
-} from '../../utils/Values';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Colors from '../../utils/Colors';
-import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
 import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import { useFontSize } from '../../components/FontSizeContext';
 import { generateUuidGlobal } from '../../services/Uuid';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
@@ -37,6 +30,8 @@ import DynamicButton from '../../components/DynamicButton';
 import { isTablet } from '../../utils/Responsive';
 import { workflows_test_ids, memory_board_test_ids } from '../../utils/AutomationTestId';
 import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
+import ModalHeader from '../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
  
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -54,7 +49,7 @@ const AddMemoryBoardNote = ({
 }) => {
   const parentReferenceType = referenceType ?? workflowReferenceTypes().parent;
   const isEstimateRecord = isEstimateParent() || referenceType === notesTagsTypes.estimate;
-  const { fontSize } = useFontSize();
+  // const { fontSize } = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -251,21 +246,21 @@ const AddMemoryBoardNote = ({
                 pointerEvents={ loading || aiLoading ? 'none' : 'auto'}>
                 {/* HEADER */}
  
-                <View style={styles.settingstxtView}>
-                  <View style={styles.headerTitle}>
-                    <CustomText
-                      txtStyle={styles.headertext(fontSize)}
-                      text="Add Memory Board Note"
+                <ModalHeader
+                  title="Add Memory Board Note"
+                  right={
+                    <AiEnableDisableHandler
+                      isConnected={isConnected}
+                      aiLoading={aiLoading}
+                      aiHandler={aiHandler}
+                      handleCancelButton={handleCancelButton}
+                      iconSizeValue={22}
                     />
-                  </View>
-                  <AiEnableDisableHandler
-                    isConnected={isConnected}
-                    aiLoading={aiLoading}
-                    aiHandler={aiHandler}
-                    handleCancelButton={handleCancelButton}
-                    iconSizeValue={22}
-                  />
-                </View>
+                  }
+                  inset={10}
+                  radius={10}
+                />
+                
  
                 <Text style={styles.label}>
                   Note :
@@ -290,8 +285,8 @@ const AddMemoryBoardNote = ({
                   </Text>
                 </View>
  
-                <View style={styles.buttons}>
-                 
+                <DynamicButtonGroup style={styles.buttons}>
+
                   <DynamicButton
                   testID={memory_board_test_ids.memory_board_add_note_cancel(noteId)}
                   accessible={true}
@@ -316,9 +311,8 @@ const AddMemoryBoardNote = ({
                     }}
                      disabled={loading}
                      loading={loading}
-               
                 />
-                </View>
+                </DynamicButtonGroup>
               </View>
             </View>
           </View>
@@ -391,12 +385,23 @@ const styles = StyleSheet.create({
     alignItems:'center',
     minHeight:25,
     overflow:'hidden',
+    // paddingHorizontal:8,
+    // backgroundColor:Colors.modalHeaderBg,
+    // Cancel the card padding so the red bar runs edge to edge.
+    marginTop:-10,
+    marginHorizontal:-10,
+    marginBottom:8,
+    paddingHorizontal:12,
+    paddingVertical:8,
+    borderTopLeftRadius:10,
+    borderTopRightRadius:10,
   },
   headerTitle:{flexShrink:1},
- 
+
   headertext:fontSize=>({
     fontSize:theme.fontSize.sm,
     fontFamily:theme.fontFamily.bold,
+    // color:Colors.modalHeaderText,
   }),
  
   label:{
@@ -427,9 +432,7 @@ input: {
   },
  
   buttons:{
-    flexDirection:'row',
-    justifyContent:'space-between',
-    paddingVertical:10,
+    paddingTop:10,
   },
  
   saveButton:{
