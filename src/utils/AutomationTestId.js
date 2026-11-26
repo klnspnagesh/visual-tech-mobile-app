@@ -777,6 +777,28 @@ export const labor_test_ids = {
   labor_edit_time_activity_dropdown: 'labor_edit_time_activity_dropdown',
   labor_edit_time_reason_input: 'labor_edit_time_reason_input',
   labor_edit_time_change_another: 'labor_edit_time_change_another_button',
+  labor_time_filter_add_line: 'labor_time_filter_add_line_button',
+  labor_add_line_backdrop: 'labor_add_line_backdrop',
+  labor_add_line_close: 'labor_add_line_close_icon',
+  labor_add_line_back: 'labor_add_line_back_button',
+  labor_add_line_search: 'labor_add_line_search_input',
+  labor_add_line_search_loading: 'labor_add_line_search_loading',
+  labor_add_line_search_error: 'labor_add_line_search_error',
+  labor_add_line_wo_item: (id) => `labor_add_line_wo_item_${id}`,
+  labor_add_line_selected_wo: 'labor_add_line_selected_wo',
+  labor_add_line_technician: 'labor_add_line_technician_code',
+  labor_add_line_start_time: 'labor_add_line_start_time',
+  labor_add_line_end_time: 'labor_add_line_end_time',
+  labor_add_line_billable_time: 'labor_add_line_billable_time',
+  labor_add_line_conflict_notice: 'labor_add_line_conflict_notice',
+  labor_add_line_auto_adjust: 'labor_add_line_auto_adjust_button',
+  labor_add_line_fix_in_list: 'labor_add_line_fix_in_list_button',
+  // FormSelect derives the rest: _search, _option_<code>, _close, _backdrop
+  labor_add_line_activity_code: 'labor_add_line_activity_code',
+  labor_add_line_activity_code_retry: 'labor_add_line_activity_code_retry_button',
+  labor_add_line_error: 'labor_add_line_error',
+  labor_add_line_cancel: 'labor_add_line_cancel_button',
+  labor_add_line_submit: 'labor_add_line_add_button',
 };
 
 export const update_modal_test_ids = {

@@ -59,6 +59,9 @@ const useKeyboardHeight = enabled => {
  * dimmed:        darken everything behind the panel
  * anchorContent: drawn exactly over the anchor, above the dimming - e.g. the
  *                open state of the field that opened the panel
+ * statusBarTranslucent: set when the trigger sits in a statusBarTranslucent Modal, so this
+ *                panel's window starts at the same top and the measured position lines up
+ *                (Android; edge-to-edge is off)
  */
 const AnchoredPopover = ({
   anchor,
@@ -71,6 +74,7 @@ const AnchoredPopover = ({
   style,
   children,
   testID,
+  statusBarTranslucent = false,
 }) => {
   const {width: windowWidth, height: windowHeight} = useResponsive();
   const keyboardHeight = useKeyboardHeight(!!anchor);
@@ -111,6 +115,7 @@ const AnchoredPopover = ({
       transparent
       animationType="fade"
       supportedOrientations={['portrait', 'landscape']}
+      statusBarTranslucent={statusBarTranslucent}
       onRequestClose={onClose}>
       <Pressable
         testID={testID ? `${testID}_backdrop` : undefined}
