@@ -22,6 +22,9 @@ import { getRolePermission, useRolePermission } from '../../utils/rolePermission
 import EmptyListView from '../../components/molecules/EmptyListView';
 import Strings from '../../utils/Strings';
 import usePartsStore from '../../store/PartsStore';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
+import CheckRing from '../../assets/Images/CheckRing.svg';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
@@ -213,8 +216,77 @@ const PartsTableView = ({
   canEditStatus,
   refreshing = false,
   onRefresh,
+  isReadOnly,
+  // Qty the WO already has of a part (Parts Catalog opened from Registry),
+  // counted toward the over-stock check.
+  getSavedQty,
 }) => {
   const isSavingCart = usePartsStore((state) => state.isSavingCart);
+
+  // Over-stock warning, same as PartsCatalogCard's list view: once per part per
+  // screen visit, on the first change that leaves the quantity above stock
+  // (even if it was already above: 5 in stock, 6 saved, 6 -> 7 warns). Parts
+  // acknowledged with Continue are remembered here by counter key.
+  const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
+  const stockAckRef = useRef(new Set());
+  const closeStockModal = useCallback(() => setStockModal(prev => ({ ...prev, visible: false })), []);
+
+  const getKey = useCallback(
+    (item) => String(getCounterKey ? getCounterKey(item) : item?.[counterKeyField]),
+    [getCounterKey, counterKeyField],
+  );
+
+  const getQty = useCallback(
+    (item) => RegistrycartCounter?.[getKey(item)]?.count || 0,
+    [getKey, RegistrycartCounter],
+  );
+
+  const warnAndProceed = useCallback((item, onProceed) => {
+    const stock = item?.quantity_on_hand;
+    setStockModal({
+      visible: true,
+      message: stock < 1
+        ? `Out of stock,\n Are you sure you want to add it?`
+        : `You are trying to add more than the available stock. Only ${stock} are in stock. Continue anyway?`,
+      onProceed: () => {
+        stockAckRef.current.add(getKey(item));
+        onProceed();
+      },
+    });
+  }, [getKey]);
+
+  const crossesStock = useCallback((item, nextQty) => {
+    const stock = item?.quantity_on_hand;
+    const savedQty = getSavedQty?.(item) || 0;
+    // Only on an increase: clearing / lowering the box (blur sends '0') must
+    // not warn just because savedQty alone is already over stock.
+    return !isReadOnly && stock != null && nextQty > getQty(item) &&
+      nextQty + savedQty > stock && !stockAckRef.current.has(getKey(item));
+  }, [isReadOnly, getKey, getQty, getSavedQty]);
+
+  const handleIncrementGuarded = useCallback((item) => {
+    if (crossesStock(item, getQty(item) + 1)) {
+      warnAndProceed(item, () => handleIncrement(item));
+      return;
+    }
+    handleIncrement(item);
+  }, [crossesStock, getQty, warnAndProceed, handleIncrement]);
+
+  const handleAddPressGuarded = useCallback((item) => {
+    if (crossesStock(item, 1)) {
+      warnAndProceed(item, () => handleAddPress(item));
+      return;
+    }
+    handleAddPress(item);
+  }, [crossesStock, warnAndProceed, handleAddPress]);
+
+  const handleManualChangeGuarded = useCallback((item, text) => {
+    if (crossesStock(item, Number(text))) {
+      warnAndProceed(item, () => handleManualChange(item, text));
+      return;
+    }
+    handleManualChange(item, text);
+  }, [crossesStock, warnAndProceed, handleManualChange]);
   const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted && !isSavingCart;
   // Reactive - this view is memoized, so a getState() read would hold the
   // pre-fetch value for the life of the mount. See PartsCatalogCard.
@@ -375,6 +447,18 @@ const PartsTableView = ({
 
   return (
     <View style={styles.container}>
+      <ShowMessageModal
+        messageModalVisible={stockModal.visible}
+        showMessage={stockModal.message}
+        centerMessage={true}
+        multipleActions={true}
+        primaryResponseButton="Continue"
+        secondaryResponseButton="Cancel"
+        primaryButtonIcon={CheckRing}
+        secondaryButtonIcon={CloseRoundIcon}
+        handleMessageModal={() => { closeStockModal(); stockModal.onProceed?.(); }}
+        closeModal={closeStockModal}
+      />
       {/* Sticky header — outside the vertical ScrollView so it never scrolls away */}
       <View style={styles.stickyHeaderRow}>
         <ScrollView
@@ -579,10 +663,10 @@ const PartsTableView = ({
                   ]}
                 >
                   <CartItemCounter
-                    handleAddPress={handleAddPress}
+                    handleAddPress={handleAddPressGuarded}
                     handleDecrement={handleDecrement}
-                    handleIncrement={handleIncrement}
-                    handleManualChange={handleManualChange}
+                    handleIncrement={handleIncrementGuarded}
+                    handleManualChange={handleManualChangeGuarded}
                     onDeletePress={onDeletePress}
                     value={qty}
                     item={item}

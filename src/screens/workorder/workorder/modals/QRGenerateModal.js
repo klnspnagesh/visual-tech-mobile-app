@@ -10,6 +10,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import RNQRGenerator from 'rn-qr-generator';
+import {SvgXml} from 'react-native-svg';
+import useDivisionLogoQr from '../../../../components/useDivisionLogoQr';
 import {makeImageFromView} from '@shopify/react-native-skia';
 import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -102,11 +104,22 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
     requestClose();
   };
 
+  // The division's QR design (web: Settings > Division > Division Setup >
+  // QR Codes), from the login. svg null keeps the plain code, in the
+  // division's colors.
+  const {
+    svg: logoQrSvg,
+    withLogo,
+    colors: plainColors,
+  } = useDivisionLogoQr(isVisible ? url : null);
+
   React.useEffect(() => {
     RNQRGenerator.generate({
       value: url,
       height: 200,
       width: 200,
+      color: plainColors.color,
+      backgroundColor: plainColors.backgroundColor,
     })
       .then(response => {
         const {uri, width, height, base64} = response;
@@ -114,7 +127,10 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
         setQRCodeValue(uri);
       })
       .catch(error => {});
-  }, []);
+  }, [url, plainColors.color, plainColors.backgroundColor]);
+  const svgTestId = withLogo
+    ? wo_list_modal_test_ids.qr_generate_modal_logo_qr
+    : wo_list_modal_test_ids.qr_generate_modal_styled_qr;
   const iconSizeValue = 22;
   return (
     <Modal
@@ -142,12 +158,27 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
               />
             
               <View style={styles.qrImageView}>
-                <Image
-                  ref={qrRef}
-                  source={{uri: qrCodeValue}}
-                  style={{width: 200, height: 200}}
-                  resizeMode="cover"
-                />
+                {logoQrSvg ? (
+                  // collapsable={false}: the Download snapshot needs a real native view.
+                  <View
+                    ref={qrRef}
+                    collapsable={false}
+                    testID={svgTestId}
+                    accessible={true}
+                    accessibilityLabel={svgTestId}
+                    style={styles.logoQr}>
+                    <SvgXml xml={logoQrSvg} width={200} height={200} />
+                  </View>
+                ) : (
+                  <Image
+                    ref={qrRef}
+                    testID={wo_list_modal_test_ids.qr_generate_modal_plain_qr}
+                    accessibilityLabel={wo_list_modal_test_ids.qr_generate_modal_plain_qr}
+                    source={{uri: qrCodeValue}}
+                    style={{width: 200, height: 200}}
+                    resizeMode="cover"
+                  />
+                )}
               </View>
               <DynamicButtonGroup style={styles.buttonsView}>
 
@@ -204,6 +235,12 @@ const styles = StyleSheet.create({
     // backgroundColor: Colors.modalHeaderBg,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
+  },
+  // The SVG paints its own background (white unless the division picked
+  // one); scanners need dark modules on light, so no theme color here.
+  logoQr: {
+    width: 200,
+    height: 200,
   },
   qrImageView: {
     width: '95%',

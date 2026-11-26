@@ -14,6 +14,10 @@ import Colors from '../../utils/Colors';
  * had been rendering permanently expanded.)
  */
 const HEADER_HEIGHT_RATIO = 0.3;
+// On a short phone in portrait the banner takes less, so the form / keypad
+// below fits without scrolling. Landscape keeps the normal ratio.
+const SHORT_SCREEN_HEIGHT = 720;
+const SHORT_SCREEN_HEADER_RATIO = 0.22;
 const LOGO_MAX_SIZE = 150;
 
 // Leaves a margin around the logo inside the banner rather than letting it
@@ -24,9 +28,12 @@ const LoginHeader = ({children}) => {
   // useWindowDimensions, not a module-level Dimensions.get: that captured the
   // launch orientation once, so in landscape the banner kept its portrait
   // height and ate most of the screen.
-  const {height} = useWindowDimensions();
+  const {height, width} = useWindowDimensions();
 
-  const headerHeight = Math.round(height * HEADER_HEIGHT_RATIO);
+  const isShortPortrait = height > width && height < SHORT_SCREEN_HEIGHT;
+  const headerHeight = Math.round(
+    height * (isShortPortrait ? SHORT_SCREEN_HEADER_RATIO : HEADER_HEIGHT_RATIO),
+  );
   // In landscape the banner is short, so the logo has to come down with it or
   // it overflows.
   const logoSize = Math.min(

@@ -9,6 +9,7 @@ const useCustInfoStore = create((set) => ({
     tags: false,
     notes: false,
     equipments: false,
+    logs: false,
   },
 
   setLoading: (loading) => set({ isLoading: loading }),
@@ -37,6 +38,7 @@ const useCustInfoStore = create((set) => ({
     tags: isCollapsed,
     notes: isCollapsed,
     equipments: isCollapsed,
+    logs: isCollapsed,
   }}),
 
   setAllCollapsesFalse: () => set({
@@ -48,6 +50,7 @@ const useCustInfoStore = create((set) => ({
       tags: false,
       notes: false,
       equipments: false,
+      logs: false,
     }
   }),
 
@@ -63,6 +66,7 @@ const useCustInfoStore = create((set) => ({
         tags: collapseValue,
         notes: collapseValue,
         equipments: collapseValue,
+        logs: collapseValue,
       }
     };
   }),

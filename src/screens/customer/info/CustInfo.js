@@ -74,6 +74,7 @@ import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {AddTagFace} from '../../../components/molecules/AddTagChip';
+import RecordLogsSection from '../../logs/RecordLogsSection';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -1212,6 +1213,18 @@ const navigateToCommuncation = useCallback(() => {
                 ))}
           </View>
           )}
+
+          {/* ================= LOGS ================= */}
+          {/* This customer's latest 5 changes; the header arrow opens All Logs
+              when there are more. Opens / closes with Expand / Collapse all. */}
+          <RecordLogsSection
+            recordType="customer"
+            recordId={route?.params?.custItem}
+            maxItems={5}
+            variant="customer"
+            collapsed={collapseStates.logs}
+            onToggleCollapsed={() => setCollapseState('logs', !collapseStates.logs)}
+          />
           {/* ================= EXTRA SPACE ================= */}
 
             <DeleteTagModal
