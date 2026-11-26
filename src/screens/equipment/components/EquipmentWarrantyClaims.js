@@ -80,7 +80,9 @@ const EquipmentWarrantyClaims = ({
   const isCollapsed = !hideHeader && collapseStates?.warranty;
 
   return (
-    <View style={{marginTop: 8}}>
+    // OLD: <View style={{marginTop: 8}}> - with the header's own gap that doubled
+    // the space above Warranty; kept for the header-less (workflow step) use.
+    <View style={{marginTop: hideHeader ? 8 : 0}}>
       {!hideHeader && (
         <View
           style={{
@@ -113,7 +115,7 @@ const EquipmentWarrantyClaims = ({
               <Icon name={Strings.ADDPLUS} size={iconSizeValue} color={Colors.black} />
             </Pressable>
           ) : (
-            <View style={{width: scaleIconBox(iconSizeValue), marginRight: 10, marginTop: 10}} />
+            <View style={{width: scaleIconBox(iconSizeValue), marginRight: 10, marginTop: 6}} />
           )}
         </View>
       )}
@@ -201,7 +203,8 @@ const styles = StyleSheet.create({
   }),
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 8,
+    // OLD: marginTop: 8
+    marginTop: 4,
     flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,

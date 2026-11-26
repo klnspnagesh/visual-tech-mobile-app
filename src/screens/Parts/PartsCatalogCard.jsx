@@ -62,6 +62,9 @@ const PartsCatalogCard = ({
   status,
   onStatusChange,
   testID,
+  // Qty of this part the WO already has (Parts Catalog opened from Registry),
+  // counted toward the over-stock check; 0 elsewhere.
+  savedQty = 0,
 }) => {
   const navigation = useNavigation();
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
@@ -151,11 +154,28 @@ const PartsCatalogCard = ({
       message: stock < 1
         ? `Out of stock,\n Are you sure you want to add it?`
         : `You are trying to add more than the available stock. Only ${stock} are in stock. Continue anyway?`,
-      onProceed,
+      onProceed: () => {
+        stockAckRef.current = true;
+        onProceed();
+      },
     });
  
+  // Over-stock warning shows once per part per screen visit: the first change
+  // that leaves the quantity above stock warns, even when the line was already
+  // above it (5 in stock, 6 saved: 6 -> 7 warns). After Continue, further adds
+  // go straight through; Cancel leaves it to ask again next time.
+  const stockAckRef = useRef(false);
+  // Only on an increase: clearing / lowering the box (blur sends '0') must not
+  // warn just because savedQty alone is already over stock.
+  const crossesStock = (nextQty) =>
+    !isReadOnly && stock != null && nextQty > (value ?? 0) &&
+    nextQty + savedQty > stock && !stockAckRef.current;
+  // const crossesStock = (nextQty) =>
+  //   !isReadOnly && stock != null && (value ?? 0) <= stock && nextQty > stock;
+
   const handleIncrementGuarded = (item) => {
-    if (!isReadOnly && stock != null && value + 1 > stock) {
+    // if (!isReadOnly && stock != null && value + 1 > stock) {
+    if (crossesStock((value ?? 0) + 1)) {
       warnAndProceed(() => handleIncrement(item));
       return;
     }
@@ -163,7 +183,8 @@ const PartsCatalogCard = ({
   };
  
   const handleAddPressGuarded = (item) => {
-    if (!isReadOnly && stock != null && stock < 1) {
+    // if (!isReadOnly && stock != null && stock < 1) {
+    if (crossesStock(1)) {
       warnAndProceed(() => handleAddPress(item));
       return;
     }
@@ -213,7 +234,8 @@ const PartsCatalogCard = ({
 
   const handleManualChangeGuarded = (item, text) => {
     const num = Number(text);
-    if (!isReadOnly && stock != null && num > stock) {
+    // if (!isReadOnly && stock != null && num > stock) {
+    if (crossesStock(num)) {
       warnAndProceed(() => handleManualChange(item, text));
       return;
     }

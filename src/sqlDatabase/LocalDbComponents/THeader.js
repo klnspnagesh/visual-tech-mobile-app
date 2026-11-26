@@ -19,11 +19,18 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import {dropdownOptions, NETWORKLOGS} from '../../utils/constants';
+import {dropdownOptions, NETWORKLOGS, ALL_LOGS} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
+import {useRolePermission} from '../../utils/rolePermissions';
+import {ALL_LOGS_PERMISSION} from '../../screens/logs/AllLogsScreen';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const DROPDOWN_WIDTH = 175;
+
+// All Logs opens its own screen, like Network Logs. It is added here rather than
+// to dropdownOptions, which DbTransaction reads by index.
+const ALL_LOGS_OPTION = {key: 'all_logs', value: Strings.ALLLOGS};
 
 const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
   const {fontSize} = useFontSize();
@@ -36,6 +43,13 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
   const [buttonRight, setButtonRight] = useState(0);
   const [buttonWidth, setButtonWidth] = useState(DROPDOWN_WIDTH);
   const overlayOpacity = useRef(new Animated.Value(0)).current;
+  // Same key the All Logs screen and VTAPI's /activity-log check.
+  const canViewAllLogs = useRolePermission(ALL_LOGS_PERMISSION);
+  // All Logs is read from VTAPI only, so offline it is hidden, not shown failing.
+  const isConnected = useIsConnected();
+  // OLD: const menuOptions = canViewAllLogs ? [ALL_LOGS_OPTION, ...dropdownOptions] : dropdownOptions;
+  const menuOptions =
+    canViewAllLogs && isConnected ? [ALL_LOGS_OPTION, ...dropdownOptions] : dropdownOptions;
 
   const handleBackPress = () => {
     navigation.goBack();
@@ -79,6 +93,10 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
     setDropdownVisible(false);
     if (item.key === 'network_logs') {
       navigation.navigate(NETWORKLOGS);
+      return;
+    }
+    if (item.key === ALL_LOGS_OPTION.key) {
+      navigation.navigate(ALL_LOGS);
       return;
     }
     handleDropdownChange(item);
@@ -167,7 +185,8 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
             ]}
           >
             <ScrollView nestedScrollEnabled>
-              {dropdownOptions.map((item) => (
+              {/* OLD: {dropdownOptions.map((item) => ( */}
+              {menuOptions.map((item) => (
                 <Pressable
                   key={item.key}
                   testID={local_db_test_ids.t_header_dropdown_item(item.key)}
