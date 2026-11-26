@@ -666,8 +666,15 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const getStatusType = (field_setup, resType) => {
     const typeObj = findStatusTypeObj(field_setup, resType);
-    setStatusTypeObj(typeObj ?? {});
-    return typeObj?.status;
+    if (typeObj) {
+      setStatusTypeObj(typeObj);
+      return typeObj?.status;
+    }
+    // Status not in the list: keep the work order's own value (as web does)
+    // so the field isn't blank and saving doesn't swap in the default status.
+    const rawStatus = field_setup?.toString()?.trim();
+    setStatusTypeObj(rawStatus ? { status: rawStatus } : {});
+    return rawStatus || undefined;
   };
 
   const getTechniciansList = React.useCallback(

@@ -337,7 +337,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // Keeps "Input new passcode" and "Delete" apart at a large text size.
     columnGap: 24,
-    marginBottom: 100,
+    // Was 100: the blank space under the actions pushed the page past the
+    // screen, so PIN Login scrolled. Matches EnterPassCode's footer.
+    // marginBottom: 100,
+    marginBottom: 16,
     // backgroundColor: 'red',
     width:
       orientation === Varaitions.LANDSCAPE
