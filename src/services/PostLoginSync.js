@@ -3,7 +3,8 @@ import { loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync } fro
 import { syncAllAttachmentsAfterLogin } from './AttachmentServices';
 import { syncDataplateAliases } from './AIServices';
 import { saveUserInLocalStorageAsync } from './LocalStorage';
-import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
+import { downloadAttachmentToCache, storeLocalDeviceAttachments } from './LocalDeviceStorage';
+import { sniffImageMime } from '../utils/MediaUri';
 import { getNotesTypes } from './NotesService';
 import { downloadFormAttributeByWorkOrder } from './WorkFlowService';
 import { downloadMasterFields, downloadPreferences, initialBrowseData } from './WorkOrderService';
@@ -73,11 +74,39 @@ const syncPartsData = async () => {
   }
 };
 
+// The login response's logo comes as a data URI, bare base64 or a URL; all
+// three are saved to the same CompanyLogo.jpg (LocalDeviceStorage.getCompanyLogoPath).
+// Anything else used to be dropped silently, leaving the VT logo on the passcode screens.
 const storeLogo = async (logo) => {
-  const ClogoBase64 = logo?.length > 0 ? logo?.split(',')[1] : null;
-  if (ClogoBase64) {
-    const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+  const value = typeof logo === 'string' ? logo.trim() : '';
+  if (!value) return;
+  let verdorImage = null;
+  if (/^https?:\/\//i.test(value)) {
+    // A failed download throws (offline, expired link, non-2xx); the caller
+    // doesn't await this step, so catch it here rather than leave it unhandled.
+    try {
+      verdorImage = await downloadAttachmentToCache(value, 'CompanyLogo.jpg', null, true);
+    } catch (error) {
+      console.warn('storeLogo: logo download failed:', error);
+      return;
+    }
+  } else {
+    const ClogoBase64 = (value.startsWith('data:') ? value.split(',')[1] : value)?.replace(/\s/g, '');
+    // Only write a recognised image: a stray string ("null", a file name, a
+    // relative path) is invalid base64, and writing it throws or leaves a junk logo.
+    if (ClogoBase64 && sniffImageMime(ClogoBase64)) {
+      try {
+        verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+      } catch (error) {
+        console.warn('storeLogo: logo write failed:', error);
+        return;
+      }
+    }
+  }
+  if (verdorImage) {
     await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
+  } else {
+    console.warn('storeLogo: unrecognised logo in login response:', value.slice(0, 60));
   }
 };
 

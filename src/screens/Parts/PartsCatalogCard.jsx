@@ -186,8 +186,11 @@ const PartsCatalogCard = ({
     if (!uri) return;
     const isSvg = isSvgUrl(uri);
     // Hand the viewer the logo's file rather than an inline data URI, so its
-    // download/share action has a real file to copy.
-    if (isSvg && uri.startsWith('data:') && !partImage.showRemote) {
+    // download/share action has a real file to copy. getCompanyLogoSource
+    // returns an SVG logo as a data URI, and a raster one too if its cache copy
+    // couldn't be made; the viewer reports a data URI as "Invalid Image path".
+    // if (isSvg && uri.startsWith('data:') && !partImage.showRemote) {
+    if (uri.startsWith('data:') && !partImage.showRemote) {
       const logoPath = await getCompanyLogoPath();
       if (logoPath) uri = `file://${logoPath}`;
     }

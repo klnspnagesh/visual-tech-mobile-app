@@ -131,6 +131,7 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../../utils/phoneFormat';
 import { getAiNotesApiHandler } from '../../../../services/AuthService';
 import { downloadWorkOrderWorkflows } from '../../../../services/WorkOrderService';
 import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds, hasEmptyNoteContent } from '../../../../services/NotesService';
@@ -665,8 +666,15 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const getStatusType = (field_setup, resType) => {
     const typeObj = findStatusTypeObj(field_setup, resType);
-    setStatusTypeObj(typeObj ?? {});
-    return typeObj?.status;
+    if (typeObj) {
+      setStatusTypeObj(typeObj);
+      return typeObj?.status;
+    }
+    // Status not in the list: keep the work order's own value (as web does)
+    // so the field isn't blank and saving doesn't swap in the default status.
+    const rawStatus = field_setup?.toString()?.trim();
+    setStatusTypeObj(rawStatus ? { status: rawStatus } : {});
+    return rawStatus || undefined;
   };
 
   const getTechniciansList = React.useCallback(
@@ -958,7 +966,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       );
 
       // Unparseable numbers are left as the user typed them.
-      return parsedNumber?.isValid() ? parsedNumber.formatNational() : telephone;
+      return parsedNumber?.isValid() ? toNationalDisplay(parsedNumber) : telephone;
     } catch (error) {
       console.error('Error fetching or formatting phone number:', error);
       return telephone; // Fallback to original phone number if there's an error
@@ -2458,7 +2466,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     const isBrowse =
       item?.additional === true &&
       item?.name &&
-      item?.control_type === 'Browse';
+      (item?.control_type === 'Browse' || Number(item?.browse) > 0);
 
     const hasError = dynamicFieldErrors[item?.field_id];
 

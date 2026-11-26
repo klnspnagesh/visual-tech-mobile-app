@@ -285,6 +285,12 @@ export const useGlobalSessionStore = create(
         // Back to the application default, so the login screen never shows the
         // previous tenant's colours.
         clearThemeColors();
+        // The company logo on its own, ahead of the folder unlinks below: if the
+        // Caches unlink throws, the ninepack folder (and the previous tenant's logo
+        // with it) is never removed, and getCompanyLogoPath still finds it there.
+        // Awaited, so it can't race the folder unlinks over the same file.
+        await RNFS.unlink(`${Platform.OS === 'ios' ? RNFS.DocumentDirectoryPath : RNFS.ExternalDirectoryPath}/ninepack/CompanyLogo.jpg`).catch(() => {});
+        AsyncStorage.removeItem('companyLogo').catch(() => {});
         clearAllTableData()
         clearAsyncStorageExceptMode()
         removeAllLicenseKeys()
