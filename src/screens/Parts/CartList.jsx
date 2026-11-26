@@ -544,6 +544,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                             onEditCost={handleEditCost}
                             screenName={screenName}
                             isWoCompleted={isWoCompleted}
+                            isReadOnly={isReadOnly}
                             getStatus={getLineStatus}
                             onStatusChange={handleStatusChange}
                             canEditStatus={canEditStatus}
