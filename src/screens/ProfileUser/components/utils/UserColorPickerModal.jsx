@@ -17,7 +17,7 @@ import ModalHeader from '../../../../components/molecules/ModalHeader';
 import DynamicButton from '../../../../components/DynamicButton';
 import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import Colors from '../../../../utils/Colors';
-import { theme, SurfaceTintReset } from '../../../../theme';
+import { theme, SurfaceTintReset, useThemeColors } from '../../../../theme';
 import { THEME_COLOR_PRESETS, validThemeColor } from '../../../../theme/themeColors';
 import { user_profile_test_ids } from '../../../../utils/AutomationTestId';
 
@@ -156,6 +156,7 @@ const UserColorPickerModal = ({ visible, label, initialColor, otherColors, onSav
   const [hueWidth, setHueWidth] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
+  const themeColors = useThemeColors();
 
   const picked = validThemeColor(withHash(hexDraft));
   const shown = hsvToHex(hsv);
@@ -357,7 +358,11 @@ const UserColorPickerModal = ({ visible, label, initialColor, otherColors, onSav
             </View>
 
             {error ? (
-              <Text style={styles.errorText} testID={user_profile_test_ids.color_picker_error}>
+              // <Text style={styles.errorText} testID={user_profile_test_ids.color_picker_error}>
+              // Red on the body, black when the body is itself red-ish (web's getSafeTextColor).
+              <Text
+                style={[styles.errorText, { color: themeColors.error }]}
+                testID={user_profile_test_ids.color_picker_error}>
                 {error}
               </Text>
             ) : null}

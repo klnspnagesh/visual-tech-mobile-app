@@ -26,6 +26,7 @@ import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { getSponsorCountry} from '../../../../services/LocalStorage';
 import parsePhoneNumberFromString from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../../utils/phoneFormat';
 import { ContactDisplayFields, getCountryCodeFromName } from '../../../../utils/constants';
 import { getEquipmentsAndCustomersOnSearch, getExactContactItemFromSearch, updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -164,7 +165,7 @@ const fetchFormattedPhone = async (contactList) => {
         return {
           ...item,
           formattedPhone: parsedNumber?.isValid()
-            ? parsedNumber.formatNational()
+            ? toNationalDisplay(parsedNumber)
             : telephone,
         };
       }),
