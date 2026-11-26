@@ -1,4 +1,14 @@
-import {StyleSheet, Text, View, Pressable, Modal, Animated, ScrollView} from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+  Modal,
+  Animated,
+  ScrollView,
+  Dimensions,
+  useWindowDimensions,
+} from 'react-native';
 import React, {useState, useRef, useEffect} from 'react';
 import Colors from '../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -17,10 +27,13 @@ const DROPDOWN_WIDTH = 175;
 
 const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
   const {fontSize} = useFontSize();
+  const {width: windowWidth} = useWindowDimensions();
   const dropdownButtonRef = useRef(null);
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [buttonTop, setButtonTop] = useState(0);
-  const [buttonLeft, setButtonLeft] = useState(0);
+  // The button hugs its label at the right of the header, so the menu is
+  // anchored to the button's right edge and may grow leftwards past it.
+  const [buttonRight, setButtonRight] = useState(0);
   const [buttonWidth, setButtonWidth] = useState(DROPDOWN_WIDTH);
   const overlayOpacity = useRef(new Animated.Value(0)).current;
 
@@ -37,7 +50,8 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
         return;
       }
       setButtonTop(py + height + 2);
-      setButtonLeft(px);
+      const screenWidth = Dimensions.get('window').width;
+      setButtonRight(Math.max(0, screenWidth - (px + width)));
       setButtonWidth(width);
     });
   };
@@ -99,7 +113,6 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
             accessibilityLabel={local_db_test_ids.t_header_dropdown_toggle}
             onPress={() => setDropdownVisible(true)}
             style={styles.dropdown}
-            onLayout={measureDropdownButton}
           >
             {/* A control label: one line, shrunk to fit the button at a large
                 text size (never below its designed size) rather than cut off. */}
@@ -107,7 +120,7 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.5}
-              style={styles.selectedTextStyle(fontSize)}>
+              style={styles.selectedTextStyle}>
               {selectedOptionLabel || 'Select an Option'}
             </Text>
             <Icon
@@ -147,8 +160,9 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
               styles.dropdownPosition,
               {
                 top: buttonTop,
-                left: buttonLeft,
-                width: buttonWidth,
+                right: buttonRight,
+                minWidth: buttonWidth,
+                maxWidth: Math.max(buttonWidth, windowWidth - buttonRight - 8),
               },
             ]}
           >
@@ -217,11 +231,9 @@ const styles = StyleSheet.create({
     color: Colors.black,
   }),
   dropdown: {
-    // At least half the row (the 1x layout); takes any space the title does
-    // not need, so a large label has room before it has to shrink.
-    minWidth: '50%',
-    flexGrow: 1,
+    flexGrow: 0,
     flexShrink: 1,
+    minWidth: 0,
     borderRadius: 7,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
@@ -282,14 +294,14 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontWeight: 'bold',
   },
-  selectedTextStyle: fontSize => ({
+  selectedTextStyle: {
     fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: theme.fontFamily.medium,
-    flex: 1,
+    flexShrink: 1,
     textAlign: 'center',
-  }),
+  },
   placeholderStyle: fontSize => ({
     fontSize: theme.fontSize.sm,
     color: Colors.black,

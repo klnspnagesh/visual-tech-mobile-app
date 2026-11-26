@@ -901,7 +901,8 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   const renderItemFun = (item, index) => {
     const isDate = item?.control_type === 'Date';
     const isBrowseAdditional =
-      item?.additional === true && item?.control_type === 'Browse';
+      item?.additional === true &&
+      (item?.control_type === 'Browse' || Number(item?.browse) > 0);
 
     const isDisabled = handleDisabledAdditionalField(item);
     const hasError = emptyRequiredFields?.includes(item?.field_id);

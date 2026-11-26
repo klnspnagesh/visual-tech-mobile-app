@@ -14,7 +14,7 @@ import { WebView } from 'react-native-webview';
 import { useFocusEffect } from '@react-navigation/native';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import Colors from '../../utils/Colors';
-import { theme } from '../../theme';
+import { buttonPaint, getThemeColors, Surface, theme, useThemeColors } from '../../theme';
 import { applyLimit, HEADER_SCALE_LIMIT, ScaleLimit, useLimitedIconScale } from '../../theme/ScaleLimit';
 import { KIOSK_COLORS as C, kioskStyles as styles } from './surveyKioskStyles';
 import { SURVEY_FORMS } from './surveyKioskStrings';
@@ -24,6 +24,7 @@ import Environment from '../../config/Environment';
 import { getToken, useRolePermissionsStore } from '../../store/globalStore';
 import { refreshAuthToken } from '../../services/AuthService';
 import { survey_forms_test_ids as ids } from '../../utils/AutomationTestId';
+import { surveyThemeVars } from '../../utils/constants';
 
 const MESSAGE = {
   READY: 'VTW_SURVEY_READY',
@@ -93,6 +94,7 @@ export default function SurveyFormsScreen({ navigation }) {
   const settings = useRolePermissionsStore(state => state.rolePermissions?.settings);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const themeColors = useThemeColors();
 
   const surveyUrl = Environment.surveyUrl || '';
   const surveyOrigin = originOf(surveyUrl);
@@ -130,6 +132,7 @@ export default function SurveyFormsScreen({ navigation }) {
       middlewareUrl: Environment.middleWareUrl,
       permissions: { settings: settingsRef.current || {} },
       theme: 'light',
+      themeVars: surveyThemeVars(getThemeColors()),
       initialRoute: { path: '/Survey' },
     };
     webViewRef.current?.injectJavaScript(
@@ -137,9 +140,10 @@ export default function SurveyFormsScreen({ navigation }) {
     );
   }, []);
 
+  // Permission and tenant colour changes reach an open survey page.
   useEffect(() => {
     if (status === 'ready') sendAuth();
-  }, [settings, status, sendAuth]);
+  }, [settings, themeColors, status, sendAuth]);
 
   const handleAuthExpired = useCallback(async () => {
     const newToken = await refreshAuthToken();
@@ -280,20 +284,24 @@ export default function SurveyFormsScreen({ navigation }) {
             setSupportMultipleWindows={false}
             domStorageEnabled
             javaScriptEnabled
-            style={styles.fill}
+            // style={styles.fill}
+            // The WebView is not one of the body-colour wrappers: painted here so
+            // no white shows before the page draws.
+            style={[styles.fill, { backgroundColor: themeColors.body }]}
           />
         )}
         {status !== 'ready' && (
           // A ScrollView so the message and both buttons stay reachable at 2x text.
           <ScrollView style={local.cover} contentContainerStyle={styles.center}>
             {status === 'loading' ? (
-              <ActivityIndicator size="large" color={C.primary} />
+              // <ActivityIndicator size="large" color={C.primary} />
+              <ActivityIndicator size="large" color={themeColors.tertiary} />
             ) : (
               <>
                 <Text style={styles.mutedText} testID={ids.message}>
                   {message}
                 </Text>
-                {status !== 'unconfigured' && (
+                {/* {status !== 'unconfigured' && (
                   <Pressable
                     testID={ids.retry}
                     accessible={true}
@@ -309,8 +317,37 @@ export default function SurveyFormsScreen({ navigation }) {
                       {SURVEY_FORMS.RETRY}
                     </Text>
                   </Pressable>
+                )} */}
+                {/* Tenant button colours: header fill, tertiary while pressed. */}
+                {status !== 'unconfigured' && (
+                  <Pressable
+                    testID={ids.retry}
+                    accessible={true}
+                    accessibilityLabel={ids.retry}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [
+                      styles.button,
+                      styles.singleButton,
+                      { backgroundColor: buttonPaint(themeColors, pressed).fill },
+                    ]}
+                    onPress={reload}>
+                    {({ pressed }) => {
+                      const paint = buttonPaint(themeColors, pressed);
+                      return (
+                        <Surface color={paint.fill}>
+                          <Text
+                            style={[styles.buttonText, { color: paint.text }]}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.5}>
+                            {SURVEY_FORMS.RETRY}
+                          </Text>
+                        </Surface>
+                      );
+                    }}
+                  </Pressable>
                 )}
-                <Pressable
+                {/* <Pressable
                   testID={ids.close}
                   accessible={true}
                   accessibilityLabel={ids.close}
@@ -319,6 +356,27 @@ export default function SurveyFormsScreen({ navigation }) {
                   onPress={leave}>
                   <Text
                     style={[styles.buttonText, styles.buttonTextSecondary]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}>
+                    {SURVEY_FORMS.CLOSE}
+                  </Text>
+                </Pressable> */}
+                {/* Outlined on the body: border and label in the body's contrast colour. */}
+                <Pressable
+                  testID={ids.close}
+                  accessible={true}
+                  accessibilityLabel={ids.close}
+                  accessibilityRole="button"
+                  style={[
+                    styles.button,
+                    styles.buttonSecondary,
+                    styles.singleButton,
+                    { borderColor: themeColors.bodyText },
+                  ]}
+                  onPress={leave}>
+                  <Text
+                    style={[styles.buttonText, { color: themeColors.bodyText }]}
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.5}>
