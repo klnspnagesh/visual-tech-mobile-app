@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
   Modal,
   TouchableWithoutFeedback,
   StyleSheet,
-  Pressable
+  Pressable,
+  Platform,
 } from 'react-native';
 import {theme} from '../../../theme';
 import {
@@ -72,6 +73,9 @@ const WorkFlowHeaderModal = ({
   const [stepMode, setStepMode] = useState('open');
   const [shareURL, setShareURL] = useState('');
   const [sharingModal, setSharingModal] = useState(false);
+  // iOS only: a Modal can't be presented while this menu's Modal is still dismissing,
+  // so on iOS the share modal opens from this menu's onDismiss instead.
+  const openShareOnDismissRef = useRef(false);
   const [calculateSessionVisible, setCalculateSessionVisible] = useState(false);
   const statusPreference =
           showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
@@ -206,7 +210,18 @@ const WorkFlowHeaderModal = ({
       `#/WoDetails/${woidAndAssign}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
 
     http: setShareURL(Url);
-    setSharingModal(!sharingModal);
+    if (Platform.OS === 'ios') {
+      openShareOnDismissRef.current = true;
+    } else {
+      setSharingModal(!sharingModal);
+    }
+  };
+
+  const handleHeaderModalDismiss = () => {
+    if (openShareOnDismissRef.current) {
+      openShareOnDismissRef.current = false;
+      setSharingModal(true);
+    }
   };
 
   return (
@@ -216,6 +231,7 @@ const WorkFlowHeaderModal = ({
         supportedOrientations={['portrait', 'landscape']}
         transparent={true}
         propagateSwipe={true}
+        onDismiss={handleHeaderModalDismiss}
         visible={handleWorkflowHeaderCloseModal}>
         <Pressable
           testID={workflow_modal_test_ids.workflow_header_backdrop}
