@@ -14,7 +14,9 @@ export const CallConfirmationModalStyle = StyleSheet.create({
     minHeight: 150,
     backgroundColor: Colors.white,
     borderRadius: 8,
-    justifyContent: 'space-evenly',
+    // justifyContent: 'space-evenly',
+    // space-between keeps the ModalHeader pinned to the top of the card.
+    justifyContent: 'space-between',
   },
   confirmTextView: {
     minHeight: 60,

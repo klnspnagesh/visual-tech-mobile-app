@@ -16,6 +16,7 @@ import { clearLicenseCache, removeAllLicenseKeys } from '../screens/login/pinSto
 import { clockInOut } from '../services/StatusChangeService';
 import { setPendingClockOut } from './TimesheetClockInStore';
 import { useWoSignatureStore } from './WoSignatureStore';
+import { clearThemeColors } from './themeColorStore';
 
 export const useAuthStore = create((set) => ({
   token: null,
@@ -206,6 +207,24 @@ export const mmkvStorage = {
 };
 
 
+export const useSubscribedPackagesStore = create(
+  persist(
+    (set) => ({
+      subscribedPackages: {},
+      setSubscribedPackages: (packages) =>
+        set({
+          subscribedPackages: packages && typeof packages === 'object' ? packages : {},
+        }),
+      clearSubscribedPackages: () => set({ subscribedPackages: {} }),
+    }),
+    {
+      name: 'subscribed-packages-storage',
+      storage: createJSONStorage(() => mmkvStorage),
+      partialize: (state) => ({ subscribedPackages: state.subscribedPackages }),
+    }
+  )
+);
+
 // Login navigation flow and Passcode Store (persisted)
 export const useGlobalSessionStore = create(
   persist(
@@ -259,6 +278,16 @@ export const useGlobalSessionStore = create(
         useProposalStore.getState().resetProposals();
         useEstimateCartStore.getState().resetEstimateCarts();
         useEquipmentManualsStore.getState().clearManuals();
+        useSubscribedPackagesStore.getState().clearSubscribedPackages();
+        // Back to the application default, so the login screen never shows the
+        // previous tenant's colours.
+        clearThemeColors();
+        // The company logo on its own, ahead of the folder unlinks below: if the
+        // Caches unlink throws, the ninepack folder (and the previous tenant's logo
+        // with it) is never removed, and getCompanyLogoPath still finds it there.
+        // Awaited, so it can't race the folder unlinks over the same file.
+        await RNFS.unlink(`${Platform.OS === 'ios' ? RNFS.DocumentDirectoryPath : RNFS.ExternalDirectoryPath}/ninepack/CompanyLogo.jpg`).catch(() => {});
+        AsyncStorage.removeItem('companyLogo').catch(() => {});
         clearAllTableData()
         clearAsyncStorageExceptMode()
         removeAllLicenseKeys()

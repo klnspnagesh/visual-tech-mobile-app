@@ -32,10 +32,9 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useFocusEffect } from '@react-navigation/native';
 import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
-import { useLoginDetailsStore } from '../../../../store/globalStore';
+import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../../../store/globalStore';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { useRegisterAiContext } from '../../../../store/AiAssistantStore';
-import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
@@ -57,7 +56,7 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onIn
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const isConnected = useIsConnected();
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   // Needs the network for the AI call, and the sponsor has to be on the AI
   // package - same gate every other AI entry point in the app uses.
@@ -231,7 +230,9 @@ useEffect(() => {
         <CollapseHeader>
           <Pressable
             testID={work_order_test_ids.work_order_details_equipment_toggle}
-            accessible={true}
+            // Not accessible: it wraps the header's own icon buttons, and an accessible
+            // container hides its children (and their testIDs) from iOS automation.
+            accessible={false}
             accessibilityLabel={work_order_test_ids.work_order_details_equipment_toggle}
             onPress={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}
             style={WoDetailsStyles.collapseHeaderView}>

@@ -12,15 +12,16 @@ import {
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import QrCodeIcon from '../../../assets/Images/QrCode.svg';
 import DynamicButton from '../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { WINDOWWIDTH } from '../../../utils/constants';
 import IncurredExpensesQRModal from './IncurredExpensesQRModal';
 import { payments_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const SendPaymentRequestModal = ({
   visible,
@@ -65,18 +66,13 @@ const SendPaymentRequestModal = ({
       >
         <View style={styles.container}>
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Send payment request</Text>
-            <Pressable
-              onPress={onClose}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              testID={payments_test_ids.send_payment_request_modal_close}
-              accessible={true}
-              accessibilityLabel={payments_test_ids.send_payment_request_modal_close}
-            >
-              <CloseOverlay width={theme.iconSize.px22} height={theme.iconSize.px22} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Send payment request"
+            onClose={onClose}
+            closeTestID={payments_test_ids.send_payment_request_modal_close}
+            radius={10}
+            style={styles.headerBar}
+          />
 
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
           {/* Invoice card */}
@@ -140,7 +136,7 @@ const SendPaymentRequestModal = ({
           </View>
     <Text style={styles.sectionLabel}>Send secure Payment Link via</Text>
           {/* QR Buttons */}
-          <View style={styles.qrRow}>
+          <DynamicButtonGroup style={styles.qrRow}>
             <DynamicButton
               title="Share QR Code"
               Icon={ShareIcon}
@@ -153,7 +149,7 @@ const SendPaymentRequestModal = ({
               onPress={() => setShowQRSheet(true)}
               testID={payments_test_ids.send_payment_request_modal_scan_qr}
             />
-          </View>
+          </DynamicButtonGroup>
 
           <IncurredExpensesQRModal
             visible={showQRSheet}
@@ -165,18 +161,7 @@ const SendPaymentRequestModal = ({
             paymentLink={displayLink}
           />
 
-          {/* Send via */}
-          {/* <Text style={styles.sectionLabel}>Send secure payment link via</Text>
-          <View style={styles.sendRow}>
-            <Pressable style={styles.sendButton} onPress={() => {}}>
-              <Text style={styles.sendButtonText}>Chat</Text>
-              <Icon name="chatbubble-outline" size={theme.iconSize.px18} color={Colors.black3} />
-            </Pressable>
-            <Pressable style={styles.sendButton} onPress={() => {}}>
-              <Text style={styles.sendButtonText}>Email</Text>
-              <Icon name="mail-outline" size={theme.iconSize.px18} color={Colors.black3} />
-            </Pressable>
-          </View> */}
+         
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
@@ -210,12 +195,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
+    // backgroundColor: Colors.modalHeaderBg,
+  },
+  // ModalHeader override: keep the old header's padding, no gap below.
+  headerBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 0,
   },
   headerTitle: {
     flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
   },
   // Invoice card
   invoiceCard: {
@@ -317,14 +310,9 @@ const styles = StyleSheet.create({
     color: Colors.blue7,
     textDecorationLine: 'underline',
   },
-  // QR row
   qrRow: {
-    flexDirection: 'row',
-    marginHorizontal: 12,
-    gap: 10,
-    flexWrap: 'wrap',
-    marginBottom: 14,
-    justifyContent: 'center',
+    marginHorizontal: 10,
+    marginBottom: 10,
   },
   // Send row
   sendRow: {

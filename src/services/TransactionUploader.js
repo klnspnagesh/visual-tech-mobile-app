@@ -317,6 +317,13 @@ const runUploadTransactions = async () => {
             `Note rejected for ${transaction.transaction_id}: ${notesResponse}`,
           );
         }
+        // The middleware answers a refused customer edit with success: false;
+        // keep it queued rather than marking the edit synced.
+        if (transaction.table_name === tableName?.customer && result?.success === false) {
+          throw new Error(
+            `Customer edit rejected for ${transaction.transaction_id}: ${result?.reason}`,
+          );
+        }
         const timelineWoId = await laborTimelineWorkOrderId(transaction).catch(() => null);
         if (timelineWoId != null) {
           laborTimelineWorkOrderIds.add(String(timelineWoId));
@@ -597,6 +604,11 @@ const buildPayload = async (transaction) => {
       ? transactionType?.TYPE_ADD_CONTACT
       : transactionType?.TYPE_EDIT_CONTACT;
 
+  } else if (transaction.table_name === tableName?.customer) {
+
+    bodyData = jsonData;
+    transType = transactionType?.TYPE_EDIT_CUSTOMER;
+
   } else if (transaction.table_name === tableName?.update_workorder_primary_contact) {
 
     transType = transactionType?.UPDATE_WO_PRIMARY_CONTACT;
@@ -675,6 +687,12 @@ const buildPayload = async (transaction) => {
         ? transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
         : transactionType?.TRANSACTION_UNKNOWN;
 
+  } else if (transaction.table_name === tableName?.update_workflow_step_contact) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_UPDATE_WORKFLOW_STEP_CONTACT;
+
   } else if (
     transaction.table_name === transactionType?.TYPE_WORKFLOW_ORDER
   ) {
@@ -707,7 +725,8 @@ const buildPayload = async (transaction) => {
   } else if (
     transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW ||
     transType === transactionType?.UPDATE_WO_STATUS ||
-    transType === transactionType?.UPDATE_WO_PRIMARY_CONTACT
+    transType === transactionType?.UPDATE_WO_PRIMARY_CONTACT ||
+    transType === transactionType?.TYPE_UPDATE_WORKFLOW_STEP_CONTACT
   ) {
     apiMethod = APIMETHODS.PUT;
   }

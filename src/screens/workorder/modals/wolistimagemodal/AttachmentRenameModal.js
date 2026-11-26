@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
+  // OLD: ActivityIndicator, - DynamicButton draws the saving spinner now.
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -11,8 +11,10 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import CustomButton from '../../../../components/atoms/CustomButton';
-import { useFontSize } from '../../../../components/FontSizeContext';
+// OLD: import CustomButton from '../../../../components/atoms/CustomButton';
+import DynamicButton from '../../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
+// OLD: import { useFontSize } from '../../../../components/FontSizeContext';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
@@ -20,8 +22,10 @@ import { ModalPositions } from '../../../../utils/Values';
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 import { theme } from '../../../../theme';
 import { WorkFlowModalStyles } from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+// OLD: import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import CloseRoundIcon from '../../../../assets/Images/CloseRound.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 // Returns { baseName, ext } — ext includes the dot e.g. ".png", or "" if none
 const splitExtension = (fullName = '') => {
@@ -37,9 +41,12 @@ const cleanFileBaseName = (value = '') =>
     .replace(/[ .]+$/, '')
     .trim();
 
+const ICON_SIZE = 24;
+
 const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameConflict = false }) => {
   const orientation = HandleModeChange();
-  const { fontSize } = useFontSize();
+  // OLD: const { fontSize } = useFontSize(); - only the old buttons used it;
+  // DynamicButton follows the text size setting itself.
   const [name, setName] = useState('');
   const [ext, setExt] = useState('');
   const [error, setError] = useState('');
@@ -110,11 +117,13 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
           <View style={WorkFlowModalStyles.centeredView}>
             <TouchableWithoutFeedback accessible={false}>
               <View style={[WorkFlowModalStyles.DelEqptmodalView(orientation), styles.card]}>
-              <View style={WorkFlowModalStyles.completeWoView}>
-                <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
-                  Rename File
-                </Text>
-              </View>
+              <ModalHeader
+                title="Rename File"
+                centerTitle
+                inset={{top: 12, horizontal: 0}}
+                radius={10}
+                style={styles.modalHeaderBar}
+              />
 
               <View style={styles.inputWrapper}>
                 <TextInput
@@ -135,10 +144,7 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
                   autoCorrect={false}
                   maxLength={255}
                   editable={!isSaving}
-                  // Long step/workflow names got clipped in a single-line input with
-                  // no way to see the rest — let it wrap and grow with the content
-                  // (capped so it doesn't push the buttons off-screen; scrolls
-                  // internally past that).
+
                   multiline
                   textAlignVertical="top"
                   placeholder="Enter file name"
@@ -147,6 +153,27 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
                 {!!error && <Text style={styles.errorText}>{error}</Text>}
               </View>
 
+              {/* Themed buttons, as on the other modals (header fill, tertiary
+                  while pressed). */}
+              <DynamicButtonGroup style={styles.buttonsRow}>
+                <DynamicButton
+                  testID={wo_list_image_test_ids.wo_image_rename_cancel}
+                  title={Strings.CANCEL}
+                  Icon={CloseRoundIcon}
+                  btnSizeValue={ICON_SIZE}
+                  onPress={handleClose}
+                  disabled={isSaving}
+                />
+                <DynamicButton
+                  testID={wo_list_image_test_ids.wo_image_rename_save}
+                  title="Save"
+                  Icon={SaveIcon}
+                  btnSizeValue={ICON_SIZE}
+                  onPress={handleSave}
+                  loading={isSaving}
+                />
+              </DynamicButtonGroup>
+              {/* OLD: white CustomButton pair
               <View style={WorkFlowModalStyles.buttons}>
                 <CustomButton
                   testID={wo_list_image_test_ids.wo_image_rename_cancel}
@@ -186,7 +213,7 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
                     iconStyle={styles.svgIcon}
                   />
                 )}
-              </View>
+              </View> */}
             </View>
             </TouchableWithoutFeedback>
           </View>
@@ -201,6 +228,13 @@ export default AttachmentRenameModal;
 const styles = StyleSheet.create({
   card: {
     paddingVertical: 12,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  // inputWrapper's marginTop already spaces the input from the bar.
+  modalHeaderBar: {
+    marginBottom: 0,
   },
   inputWrapper: {
     marginHorizontal: 16,
@@ -227,6 +261,10 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.xs,
     marginTop: 4,
     fontFamily: theme.fontFamily.medium,
+  },
+  buttonsRow: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
   disabledButton: {
     opacity: 0.5,

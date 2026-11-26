@@ -15,7 +15,12 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
+import DashboardScreen from '../screens/dashboard/DashboardScreen';
+import {confirmDiscardDashboardChanges} from '../screens/dashboard/dashboardUnsavedChanges';
+import {useMobileDashboardAvailability} from '../screens/dashboard/useMobileDashboardAvailability';
 
+import DashboardIcon from '../assets/Images/Dashboard.svg';
+import DashboardOutlineIcon from '../assets/Images/DashboardOutline.svg';
 import FileIcon from '../assets/Images/File.svg';
 import FileOutlineIcon from '../assets/Images/FileOutline.svg';
 import ClipBoardIcon from '../assets/Images/clipboard.svg';
@@ -33,7 +38,7 @@ import {
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {theme} from '../theme';
+import {theme, SvgTint, useThemeColors} from '../theme';
 import {
   FlexProps,
 } from '../utils/Values';
@@ -63,6 +68,7 @@ import {
 } from '../services/AuthService';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { applyModifiedWoResponse } from '../services/ModifiedWoSync';
+import { uploadTransactions } from '../services/TransactionUploader';
 import useIsConnected from '../components/atoms/useIsConnected';
 // Attachments are now synced after login - no need for individual sync calls
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -76,8 +82,10 @@ import { clearAllTableData, clearAsyncStorageExceptMode } from '../sqlDatabase/L
 import { LogoutNavigation } from './SubNavigation';
 import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import NetInfo from '@react-native-community/netinfo';
 import LogOutIcon from '../assets/Images/logout-white.svg';
 import { useGlobalSessionStore } from '../store/globalStore';
+import { runInitialWorkOrderSync } from '../services/InitialWorkOrderSync';
 
 const Tab = createBottomTabNavigator();
 
@@ -86,28 +94,34 @@ const Tab = createBottomTabNavigator();
 // the role grants none of the real tabs.
 const NO_TABS_ROUTE = 'NoTabAccess';
 
-const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
+const NoTabAccess = ({permissionsReady, onReturnToLogin}) => {
+  // A filled button: the tenant's header colour, as on web.
+  const themeColors = useThemeColors();
+  return (
   <View style={styles.noAccessContainer}>
     {permissionsReady ? (
       <>
         <Text style={styles.noAccessText}>
           Your role does not have access to any of these sections.
         </Text>
-        <CustomButton
-          text="Return to Login"
-          btnStyle={styles.returnLoginButton}
-          textStyle={styles.returnLoginButtonText}
-          onClick={onReturnToLogin}
-          testID={reusable_component_test_ids.bottomtab_no_access_return_login}
-          SvgIcon={LogOutIcon}
-          iconStyle={styles.returnLoginIcon}
-        />
+        <SvgTint color={themeColors.headerText} surface={themeColors.header}>
+          <CustomButton
+            text="Return to Login"
+            btnStyle={[styles.returnLoginButton, {backgroundColor: themeColors.header}]}
+            textStyle={[styles.returnLoginButtonText, {color: themeColors.headerText}]}
+            onClick={onReturnToLogin}
+            testID={reusable_component_test_ids.bottomtab_no_access_return_login}
+            SvgIcon={LogOutIcon}
+            iconStyle={styles.returnLoginIcon}
+          />
+        </SvgTint>
       </>
     ) : (
-      <ActivityIndicator size="large" color={Colors.blue7} />
+      <ActivityIndicator size="large" color={themeColors.tertiary} />
     )}
   </View>
-);
+  );
+};
 
 // Pull windows start 2 minutes early so a write committed just before the
 // outage was noticed (or with slight clock skew) is not missed.
@@ -118,7 +132,20 @@ const withSyncOverlap = since =>
 
 const BottomtabsNavigation = ({navigation, _route}) => {
 
-  const {isCommunicationTabEnable, handleResetAppContext} = UseAppContext();
+  const {isCommunicationTabEnable, handleResetAppContext, isInitialLogin, handleSetInitialLogin} = UseAppContext();
+
+  // First-login work order sync (timesheets, equipment, the attachments the
+  // work order cards show offline). Started here, not in the Work Orders tab:
+  // the tabs are lazy, so landing on the Dashboard and going offline before
+  // opening Work Orders used to skip it. Runs once per login - the flag is
+  // cleared here and only Login sets it.
+  useEffect(() => {
+    if (!isInitialLogin) return;
+    runInitialWorkOrderSync().catch(error =>
+      console.warn('[BottomTabs] initial work order sync failed', error?.message),
+    );
+    handleSetInitialLogin(false);
+  }, [isInitialLogin, handleSetInitialLogin]);
   // Read reactively: permissions rehydrate from AsyncStorage and are refetched
   // after login/pin unlock, both of which resolve after this mounts.
   const permissionsReady = useRolePermissionsReady();
@@ -130,11 +157,75 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const canViewWorkOrders = useRolePermission('workOrders.view');
   const canViewWorkOrderList = useRolePermission('workOrders.list.view');
   const canViewWorkOrdersList = canViewWorkOrders && canViewWorkOrderList;
+  // Same flag visual-tech-web gates its Dashboard menu tab on.
+  const canViewDashboard = useRolePermission('dashboard.view');
+
+  // With the Dashboard tab the app opens on it - when online. The
+  // dashboard needs the network and Work Orders works offline, so a start
+  // with no signal opens on Work Orders instead (Dashboard stays first and
+  // can still be opened). Asked of NetInfo once, directly: the app's
+  // useIsConnected reads "offline" until its first check lands, which would
+  // send everyone to Work Orders. The tabs mount once it answers (a few ms),
+  // since initialRouteName only counts at mount.
+  const [startedOnline, setStartedOnline] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    NetInfo.fetch()
+      .then(state => {
+        if (!cancelled) {
+          setStartedOnline(!!state.isConnected && state.isInternetReachable !== false);
+        }
+      })
+      .catch(() => !cancelled && setStartedOnline(false));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  // The Dashboard tab needs dashboard.view AND at least one Mobile View board
+  // granted to this user - without a board it would only ever say "No mobile
+  // dashboard has been set up". null while that's being checked.
+  const hasMobileBoards = useMobileDashboardAvailability(canViewDashboard, startedOnline);
+  const showDashboardTab = canViewDashboard && hasMobileBoards === true;
+  const landOnDashboard = startedOnline === true && showDashboardTab;
 
   const hasAnyTab =
     canViewWorkOrdersList ||
     (isCommunicationTabEnable && canViewCommunication) ||
-    canViewFileRoom;
+    canViewFileRoom ||
+    showDashboardTab;
+
+  // The tabs mount once the start decision can be made - connectivity known,
+  // and the board check answered when there is one to make (capped at a few
+  // seconds, see useMobileDashboardAvailability) - because initialRouteName
+  // only counts at mount. After that they stay mounted.
+  const tabsMountedRef = useRef(false);
+  if (
+    startedOnline !== null &&
+    (!canViewDashboard || hasMobileBoards !== null)
+  ) {
+    tabsMountedRef.current = true;
+  }
+
+  // initialRouteName covers permissions already loaded when the tabs mount;
+  // when they arrive a moment later the tab is selected once then - but only
+  // while the tabs themselves are on screen, so a screen opened on top at
+  // launch (a notification's work order) is never pulled out from under the
+  // user.
+  const landedOnDashboardRef = useRef(false);
+  useEffect(() => {
+    if (
+      landedOnDashboardRef.current ||
+      !permissionsReady ||
+      startedOnline === null ||
+      (canViewDashboard && hasMobileBoards === null)
+    ) {
+      return;
+    }
+    landedOnDashboardRef.current = true;
+    if (landOnDashboard && navigation?.isFocused?.()) {
+      navigation.navigate(BOTTOM_TAB_NAVIGATION, {screen: Strings.DASHBOARD});
+    }
+  }, [permissionsReady, startedOnline, canViewDashboard, hasMobileBoards, landOnDashboard, navigation]);
   const logout = useGlobalSessionStore((state)=> state.logout)
 
   // Drawer swipe is disabled by default (DrawerNavigation) to avoid conflicting
@@ -154,6 +245,14 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {saveFlagForSocketRender} = useWebSocket();
   const dynamicSize = 25;
   const iconSizeValue = {width: dynamicSize, height: dynamicSize}
+  // The focused tab is the active nav state, which web paints in the tenant's
+  // tertiary colour; the tab bar itself stays white.
+  const themeColors = useThemeColors();
+  const renderActiveTabIcon = Icon => (
+    <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+      <Icon {...iconSizeValue} />
+    </SvgTint>
+  );
   const pullServerChangesRef = useRef(null);
   const isConnected = useIsConnected();
   const {initializeSocket, disconnectSocket, routeUpdateEvent} = useSocketInit(async data => {
@@ -289,6 +388,12 @@ pullServerChangesRef.current = async since => {
   if (!pendingSyncSinceRef.current || isSyncing.current) return;
   isSyncing.current = true;
   try {
+    // Send this device's queued changes first (joining a run already in flight).
+    // Pulled before they land, the server still holds a row deleted offline and
+    // the pull writes it straight back.
+    await uploadTransactions().catch(err =>
+      console.warn('[BottomTab] Upload before sync failed:', err?.message),
+    );
     while (pendingSyncSinceRef.current) {
       const syncSince = pendingSyncSinceRef.current;
       pendingSyncSinceRef.current = null;
@@ -418,7 +523,38 @@ useEffect(() => {
   return (
   
 <>
+    {!tabsMountedRef.current ? (
+      // Only until the start decision is made (see tabsMountedRef).
+      <View style={styles.noAccessContainer}>
+        <ActivityIndicator size="large" color={Colors.blue7} />
+      </View>
+    ) : (
     <Tab.Navigator
+      initialRouteName={
+        landOnDashboard
+          ? Strings.DASHBOARD
+          : canViewWorkOrdersList
+            ? Strings.WORKORDERS
+            : undefined
+      }
+      // Leaving the Dashboard tab with unsaved layout changes asks first;
+      // "Discard & leave" resets the board, then opens the tab tapped.
+      screenListeners={({route}) => ({
+        tabPress: e => {
+          if (route.name === Strings.DASHBOARD) {
+            return;
+          }
+          const asked = confirmDiscardDashboardChanges({
+            // Through the stack's own navigation (this screen's prop), the
+            // same way the landing logic above selects a tab.
+            onDiscard: () =>
+              navigation.navigate(BOTTOM_TAB_NAVIGATION, {screen: route.name}),
+          });
+          if (asked) {
+            e.preventDefault();
+          }
+        },
+      })}
       detachInactiveScreens={true}
       sceneContainerStyle={styles.bottomTabContainer}
       screenOptions={{
@@ -430,12 +566,22 @@ useEffect(() => {
         freezeOnBlur:true,
         lazy:true
       }}>
+      {/* First tab, and the landing tab for anyone with dashboard.view. */}
+      {showDashboardTab && (
+        <Tab.Screen
+          name={Strings.DASHBOARD}
+          component={DashboardScreen}
+          options={{
+            tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(DashboardIcon) : <DashboardOutlineIcon {...iconSizeValue} />,
+          }}
+        />
+      )}
      {canViewWorkOrdersList && (  <Tab.Screen
         name={Strings.WORKORDERS}
         component={Workorder}
         options={{
           tabBarButtonTestID: reusable_component_test_ids.bottomtab_work_orders,
-          tabBarIcon: ({focused}) => focused ? <ClipBoardIcon {...iconSizeValue} /> : <ClipBoardOutlineIcon {...iconSizeValue} />,
+          tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(ClipBoardIcon) : <ClipBoardOutlineIcon {...iconSizeValue} />,
         }}
       />)}
           {isCommunicationTabEnable && canViewCommunication && ( <Tab.Screen
@@ -443,7 +589,7 @@ useEffect(() => {
             component={Communication}
             options={{
               tabBarButtonTestID: reusable_component_test_ids.bottomtab_communication,
-              tabBarIcon: ({focused}) => focused ? <ChatIcon {...iconSizeValue} /> : <ChatOutlineIcon {...iconSizeValue} />,
+              tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(ChatIcon) : <ChatOutlineIcon {...iconSizeValue} />,
             }}
           />
         )}
@@ -453,11 +599,11 @@ useEffect(() => {
           component={Mediacenter}
           options={{
             tabBarButtonTestID: reusable_component_test_ids.bottomtab_media_center,
-            tabBarIcon: ({focused}) => focused ? <FileIcon {...iconSizeValue} /> : <FileOutlineIcon {...iconSizeValue} />,
+            tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(FileIcon) : <FileOutlineIcon {...iconSizeValue} />,
           }}
         />
           )}
-          
+
         {!hasAnyTab && (
           <Tab.Screen
             name={NO_TABS_ROUTE}
@@ -471,6 +617,7 @@ useEffect(() => {
         )}
 
       </Tab.Navigator>
+    )}
       {showClockInToast && (
         <View style={styles.clockInToast} pointerEvents="box-none">
           <Image source={VtLogo} style={styles.clockInToastLogo} resizeMode="contain" />

@@ -735,7 +735,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       // zustand call
       if (data?.tag?.tagsResponse?.reference_type === notesTagsTypes.work_order) {
         const { upsertTagById } = useWorkOrderListStore.getState();
-        upsertTagById(data?.tag?.tagsResponse, data?.tag?.tagsResponse?.work_order_id)
+        // tagsResponse comes back with uuid_id null; the store still holds the
+        // offline tag under clientId, so pass it for upsertTagById to drop.
+        upsertTagById(
+          { ...data?.tag?.tagsResponse, uuid_id: data?.tag?.tagsResponse?.uuid_id ?? clientId },
+          data?.tag?.tagsResponse?.work_order_id,
+        );
       } 
       await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
     }catch(err){
@@ -908,6 +913,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       upsertContactAfterOfflineSync(contact, data?.work_order_id);
       break;
 
+    case transactionType.TYPE_EDIT_CUSTOMER:
+      // The local customer row already holds the edit (saved when it was made offline).
+      await UpdateTransactionFun(
+        transID,
+        JSON.stringify(data),
+        JSON.parse(transactionData)?.data?.customer_id,
+      );
+      break;
+
     case transactionType.UPDATE_CUSTOMER_PRIMARY_CONTACT:
       const parsed_transaction_data = JSON.parse(transactionData);
       await UpdateTransactionFun(
@@ -991,6 +1005,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
           [parsed_data.equipmentid, parsed_data.work_order_woworkflowid],
         );
       }
+      break;
+
+    case transactionType.TYPE_UPDATE_WORKFLOW_STEP_CONTACT:
+      // The step row already holds the contact (saved when it was tied offline).
+      await UpdateTransactionFun(
+        transID,
+        JSON.stringify(data),
+        JSON.parse(transactionData)?.StepId,
+      );
       break;
 
     case transactionType.TYPE_ADD_LINK_RELATION: {
@@ -1479,22 +1502,24 @@ export const getTransactions = async (excludeTransactionIds = []) => {
          ${excludeClause}
          ORDER BY
           CASE
-            WHEN table_name = 'contact' THEN 1
-            WHEN table_name = 'work_order' THEN 2
-            WHEN table_name = 'work_order_workflow' THEN 3
-            WHEN table_name = 'work_order_equipment' THEN 4
-            WHEN table_name = 'work_order_workflow_steps' THEN 5
-            WHEN table_name = 'automation step complete'THEN 6
-            WHEN table_name = 'equipment' THEN 7
-            WHEN table_name = 'updateWoWfEquipment' THEN 8
-            WHEN table_name = 'Notes' THEN 9
-            WHEN table_name = 'tags' THEN 10
-            WHEN table_name = 'attachment' THEN 11
-            WHEN table_name = 'step complete' THEN 12
-            WHEN table_name = 'workflow_complete' THEN 13
-            WHEN table_name = 'update_customer_primary_contact' THEN 14
-            WHEN table_name = 'update_workorder_primary_contact' THEN 15
-            ELSE 16
+            WHEN table_name = 'customer' THEN 1
+            WHEN table_name = 'contact' THEN 2
+            WHEN table_name = 'work_order' THEN 3
+            WHEN table_name = 'work_order_workflow' THEN 4
+            WHEN table_name = 'work_order_equipment' THEN 5
+            WHEN table_name = 'work_order_workflow_steps' THEN 6
+            WHEN table_name = 'automation step complete'THEN 7
+            WHEN table_name = 'equipment' THEN 8
+            WHEN table_name = 'updateWoWfEquipment' THEN 9
+            WHEN table_name = 'update_workflow_step_contact' THEN 10
+            WHEN table_name = 'Notes' THEN 11
+            WHEN table_name = 'tags' THEN 12
+            WHEN table_name = 'attachment' THEN 13
+            WHEN table_name = 'step complete' THEN 14
+            WHEN table_name = 'workflow_complete' THEN 15
+            WHEN table_name = 'update_customer_primary_contact' THEN 16
+            WHEN table_name = 'update_workorder_primary_contact' THEN 17
+            ELSE 18
           END,
           priority ASC,
           transaction_id ASC

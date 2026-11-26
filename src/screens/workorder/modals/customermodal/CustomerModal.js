@@ -12,27 +12,40 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
-import {theme} from '../../../../theme';
+import {theme, SvgTint, buttonPaint, useThemeColors} from '../../../../theme';
 import {
   ModalPositions,
 } from '../../../../utils/Values';
-import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {callPhoneNumber, messagePhoneNumber} from '../../../../utils/phoneLinks';
 import Colors from '../../../../utils/Colors';
 import { useContactAvatar } from '../../../../Hooks/useContactAvatar';
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';
 import Avatar from '../../../../components/atoms/Avatar';
-import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
+import { useSubscribedPackagesStore } from '../../../../store/globalStore';
+
+
+const ButtonFace = ({pressed, label, Icon, iconSize, iconStyle, fontSize}) => {
+  const paint = buttonPaint(useThemeColors(), pressed);
+  return (
+    <SvgTint color={paint.text} surface={paint.fill}>
+      <View style={[styles.button, {backgroundColor: paint.fill, borderColor: paint.fill}]}>
+        <Text style={[styles.textStyle(fontSize), {color: paint.text}]}>{label}</Text>
+        <Icon width={iconSize} height={iconSize} style={iconStyle} />
+      </View>
+    </SvgTint>
+  );
+};
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -43,7 +56,7 @@ const CustomerModal = ({
   const navigation = useNavigation();
   const orientation = HandleModeChange();
   const {height: windowHeight} = useWindowDimensions();
-  const {subscribedPackages} = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const custItem = customerItem?.id;
   const wonum = customerItem?.sono;
@@ -91,52 +104,31 @@ const CustomerModal = ({
           <TouchableWithoutFeedback>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
-                <View style={CustomerModalStyles.viewAlignNOte3(orientation)}>
-                  
-                  {/* Header */}
-                  <View style={CustomerModalStyles.fisrtView(orientation)}>
-                    <View>
-                      {contactAvatar?.uri ? (
-                        <Image
-                          source={{uri: contactAvatar.uri}}
-                          style={CustomerModalStyles.contactUserPic(iconSize)}
-                        />
-                      ) : (
-                        <Avatar.Text
-                          size={25}
-                          label={getNameInitials(primary_contact_name)}
-                          style={styles.avatar}
-                          labelStyle={styles.labelStyles}
-                        />
-                      )}
-                    </View>
-                    <CustomText
-                      txtStyle={CustomerModalStyles.ImageGallerytxt(
-                        fontSize,
-                        orientation,
-                      )}
-                      text={primary_contact_name}
-                    />
-                  </View>
-
-                  {/* Close */}
-                  <View style={styles.closeWrapper}>
-                    <Pressable
-                      testID={wo_list_modal_test_ids.customer_modal_close}
-                      accessible={true}
-                      accessibilityLabel={wo_list_modal_test_ids.customer_modal_close}
-                      hitSlop={styles.hitSlop}
-                      style={styles.touchWrapper}
-                      onPress={handleCustomerCloseModal}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
-                  </View>
-                </View>
-
-                {/* Note */}
+                {/* <View style={CustomerModalStyles.viewAlignNOte3(orientation)}> */}
+                <ModalHeader
+                  left={
+                    contactAvatar?.uri ? (
+                      <Image
+                        source={{uri: contactAvatar.uri}}
+                        style={CustomerModalStyles.contactUserPic(iconSize)}
+                      />
+                    ) : (
+                      <Avatar.Text
+                        size={25}
+                        label={getNameInitials(primary_contact_name)}
+                        style={styles.avatar}
+                        labelStyle={styles.labelStyles}
+                      />
+                    )
+                  }
+                  title={primary_contact_name}
+                  onClose={handleCustomerCloseModal}
+                  closeTestID={wo_list_modal_test_ids.customer_modal_close}
+                  inset={{top: 4, horizontal: 10}}
+                  radius={5}
+                />
+                
                 {primaryContact?.note?.trim()?.length > 0 && (
-                  // Capped and scrollable so a long note at a large text size
-                  // cannot push the action buttons off the screen.
                   <ScrollView
                     style={{maxHeight: windowHeight * 0.5}}
                     contentContainerStyle={styles.noteContainer}>
@@ -154,10 +146,17 @@ const CustomerModal = ({
                       accessible={true}
                       accessibilityLabel={wo_list_modal_test_ids.customer_modal_call}
                       onPress={() => callPhoneNumber(primaryContact?.telephone)}>
-                      <View style={styles.button}>
-                        <Text style={styles.textStyle(fontSize)}>Call</Text>
-                        <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
-                      </View>
+                      {({pressed}) => (
+                        <ButtonFace
+                          pressed={pressed}
+                          label="Call"
+                          Icon={PhoneIcon}
+                          iconSize={iconSizeValue}
+                          iconStyle={styles.iconSmall}
+                          fontSize={fontSize}
+                        />
+                      )}
+                    
                     </Pressable>
                   )}
 
@@ -167,10 +166,17 @@ const CustomerModal = ({
                       accessible={true}
                       accessibilityLabel={wo_list_modal_test_ids.customer_modal_message}
                       onPress={() => messagePhoneNumber(primaryContact?.telephone)}>
-                      <View style={styles.button}>
-                        <Text style={styles.textStyle(fontSize)}>Message</Text>
-                        <ChatIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
-                      </View>
+                      {({pressed}) => (
+                        <ButtonFace
+                          pressed={pressed}
+                          label="Message"
+                          Icon={ChatIcon}
+                          iconSize={iconSizeValue}
+                          iconStyle={styles.iconSmall}
+                          fontSize={fontSize}
+                        />
+                      )}
+                     
                     </Pressable>
                   )}
 
@@ -193,12 +199,17 @@ const CustomerModal = ({
                           assignmentId,
                         });
                       }}>
-                      <View style={styles.button}>
-                        <Text style={styles.textStyle(fontSize)}>
-                          See customer
-                        </Text>
-                        <LogOutIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconLarge}/>
-                      </View>
+                      {({pressed}) => (
+                        <ButtonFace
+                          pressed={pressed}
+                          label="See customer"
+                          Icon={LogOutIcon}
+                          iconSize={iconSizeValue}
+                          iconStyle={styles.iconLarge}
+                          fontSize={fontSize}
+                        />
+                      )}
+                     
                     </Pressable>
                   )}
                 </View>
@@ -219,6 +230,22 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  // Red header bar, pulled out over the card's padding (paddingHorizontal 10,
+  // paddingTop 4 in customerviewAlign2) so it runs edge to edge.
+  header: {
+    width: 'auto',
+    marginTop: -4,
+    marginHorizontal: -10,
+    marginBottom: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   closeWrapper: {
     marginTop: 3,

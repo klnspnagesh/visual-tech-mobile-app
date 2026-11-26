@@ -12,6 +12,8 @@ import {theme} from '../../../theme';
 import { IconNames } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import Strings from '../../../utils/Strings';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const EquipAttachmentModal = ({
   visible,
@@ -35,6 +37,13 @@ const EquipAttachmentModal = ({
         activeOpacity={1}
         onPress={onClose}>
         <View style={styles.modalContent}>
+          <ModalHeader
+            title={Strings.ATTACH}
+            centerTitle
+            inset={{top: 20, horizontal: 30}}
+            radius={50}
+            titleStyle={styles.headerTitle}
+          />
           <View style={styles.optionContainer}>
             <Pressable
               testID={equipment_test_ids.equipment_attachment_modal_camera}
@@ -88,6 +97,28 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 50,
     paddingVertical: 20,
     paddingHorizontal: 30,
+    // Clips the red header bar to the sheet's 50px top corners.
+    overflow: 'hidden',
+  },
+  header: {
+    alignSelf: 'stretch',
+    marginTop: -20,
+    marginHorizontal: -30,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 50,
+    borderTopRightRadius: 50,
+  },
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    // color: Colors.modalHeaderText,
+  },
+  headerTitle: {
+    // color: Colors.white,
   },
   optionContainer: {
     flexDirection: 'row',

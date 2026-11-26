@@ -12,23 +12,19 @@ import {theme} from '../../theme';
 import {
   ModalPositions,
 } from '../../utils/Values';
-import CustomText from '../../components/atoms/CustomText';
 import {Varaitions} from '../../utils/constants';
-import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Colors from '../../utils/Colors';
-
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
 import Avatar from '../../components/atoms/Avatar';
-import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import DynamicButton from '../../components/DynamicButton';
-import { scale } from '../../utils/Responsive';
+import ModalHeader from '../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const TechnicianModal = ({...props}) => {
-  const {fontSize} = useFontSize();
+  // const {fontSize} = useFontSize();
   const orientation = HandleModeChange();
 
   const {width, height} = useWindowDimensions();
@@ -70,40 +66,26 @@ const modalWidth =
           <View style={styles.modalView(modalWidth)}>
 
             {/* Header */}
-            <View style={styles.headerRow(width)}>
-              <Avatar.Text
-                size={30}
-                label={getNameInitials(
-                  props?.technicianName,
-                )}
-                style={styles.avatar}
-                labelStyle={styles.avatarLabel}
-              />
-
-              <View style={styles.nameWrapper(width)}>
-                <CustomText
-                  txtStyle={styles.nameText(
-                    fontSize,
+            <ModalHeader
+              title={props.technicianName}
+              left={
+                <Avatar.Text
+                  size={30}
+                  label={getNameInitials(
+                    props?.technicianName,
                   )}
-                  text={props.technicianName}
+                  style={styles.avatar}
+                  labelStyle={styles.avatarLabel}
                 />
-              </View>
-              <Pressable
-                testID={technicians_test_ids.technician_modal_close}
-                accessible={true}
-                accessibilityLabel={technicians_test_ids.technician_modal_close}
-                onPress={props.props}
-                style={WoDetailsStyles.touchWrapper}>
-                <CloseIcon
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                />
-              </Pressable>
-            </View>
-
-            
+              }
+              onClose={props.props}
+              closeTestID={technicians_test_ids.technician_modal_close}
+              inset={10}
+              radius={8}
+            />
+           
             {/* Buttons */}
-            <View style={styles.buttonsRow}>
+            <DynamicButtonGroup>
               <DynamicButton
                   testID={technicians_test_ids.technician_modal_call_button}
                   title={'Call'}
@@ -123,7 +105,7 @@ const modalWidth =
                     props.deleteTechFormDetails}
                 />
               )}
-            </View>
+            </DynamicButtonGroup>
           </View>
         </TouchableWithoutFeedback>
       </Pressable>
@@ -151,6 +133,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: width * 0.02,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modal padding (10) so the red bar runs edge to edge.
+    marginTop: -10,
+    marginHorizontal: -10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
   }),
 
   avatar: {
@@ -168,14 +159,8 @@ const styles = StyleSheet.create({
 
   nameText: fontSize => ({
     fontSize: theme.fontSize.lg,
+    // color: Colors.modalHeaderText,
   }),
-
-  buttonsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap:scale(10)
-  },
 });
 
  

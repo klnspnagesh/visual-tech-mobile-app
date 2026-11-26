@@ -63,6 +63,7 @@ const setSocketUpdate = useCallback(
         // ✅ WORK ORDER
         case 'work_order': {
           if (!isArray) break;
+          store.bumpContactsSyncVersion();
           const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
           const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 

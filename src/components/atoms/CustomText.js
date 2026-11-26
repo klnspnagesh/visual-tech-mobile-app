@@ -9,10 +9,16 @@ const CustomText = ({
   numberOfLines,
   adjustsFontSizeToFit,
   minimumFontScale,
+  testID,
+  accessible,
+  accessibilityLabel,
 }) => {
   return (
     <View style={styles.wrapper}>
       <Text
+        testID={testID}
+        accessible={accessible}
+        accessibilityLabel={accessibilityLabel}
         numberOfLines={numberOfLines}
         adjustsFontSizeToFit={adjustsFontSizeToFit}
         minimumFontScale={minimumFontScale}

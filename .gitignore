@@ -77,5 +77,11 @@ yarn-error.log
 *.md
 !README.md
 
+# Per-developer overrides of .env (e.g. a local DASHBOARD_URL) - never committed
+.env.local
+
 # Attachment thumbnail test files: a .md sample and its README are fixtures, not docs.
 !__tests__/fixtures/attachment_thumbnails/*.md
+# Claude Code project skills (e.g. /ui-scaling-check) are shared with the team.
+!.claude/skills/**/SKILL.md
+

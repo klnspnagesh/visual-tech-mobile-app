@@ -35,6 +35,7 @@ import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
 } from 'libphonenumber-js';
+import { toNationalDisplay, toStoredPhone } from '../../../../utils/phoneFormat';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
 import { useContactAvatar } from '../../../../Hooks/useContactAvatar';
@@ -54,7 +55,7 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import Avatar from '../../../../components/atoms/Avatar';
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');
@@ -62,7 +63,6 @@ import CloseSVGIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../../assets/Images/save.svg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from '../../../../services/uuidOperations';
 import { insertTransactionFromObject, priorityValc } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../../../../config/Environment';
 import debounce from 'lodash.debounce';
@@ -78,6 +78,8 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -182,7 +184,7 @@ const CreateContactModal = ({
           getCountryCodeFromName(sponsorCountry?.country) || country
         );
         if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
-          setPhNum(parsedNumber.formatNational());
+          setPhNum(toNationalDisplay(parsedNumber));
           setvalidationErrors(prev => ({ ...prev, PhoneErr: false }));
         } else {
           setPhNum(rawNumber);
@@ -301,27 +303,13 @@ const CreateContactModal = ({
         existed_uuid = await getContactByContactId(editData?.contact_id);
       }
       const uuidNo = await generateUuiduuidv4();
-      const rawTelephone = phNum.replace(/[^\d]/g, '');
+      // Save the number's own digits, not the display text: stripping the
+      // formatted field kept display-only characters such as the trunk "0".
+      const sponsorCountry = await getSponsorCountry();
+      const rawTelephone = toStoredPhone(phNum, getCountryCodeFromName(sponsorCountry?.country));
       const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-      // let custdata = {
-      //   device_local_db_id: 0,
-      //   device_id: referenceType.device_id,
-      //   action: APIMETHODS.POST,
-      //   uuid: editData?.contact_id ? existed_uuid : uuidNo,
-      //   reference_type: notesTagsTypes.contact,
-      //   customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
-      //   contact_id: editData?.contact_id ? editData.contact_id : 0,
-      //   first_name: `${firstName}`,
-      //   last_name: `${lastName}`,
-      //   telephone: `${rawTelephone}`,
-      //   email: `${email}`,
-      //   note: `${description}`,
-      //   telephone_2: '',
-      //   picture: thumbnail ? thumbnail : null,
-      //   work_order_id: 0,
-      //   customer_interface_number: String(custDetails?.interface_number),
-      // };
+      
 
       let custdata = {
         device_local_db_id: 0,
@@ -438,7 +426,7 @@ const CreateContactModal = ({
           }
         }
         setNewContact({ ...custdata.data, telephone: phNum, uuid: custdata?.uuid });
-        upsertContactById({ ...custdata.data, telephone: phNum, name: resolvedName, uuid: custdata?.uuid }, null);
+        upsertContactById({ ...custdata.data, name: resolvedName, uuid: custdata?.uuid }, null);
         resetFields();
         if (!setPrimaryContact) {
           closeModalAndNavigateBack();
@@ -735,23 +723,19 @@ const CreateContactModal = ({
 
   const renderContactHeader = () => {
     return (
-      <View style={styles.headerView}>
-        <Text style={styles.headerText(fontSize)}>
-          {editContactModal ? "Edit Contact" : "Create Contact"}
-        </Text>
+      <>
+      <ModalHeader
+        title={editContactModal ? "Edit Contact" : "Create Contact"}
+        onClose={() => {
+          closeModalAndNavigateBack();
+          resetFields();
+        }}
+        closeTestID={work_order_test_ids.contact_modal_close}
+        inset={{top: 18, horizontal: 10}}
+        radius={15}
+      />
 
-        <Pressable
-          testID={work_order_test_ids.contact_modal_close}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.contact_modal_close}
-          onPress={() => {
-            closeModalAndNavigateBack();
-            resetFields();
-          }}
-        >
-          <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-        </Pressable>
-      </View>
+      </>
     );
   };
 
@@ -762,7 +746,7 @@ const CreateContactModal = ({
     };
 
     return (
-      <View style={styles.footerView}>
+      <DynamicButtonGroup style={styles.footerView}>
         <DynamicButton
           testID={work_order_test_ids.contact_modal_footer_cancel}
           title={Strings.CANCEL}
@@ -780,7 +764,7 @@ const CreateContactModal = ({
           loading={loading}
           disabled={loading}
         />
-      </View>
+      </DynamicButtonGroup>
     );
   };
 
@@ -839,9 +823,13 @@ const CreateContactModal = ({
       <View style={styles.centerWrapper}>
         <View style={styles.mediaModalContainer}>
 
-          <View style={styles.headerView}>
-            <Text style={styles.headerText(fontSize)}>Media Upload</Text>
-          </View>
+          {/* <View style={styles.headerView}> */}
+          <ModalHeader
+            title="Media Upload"
+            inset={16}
+            radius={14}
+          />
+
 
           <View style={styles.mediaMainView}>
             <View style={styles.mediaListView}>
@@ -1200,12 +1188,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modalContainer padding so the red bar runs edge to edge.
+    marginTop: -18,
+    marginHorizontal: -10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+  },
+
+  // Media Upload card uses padding: 16 / borderRadius: 14, so override the offsets.
+  mediaHeaderView: {
+    marginTop: -16,
+    marginHorizontal: -16,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
   },
 
   headerText: (fontSize) => ({
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
     color: '#050709',
+    // color: Colors.modalHeaderText,
     flexShrink: 1,
   }),
 
@@ -1223,11 +1229,7 @@ const styles = StyleSheet.create({
   },
 
   footerView: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: 8,
-    justifyContent: 'space-between',
-    marginTop: 14,
+    marginTop: 10,
   },
 
   button: {

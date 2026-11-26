@@ -3,11 +3,10 @@ import {View, Modal, Text, Pressable, Image, Platform, TouchableWithoutFeedback,
 import {theme} from '../../../theme';
 import {ModalPositions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
-import CustomText from '../../../components/atoms/CustomText';
 import styles from './NoteDeleteModalStyles';
 import NotesStyles from '../../notes/notesStyles';
 const CloseImg = '../../../assets/Images/close.png';
-import {SearchDimensions} from '../../../utils/Values';
+import {SearchDimensions, scaleIconBox} from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import NoteDelete2Styles from './NoteDeleteModalStyles';
@@ -17,6 +16,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { notes_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const NotesSearchModal = ({
   handleNotesHistoryModal,
@@ -24,7 +24,8 @@ const NotesSearchModal = ({
   params,
   onOpen,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  // const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [search, setSearch] = React.useState('');
   const {sono, custNo} = params;
   const [noteListforFilter, setNoteListforFilter] = React.useState(null);
@@ -62,22 +63,22 @@ const NotesSearchModal = ({
           <View style={styles.pswdmodalView2}>
             <View contentContainerStyle={styles.scrollViewContent}>
               <View style={styles.modalContent2}>
-                <View style={styles.close}>
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text={Strings.NOTEHISEARCH}
-                  />
-                  <Pressable
-                    testID={notes_test_ids.notes_search_modal_close}
-                    accessible={true}
-                    accessibilityLabel={notes_test_ids.notes_search_modal_close}
-                    onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}>
+                {/* <View style={styles.close}> */}
+                <ModalHeader
+                  title={Strings.NOTEHISEARCH}
+                  onClose={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}
+                  closeTestID={notes_test_ids.notes_search_modal_close}
+                  closeIcon={
                     <Image
                       source={require(CloseImg)}
-                      style={styles.img2(iconSize)}
+                      style={{
+                        width: scaleIconBox(theme.iconSize.px22),
+                        height: scaleIconBox(theme.iconSize.px22),
+                      }}
                     />
-                  </Pressable>
-                </View>
+                  }
+                  radius={10}
+                />
                 <View style={NotesStyles.searchTop2}>
                   <Search
                     onChangeText={text => searchFilterFunction(text)}

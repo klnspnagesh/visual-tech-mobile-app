@@ -2,10 +2,8 @@ import React, { useEffect } from 'react';
 import {
   Modal,
   View,
-  Text,
   StyleSheet,
   useWindowDimensions,
-  Pressable,
   FlatList,
   KeyboardAvoidingView,
 } from 'react-native';
@@ -20,9 +18,10 @@ import { ADD_WORKFLOW_PAGE, Varaitions } from '../../../utils/constants';
 import {theme} from '../../../theme';
 import { SearchDimensions } from '../../../utils/Values';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Search from '../../workorder/search/Search';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const EquipmentSelectionModal = ({
   visible,
@@ -120,20 +119,14 @@ const EquipmentSelectionModal = ({
           ]}
         >
           <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <View style={{ flexShrink: 1 }}>
-                <Text style={styles.title}>Please select equipment</Text>
-              </View>
-              <View>
-                <Pressable
-                  testID={equipment_test_ids.equipment_selection_modal_close}
-                  accessible={true}
-                  accessibilityLabel={equipment_test_ids.equipment_selection_modal_close}
-                  onPress={onClose}>
-                  <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-                </Pressable>
-              </View>
-            </View>
+            <ModalHeader
+              title="Please select equipment"
+              onClose={onClose}
+              closeTestID={equipment_test_ids.equipment_selection_modal_close}
+              inset={6}
+              radius={8}
+            />
+           
             <View style={{flex: 1}}>
               {equipList?.length > 3 && (
               <View style={{ width: '99%' }}>
@@ -177,14 +170,6 @@ const EquipmentSelectionModal = ({
             </View>
 
           </View>
-          {/* <View style={{flexDirection: 'row', justifyContent: 'center', marginTop:'auto',paddingTop: 10,}}>
-                    <Pressable onPress={onClose} style={styles.button}>
-                        <Text style={{ color: '#fff' }}>Close</Text>
-                    </Pressable>
-                    <Pressable onPress={onClose} style={styles.button}>
-                        <Text style={{ color: '#fff' }}>Add Equipment</Text>
-                    </Pressable>
-                  </View> */}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -205,6 +190,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 6,
     elevation: 5,
+  },
+  headerText: {
+    marginBottom: 0,
+    // color: Colors.modalHeaderText,
   },
   title: {
     fontSize: theme.fontSize.lg,

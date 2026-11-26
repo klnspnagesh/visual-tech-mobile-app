@@ -2,7 +2,6 @@ import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Modal,
-  Text,
   StyleSheet,
   Platform,
   TouchableWithoutFeedback,
@@ -20,19 +19,15 @@ import {theme} from '../../../../theme';
 import {
   scaleIconBox,
 } from '../../../../utils/Values';
-import CustomIcon from '../../../../components/atoms/CustomIcon';
-import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
-
-const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
-
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
 import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import DynamicButton from '../../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import Strings from '../../../../utils/Strings';
 import { isTablet, moderateScale } from '../../../../utils/Responsive';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -137,25 +132,15 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
         <TouchableWithoutFeedback>
           <View style={[styles.mainView, {width: modalWidth}]}>
             <View style={[styles.modalView, {width: modalWidth}]}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}>
-                <View style={{flexShrink: 1}}>
-                  <Text style={styles.textStyleHeading}>
-                    QR Code Generation
-                  </Text>
-                </View>
 
-                <Pressable onPress={closeModal} 
-                 testID = {modal_test_ids.share_modal_close}
-                 accessible={true}
-                   accessibilityLabel={modal_test_ids.share_modal_close}
-                   hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
-                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                </Pressable>
-              </View>
+              <ModalHeader
+                title="QR Code Generation"
+                onClose={closeModal}
+                closeTestID={modal_test_ids.share_modal_close}
+                inset={8}
+                radius={8}
+              />
+            
               <View style={styles.qrImageView}>
                 <Image
                   ref={qrRef}
@@ -164,17 +149,13 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                   resizeMode="cover"
                 />
               </View>
-              <View style={styles.buttonsView}>
+              <DynamicButtonGroup style={styles.buttonsView}>
 
                   <DynamicButton
                       testID={wo_list_modal_test_ids.qr_generate_modal_cancel_button}
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       onPress={closeModal}
-                      style={{
-                        container: styles.btn,
-                        text: styles.btnText,
-                      }}
                     />
 
                     <DynamicButton
@@ -183,12 +164,8 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                       Icon={DownloadIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={downloadQRCode}
-                      style={{
-                        container: styles.btn,
-                        text: styles.btnText,
-                      }}
                     />
-              </View>
+              </DynamicButtonGroup>
             </View>
           </View>
         </TouchableWithoutFeedback>
@@ -212,8 +189,21 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderRadius: 8,
     padding: 8,
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     minHeight: 290,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: -8,
+    marginHorizontal: -8,
+    marginBottom: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
   },
   qrImageView: {
     width: '95%',
@@ -221,12 +211,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonsView: {
-    flexDirection: 'row',
-    width: '95%',
-    alignSelf: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    rowGap: 8,
+    marginTop: 10,
+    paddingHorizontal: 2,
+    paddingBottom: 2,
   },
 
   textStyleHeading: {

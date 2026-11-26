@@ -7,7 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {theme} from '../../../../theme';
+import {theme, Surface, buttonPaint, useThemeColors} from '../../../../theme';
 import {
   FlexProps,
   JustifyContentProps,
@@ -37,8 +37,8 @@ import { notesTagsTypes } from '../../../../utils/constants';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const getDisplayId = item => {
-  const interfaceNo = Number(item?.interface_number);
-  return interfaceNo > 0 ? interfaceNo : item?.work_order_id;
+  const interfaceNo = item?.interface_number;
+  return !interfaceNo || interfaceNo == '0' ? item?.work_order_id : interfaceNo;
 };
 
 // Rows from fetchWoListBasedOnTech have no `id`; assignment_id is unique per row.
@@ -93,6 +93,7 @@ const DuplicateWoRow = React.memo(({item, fontSize, orientation, onPress}) => {
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize} = useFontSize();
+  const themeColors = useThemeColors();
   const [loading, setLoading] = React.useState(false);
   const [data, setData] = useState([]);
   const [filteredWorkorders, setFileteredWorkorders] = useState([]);
@@ -231,21 +232,35 @@ const closeSyncErrorModal = () => {
               navigation: navigation,
             });
           }}>
-          <View style={styles.createBtnContainer}>
-            <View style={styles.createBtnInner}>
-              <Icon
-                name={'add'}
-                size={theme.iconSize.sm}
-                color={Colors.black}
-              />
+          {({pressed}) => {
+            // Filled like web's buttons (theme/themeColors buttonPaint): the
+            // header colour, tertiary while pressed, with the contrast ink.
+            const paint = buttonPaint(themeColors, pressed);
+            return (
+              <View
+                style={[
+                  styles.createBtnContainer,
+                  {backgroundColor: paint.fill, borderColor: paint.fill},
+                ]}>
+                <Surface color={paint.fill}>
+                  <View style={styles.createBtnInner}>
+                    <Icon
+                      name={'add'}
+                      size={theme.iconSize.sm}
+                      // color={Colors.black}
+                      color={paint.text}
+                    />
 
-              <View>
-                <Text style={styles.wobtn(fontSize)}>
-                  {Strings.CREATENEWWO}
-                </Text>
+                    <View>
+                      <Text style={[styles.wobtn(fontSize), {color: paint.text}]}>
+                        {Strings.CREATENEWWO}
+                      </Text>
+                    </View>
+                  </View>
+                </Surface>
               </View>
-            </View>
-          </View>
+            );
+          }}
         </Pressable>
 
         <Pressable
