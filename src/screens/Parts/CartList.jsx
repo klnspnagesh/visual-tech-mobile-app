@@ -7,7 +7,7 @@ import { deletePartAsync } from '../../services/PartsService';
 import { deleteRegistryCartItem, removeItemFromRegistryCartSnapshot } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import { deletePendingTransactionByClientId } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { completedStatus, notesTagsTypes, PARTSDETAILS, partsCostMethod } from '../../utils/constants';
+import { completedStatus, LOCK_PARTS_WHEN_WO_LOCKED, notesTagsTypes, PARTSDETAILS, partsCostMethod } from '../../utils/constants';
 import usePartsStore from '../../store/PartsStore';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
@@ -22,7 +22,7 @@ import PartsCancelDiscardModal from './modal/PartsCancelDiscardModal';
 const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode, isReadOnly, onReadOnlyPress }) => {
     const navigation = useNavigation();
     const route = useRoute()
-    const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
+    const isWoCompleted = LOCK_PARTS_WHEN_WO_LOCKED && completedStatus.includes(route?.params?.woObject?.status);
     const [partDelLoader, setPartDelLoader] = useState(false);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
@@ -544,6 +544,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                             onEditCost={handleEditCost}
                             screenName={screenName}
                             isWoCompleted={isWoCompleted}
+                            isReadOnly={isReadOnly}
                             getStatus={getLineStatus}
                             onStatusChange={handleStatusChange}
                             canEditStatus={canEditStatus}

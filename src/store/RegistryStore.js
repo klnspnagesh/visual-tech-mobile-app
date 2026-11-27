@@ -44,6 +44,9 @@ const useRegistryStore = create((set) => ({
           description: description ?? currentItem.description,
           isChange: effectiveIsChange,
           costMethod: costMethod ?? currentItem.costMethod,
+          // Kept through edits (set by BULK_DATA): the Parts Catalog matches
+          // part + warehouse against these to count what the WO already has.
+          part_number: currentItem.part_number,
           whscode: whscode ?? currentItem.whscode,
           lineStatus: newLineStatus,
           ...(effectiveIsChange && originalCount !== undefined ? { originalCount, originalLineStatus } : {}),

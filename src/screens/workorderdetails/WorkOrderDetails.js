@@ -58,6 +58,7 @@ import { deleteWoRecordsMissingFromServer } from '../../sqlDatabase/LocalDbCompo
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import ChatIcon from '../../assets/Images/chat.svg';
+import AddIconSvg from '../../assets/Images/AddIcon.svg';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
@@ -71,6 +72,7 @@ import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWork
 import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import { fetchDetails, getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
+import RecordLogsSection from '../logs/RecordLogsSection';
 import { moderateScale, scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
@@ -98,8 +100,9 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const { saveFlagForSocketRender } = useWebSocket();
   const iconSizeValue = 20;
   const [refreshing, setRefreshing] = useState(false);
-  const [CommunicationsExpanded, setCommunicationsExpanded] =
-    useState(false);
+  // OLD: Communication's own open/closed state; now collapseStates in the store.
+  // const [CommunicationsExpanded, setCommunicationsExpanded] =
+  //   useState(false);
   const [id, setId] = useState(null);
 
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -109,6 +112,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
     state => state.workOrdersById?.[MathTruncStringHandler(assignmentId)],
   );
   const setAllCollapsesFalse = useWorkOrderDetailsStore(state => state.setAllCollapsesFalse);
+  // Communication and Logs open / close with Expand / Collapse all, like the other sections.
+  const communicationCollapsed = useWorkOrderDetailsStore(state => state.collapseStates[Strings.WODETAILSCOMMUNICATIONS]);
+  const logsCollapsed = useWorkOrderDetailsStore(state => state.collapseStates[Strings.WODETAILSLOGS]);
+  const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const statusData = useLabourStore(state => state.statusData);
 
   const canViewInfoTab = getRolePermission('workOrders.details.tabs.info');
@@ -249,13 +256,16 @@ const isFieldVisible = fieldName =>
     setShowMessage('');
   }
 
-    const communicationExpandHandler = () => {
-    // funExpand(Strings.WODETAILSCOMMUNICATIONS)
-  }
+  // OLD: did nothing, so tapping the Communication title never collapsed it.
+  //   const communicationExpandHandler = () => {
+  //   // funExpand(Strings.WODETAILSCOMMUNICATIONS)
+  // }
+  const communicationExpandHandler = () => toggleCollapse(Strings.WODETAILSCOMMUNICATIONS);
 
-  const toggleCommunicationExpand = (isExpanded) => {
-    setCommunicationsExpanded(isExpanded)
-  }
+  // OLD: see CommunicationsExpanded above.
+  // const toggleCommunicationExpand = (isExpanded) => {
+  //   setCommunicationsExpanded(isExpanded)
+  // }
 
   const handleCommuncationTypeModal = () => {
     if (!canViewCommunicationTab || !canEditCommunication) return;
@@ -313,8 +323,11 @@ style={{flex:1}}
           <DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} statusData={statusData}/>
             {canViewCommunicationTab && subscribedPackages?.hasCommunications !== false && (
               <Collapse
-                isExpanded={!CommunicationsExpanded}
-                onToggle={toggleCommunicationExpand}>
+                // OLD: isExpanded={!CommunicationsExpanded} onToggle={toggleCommunicationExpand}
+                // - local state, so Expand / Collapse all skipped Communication.
+                key={`communication-${communicationCollapsed}`}
+                isExpanded={!communicationCollapsed}
+                onToggle={communicationExpandHandler}>
                 <CollapseHeader>
                   <Pressable
                     testID={work_order_test_ids.work_order_details_communication_toggle}
@@ -358,6 +371,17 @@ style={{flex:1}}
                           </Pressable>
                         </View>
                       )}
+                      {/* No "+" (completed, or no communication.edit): an invisible one
+                          keeps the row as tall as the other sections, for equal gaps. */}
+                      {!(Number(statusData?.complete_status) !== 1 && canEditCommunication) && (
+                        <View
+                          style={[WoDetailsStyles.touchWrapper, styles.rowSpacer]}
+                          pointerEvents="none"
+                          accessible={false}
+                          importantForAccessibility="no-hide-descendants">
+                          <AddIconSvg width={24} height={24} />
+                        </View>
+                      )}
                     </View>
                   </Pressable>
                 </CollapseHeader>
@@ -366,7 +390,8 @@ style={{flex:1}}
                 </CollapseBody>
               </Collapse>
             )}
-          <View style={WoDetailsStyles.spacingView} />
+          {/* OLD: bottom spacer; now after the Logs section below.
+          <View style={WoDetailsStyles.spacingView} /> */}
 
           {selComTypeModal && (<SelectComTypeModal
             navigation={navigation}
@@ -393,6 +418,20 @@ style={{flex:1}}
           />
         )}
         </View>
+        {/* Logs, below Communication: outside the read-only block above, since
+            viewing a completed work order's history changes nothing. */}
+        {!isPreviewPending && (
+          <>
+            <RecordLogsSection
+              recordType="work_order"
+              recordId={MathTruncHandler(sono)}
+              maxItems={5}
+              collapsed={logsCollapsed}
+              onToggleCollapsed={() => toggleCollapse(Strings.WODETAILSLOGS)}
+            />
+            <View style={WoDetailsStyles.spacingView} />
+          </>
+        )}
         </>
       )}
     </ScrollView>
@@ -451,6 +490,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'flex-start',
     marginTop: 4,
+  },
+  rowSpacer: {
+    opacity: 0,
   },
   previewSectionsLoader: {
     paddingVertical: scale(16),

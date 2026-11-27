@@ -12,6 +12,7 @@ import { generateUuiduuidv4 } from './Uuid';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../store/globalStore';
 import { setThemeColorsFromLogin } from '../store/themeColorStore';
+import { DIVISION_QR_KEY, qrDesignFromLogin } from './QrSettingsService';
 import { withStep } from '../store/ApiLogStore';
 import Strings from '../utils/Strings';
 import { equipmentAssignArr, FALLBACK_TYPE_OPTIONS, manufactureAssignArr } from '../utils/constants';
@@ -139,6 +140,8 @@ export const applyLoginResponse = async (responseData, password) => {
     [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
     [Strings.PHONENBR]: responseData?.contact_number,
     erp_search: responseData?.ERP_search,
+    // The division's QR code design (division_preferences.qr_logo_mode / qr_style).
+    [DIVISION_QR_KEY]: qrDesignFromLogin(responseData),
   });
 
   withStep('Store company logo', () => storeLogo(responseData?.logo));

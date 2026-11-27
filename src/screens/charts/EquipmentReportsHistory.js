@@ -42,14 +42,21 @@ const TOGGLE_ITEMS = [
   {type: CHART_PIE, SvgIcon: PieChartIcon},
 ];
 
-const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
+// collapsed / onToggleCollapsed: the page's section store, so Expand / Collapse
+// all opens and closes this section with the others. Without them the section
+// keeps its own state (open to start).
+const EquipmentReportsHistory = ({equipmentId, route, equiObject={}, collapsed, onToggleCollapsed}) => {
   const navigation = useNavigation();
   const {fontSize} = useFontSize();
   const recordLabel = (!route?.interfacenumber || route?.interfacenumber === '0' || route?.interfacenumber === 0)
     ? (route?.sono ?? 'Record')
     : route?.interfacenumber;
   const [chartType, setChartType] = useState(CHART_LINE);
-  const [isExpanded, setIsExpanded] = useState(true);
+  // OLD: const [isExpanded, setIsExpanded] = useState(true); - local only, so
+  // the page's Expand / Collapse all skipped this section.
+  const [ownExpanded, setOwnExpanded] = useState(true);
+  const isControlled = typeof collapsed === 'boolean';
+  const isExpanded = isControlled ? !collapsed : ownExpanded;
   const [historyData, setHistoryData] = useState([]);
   const [allWorkOrders, setAllWorkOrders] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -261,7 +268,14 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
     [chartType],
   );
 
-  const toggleExpanded = useCallback(() => setIsExpanded(v => !v), []);
+  // OLD: const toggleExpanded = useCallback(() => setIsExpanded(v => !v), []);
+  const toggleExpanded = useCallback(() => {
+    if (isControlled) {
+      onToggleCollapsed?.();
+    } else {
+      setOwnExpanded(v => !v);
+    }
+  }, [isControlled, onToggleCollapsed]);
 
   const handleToggleView = useCallback(() => {
     if (isViewDisabled) {
@@ -443,7 +457,8 @@ export default EquipmentReportsHistory;
 const styles = StyleSheet.create({
   sectionHeader: {
     flexDirection: 'row',
-    marginTop: 8,
+    // OLD: marginTop: 8 - section gaps tightened on the equipment Details tab.
+    marginTop: 4,
     alignItems: 'center',
     justifyContent: 'space-between',
     marginLeft: 2,

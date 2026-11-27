@@ -12,6 +12,7 @@ import {
 import {DrawerContentScrollView, useDrawerStatus} from '@react-navigation/drawer';
 import { VERSION } from '@env';
 import {
+  // ALL_LOGS, - All Logs row moved to the Logs screen's dropdown (THeader)
   LABORTIMESHEET,
   RESET_PASSWORD,
   SURVEY_FORMS,
@@ -34,7 +35,12 @@ import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import TextManagerModal from './TextManagerModal';
 import { SubNavigation} from '../../navigation/SubNavigation';
 import {useCanOpenSurveyForms} from '../../screens/survey/SurveyFormsScreen';
+// OLD: All Logs row moved to the Logs screen's dropdown (THeader).
+// import {ALL_LOGS_PERMISSION} from '../../screens/logs/AllLogsScreen';
+// import {useRolePermission} from '../../utils/rolePermissions'; - only the All Logs row used it
 import SurveyFormsIcon from '../../assets/Images/SurveyForms.svg';
+// OLD: import LogsIcon from '../../assets/Images/logs.svg';
+// import LogsIcon from '../../screens/logs/LogsIcon';
 import {SURVEY_FORMS as SURVEY_FORMS_TEXT} from '../../screens/survey/surveyKioskStrings';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
@@ -62,6 +68,7 @@ import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderLi
 import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
+import { useRolePermission } from '../../utils/rolePermissions';
 
 
 
@@ -87,6 +94,8 @@ const SettingsDrawerContent = props => {
   const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
   const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const canOpenSurveyForms = useCanOpenSurveyForms();
+  // Same key web's Settings > Logs and VTAPI's /activity-log check.
+  // const canViewAllLogs = useRolePermission(ALL_LOGS_PERMISSION);
   const aiFabHidden = useAiFabStore(state => state.fabHidden);
   const setAiFabHidden = useAiFabStore(state => state.setFabHidden);
   const workOrderState = WorkOrderUseContext();
@@ -100,6 +109,9 @@ const SettingsDrawerContent = props => {
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
   const [userAvatar, setUserAvatar] = useState(null);
   const isConnected = useIsConnected();
+  const canViewAi = useRolePermission('aiAssistant.view');
+
+  const showAiToggle = isConnected && !!subscribedPackages?.hasAI && canViewAi;
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
   const getUserFromStorage = async () => {
@@ -652,6 +664,19 @@ const SettingsDrawerContent = props => {
             transactionFun,
           )}
 
+          {/* OLD: All Logs row - moved to the Logs screen's dropdown (THeader), above All Tables.
+          {canViewAllLogs &&
+            menuRow(
+              settings_modal_test_ids.settings_modal_all_logs,
+              // OLD: 'list-outline'
+              LogsIcon,
+              Strings.ALLLOGS,
+              () => {
+                handleModal();
+                navigation.navigate(ALL_LOGS);
+              },
+            )} */}
+
           {canOpenSurveyForms &&
             menuRow(
               settings_modal_test_ids.settings_modal_survey_forms,
@@ -722,7 +747,7 @@ const SettingsDrawerContent = props => {
           )}
 
           {/* Brings back the AI button after it was dragged onto its X. */}
-          {subscribedPackages?.hasAI ? (
+          {showAiToggle ? (
             <View style={styles.firstView}>
               <View style={styles.menuRowLeft}>
                 <Icon name="sparkles-outline" size={theme.iconSize.sm} color={Colors.black3} />

@@ -290,6 +290,9 @@ export const Status = {
   AUTO: 'auto',
 };
 export const completedStatus = ['Completed','COMPL'];
+// When false, Registry and the Parts screens stay editable whatever the WO
+// status (COMPL, DONE, labour halt, ...). Set to true to bring the lock back.
+export const LOCK_PARTS_WHEN_WO_LOCKED = false;
 export const BASE64 = 'base64';
 export const PickerTypes = {
   PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',
@@ -418,6 +421,7 @@ export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
 export const NETWORKLOGS = 'NetworkLogs';
+export const ALL_LOGS = 'AllLogs';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';

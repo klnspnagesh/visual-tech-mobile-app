@@ -1,6 +1,6 @@
 import RNFS from 'react-native-fs';
 import { completedStatus, notesTagsTypes } from '../utils/constants';
-import { getLocalWorkOrderStatus, getStatusData } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getStatusData } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { generateUuidGlobal } from './Uuid';
@@ -99,17 +99,17 @@ export const getMissingSignatureStage = async (sono, stageKeys) => {
 };
 
 // The signature a work order still needs before it can move into `targetStatus`.
-// Only a completing status (server complete_status, or the built-in completed
-// names) is gated. Both statuses' settings apply: the current one is where a
-// post-work signature is configured (the stage being finished), the target may
-// add its own.
+
+// const [target, current] = await Promise.all([
+//   getStatusSignatureRule(targetStatus),
+//   getLocalWorkOrderStatus(sono).then(getStatusSignatureRule),
+// ]);
+// if (!target.isCompletion) return null;
+// return getMissingSignatureStage(sono, getRequiredSignatureStages(current.settings, target.settings));
 export const getMissingSignatureStageForStatus = async (sono, targetStatus) => {
-  const [target, current] = await Promise.all([
-    getStatusSignatureRule(targetStatus),
-    getLocalWorkOrderStatus(sono).then(getStatusSignatureRule),
-  ]);
-  if (!target.isCompletion) return null;
-  return getMissingSignatureStage(sono, getRequiredSignatureStages(current.settings, target.settings));
+  const target = await getStatusSignatureRule(targetStatus);
+  if (!isStageRequired(target.settings, 'post')) return null;
+  return getMissingSignatureStage(sono, ['post']);
 };
 
 // Image sources for a signature thumbnail, best first. original_file_path holds

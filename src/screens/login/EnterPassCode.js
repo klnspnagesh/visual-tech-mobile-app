@@ -466,7 +466,10 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   bottomPortrait: {
-    marginBottom: '45%',
+    // Was '45%': a % margin is measured against the width, so it left ~185dp
+    // of blank space under the actions and made the passcode screen scroll.
+    // marginBottom: '45%',
+    marginBottom: 16,
     width: WINDOWWIDTH,
   },
 

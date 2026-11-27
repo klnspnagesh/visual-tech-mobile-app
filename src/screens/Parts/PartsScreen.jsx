@@ -20,6 +20,7 @@ import {
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
 import { getPartsDataAync } from '../../services/PartsService';
+import { searchLocalParts } from '../../utils/partSearch';
 import PartsFilterModal from '../../Models/PartsFilterModal';
 import { notesTagsTypes } from '../../utils/constants';
 import usePartsStore from '../../store/PartsStore';
@@ -124,6 +125,9 @@ const PartsScreen = ({ navigation, route }) => {
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
   const searchIdRef = useRef(0);
+  // Optional "Search by" chip ('' = All). Kept in a ref too, so getPartsList always reads the current one.
+  const [searchBy, setSearchBy] = useState('');
+  const searchByRef = useRef('');
 
   const startRotation = () => {
     Animated.loop(
@@ -191,21 +195,15 @@ const PartsScreen = ({ navigation, route }) => {
         const reservedRows = applyPendingReservations(localRows, reservations);
         const mapped = reservedRows.map((row) => ({ ...row, WhsCode: row.whs_code }));
 
-        const text = searchText?.trim().toLowerCase();
-        const searched = text
-          ? mapped.filter(
-              (item) =>
-                item.part_number?.toLowerCase().includes(text) ||
-                item.description?.toLowerCase().includes(text),
-            )
-          : mapped;
+        // Same rules as the server: part number, description, mfg code / description (or the chosen
+        // "Search by" field), exact first, then starts with, then contains.
+        const searched = searchLocalParts(mapped, searchText, searchByRef.current);
 
+        // A part with no mfg code is still a part: it used to be dropped here, which hid every
+        // Service Fusion / Vision part that has none.
         const whsCodes = WarehouseCode ? WarehouseCode.split(',').map((c) => c.trim()) : null;
         const filteredArray = searched.filter(
-          (item) =>
-            item.manufacturer_code?.trim() !== '' &&
-            item.manufacturer_description?.trim() !== '' &&
-            (whsCodes == null || whsCodes.includes(item.WhsCode)),
+          (item) => whsCodes == null || whsCodes.includes(item.WhsCode),
         );
 
         if (requestId !== searchIdRef.current) return;
@@ -224,17 +222,21 @@ const PartsScreen = ({ navigation, route }) => {
         MathTruncStringHandler(route?.params?.custNo),
       ]);
 
+      // No warehouse picked and the technician has none of their own: search all of their warehouses
+      // rather than an empty warehouse code (which finds nothing).
+      const ownWhs = String(useLoginDetailsStore.getState()[Strings.WAREHOUSECODE] ?? '').trim();
       const PartsObj = {
         itemNo: searchText,
         wono: route?.params?.sono,
         reference_id: route?.params?.sono,
         customer_interface_number: customerObj?.interface_number,
         reference_type: notesTagsTypes.work_order,
-        warehouseList,
+        warehouseList: warehouseList || (!WarehouseCode && !ownWhs),
         pageNo,
         pageSize: 500,
         ...(WarehouseCode !== undefined && { WarehouseCode }),
         inHandCount,
+        searchBy: searchByRef.current,
       };
       const res = await getPartsDataAync(PartsObj);
       // Discard results from a stale request (newer search was started)
@@ -242,12 +244,10 @@ const PartsScreen = ({ navigation, route }) => {
 
       const rawRes = res ?? [];
 
+      // Parts with no mfg code are kept (see the offline branch above).
       const whsCodes = WarehouseCode ? WarehouseCode.split(',').map(c => c.trim()) : null;
       const filteredArray = rawRes.filter(
-        (item) =>
-          item.manufacturer_code?.trim() !== '' &&
-          item.manufacturer_description?.trim() !== '' &&
-          (whsCodes == null || whsCodes.includes(item.WhsCode)),
+        (item) => whsCodes == null || whsCodes.includes(item.WhsCode),
       );
 
       // check against raw API count, not filtered — filtering can reduce < 20 even when more pages exist
@@ -340,6 +340,19 @@ const searchFilterFunction = useCallback((text) => {
     getPartsList(search, nextPage, warehouseChecked);
   }, [Loading, loadingMore, hasMore, page, search, warehouseChecked]);
 
+  // A "Search by" chip: optional. Re-runs the current search for the chosen field (nothing to do without one).
+  const handleSearchByChange = useCallback((value) => {
+    const next = value || '';
+    if (next === searchByRef.current) return;
+    searchByRef.current = next;
+    setSearchBy(next);
+    if (!search || search.trim().length === 0) return;
+    setPage(1);
+    setHasMore(true);
+    searchIdRef.current += 1;
+    getPartsList(search, 1, warehouseChecked);
+  }, [search, warehouseChecked]);
+
   const handleFilterApply = ({
     partNumber,
     warehouseList,
@@ -390,6 +403,8 @@ const searchFilterFunction = useCallback((text) => {
             onBlur={() => setSearchFocused(false)}
             onFilterPress={() => setfilterModal(true)}
             isOffline={isOffline}
+            searchBy={searchBy}
+            onSearchByChange={handleSearchByChange}
           />
         </View>
       </View>

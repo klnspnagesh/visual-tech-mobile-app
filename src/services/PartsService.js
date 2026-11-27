@@ -38,6 +38,8 @@ export const getPartsDataAync = async (PartsObj) => {
     customer_interface_number,
     pageSize = 500,
     inHandCount = true,
+    // Optional "Search by" (part_number / description / mfg); '' = every field, and nothing is sent.
+    searchBy = '',
   } = PartsObj;
 
 
@@ -45,7 +47,10 @@ export const getPartsDataAync = async (PartsObj) => {
 
   try {
     if (network) {
-        const path = `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}&isInhandCount=${inHandCount}`;
+        // Encoded: the search matches part number, description and mfg code / description, so it can hold
+        // spaces, "&", "#", "+" or a quote (6710A-E 48") -- sent raw, those cut the query string short.
+        const path = `/PartsAndLabour/Item/List?itemNo=${encodeURIComponent(itemNo)}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}&isInhandCount=${inHandCount}` +
+          (itemNo && searchBy ? `&searchBy=${encodeURIComponent(searchBy)}` : '');
 
       const response = await middlewareApi.get(path);
       return response?.data;
