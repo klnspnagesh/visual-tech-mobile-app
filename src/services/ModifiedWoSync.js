@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../store/appStorage';
 import db from '../sqlDatabase/SqliteMainDb';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
@@ -124,7 +124,7 @@ const loadAppliedEdits = async () => {
   if (appliedEdits?.key === key) return appliedEdits.map;
   let stored = {};
   try {
-    stored = JSON.parse((await AsyncStorage.getItem(key)) || '{}') || {};
+    stored = JSON.parse((await appStorage.getItem(key)) || '{}') || {};
   } catch (e) {
     stored = {};
   }
@@ -144,7 +144,7 @@ const rememberAppliedEdits = async rows => {
   });
   while (map.size > MAX_TRACKED_EDITS) map.delete(map.keys().next().value);
   try {
-    await AsyncStorage.setItem(appliedEdits.key, JSON.stringify(Object.fromEntries(map)));
+    await appStorage.setItem(appliedEdits.key, JSON.stringify(Object.fromEntries(map)));
   } catch (e) {}
 };
 

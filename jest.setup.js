@@ -2,17 +2,28 @@
 
 // MMKV is a Nitro/TurboModule: importing it outside a running app throws
 // before any of our code gets a chance to guard the call. An in-memory stand-in
-// keeps the synchronous get/set contract the scale store relies on.
+// keeps the synchronous contract the stores rely on. As on a device, every
+// createMMKV call with the same id shares one store.
 jest.mock('react-native-mmkv', () => {
-  const store = new Map();
+  const stores = new Map();
+  const storeFor = id => {
+    if (!stores.has(id)) stores.set(id, new Map());
+    return stores.get(id);
+  };
   return {
-    createMMKV: () => ({
-      set: (key, value) => store.set(key, String(value)),
-      getString: key => (store.has(key) ? store.get(key) : undefined),
-      delete: key => store.delete(key),
-      contains: key => store.has(key),
-      clearAll: () => store.clear(),
-    }),
+    createMMKV: ({ id = 'mmkv.default' } = {}) => {
+      const store = storeFor(id);
+      const remove = key => store.delete(key);
+      return {
+        set: (key, value) => store.set(key, String(value)),
+        getString: key => (store.has(key) ? store.get(key) : undefined),
+        remove,
+        delete: remove,
+        contains: key => store.has(key),
+        getAllKeys: () => [...store.keys()],
+        clearAll: () => store.clear(),
+      };
+    },
   };
 });
 

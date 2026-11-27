@@ -66,7 +66,7 @@ import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbna
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../../store/appStorage';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
@@ -159,7 +159,7 @@ const EquipmentCard = ({
   const [currentMode,setCurrentMode]= useState('production')
 
     const getAppModeFromStorage = async () => {
-    const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
+    const appMode = await appStorage.getItem(Strings.APPMODE) ?? "production";
     setCurrentMode(appMode);
   };
 

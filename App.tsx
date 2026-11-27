@@ -27,7 +27,7 @@ import { UseAppContext } from './src/screens/AppContextLogin/LoginAppContext';
 import InternetConnectionCheck from './src/components/molecules/InternetConnectionCheck';
 import DataLoadingScreen from './src/components/organisms/DataLoadingScreen';
 import { useApiLogStore } from './src/store/ApiLogStore';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage, { getStorageBackend } from './src/store/appStorage';
 import Strings from './src/utils/Strings';
 import RNShake from 'react-native-shake';
 import ShakeReportModal from './src/utils/ShakeReportModal';
@@ -48,6 +48,10 @@ if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
 LogBox.ignoreAllLogs();
 
 const API_LOGS_ENABLED_KEY = 'API_LOGS_ENABLED';
+
+// Development builds log how long startup waits for saved state (environment
+// and the persisted stores), to compare builds. Release builds don't log it.
+const APP_MODULE_LOADED_AT = Date.now();
 
 const waitForHydration = async (store: any) => {
   if (store.persist.hasHydrated()) return;
@@ -71,7 +75,7 @@ function AppContent() {
   const { handleSetInitialLogin } = UseAppContext();
 
   const runAppUpdateRefresh = async (schemaChanged: boolean) => {
-    const apiLogsEnabled = (await AsyncStorage.getItem(API_LOGS_ENABLED_KEY)) === 'true';
+    const apiLogsEnabled = (await appStorage.getItem(API_LOGS_ENABLED_KEY)) === 'true';
     if (apiLogsEnabled) {
       useApiLogStore.getState().startCapture();
     }
@@ -130,6 +134,12 @@ function AppContent() {
         waitForHydration(useGlobalSessionStore),
         waitForHydration(useLoginDetailsStore),
       ]);
+
+      if (__DEV__) {
+        console.log(
+          `[startup] saved state ready ${Date.now() - APP_MODULE_LOADED_AT} ms after App loaded (storage: ${getStorageBackend()})`,
+        );
+      }
 
       if (useGlobalSessionStore.getState().isLoggedIn) {
         await runLaunchUpdateCheck();

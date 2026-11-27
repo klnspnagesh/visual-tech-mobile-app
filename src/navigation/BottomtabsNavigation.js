@@ -146,8 +146,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     );
     handleSetInitialLogin(false);
   }, [isInitialLogin, handleSetInitialLogin]);
-  // Read reactively: permissions rehydrate from AsyncStorage and are refetched
-  // after login/pin unlock, both of which resolve after this mounts.
+  // Read reactively: permissions are refetched after login/pin unlock, which
+  // resolves after this mounts (and on the first launch after an update the
+  // stored copy also arrives late, see store/appStorage.js).
   const permissionsReady = useRolePermissionsReady();
   const canViewFileRoom = useRolePermission('fileRoom.view');
   const canViewCommunication = useRolePermission('communication.view');

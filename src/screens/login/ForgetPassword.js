@@ -24,7 +24,7 @@ import UserIcon from '../../assets/Images/user.svg';
 import { login_test_ids, forgot_password_test_ids } from '../../utils/AutomationTestId';
 import {theme} from '../../theme';
 import { alignProps } from '../../utils/Values';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../store/appStorage';
 import { VERSION } from '@env';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import { scale } from '../../utils/Responsive';
@@ -63,7 +63,7 @@ const ForgetPassword = ({ navigation }) => {
   };
 
     useEffect(() => {
-    AsyncStorage.getItem('APP_MODE').then(mode => {
+    appStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
   }, []);

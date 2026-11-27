@@ -9,7 +9,7 @@ import { sniffImageMime } from '../../../../utils/MediaUri';
 import moment from 'moment';
 import { generatePDF } from 'react-native-html-to-pdf';
 import { getAll, getOne, getPdfFolderPath } from '../../../workflow/WorkFlowUtils/viewFormUtils';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../../../store/appStorage';
 import {
   attachmentCachePath,
   downloadAttachmentToCache,
@@ -400,12 +400,12 @@ const fetchDivisionMasterForm = async divisionId => {
   if (!response) return { answered: false, form: null };
   const form = response.success && response.data?.master_form_id ? response.data : null;
   const cacheValue = form ? JSON.stringify({ ...form, pdf_url: undefined }) : NO_DIVISION_FORM;
-  await AsyncStorage.setItem(divisionFormCacheKey(divisionId), cacheValue).catch(() => {});
+  await appStorage.setItem(divisionFormCacheKey(divisionId), cacheValue).catch(() => {});
   return { answered: true, form };
 };
 
 const loadOfflineMasterForm = async (flagKey, divisionId) => {
-  const cached = await AsyncStorage.getItem(divisionFormCacheKey(divisionId)).catch(() => null);
+  const cached = await appStorage.getItem(divisionFormCacheKey(divisionId)).catch(() => null);
   if (cached === NO_DIVISION_FORM) return null;
   if (cached) {
     try {
@@ -438,7 +438,7 @@ const summaryCacheKey = recordIds =>
     .join(':')}`;
 
 const loadCachedSummary = async recordIds => {
-  const fileName = await AsyncStorage.getItem(summaryCacheKey(recordIds)).catch(() => null);
+  const fileName = await appStorage.getItem(summaryCacheKey(recordIds)).catch(() => null);
   if (!fileName) return null;
   const filePath = await attachmentCachePath(fileName);
   return (await RNFS.exists(filePath)) ? { name: fileName, path: filePath } : null;
@@ -453,7 +453,7 @@ const generateFromServer = async (form, recordIds) => {
   const recordSuffix = Object.values(recordIds).join('_');
   const fileName = toLocalFileName(file.file_name || `${form.name}_${form.master_form_id}_${recordSuffix}.pdf`);
   const filePath = await downloadAttachmentToCache(file.url, fileName, null, true);
-  await AsyncStorage.setItem(summaryCacheKey(recordIds), fileName).catch(() => {});
+  await appStorage.setItem(summaryCacheKey(recordIds), fileName).catch(() => {});
   return { success: true, data: { name: fileName, path: filePath } };
 };
 

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import Strings from '../utils/Strings';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage, { persistStorage } from './appStorage';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../sqlDatabase/LocalDbComponents/ClearAllData';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import RNFS from 'react-native-fs';
@@ -109,7 +109,7 @@ export const useLoginDetailsStore = create(
     }),
     {
       name: 'login-details-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => persistStorage),
     }
   )
 );
@@ -146,7 +146,7 @@ export const useRolePermissionsStore = create(
     }),
     {
       name: 'role-permissions-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => persistStorage),
       partialize: (state) => ({ rolePermissions: state.rolePermissions }),
       onRehydrateStorage: () => (state) => {
         // Rehydration is async, so the flag is raised here rather than in the
@@ -184,7 +184,7 @@ export const useNoteTypeList = create(
     }),
     {
       name: 'note-type-list',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => persistStorage),
     }
   )
 );
@@ -290,7 +290,7 @@ export const useGlobalSessionStore = create(
         // with it) is never removed, and getCompanyLogoPath still finds it there.
         // Awaited, so it can't race the folder unlinks over the same file.
         await RNFS.unlink(`${Platform.OS === 'ios' ? RNFS.DocumentDirectoryPath : RNFS.ExternalDirectoryPath}/ninepack/CompanyLogo.jpg`).catch(() => {});
-        AsyncStorage.removeItem('companyLogo').catch(() => {});
+        appStorage.removeItem('companyLogo').catch(() => {});
         clearAllTableData()
         clearAsyncStorageExceptMode()
         removeAllLicenseKeys()

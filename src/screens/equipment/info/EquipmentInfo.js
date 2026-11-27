@@ -64,7 +64,6 @@ import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, ge
 import { getEquipmentManuals } from '../../../services/AIServices';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { generateUuidGlobal } from '../../../services/Uuid';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Strings from '../../../utils/Strings';
 import RNFS from 'react-native-fs';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
