@@ -42,10 +42,36 @@ export const isExcludedFromWorkOrder = contact => {
 };
 
 
+// Who the work-order Contact List (the + on Details / Create Work Order) offers:
+// contacts flagged as work order contacts, plus contacts created on the phone,
+// which never carry the flag: one still offline (its contact_id is a uuid) or one
+// whose flag was never set (null / empty). A contact explicitly flagged off stays out.
+export const canPickAsWorkOrderContact = contact => {
+  if (isWorkOrderContact(contact)) return true;
+  if (isExcludedFromWorkOrder(contact)) return false;
+  const isOfflineContact = typeof contact?.contact_id === 'string' && !/^\d+(\.0+)?$/.test(contact.contact_id.trim());
+  const flag = contact?.is_work_order_contact;
+  return isOfflineContact || flag === null || flag === undefined || flag === '';
+};
+
+
+// One contact_list entry: a synced contact's numeric server id, or the uuid of a
+// contact created offline and not synced yet (DbContactUpdate swaps it for the
+// server id once that contact syncs). Anything else is dropped.
+// OLD: numeric ids only, so an offline-created contact was silently left out:
+// .map(contact => Number(contact?.contact_id))
+// .filter(id => Number.isInteger(id) && id > 0);
+export const toContactListId = rawId => {
+  const id = Number(rawId);
+  if (Number.isInteger(id) && id > 0) return id;
+  const text = typeof rawId === 'string' ? rawId.trim() : '';
+  return text && !/^\d+$/.test(text) ? text : null;
+};
+
 export const toContactIds = contacts =>
   (contacts || [])
-    .map(contact => Number(contact?.contact_id))
-    .filter(id => Number.isInteger(id) && id > 0);
+    .map(contact => toContactListId(contact?.contact_id))
+    .filter(id => id !== null);
 
 
 export const saveLocalContactList = (contactList, uuidId, workOrderId) =>
@@ -269,7 +295,9 @@ export const getWorkOrderContacts = woId =>
             try {
               const raw = rows.raw()[0]?.contact_list;
               const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-              ids = Array.isArray(parsed) ? parsed.map(Number).filter(Number.isFinite) : [];
+              // OLD: ids = Array.isArray(parsed) ? parsed.map(Number).filter(Number.isFinite) : [];
+              // (dropped the uuid of a contact created offline)
+              ids = Array.isArray(parsed) ? parsed.map(toContactListId).filter(id => id !== null) : [];
             } catch {
               ids = [];
             }
@@ -277,12 +305,22 @@ export const getWorkOrderContacts = woId =>
               resolve([]);
               return;
             }
+            // A synced contact's id is matched as a number (as before); an offline
+            // contact's uuid as text.
+            const numericIds = ids.filter(id => typeof id === 'number');
+            const uuidIds = ids.filter(id => typeof id === 'string');
+            const placeholders = list => list.map(() => '?').join(', ');
+            const matchers = [
+              ...(numericIds.length ? [`contact_id IN (${placeholders(numericIds)})`] : []),
+              ...(uuidIds.length ? [`CAST(contact_id AS TEXT) IN (${placeholders(uuidIds)})`] : []),
+            ];
+            const keyOf = id => (Number.isFinite(Number(id)) ? String(Number(id)) : String(id));
             tx.executeSql(
-              `SELECT * FROM contact WHERE sponsor_id = ? AND contact_id IN (${ids.map(() => '?').join(', ')})`,
-              [sponsor_id, ...ids],
+              `SELECT * FROM contact WHERE sponsor_id = ? AND (${matchers.join(' OR ')})`,
+              [sponsor_id, ...numericIds, ...uuidIds],
               (__, result) => {
-                const byId = new Map(result.rows.raw().map(contact => [Number(contact.contact_id), contact]));
-                resolve(ids.map(id => byId.get(id)).filter(Boolean));
+                const byId = new Map(result.rows.raw().map(contact => [keyOf(contact.contact_id), contact]));
+                resolve(ids.map(id => byId.get(keyOf(id))).filter(Boolean));
               },
               () => {
                 resolve([]);

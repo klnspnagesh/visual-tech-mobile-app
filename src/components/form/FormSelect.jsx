@@ -62,6 +62,8 @@ const FormSelect = ({
   disabled = false,
   hasError = false,
   testID,
+  // inside a statusBarTranslucent Modal (see AnchoredPopover)
+  statusBarTranslucent = false,
 }) => {
   const formScroll = useContext(FormScrollContext);
   const {anchorRef, anchor, open, close} = useAnchor();
@@ -223,6 +225,7 @@ const FormSelect = ({
         onClose={handleClose}
         align="stretch"
         minHeight={LIST_MIN_HEIGHT}
+        statusBarTranslucent={statusBarTranslucent}
         dimmed
         anchorContent={openField}>
         <FlatList

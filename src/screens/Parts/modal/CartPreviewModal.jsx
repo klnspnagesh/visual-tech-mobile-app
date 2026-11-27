@@ -15,7 +15,7 @@ import { useRoute } from '@react-navigation/native';
 import {theme, useThemeColors} from '../../../theme';
 import { SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import { completedStatus, partsCostMethod, PARTS_STATUS_OPTIONS } from '../../../utils/constants';
+import { completedStatus, LOCK_PARTS_WHEN_WO_LOCKED, partsCostMethod, PARTS_STATUS_OPTIONS } from '../../../utils/constants';
 import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
 import Strings from '../../../utils/Strings';
@@ -33,7 +33,7 @@ import ModalHeader from '../../../components/molecules/ModalHeader';
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   const route = useRoute();
   const themeColors = useThemeColors();
-  const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
+  const isWoCompleted = LOCK_PARTS_WHEN_WO_LOCKED && completedStatus.includes(route?.params?.woObject?.status);
   const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck, lineStatusByKey, setLineStatus, isSavingCart } = usePartsStore();
   const canEditCart = getRolePermission('parts.cart.edit');
   // Same store the catalog card's pill writes to; DynamicScreenHeader's Save
