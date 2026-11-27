@@ -7,7 +7,8 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import {PickerTypes, WINDOWWIDTH} from '../../../../utils/constants';
 import Loader from '../../../../utils/Loader';
-import {theme} from '../../../../theme';
+// OLD: import {theme} from '../../../../theme';
+import {theme, useThemeColors, Surface} from '../../../../theme';
 import {
   FlexProps,
   alignProps,
@@ -29,6 +30,10 @@ const AttachPickerContactModal = ({
   handleNextPageNavigation,
 }) => {
   const {fontSize} = useFontSize();
+  // Option circles are filled like buttons (the tenant's header colour), with
+  // the icon in its computed text colour - as in the workflow AttachPickerModal.
+  const themeColors = useThemeColors();
+  const optionCircle = [styles.viewStyles, {backgroundColor: themeColors.header}];
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
@@ -157,12 +162,22 @@ const openDocumentPicker = async type => {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
                     <View style={styles.IconView}>
+                      {/* OLD: black circle, white icon - fixed, whatever the theme.
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.CAMERA}
                           size={theme.iconSize.px25}
                           style={{color: Colors.white}}
                         />
+                      </View> */}
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.CAMERA}
+                            size={theme.iconSize.px25}
+                            color={themeColors.headerText}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)}>
                         {Strings.CAMERA}
@@ -176,12 +191,22 @@ const openDocumentPicker = async type => {
                     accessibilityLabel={wo_list_modal_test_ids.attach_picker_modal_gallery}
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
                     <View style={styles.IconView}>
+                      {/* OLD: black circle, white icon - fixed, whatever the theme.
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.DOCUMENT}
                           size={theme.iconSize.px25}
                           style={{color: Colors.white}}
                         />
+                      </View> */}
+                      <View style={optionCircle}>
+                        <Surface color={themeColors.header}>
+                          <Icon
+                            name={IconNames.DOCUMENT}
+                            size={theme.iconSize.px25}
+                            color={themeColors.headerText}
+                          />
+                        </Surface>
                       </View>
                       <Text style={styles.txtStyles(fontSize)}>
                         {Strings.GALLERY}
@@ -209,7 +234,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   modalContent: {
-    backgroundColor: Colors.PickerbgColor,
+    // OLD: backgroundColor: Colors.PickerbgColor, - a fixed near-black sheet.
+    // White, so the body-colour wrapper paints it with the tenant's body.
+    backgroundColor: Colors.white,
     paddingBottom:scale(5),
     paddingHorizontal: scale(20),
     borderTopLeftRadius: 50,
@@ -237,7 +264,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     height: 50,
     width: 50,
-    backgroundColor: Colors.black3,
+    // OLD: backgroundColor: Colors.black3, - now the header colour, set inline.
     borderRadius: 25,
   },
   mainView: {
@@ -246,7 +273,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   txtStyles: fontSize => ({
-    color: Colors.white,
+    // OLD: color: Colors.white, - white on the dark sheet; neutral ink is
+    // repainted to read on whatever the body colour is.
+    color: Colors.black,
     textAlign: alignProps.ITEMSCENTER,
   }),
   // Floors, so the label under the icon is not clipped once it grows.

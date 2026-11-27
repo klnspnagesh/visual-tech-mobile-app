@@ -1223,6 +1223,20 @@ export const all_logs_test_ids = {
   record_text: 'all_logs_record_text',
   picker_backdrop: 'all_logs_picker_backdrop',
   picker_option: 'all_logs_picker_option',
+  // Header PDF icon and its Download Logs modal.
+  export_button: 'all_logs_export_button',
+  export_title: 'all_logs_export_title',
+  export_close_icon: 'all_logs_export_close_icon',
+  export_scope_all: 'all_logs_export_scope_all',
+  export_scope_page: 'all_logs_export_scope_page',
+  export_select_all: 'all_logs_export_select_all',
+  export_clear: 'all_logs_export_clear',
+  // Suffixed with the column key, e.g. all_logs_export_column_log_no.
+  export_column: 'all_logs_export_column',
+  export_error: 'all_logs_export_error',
+  export_close: 'all_logs_export_close',
+  export_preview: 'all_logs_export_preview',
+  export_download: 'all_logs_export_download',
 };
 
 // Logs section on a record's details page; each id is suffixed with the
