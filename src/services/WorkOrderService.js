@@ -389,6 +389,8 @@ export const downloadPreferences = async () => {
 
     const obj = insert_body?.objects?.[0];
     if (!obj) return;
+    // console.log('work_order_preferences raw:', obj.work_order_preferences);
+    // console.log('work_order_preferences parsed:', JSON.stringify(safeParse(obj.work_order_preferences), null, 2));
     setPrefrences({
       work_order: safeParse(obj.work_order_preferences),
       equipment: safeParse(obj.equipment_preferences),
@@ -403,6 +405,7 @@ export const downloadPreferences = async () => {
 const getPreferenceAync = async () => {
   try {
     const response = await middlewareApi.get('/Maintenance/GetDivisionPreferences');
+    console.log('getPreferenceAync response:', response.data);
     return response.data;
   } catch (error) {
     throw error;
