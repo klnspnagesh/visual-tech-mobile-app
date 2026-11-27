@@ -170,6 +170,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [registryOpenSerialParts, setRegistryOpenSerialParts] = useState({});
   const [partslogo, setPartslogo] = useState(null);
   const [manufacturerOptions, setManufacturerOptions] = useState([]);
+  // Set once the manufacturer list has loaded (even empty), so the equipment's
+  // manufacturer is only appended after the real options are in.
+  const [manufacturersLoaded, setManufacturersLoaded] = useState(false);
   const [accountOptions, setAccountOptions] = useState([]);
   const [warrantyTypeOptions, setWarrantyTypeOptions] = useState([]);
   const [loadingManufacturerData, setLoadingManufacturerData] = useState(false);
@@ -263,6 +266,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               description: m.manufacturer_description || undefined,
             }))
           );
+          setManufacturersLoaded(true);
         })();
       }
     }
@@ -454,13 +458,26 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
   const equipmentMfgCode = String(selectedEquipment?.manufacturer_code || '').trim().toLowerCase();
   useEffect(() => {
-    if (viewWarranty || isViewMode || !equipmentMfgCode || !manufacturerOptions.length) return;
-    const match = manufacturerOptions.find(
+    // OLD: if (viewWarranty || isViewMode || !equipmentMfgCode || !manufacturerOptions.length) return;
+    if (viewWarranty || isViewMode || !equipmentMfgCode || !manufacturersLoaded) return;
+    // OLD: const match = manufacturerOptions.find(
+    let match = manufacturerOptions.find(
       option => String(option.name || '').trim().toLowerCase() === equipmentMfgCode,
     );
-    if (!match || match.name === latestRef.current.infoValues.manufactureCode) return;
+    // The equipment's manufacturer isn't in the list (e.g. it holds the name,
+    // "Manitowoc Food Service Group", not a code): append it as an option and
+    // select it. Adding it re-runs this effect, which then finds it.
+    if (!match) {
+      const value = String(selectedEquipment.manufacturer_code).trim();
+      // Prefixed id: the value may look like an existing manufacturer's id ("41"),
+      // and two options with one id confuse the dropdown.
+      match = { id: `equipment:${value}`, name: value };
+      setManufacturerOptions(prev => [...prev, match]);
+    }
+    // OLD: if (!match || match.name === latestRef.current.infoValues.manufactureCode) return;
+    if (match.name === latestRef.current.infoValues.manufactureCode) return;
     handleManufacturerSelect(match);
-  }, [equipmentMfgCode, manufacturerOptions]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [equipmentMfgCode, manufacturerOptions, manufacturersLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleEquipSelection = useCallback(equipment => {
     setSelectedEquipment(equipment);
