@@ -136,7 +136,12 @@ const OptionPicker = ({picker, onSelect, onClose}) => {
         />
         <View style={styles.pickerCard}>
           <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
-            <ModalHeader title={picker?.title} radius={theme.radius.lg} onClose={onClose} />
+            <ModalHeader
+              title={picker?.title}
+              closeTestID={all_logs_test_ids.picker_close}
+              radius={theme.radius.lg}
+              onClose={onClose}
+            />
           </ScaleLimit>
           <ScrollView>
             {(picker?.options || []).map(option => {

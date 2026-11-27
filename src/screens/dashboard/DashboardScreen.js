@@ -17,6 +17,7 @@ import {
   registerDashboardDiscard,
   setDashboardDirty,
 } from './dashboardUnsavedChanges';
+import {reusable_component_test_ids} from '../../utils/AutomationTestId';
 
 // Hosts the 9pack-dashboard app - the same deployment visual-tech-web embeds
 // in an iframe - in a WebView. The dashboard detects window.ReactNativeWebView
@@ -274,9 +275,10 @@ const DashboardScreen = ({navigation}) => {
             </Pressable> */}
             {/* Tenant button colours: header fill, tertiary while pressed. */}
             <Pressable
+              testID={reusable_component_test_ids.dashboard_retry_button}
               accessible
               accessibilityRole="button"
-              accessibilityLabel={Strings.RETRY}
+              accessibilityLabel={reusable_component_test_ids.dashboard_retry_button}
               style={({pressed}) => [
                 styles.retryButton,
                 {backgroundColor: buttonPaint(themeColors, pressed).fill},

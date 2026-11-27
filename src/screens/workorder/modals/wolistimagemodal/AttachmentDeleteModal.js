@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 // import CustomButton from '../../../../components/atoms/CustomButton';
 import DynamicButton from '../../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import Strings from '../../../../utils/Strings';
@@ -266,7 +267,7 @@ else {
                   }
                 </View>
                 <View>
-                  <View style={WorkFlowModalStyles.buttons}>
+                  <DynamicButtonGroup style={ErrorModalStyles.buttonsRow}>
                     {/* <CustomButton
                       testID={wo_list_image_test_ids.wo_image_delete_modal_cancel}
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
@@ -321,7 +322,7 @@ else {
                       onPress={handleImageDelete}
                       disabled={attachDeleteProgress}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -354,6 +355,13 @@ const ErrorModalStyles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   }),
   ThumbView: { height: 65, width: 65, borderRadius: 35 },
+  // The DynamicButtonGroup row: same vertical spacing as WorkFlowModalStyles.buttons,
+  // inset like the message above it.
+  buttonsRow: {
+    marginTop: 4,
+    marginBottom: 5,
+    paddingHorizontal: 15,
+  },
   header: {
     alignSelf: 'stretch',
     marginBottom: 8,

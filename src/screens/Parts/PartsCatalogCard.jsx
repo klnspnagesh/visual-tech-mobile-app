@@ -129,7 +129,12 @@ const PartsCatalogCard = ({
       style={[styles.statusPill, positionStyle, statusModalVisible && styles.statusPillActive]}
       onPress={openStatusDropdown}
     >
-      <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]}>
+      <Text
+        style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.5}
+      >
         {status ?? 'Status'}
       </Text>
       <Icon
@@ -663,6 +668,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   statusPillText: {
+    flexShrink: 1,
     color: Colors.blue7,
     fontFamily: theme.fontFamily.medium,
     fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),

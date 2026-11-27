@@ -793,7 +793,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
                         ) : (
                             <Icon name="swap-vert" size={14} color="#555" style={styles.changeStatusIcon} />
                         )}
-                        <Text style={styles.tabText}>Change Status</Text>
+                        <Text style={styles.tabText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Change Status</Text>
                     </Pressable>
                 </View>
             )}
@@ -917,16 +917,22 @@ const styles = StyleSheet.create({
         fontSize: theme.fontSize.xs,
         fontFamily: theme.fontFamily.medium,
     },
+    // Change Status drops below the status when a large text size leaves no room.
     currentStatusRow: {
         flexDirection: "row",
+        flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
         gap: scale(6),
         paddingHorizontal: scale(6),
         paddingVertical: scale(2),
     },
+    // The floor keeps the status beside its icon and sends the button down first.
     currentStatusText: {
-        flex: 1,
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        minWidth: 96,
         color: "#555",
         fontSize: theme.fontSize.md,
         fontFamily: theme.fontFamily.medium,
