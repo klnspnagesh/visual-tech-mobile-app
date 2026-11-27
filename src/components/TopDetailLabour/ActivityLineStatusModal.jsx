@@ -22,6 +22,7 @@ import { HandleModeChange } from '../../utils/OrientationChange';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import { labor_test_ids } from '../../utils/AutomationTestId';
 import { getWoStatusIcon } from '../../utils/WoStatusIcons';
+import { useFontSize } from '../FontSizeContext';
 
 // Diameter of the grey circle behind each status icon (unscaled)
 const STATUS_ICON_CIRCLE = 52;
@@ -43,7 +44,9 @@ const ActivityLineStatusModal = ({
   currentStatus,
   // getStatusIcon, // per-status icon no longer shown
 }) => {
-  const iconSizeValue = 22;
+  const iconSizeValue = theme.iconSize.px22;
+  // Re-renders on a size-setting change so the icon circles (scaleIconBox) track their icons
+  const { iconPercent } = useFontSize();
   const insets = useSafeAreaInsets();
   const orientation = HandleModeChange();
   const [searchText, setSearchText] = useState('');
@@ -184,6 +187,8 @@ const ActivityLineStatusModal = ({
               data={filteredStatuses}
               keyExtractor={(item, index) => `${item}_${index}`}
               renderItem={renderItem}
+              // re-render the tiles when the icon setting changes (scaleIconBox)
+              extraData={iconPercent}
               numColumns={STATUS_COLUMNS}
               keyboardShouldPersistTaps="handled"
               style={styles.list}
@@ -228,7 +233,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   headerTitle: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
     color: Colors.black3,

@@ -408,6 +408,8 @@ export const reusable_component_test_ids = {
   bottomtab_communication: 'bottomtab_communication',
   bottomtab_no_access_return_login: 'bottomtab_no_access_return_login',
   bottomtab_clock_in_toast_undo: 'bottomtab_clock_in_toast_undo',
+  bottomtab_dashboard: 'bottomtab_dashboard',
+  dashboard_retry_button: 'dashboard_retry_button',
   bottomtab_clock_in_toast_close: 'bottomtab_clock_in_toast_close',
   search_filter_button: 'search_filter_button',
 }
@@ -686,6 +688,7 @@ export const parts_test_ids = {
   parts_catalog_card_image: 'parts_catalog_card_image',
   parts_catalog_card_status: (partNumber) => `parts_catalog_card_status_${partNumber}`,
   parts_catalog_card_status_item: (partNumber, status) => `parts_catalog_card_status_item_${partNumber}_${status}`,
+  parts_search_by: (value) => `parts_search_by_${value}`,
   parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
   parts_barcode_button: 'parts_barcode_button',
@@ -1207,6 +1210,7 @@ export const settings_modal_test_ids = {
 // All Logs screen (Settings drawer -> All Logs).
 export const all_logs_test_ids = {
   back_button: 'all_logs_back_button',
+  picker_close: 'all_logs_picker_close',
   header_title: 'all_logs_header_title',
   filter_button: 'all_logs_filter_button',
   range_chip: 'all_logs_range_chip',

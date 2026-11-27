@@ -28,7 +28,8 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
       visible={isVisible}>
       <Pressable
         testID={labor_test_ids.labor_discard_modal_backdrop}
-        accessible={true}
+        // Holds the close / Cancel / Discard controls: not one element, or iOS hides them
+        accessible={false}
         accessibilityLabel={labor_test_ids.labor_discard_modal_backdrop}
         style={CreateWoSaveDiscardStyles.mainView}
         onPress={onClose}>

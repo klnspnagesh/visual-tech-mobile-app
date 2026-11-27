@@ -28,6 +28,8 @@ import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
 import AiWorkflowMark, { aiWorkflowName } from '../../../components/AiTroubleshoot/AiWorkflowMark';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import Strings from '../../../utils/Strings';
+import { scaleIconBox } from '../../../utils/Values';
+import { useFontSize } from '../../../components/FontSizeContext';
 
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
@@ -119,6 +121,11 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
   // buttonPaint): the tenant's button colour with its contrast text, tertiary
   // while pressed. The quantity box is outlined in the button colour.
   const themeColors = useThemeColors();
+  // Re-renders on the icon size setting so the round "+" box grows with its
+  // glyph instead of clipping it (overflow: hidden).
+  useFontSize();
+  const addBox = scaleIconBox(scale(26));
+  const addBoxSize = { width: addBox, height: addBox, borderRadius: addBox / 2 };
   return (
     // A row is a card: the tenant's body colour, as web (styles.fileRow was white).
     <View style={[styles.fileRow, { paddingLeft: scale(12) + indent, backgroundColor: themeColors.body }]}>
@@ -137,6 +144,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
           <Pressable onPress={() => addItem(wfKey)} hitSlop={8}
             style={({ pressed }) => [
               styles.addButton,
+              addBoxSize,
               { backgroundColor: buttonPaint(themeColors, pressed).fill },
             ]}
             testID={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}

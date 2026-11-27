@@ -50,7 +50,7 @@ import {RECORD_LOGS} from './activityLogStrings';
 
 const DEFAULT_PAGE_SIZE = 10;
 // The section icons' size on the details page (Contacts / Equipment / Notes).
-const HEADER_ICON_SIZE = 24;
+const HEADER_ICON_SIZE = theme.iconSize.base;
 
 const RecordLogsSection = ({
   recordType,
@@ -273,7 +273,9 @@ const RecordLogsSection = ({
       onToggle={handleToggle}
       touchableOpacityProps={{
         testID: `${record_logs_test_ids.toggle}${suffix}`,
-        accessible: true,
+        // Not accessible while it wraps the All Logs arrow: an accessible
+        // container hides the button inside from iOS VoiceOver and Appium.
+        accessible: !showAllLogsArrow,
         accessibilityLabel: `${record_logs_test_ids.toggle}${suffix}`,
         accessibilityState: {expanded},
       }}>

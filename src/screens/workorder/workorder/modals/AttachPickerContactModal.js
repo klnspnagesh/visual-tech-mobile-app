@@ -15,6 +15,7 @@ import {
   JustifyContentProps,
   ModalPositions,
   IconNames,
+  scaleIconBox,
 } from '../../../../utils/Values';
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
@@ -33,7 +34,17 @@ const AttachPickerContactModal = ({
   // Option circles are filled like buttons (the tenant's header colour), with
   // the icon in its computed text colour - as in the workflow AttachPickerModal.
   const themeColors = useThemeColors();
-  const optionCircle = [styles.viewStyles, {backgroundColor: themeColors.header}];
+  // Sized at render with scaleIconBox (useFontSize above re-renders it) so the
+  // filled circle grows with the icon setting instead of clipping the glyph.
+  const optionCircle = [
+    styles.viewStyles,
+    {
+      backgroundColor: themeColors.header,
+      width: scaleIconBox(50),
+      height: scaleIconBox(50),
+      borderRadius: scaleIconBox(25),
+    },
+  ];
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 

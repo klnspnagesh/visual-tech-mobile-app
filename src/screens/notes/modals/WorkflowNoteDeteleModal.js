@@ -4,6 +4,7 @@ import {
   Text,
   Modal,
   Pressable,
+  StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
 import {
@@ -15,6 +16,7 @@ import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 // import CustomButton from '../../../components/atoms/CustomButton';
 import DynamicButton from '../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import {ModalPositions} from '../../../utils/Values';
@@ -105,7 +107,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                   </View>
               </View>
               <View>
-                <View style={WorkFlowModalStyles.buttons}>
+                <DynamicButtonGroup style={styles.buttons}>
                   <DynamicButton
                     testID={notes_test_ids.note_delete_confirm_cancel}
                     title={Strings.CANCEL}
@@ -163,7 +165,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                       marginLeft: 3,
                     }}
                   /> */}
-                </View>
+                </DynamicButtonGroup>
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -191,5 +193,15 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     // // color: Colors.modalHeaderText,
   // },
 // });
+
+// Footer row: DynamicButtonGroup shares the width between the buttons; the
+// side padding matches the message above (completeWoView), as the card has none.
+const styles = StyleSheet.create({
+  buttons: {
+    marginTop: 4,
+    marginBottom: 5,
+    paddingHorizontal: 15,
+  },
+});
 
 export default WorkflowNoteDeleteModal;
