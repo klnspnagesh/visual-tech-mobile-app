@@ -10,6 +10,7 @@ import TickIcon from '../../../assets/Images/tick_fill.svg';
 /**
  * selected:          undefined = no tick column; true / false = tick shown / blank
  * reserveIconSpace:  keeps the icon slot when Icon is missing, so labels line up
+ * labelNumberOfLines: 1 truncates the label (default); 0 wraps it so the full text shows
  */
 const ActionMenuItem = ({
   label,
@@ -19,6 +20,7 @@ const ActionMenuItem = ({
   labelStyle,
   style,
   reserveIconSpace = false,
+  labelNumberOfLines = 1,
   disabled = false,
   loading = false,
   testID,
@@ -57,7 +59,7 @@ const ActionMenuItem = ({
       ) : reserveIconSpace ? (
         <View style={iconSlotStyle} />
       ) : null}
-      <Text style={[styles.itemLabel, labelStyle]} numberOfLines={1}>
+      <Text style={[styles.itemLabel, labelStyle]} numberOfLines={labelNumberOfLines}>
         {label}
       </Text>
     </Pressable>

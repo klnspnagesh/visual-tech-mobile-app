@@ -16,6 +16,7 @@ import { getStepInstructionAttachments } from '../sqlDatabase/LocalDbComponents/
 import { localdbTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { useWoSignatureStore } from '../store/WoSignatureStore';
 import { getFormattedDate } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import { getPersistentDeviceId } from '../utils/Values';
@@ -165,6 +166,11 @@ export const runInitialWorkOrderSync = () => {
       );
       startBackgroundTask(res).catch(error =>
         console.warn('[InitialWorkOrderSync] background task failed', error?.message),
+      );
+      // Logout cleared the local signatures and the syncs above don't bring them
+      // back: pull the required ones now, so they're there if the device goes offline.
+      useWoSignatureStore.getState().prefetchWoSignatures(woIds).catch(error =>
+        console.warn('[InitialWorkOrderSync] signature prefetch failed', error?.message),
       );
     }, 0);
   })().finally(() => {

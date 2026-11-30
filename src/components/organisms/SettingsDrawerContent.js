@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Pressable,
+  ScrollView,
   Switch,
   Platform,
   useWindowDimensions,
@@ -437,8 +438,15 @@ const SettingsDrawerContent = props => {
   return (
     <>
       <View style={styles.drawerRoot}>
-        {/* Sticky: header, profile, clock and total hours stay put while the options scroll. */}
-        <View style={styles.stickyHeader}>
+        {/* Sticky: header, profile, clock and total hours stay put while the options scroll.
+            Scrolls itself only when a large text size makes it taller than the
+            room left above the options' minimum (styles.scrollView). */}
+        <ScrollView
+          style={styles.stickyHeader}
+          contentContainerStyle={styles.stickyHeaderContent}
+          bounces={false}
+          alwaysBounceVertical={false}
+          showsVerticalScrollIndicator={false}>
           {/* HEADER */}
           <View style={styles.settingstxtView}>
             <Pressable
@@ -625,7 +633,7 @@ const SettingsDrawerContent = props => {
 
           {!totalHoursInCard && renderTotalHours(headerHalf)}
           </View>
-        </View>
+        </ScrollView>
 
       <DrawerContentScrollView
         {...props}
@@ -886,11 +894,19 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flex: 1,
+    // Keeps the options reachable when large text makes the sticky block tall
+    // (landscape); the sticky block shrinks and scrolls instead.
+    minHeight: '25%',
+  },
+  // Sized to its content (flexGrow 0), shrinking only below the options' minimum.
+  stickyHeader: {
+    backgroundColor: Colors.white,
+    flexGrow: 0,
+    flexShrink: 1,
   },
   // Horizontal padding = DrawerContentScrollView's 12 start/end + modalContainer's own,
   // so the sticky block lines up with the scrolling options below it.
-  stickyHeader: {
-    backgroundColor: Colors.white,
+  stickyHeaderContent: {
     paddingTop: moderateScale(8),
     paddingHorizontal: 12 + moderateScale(4),
   },

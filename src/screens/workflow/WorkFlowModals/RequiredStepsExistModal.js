@@ -95,7 +95,7 @@ const RequiredStepsExistModal = ({ ...props }) => {
                       }}
                       style={styles.remainStepsSub}>
                       {/* <Text style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</Text> */}
-                      <ButtonLabel style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</ButtonLabel>
+                      <ButtonLabel style={styles.cancelTxt(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</ButtonLabel>
                         <StepIcon
                                                   width={iconSizeValue}
                                                   height={iconSizeValue}
@@ -121,7 +121,7 @@ const RequiredStepsExistModal = ({ ...props }) => {
                         >
                           {/* <View style={styles.confirmNoBlur}> */}
                             {/* <Text style={styles.cancelTxt(fontSize)}>Confirm</Text> */}
-                            <ButtonLabel style={styles.cancelTxt(fontSize)}>Confirm</ButtonLabel>
+                            <ButtonLabel style={styles.cancelTxt(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Confirm</ButtonLabel>
                     <CheckIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -154,7 +154,9 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    alignSelf: 'center'
+    alignSelf: 'center',
+    // Never wider than the card, so the label shrinks to fit at large text.
+    maxWidth: '100%',
   },
   confirmIconStyles: { left: 5, marginTop: 2 },
   cancelTxt: fontSize => ({
@@ -163,6 +165,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.INBLACK,
     fontFamily: theme.fontFamily.medium,
+    // Gives way to the icon beside it at a large text size.
+    flexShrink: 1,
   }),
   remainStepsSub: {
     minHeight: 30,
@@ -176,11 +180,15 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     alignSelf: alignProps.ITEMSCENTER,
-    paddingHorizontal: 10
+    paddingHorizontal: 10,
+    // Never wider than the card, so the label shrinks to fit at large text.
+    maxWidth: '100%',
+    flexShrink: 1,
   },
   remainSteps: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    maxWidth: '100%',
   },
   titleOfModal: fontSize => ({
     fontSize: theme.fontSize.px17,

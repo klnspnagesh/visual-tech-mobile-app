@@ -72,7 +72,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
     <View style={styles.searchByRow}>
       {searchByOptions.map((opt) => {
         const active = (searchBy || '') === opt.value;
-        const id = `parts_search_by_${opt.value || 'all'}`;
+        const id = parts_test_ids.parts_search_by(opt.value || 'all');
         return (
           <Pressable
             key={id}
@@ -83,7 +83,13 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
             accessibilityState={{ selected: active }}
             onPress={() => onSearchByChange?.(active ? '' : opt.value)}
             style={[styles.searchByChip, active && styles.searchByChipActive]}>
-            <Text style={[styles.searchByText, active && styles.searchByTextActive]}>{opt.name}</Text>
+            <Text
+              style={[styles.searchByText, active && styles.searchByTextActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}>
+              {opt.name}
+            </Text>
           </Pressable>
         );
       })}
