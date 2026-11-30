@@ -521,11 +521,18 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     measure();
   }, []);
 
-  // Re-runs when a preview's downloaded assignment is swapped in, which can add technicians.
-  // getAllTechnicians is recreated every render; listing it would refetch on every render.
+  // Re-runs when a preview's downloaded assignment is swapped in, or when the work order's
+  // technicians change (e.g. added from another device and synced over the socket).
+  // Keyed on the codes, not TechData: that array is rebuilt whenever any work order in the
+  // store changes. getAllTechnicians is recreated every render; listing it would refetch
+  // on every render.
+  const techCodesKey = useMemo(
+    () => [...new Set((TechData || []).map(t => t?.technician_code).filter(Boolean))].sort().join(','),
+    [TechData],
+  );
   useEffect(() => {
     getAllTechnicians();
-  }, [assignmentId]);
+  }, [assignmentId, techCodesKey]);
 
   const addTagButton = canCreateWoDetailsTag ? (
     <Pressable
