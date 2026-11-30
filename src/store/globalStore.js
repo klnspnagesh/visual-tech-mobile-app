@@ -126,6 +126,33 @@ export const useRolePermissionsStore = create(
       // permissions must not render the pre-load state as a set of denials.
       rolePermissionsLoaded: false,
 
+      // Page names: { "workOrders": "Job", ... } from /api/Permissions/effective,
+      // read through usePageTitle / useRenamedText (src/Hooks/usePageNames.js).
+      // null = nothing renamed or not loaded: every screen shows built-in text.
+      permissionLabels: null,
+      permissionLabelsVersion: null,
+
+      // { permissions, labels, version, hasLabels } from fetchRolePermissionBundleAsync.
+      // Labels are replaced only when the answer came from the endpoint that
+      // carries them; an older-endpoint fallback or a failed fetch (null) keeps
+      // the persisted names, so a flaky network never flips titles back and forth.
+      setRolePermissionBundle: (bundle) =>
+        set((state) => {
+          const permissions = bundle?.permissions;
+          const next = {
+            rolePermissions:
+              permissions && typeof permissions === 'object'
+                ? permissions
+                : state.rolePermissions,
+            rolePermissionsLoaded: true,
+          };
+          if (bundle?.hasLabels) {
+            next.permissionLabels = bundle.labels ?? null;
+            next.permissionLabelsVersion = bundle.version ?? null;
+          }
+          return next;
+        }),
+
       setRolePermissions: (permissions) =>
         set((state) => ({
           // An object is the API's answer and is applied as-is - including {},
@@ -143,12 +170,18 @@ export const useRolePermissionsStore = create(
         set(() => ({
           rolePermissions: {},
           rolePermissionsLoaded: false,
+          permissionLabels: null,
+          permissionLabelsVersion: null,
         })),
     }),
     {
       name: 'role-permissions-storage',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ rolePermissions: state.rolePermissions }),
+      partialize: (state) => ({
+        rolePermissions: state.rolePermissions,
+        permissionLabels: state.permissionLabels,
+        permissionLabelsVersion: state.permissionLabelsVersion,
+      }),
       onRehydrateStorage: () => (state) => {
         // Rehydration is async, so the flag is raised here rather than in the
         // initial state - and only when something was actually stored.
@@ -162,6 +195,10 @@ export const useRolePermissionsStore = create(
 
 export const setRolePermissions = (permissions) => {
   useRolePermissionsStore.getState().setRolePermissions(permissions);
+};
+
+export const setRolePermissionBundle = (bundle) => {
+  useRolePermissionsStore.getState().setRolePermissionBundle(bundle);
 };
 
 export const clearRolePermissions = () => {

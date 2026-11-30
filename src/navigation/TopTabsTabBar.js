@@ -18,6 +18,7 @@ import RegistryActive from "../assets/Images/RegistryActive.svg";
 import RegistryInActive from "../assets/Images/RegistryInActive.svg";
 import { scale,moderateScale,responsiveFont,isTablet } from '../utils/Responsive';
 import {theme, BodySurface, SvgTint, useThemeColors} from '../theme';
+import { useRenamedText } from '../Hooks/usePageNames';
 
 const ICONS = {
   details: [FileIcon, FileOutlineIcon],
@@ -33,6 +34,8 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
   // The active tab is the active nav state: the tenant's tertiary colour, as
   // on web.
   const themeColors = useThemeColors();
+  // Tab titles stay the built-in text for matching; renamed pages show here.
+  const rt = useRenamedText();
 
   const onLayout = (e) => {
     const width = e.nativeEvent.layout.width;
@@ -109,7 +112,7 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
                 { color: focused ? themeColors.tertiary : '#ccc' },
               ]}
             >
-              {route.title}
+              {rt(route.title)}
             </Text>
           </Pressable>
         );
