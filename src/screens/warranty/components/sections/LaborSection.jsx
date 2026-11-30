@@ -10,6 +10,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 // 26 at the default size, growing by as much as the clock icon inside it.
 const iconCircleSize = () => {
@@ -91,9 +92,9 @@ const LaborSection = React.memo(function LaborSection({
         laborLines.length === 0 ? (
           <View style={styles.equipmentEmptyCard}>
             <LockIcon width={48} height={48} />
-            <Text style={styles.equipmentEmptyTitle}>No labor entries</Text>
+            <Text style={styles.equipmentEmptyTitle}>{renameText('No labor entries')}</Text>
             <Text style={styles.equipmentEmptySubtitle}>
-              Time sheet entries for this work order will appear here.
+              {renameText('Time sheet entries for this work order will appear here.')}
             </Text>
           </View>
         ) : (

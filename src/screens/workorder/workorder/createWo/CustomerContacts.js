@@ -39,6 +39,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { useNodeText } from '../../../../Hooks/usePageNames';
 import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
@@ -57,6 +58,12 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const canEditContact = isCustomerContactsFlow
     ? getRolePermission('customers.details.contacts.edit')
     : getRolePermission('workOrders.details.contacts.edit');
+  // Title follows the sponsor's name for the same contacts node, else "Contact List".
+  const nt = useNodeText();
+  const contactListTitle = nt(
+    isCustomerContactsFlow ? 'customers.details.contacts' : 'workOrders.details.contacts',
+    'Contact List',
+  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
@@ -350,7 +357,7 @@ const fetchFormattedPhone = async (contactList) => {
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.5}>
-            Contact List
+            {contactListTitle}
           </Text>
         </View>
 

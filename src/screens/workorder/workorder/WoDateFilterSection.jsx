@@ -19,6 +19,7 @@ import {
   remotePreviewKey,
   seedRemotePreviews,
 } from './workOrderUtils/RemoteWorkOrderPreview';
+import {renameText} from '../../../Hooks/usePageNames';
 
 const getTodayDateString = () => moment().format('YYYY-MM-DD');
 
@@ -120,7 +121,7 @@ const WoDateFilterSection = ({
 
     } catch (error) {
       console.error('getFilteredWoByDatesAsync - error:', error);
-      Alert.alert('Error', 'Failed to fetch work orders for the selected dates.');
+      Alert.alert('Error', renameText('Failed to fetch work orders for the selected dates.'));
       showResults([]);
     } finally {
       setDatePickerStatus(false);
@@ -202,7 +203,7 @@ const WoDateFilterSection = ({
       showResults(results);
     } catch (error) {
       console.error('getSearchedWoByDatesAsync - error:', error);
-      Alert.alert('Error', 'Failed to search work orders.');
+      Alert.alert('Error', renameText('Failed to search work orders.'));
     }
   }, [network, showResults]);
 

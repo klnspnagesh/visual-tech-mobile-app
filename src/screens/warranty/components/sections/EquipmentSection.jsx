@@ -8,6 +8,7 @@ import { theme } from '../../../../theme';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
 import { create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const EquipmentSection = React.memo(function EquipmentSection({
   selectedEquipment,
@@ -68,10 +69,10 @@ const EquipmentSection = React.memo(function EquipmentSection({
           <View style={styles.equipmentEmptyCard}>
             <LockIcon width={theme.iconSize.huge} height={theme.iconSize.huge} />
             <Text style={styles.equipmentEmptyTitle}>
-              Add equipment to enter warranty details
+              {renameText('Add equipment to enter warranty details')}
             </Text>
             <Text style={styles.equipmentEmptySubtitle}>
-              Serial Number and vendor auto-fill from the linked equipment.
+              {renameText('Serial Number and vendor auto-fill from the linked equipment.')}
             </Text>
           </View>
         )

@@ -30,6 +30,7 @@ import Avatar from '../../../../components/atoms/Avatar';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 import { useSubscribedPackagesStore } from '../../../../store/globalStore';
@@ -53,6 +54,8 @@ const CustomerModal = ({
   customerItem,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const navigation = useNavigation();
   const orientation = HandleModeChange();
   const {height: windowHeight} = useWindowDimensions();
@@ -202,7 +205,7 @@ const CustomerModal = ({
                       {({pressed}) => (
                         <ButtonFace
                           pressed={pressed}
-                          label="See customer"
+                          label={rt('See customer')}
                           Icon={LogOutIcon}
                           iconSize={iconSizeValue}
                           iconStyle={styles.iconLarge}

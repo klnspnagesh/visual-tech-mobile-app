@@ -41,6 +41,7 @@ import { getRolePermission } from '../../../utils/rolePermissions';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Search from '../../workorder/search/Search';
 import Strings from '../../../utils/Strings';
+import {useRenamedText, renameText} from '../../../Hooks/usePageNames';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { postTagsAsync } from '../../../services/TagService';
@@ -77,6 +78,7 @@ const AddEquipment = ({route, navigation}) => {
   useWorkflowParentClaim(route?.params?.parent);
   const {sono, assignmentId} = route?.params;
   const {fontSize} = useFontSize();
+  const rt = useRenamedText();
   const [equipList, setEquipList] = useState([]);
   const [filteredEquipments, setFilteredEquipments] = useState([]);
   const [woEquipList, setWoEquipList] = useState([]);
@@ -439,7 +441,7 @@ const isLandscape = width > height;
       it => String(it?.equipment_id) === String(item?.equipment_id),
     );
     if (alreadyAdded) {
-      Alert.alert('This equipment is already added.');
+      Alert.alert(renameText('This equipment is already added.'));
       return;
     }
     const updated_customerEquipments = equipList?.filter(
@@ -480,7 +482,7 @@ const isLandscape = width > height;
       it => String(it?.equipment_id) === String(item?.equipment_id),
     );
     if (alreadyLinked) {
-      Alert.alert(Strings.LINKED_EQP_LINK_DUPLICATE);
+      Alert.alert(renameText(Strings.LINKED_EQP_LINK_DUPLICATE));
       return;
     }
     const updated_customerEquipments = equipList?.filter(
@@ -603,8 +605,7 @@ const isLandscape = width > height;
             <View>
             <Text>
               <Text style={styles.messageModalText(fontSize)}>
-                The following equipment(s) are tied to the workflow(s) listed below.
-                Are you sure you want to remove them?{"\n\n"}
+                {rt('The following equipment(s) are tied to the workflow(s) listed below. Are you sure you want to remove them?')}{"\n\n"}
               </Text>
               {formattedList}
             </Text>
@@ -967,7 +968,7 @@ const RenderCurrentEquipment = () => {
             testID: equipment_test_ids.add_equipment_linked_equipments_heading,
             accessibilityLabel: equipment_test_ids.add_equipment_linked_equipments_heading,
           })}>
-          {isLinkedPage ? Strings.LINKED_EQUIPMENTS_HEADING : 'Current Equipments:'}
+          {rt(isLinkedPage ? Strings.LINKED_EQUIPMENTS_HEADING : 'Current Equipments:')}
         </Text>
       </View>
 
@@ -1021,7 +1022,7 @@ const RenderCustomerEquipment = () => {
     {route?.params.creation_type !== 'Duplicate' && (
       <View style={styles.custEquipHeadingRow}>
         <Text style={styles.equipListHeading(fontSize)}>
-          Customer Equipments:
+          {rt('Customer Equipments:')}
         </Text>
         {RenderRefreshIcon()}
       </View>
@@ -1102,7 +1103,7 @@ const RenderCustomerEquipment = () => {
           style={[styles.createView(orientation), styles.createButton]}>
           <View style={{flexDirection: 'row',alignItems:'center',justifyContent:'center'}}>
             <CreateButtonIcon />
-            <ButtonLabel style={styles.wobtn(fontSize)}>Create New Equipment</ButtonLabel>
+            <ButtonLabel style={styles.wobtn(fontSize)}>{rt('Create New Equipment')}</ButtonLabel>
           </View>
         </ThemedPressable>
         {/* <Pressable
@@ -1119,7 +1120,7 @@ const RenderCustomerEquipment = () => {
                 size={theme.iconSize.sm}
                 style={{color:Colors.black}}
               />
-              <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
+              <Text style={styles.wobtn(fontSize)}>{rt('Create New Equipment')}</Text>
             </View>
           </View>
         </Pressable> */}
@@ -1127,7 +1128,7 @@ const RenderCustomerEquipment = () => {
       {(pageName === 'workflows' || pageName === ADD_WORKFLOW_PAGE) && route?.params.creation_type !== 'Duplicate' && (
         <View>
           <Text style={styles.descTextView(fontSize)}>
-            Select a piece of equipment from below to use on this Workflow.
+            {rt('Select a piece of equipment from below to use on this Workflow.')}
           </Text>
         </View>
       )}
@@ -1135,7 +1136,7 @@ const RenderCustomerEquipment = () => {
       {(pageName === CREATE_WARRANTY) && (
         <View>
           <Text style={styles.descTextView(fontSize)}>
-            Select a piece of equipment.
+            {rt('Select a piece of equipment.')}
           </Text>
         </View>
       )}
@@ -1143,7 +1144,7 @@ const RenderCustomerEquipment = () => {
       {(pageName === LINKED_EQUIPMENT) && (
         <View>
           <Text style={styles.descTextView(fontSize)}>
-            {Strings.LINKED_EQP_SELECT_TO_LINK}
+            {rt(Strings.LINKED_EQP_SELECT_TO_LINK)}
           </Text>
         </View>
       )}
@@ -1151,7 +1152,7 @@ const RenderCustomerEquipment = () => {
       {route?.params.creation_type === 'Duplicate' && (
         <View style={styles.custEquipHeadingRow}>
           <Text style={[styles.descTextView(fontSize), {flex: 1}]}>
-            Select an equipment to duplicate.
+            {rt('Select an equipment to duplicate.')}
           </Text>
           {RenderRefreshIcon()}
         </View>

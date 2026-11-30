@@ -11,6 +11,7 @@ import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import AiRadioOption from './AiRadioOption';
 import { listWorkOrdersForAi } from './tools/conversationWorkOrders';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 // Customers shown before "Show all".
 const CUSTOMERS_SHOWN = 5;
@@ -24,6 +25,8 @@ const AiWorkOrderPicker = ({ onPick, onJustAsk }) => {
   const [workOrders, setWorkOrders] = React.useState(null);
   const [customerId, setCustomerId] = React.useState(null);
   const [allCustomers, setAllCustomers] = React.useState(false);
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
 
   React.useEffect(() => {
     let cancelled = false;
@@ -49,22 +52,22 @@ const AiWorkOrderPicker = ({ onPick, onJustAsk }) => {
 
   const shownCustomers = allCustomers ? customers : customers.slice(0, CUSTOMERS_SHOWN);
   const filtered = (workOrders || []).filter(wo => !customerId || wo.customerId === customerId);
-  const count = n => `${n} work order${n === 1 ? '' : 's'}`;
+  const count = n => rt(`${n} work order${n === 1 ? '' : 's'}`);
 
-  if (workOrders === null) return <Text style={styles.lead}>Loading work orders…</Text>;
+  if (workOrders === null) return <Text style={styles.lead}>{rt('Loading work orders…')}</Text>;
 
   return (
     <View>
       <Text style={styles.lead}>
-        Pick the work order to diagnose. Narrow the list by customer if it is long.
+        {rt('Pick the work order to diagnose. Narrow the list by customer if it is long.')}
       </Text>
 
       {customers.length > 1 ? (
         <View style={styles.group}>
-          <Text style={styles.sectionLabel}>Which customer? (optional)</Text>
+          <Text style={styles.sectionLabel}>{rt('Which customer? (optional)')}</Text>
           <AiRadioOption
             testID={ai_troubleshoot_test_ids.customer_filter_all}
-            title="All customers"
+            title={rt('All customers')}
             meta={count(workOrders.length)}
             selected={!customerId}
             onPress={() => setCustomerId(null)}
@@ -73,7 +76,7 @@ const AiWorkOrderPicker = ({ onPick, onJustAsk }) => {
             <AiRadioOption
               key={customer.id}
               testID={ai_troubleshoot_test_ids.customer_filter(customer.id)}
-              title={customer.name || `Customer ${customer.id}`}
+              title={customer.name || `${rt('Customer')} ${customer.id}`}
               meta={count(customer.count)}
               selected={customerId === customer.id}
               onPress={() => setCustomerId(customerId === customer.id ? null : customer.id)}
@@ -88,7 +91,7 @@ const AiWorkOrderPicker = ({ onPick, onJustAsk }) => {
               hitSlop={8}
             >
               <Text style={styles.link}>
-                {allCustomers ? 'Show fewer customers' : `Show all ${customers.length} customers`}
+                {rt(allCustomers ? 'Show fewer customers' : `Show all ${customers.length} customers`)}
               </Text>
             </Pressable>
           ) : null}
@@ -96,15 +99,15 @@ const AiWorkOrderPicker = ({ onPick, onJustAsk }) => {
       ) : null}
 
       <View style={styles.group}>
-        <Text style={styles.sectionLabel}>Which work order?</Text>
+        <Text style={styles.sectionLabel}>{rt('Which work order?')}</Text>
         {filtered.length === 0 ? (
-          <Text style={styles.hint}>No work orders on this device.</Text>
+          <Text style={styles.hint}>{rt('No work orders on this device.')}</Text>
         ) : (
           filtered.map(wo => (
             <AiRadioOption
               key={wo.workOrderId}
               testID={ai_troubleshoot_test_ids.work_order_pick(wo.workOrderId)}
-              title={`${wo.name || 'Work order'} #${wo.interfaceNumber}`}
+              title={`${wo.name || rt('Work order')} #${wo.interfaceNumber}`}
               meta={[wo.customerName, wo.status, formatDate(wo.date)].filter(Boolean).join(' · ')}
               onPress={() => onPick?.(wo)}
             />
@@ -120,7 +123,7 @@ const AiWorkOrderPicker = ({ onPick, onJustAsk }) => {
           onPress={onJustAsk}
           hitSlop={8}
         >
-          <Text style={styles.link}>Or just ask a question, about no work order</Text>
+          <Text style={styles.link}>{rt('Or just ask a question, about no work order')}</Text>
         </Pressable>
       ) : null}
     </View>

@@ -2,7 +2,8 @@ import {useMemo} from 'react';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {useLoginDetailsStore} from '../../../store/globalStore';
 import {useRolePermission} from '../../../utils/rolePermissions';
-import {useNodeText} from '../../../Hooks/usePageNames';
+import {useRenamedText} from '../../../Hooks/usePageNames';
+// import {useNodeText} from '../../../Hooks/usePageNames';
 import {transactionType} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import {molecules_common_test_ids} from '../../../utils/AutomationTestId';
@@ -28,14 +29,17 @@ const useCreateMenuItems = ({navigation, hasAssignments}) => {
   const createWOEnable = useLoginDetailsStore(state => state.create_work_order);
   const canCreateWorkOrder = useRolePermission('workOrders.list.create');
   const canCreateEstimate = useRolePermission('estimates.list.create');
-  // A sponsor's name for the action (Page Names) or for the page it creates.
-  const nt = useNodeText();
+  // The page's name wins here ("Create Job" from workOrders -> "Jobs"); the
+  // action's own name (workOrders.list.create, estimates.list.create) is not used.
+  // const nt = useNodeText();
+  const rt = useRenamedText();
 
   return useMemo(
     () => [
       {
         key: 'create_work_order',
-        label: nt('workOrders.list.create', Strings.CREATE_WO),
+
+        label: rt(Strings.CREATE_WO),
         Icon: CreateWorkOrderIcon,
         visible: !!(createWOEnable && canCreateWorkOrder),
         testID: molecules_common_test_ids.create_menu_work_order,
@@ -53,7 +57,8 @@ const useCreateMenuItems = ({navigation, hasAssignments}) => {
       },
       {
         key: 'create_estimate',
-        label: nt('estimates.list.create', Strings.CREATE_ESTIMATE),
+        // label: nt('estimates.list.create', Strings.CREATE_ESTIMATE),
+        label: rt(Strings.CREATE_ESTIMATE),
         Icon: CreateEstimateIcon,
         visible: !!canCreateEstimate,
         testID: molecules_common_test_ids.create_menu_estimate,
@@ -65,7 +70,7 @@ const useCreateMenuItems = ({navigation, hasAssignments}) => {
           }),
       },
     ],
-    [navigation, hasAssignments, createWOEnable, canCreateWorkOrder, canCreateEstimate, nt],
+    [navigation, hasAssignments, createWOEnable, canCreateWorkOrder, canCreateEstimate, rt],
   );
 };
 

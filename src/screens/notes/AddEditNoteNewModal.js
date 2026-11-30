@@ -28,6 +28,8 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
+import { useNodeText } from '../../Hooks/usePageNames';
+import { singularOf } from '../../utils/permissionTerms';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -80,9 +82,20 @@ const AddEditNoteNewModal = React.memo(({
   isWorkflows,
   selectedWorkflowstepItem,
   route,
-  isAddWorkflowNotes
+  isAddWorkflowNotes,
+  // Equipment notes list callbacks (as AddEditNote takes them); optional.
+  newNotePush,
+  newHighlightedNoteIdPush,
 }) => {
   const {fontSize} = useFontSize();
+  // "Add <name>" from the sponsor's name for the notes node (e.g. "Add Dairy"):
+  // customer or work order notes; equipment and workflow-step notes keep "Note".
+  // (isWorkflowsAdd is also passed by the plain Notes / details / customer flows, so it isn't checked.)
+  const nt = useNodeText();
+  const notesLabelPath = isEquipmentNotes || isWorkflows || isAddWorkflowNotes
+    ? undefined
+    : isCustomerNotes ? 'customers.details.notes' : 'workOrders.details.notes';
+  const noteName = singularOf(nt(notesLabelPath, 'Note'));
   const userDetails = useLoginDetailsStore.getState()?.userDetails
   const [noteLoading, setNoteLoading] = useState(false);
   const [discription, setDiscription] = useState('');
@@ -431,8 +444,8 @@ const AddEditNoteNewModal = React.memo(({
               target.owner = parseInt(res?.data?.note?.owner, 10);
               target.title = res?.data?.note?.title;
 
-              newNotePush(target);
-              newHighlightedNoteIdPush(target?.id);
+              newNotePush?.(target);
+              newHighlightedNoteIdPush?.(target?.id);
 
               setDiscription('');
               setTitle('');
@@ -749,7 +762,7 @@ const AddEditNoteNewModal = React.memo(({
             pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
             <ContentWrapper {...contentWrapperProps}>
             <ModalHeader
-              title={isEdited ? `Edit Note` : `Add Note`}
+              title={isEdited ? `Edit ${noteName}` : `Add ${noteName}`}
               right={
                 <AiEnableDisableHandler
                   isConnected={isConnected}

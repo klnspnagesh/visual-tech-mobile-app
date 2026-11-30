@@ -10,6 +10,7 @@ import LaborTypeWO from './LaborTypeWO';
 import LaborTypeActivity from './LaborTypeActivity';
 import { LABORTIMESHEET } from '../../utils/constants';
 import { labor_test_ids } from '../../utils/AutomationTestId';
+import { renameText } from '../../Hooks/usePageNames';
 
 const NOOP_EDIT = () => {};
 const NOOP = () => {};
@@ -109,7 +110,7 @@ export const TimeLogCards = memo(({ timeLogData, woSections, activitySections, n
         <View style={timeLogCardStyles.timeLogCard}>
           <CardHeader
             isExpanded={expanded.workOrder}
-            label="Work Order"
+            label={renameText('Work Order')}
             onToggle={onToggleWO}
             onNavigate={onNavigateWO}
           />

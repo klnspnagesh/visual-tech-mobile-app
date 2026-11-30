@@ -63,6 +63,7 @@ import ViewToggle from '../../components/molecules/ViewToggle';
 import EquipmentTableView from '../../components/molecules/EquipmentTableView';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {useRenamedText} from '../../Hooks/usePageNames';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName, refreshCustomerEquipments, isCustEquipRefreshing}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
@@ -75,6 +76,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachments);
   const {fontSize, iconSize} = useFontSize();
+  const rt = useRenamedText();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const woId = route?.params?.woId
     ? route?.params.woId
@@ -573,7 +575,7 @@ const closeSyncErrorModal = () => {
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.5}>
-                    Equipments
+                    {rt('Equipments')}
                   </Text>
                 </View>
               </View>

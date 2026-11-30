@@ -3,6 +3,7 @@ import RNFS from 'react-native-fs';
 import {Platform} from 'react-native';
 import {SERIES_COLORS} from '../../utils/Colors';
 import {getCompanyLogoPath} from '../../services/LocalDeviceStorage';
+import {renameText} from '../../Hooks/usePageNames';
 
 // ─── Colours ──────────────────────────────────────────────────────────────────
 // Convert app hex strings → pdf-lib rgb (0–1 scale) so PDF matches the charts.
@@ -326,7 +327,7 @@ async function loadVendorLogo(pdfDoc) {
 const C_STATIC_HDR = rgb(0.93, 0.93, 0.93); // neutral bg for fixed columns
 
 function drawTHeader(page, topY, widths, activeLabels, bold) {
-  const FIXED = ['Work Order', 'Date', 'Workflow Name'];
+  const FIXED = [renameText('Work Order'), 'Date', 'Workflow Name'];
   const allHeaders = [...FIXED, ...activeLabels];
   let x = M;
   allHeaders.forEach((h, ci) => {
@@ -395,7 +396,7 @@ export async function generateChartPdf({chartTitle, activeLabels, activeSeries, 
   
   const now = new Date();
   const sub = [
-    recordLabel ? `Equipment: ${recordLabel}` : null,
+    recordLabel ? `${renameText('Equipment:')} ${recordLabel}` : null,
     `Type: ${equipmentObject?.equipment_type || '—'}`,
     `Serial No: ${equipmentObject?.serial_number || '—'}`,
     `Modal No: ${equipmentObject?.model_number || '—'}`,

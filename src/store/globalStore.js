@@ -115,6 +115,13 @@ export const useLoginDetailsStore = create(
   )
 );
 
+// True when two { path: name } label maps hold the same names (null == null).
+const sameLabels = (a, b) => {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => a[k] === b[k]);
+};
 
 export const useRolePermissionsStore = create(
   persist(
@@ -147,7 +154,12 @@ export const useRolePermissionsStore = create(
             rolePermissionsLoaded: true,
           };
           if (bundle?.hasLabels) {
-            next.permissionLabels = bundle.labels ?? null;
+            // Same names as before keep the same object, so screens reading
+            // page names don't re-render on every refresh.
+            const labels = bundle.labels ?? null;
+            next.permissionLabels = sameLabels(state.permissionLabels, labels)
+              ? state.permissionLabels
+              : labels;
             next.permissionLabelsVersion = bundle.version ?? null;
           }
           return next;

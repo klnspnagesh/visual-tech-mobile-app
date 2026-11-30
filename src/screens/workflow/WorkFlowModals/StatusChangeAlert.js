@@ -57,6 +57,7 @@ const StatusChangeAlert = ({...props}) => {
                   {/* <View style={StatusChangeAlertStyles.viewAlign3}> */}
                   <ModalHeader
                     title={`Status Change: ${props?.prvS || props?.jobStatus || ''}`}
+                    renameTitle={false}
                     numberOfLines={0}
                     onClose={props?.props}
                     closeTestID={workflow_modal_test_ids.workflow_status_change_close}

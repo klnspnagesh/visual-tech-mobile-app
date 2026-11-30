@@ -18,7 +18,7 @@ import RegistryActive from "../assets/Images/RegistryActive.svg";
 import RegistryInActive from "../assets/Images/RegistryInActive.svg";
 import { scale,moderateScale,responsiveFont,isTablet } from '../utils/Responsive';
 import {theme, BodySurface, SvgTint, useThemeColors} from '../theme';
-import { useRenamedText } from '../Hooks/usePageNames';
+import { useNodeText } from '../Hooks/usePageNames';
 
 const ICONS = {
   details: [FileIcon, FileOutlineIcon],
@@ -35,7 +35,9 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
   // on web.
   const themeColors = useThemeColors();
   // Tab titles stay the built-in text for matching; renamed pages show here.
-  const rt = useRenamedText();
+  // A route's labelPath (its permission node) shows that node's own name when
+  // set (e.g. "Images" for mediaCenter); otherwise the title with page renames.
+  const nt = useNodeText();
 
   const onLayout = (e) => {
     const width = e.nativeEvent.layout.width;
@@ -112,7 +114,7 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
                 { color: focused ? themeColors.tertiary : '#ccc' },
               ]}
             >
-              {rt(route.title)}
+              {nt(route.labelPath, route.title)}
             </Text>
           </Pressable>
         );

@@ -74,6 +74,7 @@ import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {AddTagFace} from '../../../components/molecules/AddTagChip';
+import {useNodeText} from '../../../Hooks/usePageNames';
 import RecordLogsSection from '../../logs/RecordLogsSection';
 
 const HeaderRightIcons = React.memo(({
@@ -170,6 +171,8 @@ const CustInfo = ({ route, navigation }) => {
   const canCreateContact = getRolePermission('customers.details.contacts.create');
   const canEditContacts = getRolePermission('customers.details.contacts.edit');
   const canDeleteContacts = getRolePermission('customers.details.contacts.delete');
+  // Sponsor's name for the contacts node (e.g. "Cust Parichayalu"), else "Contacts".
+  const nt = useNodeText();
   const canViewNotes = getRolePermission('customers.details.notes.view');
   const canCreateNote = getRolePermission('customers.details.notes.create');
   const collapseStates = useCustInfoStore(state => state.collapseStates);
@@ -1075,7 +1078,7 @@ const navigateToCommuncation = useCallback(() => {
                     accessibilityLabel={customer_test_ids.customer_contact_header_navigate}
                     style={styles.leftHeader}>
                     <PersonsIcon width={iconSizeValue} height={iconSizeValue} />
-                    <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Contacts</Text>
+                    <Text style={styles.headerInfoCustomerStyle(fontSize,)}>{nt('customers.details.contacts', 'Contacts')}</Text>
                   </Pressable>
 
                       {createCnctenable && canCreateContact && (

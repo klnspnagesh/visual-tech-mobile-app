@@ -156,6 +156,7 @@ export const fetchRolePermissionBundleAsync = async (userId) => {
   try {
     const res = await middlewareApi.get(`/Permissions/effective?user_id=${userId}`);
     const body = res.data;
+    console.log('[ScreenPreferences] /Permissions/effective response:', JSON.stringify(body, null, 2));
     if (body?.success === true && isTree(body?.data?.permissions)) {
       return {
         permissions: body.data.permissions,

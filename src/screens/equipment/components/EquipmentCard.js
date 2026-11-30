@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import Strings from '../../../utils/Strings';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../workorderdetails/ColorModal';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -103,6 +104,7 @@ const EquipmentCard = ({
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const { fontSize, iconSize } = useFontSize();
+  const rt = useRenamedText();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
@@ -459,7 +461,7 @@ const EquipmentCard = ({
         <View>
         <Text>
           <Text style={styles.messageModalText(fontSize)}>
-            This equipment is tied to the workflow(s) listed below. Are you sure you want to remove it?
+            {rt('This equipment is tied to the workflow(s) listed below. Are you sure you want to remove it?')}
           </Text>
           {'\n\n'}
           {wfNamesList}
@@ -958,7 +960,7 @@ const goToEquipLink = async () => {
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {eqItem?.name?.equipment_code || eqItem?.equipment_type || Strings.EQUIPMENTINFO}
+                {eqItem?.name?.equipment_code || eqItem?.equipment_type || rt(Strings.EQUIPMENTINFO)}
                 {' '}{ eqItem?.note?.length > 0 &&  <Text  style={EquipmentStyles.EqHeaderText(fontSize)} >
                 -{' '}{eqItem?.note}
               </Text>}

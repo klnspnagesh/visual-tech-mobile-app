@@ -35,6 +35,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import DynamicButton from '../../../../components/DynamicButton';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { work_order_test_ids, utils_shared_test_ids } from '../../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 
@@ -48,6 +49,8 @@ const DuplicateWoCreationModal = ({
 }) => {
   // const {fontSize} = useFontSize();
   const iconSizeValue = 20;
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [work, setWork] = useState([]);
   const [customerDetails, setCustomerDetails] = React.useState(null);
   const [selectedWork, setSelectedWork] = useState([]);
@@ -142,7 +145,7 @@ const DuplicateWoCreationModal = ({
     if (techUserId.length === 0) {
       Alert.alert(
         'Technician Required',
-        'You must select at least one technician before duplicating the work order.',
+        rt('You must select at least one technician before duplicating the work order.'),
       );
       return;
     }
@@ -384,7 +387,7 @@ const DuplicateWoCreationModal = ({
                               : [...equipments],
                           )
                         }>
-                        <Text style={{marginLeft: 8}}>Equipment</Text>
+                        <Text style={{marginLeft: 8}}>{rt('Equipment')}</Text>
                       </Pressable>
                     </View>
                   ) : (

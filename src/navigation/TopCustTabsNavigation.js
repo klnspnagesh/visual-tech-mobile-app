@@ -24,6 +24,7 @@ import {theme, SvgTint, useThemeColors} from '../theme';
 import { useRegisterAiContext } from '../store/AiAssistantStore';
 import { getRolePermission } from '../utils/rolePermissions';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
+import { useRenamedText } from '../Hooks/usePageNames';
 
 // --------------------------------------------------
 
@@ -152,6 +153,9 @@ export default TopCustTabsNavigation;
 const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
   // Active tab: the tenant's tertiary colour, as on web (see TopTabsTabBar).
   const themeColors = useThemeColors();
+  // Tab titles stay the built-in text (CustDynamicHeader switches on them);
+  // renamed pages show here.
+  const rt = useRenamedText();
 
   const translateX = useRef(new Animated.Value(0)).current;
   const [tabWidth, setTabWidth] = useState(0);
@@ -223,7 +227,7 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
                 { color: focused ? themeColors.tertiary : '#ccc' },
               ]}
             >
-              {route.title}
+              {rt(route.title)}
             </Text>
           </Pressable>
         );

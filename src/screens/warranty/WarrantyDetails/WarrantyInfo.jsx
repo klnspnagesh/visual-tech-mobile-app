@@ -30,6 +30,7 @@ import { getInfoFields, formatDateDisplay, formatTimeDisplay, isWelbiltWarranty,
 import { getJobClaimNumber } from '../utils/WarrantyPayloads';
 import { scaleIconBox } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
+import { renameText } from '../../../Hooks/usePageNames';
 
 // Stands in for the Edit button (10px padding each side of its icon), so it
 // grows with that icon and the title stays centred at a large icon size.
@@ -264,7 +265,7 @@ const WarrantyInfo = ({ route, navigation }) => {
           <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
         </Pressable>
         <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-          {warrantyName ? `${warrantyName} Warranty` : 'Warranty Info'}
+          {warrantyName ? `${warrantyName} ${renameText('Warranty')}` : renameText('Warranty Info')}
         </Text>
         {canEditWarranty ? (
           <Pressable
@@ -292,7 +293,7 @@ const WarrantyInfo = ({ route, navigation }) => {
           <View style={styles.section}>
             <SectionTitle
               Icon={UserIcon}
-              title="Customer Info"
+              title={renameText('Customer Info')}
               expanded={customerExpanded}
               onToggle={() => setCustomerExpanded(v => !v)}
             />
@@ -341,7 +342,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         {/* <View style={styles.section}>
           <SectionTitle
             Icon={EquipmentIcon}
-            title="Equipment"
+            title={renameText('Equipment')}
             expanded={equipmentExpanded}
             onToggle={() => setEquipmentExpanded(v => !v)}
           />
@@ -363,7 +364,7 @@ const WarrantyInfo = ({ route, navigation }) => {
             ) : (
               <View style={styles.equipmentEmptyCard}>
                 <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
-                <Text style={styles.equipmentEmptyTitle}>No equipment linked</Text>
+                <Text style={styles.equipmentEmptyTitle}>{renameText('No equipment linked')}</Text>
               </View>
             )
           )}
@@ -381,7 +382,7 @@ const WarrantyInfo = ({ route, navigation }) => {
             {infoExpanded && infoDisplayFields.map(field => (
               <InfoRow
                 key={field.key}
-                label={field.label}
+                label={renameText(field.label)}
                 value={formValues[field.key]}
                 isDate={field.isDate}
                 isTime={field.isTime}
@@ -401,7 +402,7 @@ const WarrantyInfo = ({ route, navigation }) => {
           {registryExpanded && (registryParts.length === 0 ? (
             <View style={styles.equipmentEmptyCard}>
               <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
-              <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
+              <Text style={styles.equipmentEmptyTitle}>{renameText('No parts in registry')}</Text>
             </View>
           ) : (
             registryParts.map(part => (
@@ -439,14 +440,14 @@ const WarrantyInfo = ({ route, navigation }) => {
         <View style={styles.section}>
           <SectionTitle
             Icon={LaborIcon}
-            title="Labor"
+            title={renameText('Labor')}
             expanded={laborExpanded}
             onToggle={() => setLaborExpanded(v => !v)}
           />
           {laborExpanded && (laborLines.length === 0 ? (
             <View style={styles.equipmentEmptyCard}>
               <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
-              <Text style={styles.equipmentEmptyTitle}>No labor entries</Text>
+              <Text style={styles.equipmentEmptyTitle}>{renameText('No labor entries')}</Text>
             </View>
           ) : (
             laborLines.map((line, index) => (
