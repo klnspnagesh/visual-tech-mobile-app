@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+﻿import React, { useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -93,6 +93,9 @@ const DetailHeaderModal = ({
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const [sharingModal, setSharingModal] = React.useState(false);
+  // iOS only: a Modal can't be presented while this menu's Modal is still dismissing,
+  // so on iOS the share modal opens from this menu's onDismiss instead.
+  const openShareOnDismissRef = useRef(false);
   const [isGeneratingWorkOrderSummary, setIsGeneratingWorkOrderSummary] = React.useState(false);
   const [hasSummaryForm, setHasSummaryForm] = React.useState(false);
   const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing);
@@ -523,8 +526,19 @@ const DetailHeaderModal = ({
     `#/WoDetails/${woidAndAssign}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
 
    setShareURL(Url);
-   setSharingModal(!sharingModal);
+   if (Platform.OS === 'ios') {
+     openShareOnDismissRef.current = true;
+   } else {
+     setSharingModal(!sharingModal);
+   }
 };
+
+  const handleHeaderModalDismiss = () => {
+    if (openShareOnDismissRef.current) {
+      openShareOnDismissRef.current = false;
+      setSharingModal(true);
+    }
+  };
 return (
     <View>
       <Modal
@@ -532,6 +546,7 @@ return (
         transparent={true}
         propagateSwipe={true}
         supportedOrientations={['portrait', 'landscape']}
+        onDismiss={handleHeaderModalDismiss}
         visible={handleWorkflowHeaderCloseModal}>
         <Pressable
           testID={work_order_test_ids.work_order_header_modal_backdrop}

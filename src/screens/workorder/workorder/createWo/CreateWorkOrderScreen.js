@@ -251,8 +251,12 @@ const closeSyncErrorModal = () => {
                       color={paint.text}
                     />
 
-                    <View>
-                      <Text style={[styles.wobtn(fontSize), {color: paint.text}]}>
+                    <View style={styles.wobtnWrap}>
+                      <Text
+                        style={[styles.wobtn(fontSize), {color: paint.text}]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.5}>
                         {Strings.CREATENEWWO}
                       </Text>
                     </View>
@@ -399,6 +403,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
+    // Shrinks so the label fits the screen width at a large text size.
+    flexShrink: 1,
+  },
+  wobtnWrap: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   wobtn: fontSize => ({
     marginLeft: scale(4),                     // was: 4

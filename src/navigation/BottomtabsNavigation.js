@@ -11,7 +11,7 @@ import {
   Text,
   Image,
 } from 'react-native';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {BottomTabBar, createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
@@ -39,6 +39,7 @@ import {
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
 import {theme, SvgTint, useThemeColors} from '../theme';
+import {ScaleLimit, HEADER_SCALE_LIMIT} from '../theme/ScaleLimit';
 import {
   FlexProps,
 } from '../utils/Values';
@@ -122,6 +123,14 @@ const NoTabAccess = ({permissionsReady, onReturnToLogin}) => {
   </View>
   );
 };
+
+// The tab bar is chrome with a fixed height: its icons follow the size
+// settings only up to HEADER_SCALE_LIMIT, like the header bars.
+const renderLimitedTabBar = tabBarProps => (
+  <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
+    <BottomTabBar {...tabBarProps} />
+  </ScaleLimit>
+);
 
 // Pull windows start 2 minutes early so a write committed just before the
 // outage was noticed (or with slight clock skew) is not missed.
@@ -555,6 +564,7 @@ useEffect(() => {
           }
         },
       })}
+      tabBar={renderLimitedTabBar}
       detachInactiveScreens={true}
       sceneContainerStyle={styles.bottomTabContainer}
       screenOptions={{
@@ -572,6 +582,7 @@ useEffect(() => {
           name={Strings.DASHBOARD}
           component={DashboardScreen}
           options={{
+            tabBarButtonTestID: reusable_component_test_ids.bottomtab_dashboard,
             tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(DashboardIcon) : <DashboardOutlineIcon {...iconSizeValue} />,
           }}
         />

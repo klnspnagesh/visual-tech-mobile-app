@@ -74,6 +74,7 @@ export const loginAsync = async (username, password, companyId, uuidNo, inpObj, 
   try {
     const resp = await ninePackApi.post('/auth/login', loginData);
     const resJson = resp.data;
+    console.log('[loginAsync] login response:', JSON.stringify(resJson, null, 2));
 
     if (resJson?.success) {
       insertTransactionFromObject({
@@ -420,6 +421,8 @@ export const getSearchedWoByDatesAsync = async (workOrderNum, page = 1, pageSize
     workorder_id: workOrderNum || null,
     Page: page,
     count: pageSize,
+    // the middleware's WorkOrderByIdSearchRequest reads the page size from `pagesize`
+    pagesize: pageSize,
   };
   try {
     // TODO: dummy route until the backend endpoint for date-filtered work orders is available

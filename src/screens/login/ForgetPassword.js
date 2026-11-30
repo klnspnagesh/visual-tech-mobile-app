@@ -240,7 +240,9 @@ const ForgetPassword = ({ navigation }) => {
           </Pressable>
         </View>
 
-        <View style={LoginStyles.poweredByStyles}>
+        {/* Footer takes only the space left over (not the shared 18% floor,
+            which pushed the copyright off-screen and made the page scroll). */}
+        <View style={[LoginStyles.poweredByStyles, { minHeight: 0, flexGrow: 1 }]}>
           <Text style={{ textAlign: 'center' }}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
             <Pressable

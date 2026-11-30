@@ -13,6 +13,7 @@ import {
   FlexProps,
   JustifyContentProps,
   ModalPositions,
+  scaleIconBox,
 } from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Strings from '../../../utils/Strings';
@@ -25,7 +26,8 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
-  const {fontSize} = useFontSize();
+  // iconSize re-renders on the icon setting so the close image keeps up.
+  const {fontSize, iconSize} = useFontSize();
   const handleComMethod = type => {
     switch (type) {
       case Strings.CALL:
@@ -83,7 +85,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                   closeIcon={
                     <Image
                       source={require('../../../assets/Images/Overlay_Close.png')}
-                      style={styles.headerCloseImg}
+                      style={styles.headerCloseImg(iconSize)}
                     />
                   }
                   inset={0}
@@ -156,10 +158,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   // Close image inside the shared ModalHeader (the bar handles the spacing).
-  headerCloseImg: {
-    height: 20,
-    width: 20,
-  },
+  // A PNG does not scale by itself: sized with scaleIconBox on each render.
+  headerCloseImg: iconSize => ({
+    height: scaleIconBox(20),
+    width: scaleIconBox(20),
+  }),
   taginfoTxt: fontSize => ({
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.bold,

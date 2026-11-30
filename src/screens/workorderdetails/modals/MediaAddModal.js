@@ -23,7 +23,7 @@ import {
 import Colors from '../../../utils/Colors';
 // import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-// import {useFontSize} from '../../../components/FontSizeContext';
+import {useFontSize} from '../../../components/FontSizeContext';
 import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -35,6 +35,9 @@ import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   // const {fontSize} = useFontSize();
+  // Re-renders on the icon setting so the close icon's circle keeps up.
+  useFontSize();
+  const closeCircleSize = scaleIconBox(22);
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [selectedImage, setSelectedImage] = useState([]);
@@ -143,7 +146,11 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                     onClose={handleCloseModal}
                     closeTestID={work_order_test_ids.work_order_media_add_close}
                     closeIcon={
-                      <View style={styles.handleModalstyle}>
+                      <View
+                        style={[
+                          styles.handleModalstyle,
+                          {width: closeCircleSize, height: closeCircleSize},
+                        ]}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={theme.iconSize.px15}

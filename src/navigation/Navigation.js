@@ -57,7 +57,9 @@ import {
   // CUSTOMER_SURVEY_LIST,
   // CUSTOMER_SURVEY_KIOSK,
   SURVEY_FORMS,
+  ALL_LOGS,
 } from '../utils/constants';
+import AllLogsScreen from '../screens/logs/AllLogsScreen';
 import EditLabourTimeScreen from '../screens/Labors/EditLabourTimeScreen';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -221,6 +223,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={CUSTOMER_SURVEY_KIOSK} component={CustomerSurveyKioskScreen} /> */}
       <ProtectedStack.Screen name={SURVEY_FORMS} component={SurveyFormsScreen} />
       <ProtectedStack.Screen name={NETWORKLOGS} component={NetworkLogsScreen} />
+      <ProtectedStack.Screen name={ALL_LOGS} component={AllLogsScreen} />
 
       
     </ProtectedStack.Navigator>

@@ -10,7 +10,7 @@ import { useFontSize } from "../../components/FontSizeContext";
 import {theme} from '../../theme';
 
 const LaborDropdownHeader = memo(
-  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText, isClockingIn }) => {
+  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText, isClockingIn, onAddLine }) => {
     const { fontSize } = useFontSize();
     const styles = getStyles(fontSize);
     const iconSizeValue = 20;
@@ -63,6 +63,19 @@ const LaborDropdownHeader = memo(
           </Pressable>
         </View>
 
+        <View style={styles.filterRightGroup}>
+        {onAddLine && (
+          <Pressable
+            testID={labor_test_ids.labor_time_filter_add_line}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_time_filter_add_line}
+            onPress={onAddLine}
+            style={[styles.filterBtn, styles.addLineBtn]}
+          >
+            <Icon name="add" size={iconSizeValue} color={Colors.black} />
+          </Pressable>
+        )}
+
         <Pressable
           testID={labor_test_ids.labor_time_filter_clock_in}
           accessible={true}
@@ -78,6 +91,7 @@ const LaborDropdownHeader = memo(
             <Icon name="time-outline" size={iconSizeValue} color="#000" style={{ marginLeft: 4 }} />
           )}
         </Pressable>
+        </View>
       </View>
     );
   }
@@ -111,6 +125,20 @@ const getStyles = (fontSize = 0) => StyleSheet.create({
 
   clockInBtn: {
     flexShrink: 0,
+  },
+
+  filterRightGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexShrink: 0,
+  },
+
+  // square-ish + button; minWidth matches its height so it doesn't look squashed
+  addLineBtn: {
+    flexShrink: 0,
+    marginRight: 8,
+    minWidth: 40,
+    justifyContent: "center",
   },
 
   filterBtn: {

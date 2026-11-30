@@ -21,7 +21,7 @@ import {
   alignProps,
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
-import { getContactList, isWorkOrderContact, saveLocalContactList, toContactIds } from '../../../../services/CreateWoService';
+import { canPickAsWorkOrderContact, getContactList, saveLocalContactList, toContactIds } from '../../../../services/CreateWoService';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { getSponsorCountry} from '../../../../services/LocalStorage';
@@ -180,7 +180,9 @@ const fetchFormattedPhone = async (contactList) => {
   const getCustomerContactsList = React.useCallback(async () => {
     try {
       const allContacts = await getContactList(route?.params?.customerIdforContact);
-      const res = onlyWorkOrderContacts ? allContacts.filter(isWorkOrderContact) : allContacts;
+      // OLD: flagged contacts only, so a contact created on the phone never showed:
+      // const res = onlyWorkOrderContacts ? allContacts.filter(isWorkOrderContact) : allContacts;
+      const res = onlyWorkOrderContacts ? allContacts.filter(canPickAsWorkOrderContact) : allContacts;
       const storeContactsById = useWorkOrderListStore.getState().contactsById;
       const merged = res.map(contact => {
         const storeContact = storeContactsById[contact.contact_id];

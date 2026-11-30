@@ -80,6 +80,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
+import RecordLogsSection from '../../logs/RecordLogsSection';
 import WarrantyRecordsListModal from '../../warranty/modals/WarrantyRecordsListModal';
 import EquipmentCard from '../components/EquipmentCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
@@ -887,7 +888,7 @@ const EquipmentInfo = ({route, navigation}) => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                       }}
-                      style={{marginRight: 10, marginTop: 10}}>
+                      style={{marginRight: 10, marginTop: 6}}>
                       <BlueMemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -901,7 +902,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
                       }}
-                      style={{marginRight: 10, marginTop: 10}}>
+                      style={{marginRight: 10, marginTop: 6}}>
                       <MemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -1136,6 +1137,8 @@ const EquipmentInfo = ({route, navigation}) => {
             {canViewReportsTab && (
               <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
               equiObject={equiObject}
+              collapsed={collapseStates.reportsHistory}
+              onToggleCollapsed={() => setCollapseState('reportsHistory', !collapseStates.reportsHistory)}
               />
             )}
             <EquipmentWarrantyClaims
@@ -1149,6 +1152,15 @@ const EquipmentInfo = ({route, navigation}) => {
               canAddClaim={canAddWarrantyClaim && statusData?.complete_status != 1}
               onAddClaim={handleAddWarrantyClaim}
               onPressClaim={canViewWarrantyDetails ? handleOpenWarrantyClaim : undefined}
+            />
+            {/* Logs, last: this equipment's change history, as on the work order details page. */}
+            <RecordLogsSection
+              recordType="equipment"
+              recordId={data?.equipment_id ?? route?.params?.equipmentId}
+              maxItems={5}
+              variant="equipment"
+              collapsed={collapseStates.logs}
+              onToggleCollapsed={() => setCollapseState('logs', !collapseStates.logs)}
             />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
@@ -1236,7 +1248,8 @@ export default EquipmentInfo;
 const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 8,
+    // OLD: marginTop: 8 - section gaps tightened on the Details tab.
+    marginTop: 4,
     flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,
@@ -1319,7 +1332,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 8,
+    // OLD: marginTop: 8
+    marginTop: 4,
   },
   linkedHeaderTitle: {
     flexDirection: FlexProps.DIRECTIONROW,

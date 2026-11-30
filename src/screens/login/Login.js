@@ -439,7 +439,7 @@ const Login = ({ navigation }) => {
          
         </View>
 
-        <View style={LoginStyles.poweredByStyles}>
+        <View style={[LoginStyles.poweredByStyles, styles.poweredByFill]}>
           <Text style={styles.poweredByText}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
           <Pressable
@@ -525,6 +525,10 @@ const styles = StyleSheet.create({
   },
   poweredByText: {
     textAlign: 'center',
+  },
+  poweredByFill: {
+    minHeight: 0,
+    flexGrow: 1,
   },
   nlogo: {
     height: 80,

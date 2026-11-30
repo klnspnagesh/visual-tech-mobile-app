@@ -1734,6 +1734,21 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 transaction_data = JSON.stringify(parsedData);
               }else if (transData?.table_name === tableName.update_workorder_primary_contact) {
                 requestUrl = requestUrl?.replace(clientUuid, serverId);
+                // OLD: left transaction_data undefined here, so the save below wiped
+                // the body ({ contact_list }). Keep it, with the offline uuid swapped.
+                let parsedData = {};
+                try {
+                  parsedData = JSON.parse(transData?.transaction_data || '{}') || {};
+                } catch (e) {
+                  parsedData = {};
+                }
+                if (Array.isArray(parsedData?.contact_list)) {
+                  parsedData = {
+                    ...parsedData,
+                    contact_list: parsedData.contact_list.map(id => (String(id) === String(clientUuid) ? serverId : id)),
+                  };
+                }
+                transaction_data = JSON.stringify(parsedData);
               } else if (transData?.table_name === tableName.update_customer_primary_contact) {
                 const parsedData = JSON.parse(transData?.transaction_data);
                 if(parsedData?.contact_id == clientUuid){
@@ -1857,14 +1872,26 @@ const updateWorkorderTransactions = async (clientUuid, serverId) => {
 
             try {
                 const parsedData = JSON.parse(transData?.transaction_data);
-                if(parsedData?.contact_id == clientUuid){
-                  transaction_data = JSON.stringify({
-                  ...parsedData,
-                  contact_id: serverId,
-                })
-                }else{
-                 continue;
+                // OLD: only swapped the primary contact_id; a contact_list entry kept
+                // the offline uuid, which the server doesn't know.
+                // if(parsedData?.contact_id == clientUuid){
+                //   transaction_data = JSON.stringify({ ...parsedData, contact_id: serverId })
+                // }else{
+                //  continue;
+                // }
+                const primaryMatches = parsedData?.contact_id == clientUuid;
+                const listMatches = Array.isArray(parsedData?.contact_list)
+                  && parsedData.contact_list.some(id => String(id) === String(clientUuid));
+                if (!primaryMatches && !listMatches) {
+                  continue;
                 }
+                transaction_data = JSON.stringify({
+                  ...parsedData,
+                  ...(primaryMatches ? { contact_id: serverId } : {}),
+                  ...(listMatches
+                    ? { contact_list: parsedData.contact_list.map(id => (String(id) === String(clientUuid) ? serverId : id)) }
+                    : {}),
+                });
               if (requestUrl) {
                 updatePromises.push(
                   updateRemaningTransactionsWithWorkOrderId(
