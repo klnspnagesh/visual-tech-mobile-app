@@ -58,6 +58,10 @@ const ModalHeader = ({
       <Text
         testID={titleTestID}
         numberOfLines={numberOfLines}
+        // A one-line title shrinks to fit at a large text size rather than
+        // being cut with an ellipsis; a caller's 0 / 2+ keeps wrapping.
+        adjustsFontSizeToFit={numberOfLines === 1}
+        minimumFontScale={numberOfLines === 1 ? 0.5 : undefined}
         style={[
           styles.title,
           {color: headerText},
@@ -115,6 +119,7 @@ const ModalHeader = ({
           accessibilityRole="button"
           disabled={closeDisabled}
           hitSlop={styles.hitSlop}
+          style={styles.close}
           onPress={onClose}>
           {/* An SvgTint with no colour switches the bar's tint off again, so
               the circled close icon keeps its own disc (see closeIcon above). */}
@@ -146,10 +151,15 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalHeaderBg,
   },
   left: {
+    flexShrink: 0,
     marginRight: 8,
   },
+  // Takes the room the side actions leave, and gives way first at large text.
   titleWrap: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   title: {
     fontSize: theme.fontSize.lg,
@@ -167,6 +177,7 @@ const styles = StyleSheet.create({
   // No right margin of its own: when `right` holds the caller's close icon
   // (memory board modals), it sits at the bar's edge like the default close.
   right: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: 8,
@@ -175,6 +186,9 @@ const styles = StyleSheet.create({
   // Keeps the gap between `right` actions and the default close button.
   rightBeforeClose: {
     marginRight: 8,
+  },
+  close: {
+    flexShrink: 0,
   },
   // Small left slop so the close target doesn't overlap `right` actions.
   hitSlop: {top: 15, bottom: 15, left: 4, right: 15},

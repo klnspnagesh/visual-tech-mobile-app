@@ -71,6 +71,7 @@ const initialLoginDetails = {
   create_contact: false,
   enabled_training: false,
   erp_search: false,
+  activity_visibility: false,
 
   [Strings.TECHEMAIL]: "",
   [Strings.VIEWLIMIT]: 0,
@@ -88,6 +89,9 @@ const initialLoginDetails = {
   [Strings.DEVICE_ID]:"",
   [Strings.PHONENBR]:"",
   [Strings.SPONSOR_COUNTRY]: "",
+  // Division QR code design from the login's division_preferences
+  // (services/QrSettingsService.js). Plain code until a login sets it.
+  division_qr: { mode: "off", style: {} },
 };
 
 export const useLoginDetailsStore = create(

@@ -1,0 +1,78 @@
+// Copy for All Logs; matches web's ACTIVITY_LOG values so both apps read the same.
+export const ACTIVITY_LOG = {
+  TITLE: 'All Logs',
+  INTRO: 'Changes made by the people in your company: who changed what, and when.',
+  RANGE: 'Time range',
+  RANGE_24H: 'Last 24 hours',
+  RANGE_7D: 'Last 7 days',
+  RANGE_30D: 'Last 30 days',
+  RANGE_CUSTOM: 'Custom range',
+  FROM: 'From',
+  TO: 'To',
+  PICK_DATE: 'Any date',
+  INVERTED: 'From date is after the To date.',
+  USER: 'User',
+  ALL_USERS: 'All users',
+  ACTION: 'Type of change',
+  ALL_ACTIONS: 'All changes',
+  SEARCH_PLACEHOLDER: 'Search changes',
+  RECORD: 'Record',
+  LOG_NO: 'Log #',
+  DETAILS: 'Change',
+  EMPTY: 'No changes in this time range.',
+  NO_ACCESS: 'You do not have permission to view the logs.',
+  SHOWING: (shown, total) => `Showing ${shown} of ${total}`,
+  // Download Logs (PDF icon in the header).
+  EXPORT_TITLE: 'Download Logs',
+  EXPORT_ROWS: 'Logs',
+  EXPORT_ALL: 'All logs matching the current filters',
+  // The rows loaded so far (25 more each time the list is scrolled to the end).
+  EXPORT_PAGE_ONLY: 'Current page only',
+  EXPORT_COLUMNS: 'Columns',
+  EXPORT_SELECT_ALL: 'Select all',
+  EXPORT_CLEAR: 'Clear',
+  EXPORT_PICK_COLUMN: 'Pick at least one column.',
+  EXPORT_PRIVACY_NOTE: 'Emails and phone numbers are partly masked in the PDF.',
+  EXPORT_CLOSE: 'Close',
+  EXPORT_PREVIEW: 'Preview',
+  EXPORT_DOWNLOAD: 'Download',
+  EXPORT_GENERATING: 'Generating...',
+  EXPORT_FAILED: 'Could not create the PDF.',
+  // OLD (HTML PDF): EXPORT_ROW_COUNT: 'Logs', EXPORT_TRUNCATED: (shown, total) => `First ${shown} of ${total}`,
+  // In the PDF.
+  EXPORT_GENERATED: 'Generated',
+  EXPORT_TITLE_FOR: record => `${record} Logs`,
+  EXPORT_SEARCH: 'Search',
+  EXPORT_NONE: 'None',
+  EXPORT_DATE_FILTER: 'Date filter',
+  EXPORT_ALL_DATES: 'All dates',
+  EXPORT_LOGS: 'Logs',
+  // "Current page only (25 logs)", or "...: first 5000 of 6200 logs" when cut short.
+  EXPORT_LOGS_LINE: (scopeLabel, shown, total) =>
+    shown < total ? `${scopeLabel}: first ${shown} of ${total} logs` : `${scopeLabel} (${shown} logs)`,
+  EXPORT_POWERED_NAME: '9Pack Software',
+  EXPORT_POWERED_BY: 'Powered by 9Pack Software',
+  EXPORT_PAGE_OF: (page, pages) => `Page ${page} of ${pages}`,
+  COL_LOG_NO: 'Log Number',
+  COL_DATE: 'Date',
+  COL_ACTION: 'Action',
+  COL_AUTHOR: 'Updated by',
+  COL_RECORD: 'Record',
+  COL_DETAILS: 'Details',
+  // Record line when a row has no name, by record_type.
+  RECORD_FALLBACK: {
+    customer: 'Customer #',
+    work_order: 'Work Order #',
+    equipment: 'Equipment #',
+    estimate: 'Estimate #',
+    contact: 'Contact #',
+  },
+};
+
+// Copy for the Logs section on a record's details page.
+export const RECORD_LOGS = {
+  TITLE: 'Logs',
+  EMPTY: 'No changes recorded for this record yet.',
+  OFFLINE: 'Logs are available when you are online.',
+  LOAD_MORE: 'Load more',
+};

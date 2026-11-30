@@ -30,8 +30,8 @@ const NotesHistoryModal = ({
   params,
   dateCreated,
 }) => {
-  // const {fontSize, iconSize} = useFontSize();
-  const {fontSize} = useFontSize();
+  // iconSize re-renders on the icon setting so the close image's box keeps up.
+  const {fontSize, iconSize} = useFontSize();
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -57,7 +57,7 @@ const NotesHistoryModal = ({
                   closeIcon={
                     <Image
                       source={require(CloseImg)}
-                      style={styles.headerCloseImg}
+                      style={styles.headerCloseImg(iconSize)}
                     />
                   }
                   inset={0}
@@ -140,8 +140,9 @@ const styles = StyleSheet.create({
     marginRight: 10,
   }),
   // Close image inside the shared ModalHeader (the bar handles the spacing).
-  headerCloseImg: {
+  // A factory, so scaleIconBox reads the current icon setting on each render.
+  headerCloseImg: iconSize => ({
     height: scaleIconBox(ImageDimensions.HEIGHTSALL),
     width: scaleIconBox(ImageDimensions.WIDTHSMALL),
-  },
+  }),
 });

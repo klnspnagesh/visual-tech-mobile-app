@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Pressable,
+  ScrollView,
   Switch,
   Platform,
   useWindowDimensions,
@@ -12,6 +13,7 @@ import {
 import {DrawerContentScrollView, useDrawerStatus} from '@react-navigation/drawer';
 import { VERSION } from '@env';
 import {
+  // ALL_LOGS, - All Logs row moved to the Logs screen's dropdown (THeader)
   LABORTIMESHEET,
   RESET_PASSWORD,
   SURVEY_FORMS,
@@ -34,7 +36,12 @@ import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import TextManagerModal from './TextManagerModal';
 import { SubNavigation} from '../../navigation/SubNavigation';
 import {useCanOpenSurveyForms} from '../../screens/survey/SurveyFormsScreen';
+// OLD: All Logs row moved to the Logs screen's dropdown (THeader).
+// import {ALL_LOGS_PERMISSION} from '../../screens/logs/AllLogsScreen';
+// import {useRolePermission} from '../../utils/rolePermissions'; - only the All Logs row used it
 import SurveyFormsIcon from '../../assets/Images/SurveyForms.svg';
+// OLD: import LogsIcon from '../../assets/Images/logs.svg';
+// import LogsIcon from '../../screens/logs/LogsIcon';
 import {SURVEY_FORMS as SURVEY_FORMS_TEXT} from '../../screens/survey/surveyKioskStrings';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
@@ -64,6 +71,7 @@ import { useWalkthroughStore } from '../../store/walkthroughStore';
 import { WALKTHROUGH_LABELS } from './walkthrough/walkthroughText';
 import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
+import { useRolePermission } from '../../utils/rolePermissions';
 
 
 
@@ -89,6 +97,8 @@ const SettingsDrawerContent = props => {
   const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
   const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const canOpenSurveyForms = useCanOpenSurveyForms();
+  // Same key web's Settings > Logs and VTAPI's /activity-log check.
+  // const canViewAllLogs = useRolePermission(ALL_LOGS_PERMISSION);
   const aiFabHidden = useAiFabStore(state => state.fabHidden);
   const setAiFabHidden = useAiFabStore(state => state.setFabHidden);
   const workOrderState = WorkOrderUseContext();
@@ -102,6 +112,9 @@ const SettingsDrawerContent = props => {
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
   const [userAvatar, setUserAvatar] = useState(null);
   const isConnected = useIsConnected();
+  const canViewAi = useRolePermission('aiAssistant.view');
+
+  const showAiToggle = isConnected && !!subscribedPackages?.hasAI && canViewAi;
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
   // Page Tutorials: the user's own switch for every page tour, saved in their
   // settings and shared with the web (see store/walkthroughStore.js).
@@ -438,8 +451,15 @@ const SettingsDrawerContent = props => {
   return (
     <>
       <View style={styles.drawerRoot}>
-        {/* Sticky: header, profile, clock and total hours stay put while the options scroll. */}
-        <View style={styles.stickyHeader}>
+        {/* Sticky: header, profile, clock and total hours stay put while the options scroll.
+            Scrolls itself only when a large text size makes it taller than the
+            room left above the options' minimum (styles.scrollView). */}
+        <ScrollView
+          style={styles.stickyHeader}
+          contentContainerStyle={styles.stickyHeaderContent}
+          bounces={false}
+          alwaysBounceVertical={false}
+          showsVerticalScrollIndicator={false}>
           {/* HEADER */}
           <View style={styles.settingstxtView}>
             <Pressable
@@ -626,7 +646,7 @@ const SettingsDrawerContent = props => {
 
           {!totalHoursInCard && renderTotalHours(headerHalf)}
           </View>
-        </View>
+        </ScrollView>
 
       <DrawerContentScrollView
         {...props}
@@ -664,6 +684,19 @@ const SettingsDrawerContent = props => {
             Strings.TRANSACTIONLOG,
             transactionFun,
           )}
+
+          {/* OLD: All Logs row - moved to the Logs screen's dropdown (THeader), above All Tables.
+          {canViewAllLogs &&
+            menuRow(
+              settings_modal_test_ids.settings_modal_all_logs,
+              // OLD: 'list-outline'
+              LogsIcon,
+              Strings.ALLLOGS,
+              () => {
+                handleModal();
+                navigation.navigate(ALL_LOGS);
+              },
+            )} */}
 
           {canOpenSurveyForms &&
             menuRow(
@@ -761,7 +794,7 @@ const SettingsDrawerContent = props => {
           )}
 
           {/* Brings back the AI button after it was dragged onto its X. */}
-          {subscribedPackages?.hasAI ? (
+          {showAiToggle ? (
             <View style={styles.firstView}>
               <View style={styles.menuRowLeft}>
                 <Icon name="sparkles-outline" size={theme.iconSize.sm} color={Colors.black3} />
@@ -900,11 +933,19 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flex: 1,
+    // Keeps the options reachable when large text makes the sticky block tall
+    // (landscape); the sticky block shrinks and scrolls instead.
+    minHeight: '25%',
+  },
+  // Sized to its content (flexGrow 0), shrinking only below the options' minimum.
+  stickyHeader: {
+    backgroundColor: Colors.white,
+    flexGrow: 0,
+    flexShrink: 1,
   },
   // Horizontal padding = DrawerContentScrollView's 12 start/end + modalContainer's own,
   // so the sticky block lines up with the scrolling options below it.
-  stickyHeader: {
-    backgroundColor: Colors.white,
+  stickyHeaderContent: {
     paddingTop: moderateScale(8),
     paddingHorizontal: 12 + moderateScale(4),
   },

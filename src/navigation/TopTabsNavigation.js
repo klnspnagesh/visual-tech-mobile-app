@@ -10,7 +10,7 @@ import Registry from '../screens/Registry/Registry';
 
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
-import { BACKEND_TO_UI, completedStatus, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS, Status/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
+import { BACKEND_TO_UI, completedStatus, LOCK_PARTS_WHEN_WO_LOCKED, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS, Status/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -523,7 +523,7 @@ const renderScene = useCallback(
           content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={mediaTourEnabled} />;
           break;
         case 'registry':
-          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={registryTourEnabled} />;
+          content = <Registry route={{ params }} navigation={navigation} isReadOnly={LOCK_PARTS_WHEN_WO_LOCKED && isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={registryTourEnabled} />;
           break;
         default:
           return null;

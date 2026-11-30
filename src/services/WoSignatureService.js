@@ -1,11 +1,18 @@
 import RNFS from 'react-native-fs';
+import NetInfo from '@react-native-community/netinfo';
 import { completedStatus, notesTagsTypes } from '../utils/constants';
 import { getLocalWorkOrderStatus, getStatusData } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { generateUuidGlobal } from './Uuid';
 import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
-import { uploadMediaToBlob, sanitizeDisplayName } from './AttachmentServices';
+import {
+  uploadMediaToBlob,
+  sanitizeDisplayName,
+  getWoAttachmentsWithLinks,
+  insertAttachmentLinks,
+  originalWoDownLoadAttachments,
+} from './AttachmentServices';
 
 // Emitted when a work order's signature rows change outside the signature flow
 // (socket sync, background download, the open WO's socket handler).
@@ -83,11 +90,43 @@ export const getLatestWoSignature = async (woId, stageKey) => {
   )[0] || null;
 };
 
+// Pulls one stage's signature for a work order from the server into SQLite.
+// Logout clears the local DB and the login sync doesn't bring signatures back,
+// so without this a signed work order looks unsigned until a pull-to-refresh.
+// Returns true when the server had one. Returns null (not checked) when offline.
+// isCurrent: false once the session that asked has logged out — nothing is saved then.
+export const fetchWoSignatureFromServer = async (woId, stageKey, { isCurrent } = {}) => {
+  const stage = getSignatureStage(stageKey);
+  if (!woId || !stage) return false;
+  const netState = await NetInfo.fetch().catch(() => null);
+  if (!netState?.isConnected) return null;
+
+  const result = await getWoAttachmentsWithLinks(woId, stage.referenceType);
+  const resultArr = Array.isArray(result) ? result : [];
+  const attachments = (resultArr.find(t => t?.tableName === 'attachment')?.objects ?? [])
+    .map(attachment => ({ ...attachment, work_order_id: woId }));
+  const links = resultArr.find(t => t?.tableName === 'attachment_link')?.objects ?? [];
+  if (!attachments.length) return false;
+  if (isCurrent && !isCurrent()) return false;
+
+  await insertAttachmentLinks(links);
+  await originalWoDownLoadAttachments(attachments);
+  return true;
+};
+
 // Every stage any of the given status settings require, in stage order.
 export const getRequiredSignatureStages = (...settingsList) =>
   SIGNATURE_STAGES
     .filter(stage => settingsList.some(settings => settings?.[stage.settingKey]))
     .map(stage => stage.key);
+
+// The stages the work order's current local status requires (for the login prefetch).
+export const getWoRequiredSignatureStages = async sono => {
+  const status = await getLocalWorkOrderStatus(sono);
+  if (!status) return [];
+  const { settings } = await getStatusSignatureRule(status);
+  return getRequiredSignatureStages(settings);
+};
 
 // The first of `stageKeys` the work order has no signature for.
 export const getMissingSignatureStage = async (sono, stageKeys) => {
@@ -99,17 +138,17 @@ export const getMissingSignatureStage = async (sono, stageKeys) => {
 };
 
 // The signature a work order still needs before it can move into `targetStatus`.
-// Only a completing status (server complete_status, or the built-in completed
-// names) is gated. Both statuses' settings apply: the current one is where a
-// post-work signature is configured (the stage being finished), the target may
-// add its own.
+
+// const [target, current] = await Promise.all([
+//   getStatusSignatureRule(targetStatus),
+//   getLocalWorkOrderStatus(sono).then(getStatusSignatureRule),
+// ]);
+// if (!target.isCompletion) return null;
+// return getMissingSignatureStage(sono, getRequiredSignatureStages(current.settings, target.settings));
 export const getMissingSignatureStageForStatus = async (sono, targetStatus) => {
-  const [target, current] = await Promise.all([
-    getStatusSignatureRule(targetStatus),
-    getLocalWorkOrderStatus(sono).then(getStatusSignatureRule),
-  ]);
-  if (!target.isCompletion) return null;
-  return getMissingSignatureStage(sono, getRequiredSignatureStages(current.settings, target.settings));
+  const target = await getStatusSignatureRule(targetStatus);
+  if (!isStageRequired(target.settings, 'post')) return null;
+  return getMissingSignatureStage(sono, ['post']);
 };
 
 // Image sources for a signature thumbnail, best first. original_file_path holds

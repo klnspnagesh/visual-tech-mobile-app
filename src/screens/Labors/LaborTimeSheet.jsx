@@ -6,6 +6,7 @@ import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
 
 import {
+  ActivityLineCreate,
   ActivityLineUpdate,
   clockInOut,
   fetchLabourTimeSheetFromdb,
@@ -29,8 +30,10 @@ import { useRolePermission } from "../../utils/rolePermissions";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
+import AddTimeLineModal from "./Modals/AddTimeLineModal";
 import ShowMessageModal from "../workflow/WorkFlowModals/ShowMessageModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
+import { MathTruncStringHandler } from "../../components/MathTruncHandler";
 import { getLocalActivityLinesForToday } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import EmptyListView from "../../components/molecules/EmptyListView";
 import Loader from "../../utils/Loader";
@@ -49,6 +52,23 @@ import { useWalkthroughTarget } from "../../components/organisms/walkthrough/wal
 import { LABOR_TIME_SHEET_TOUR_ID, LABOR_TIME_SHEET_WALKTHROUGH_STEPS } from "./LaborTimeSheetWalkthrough";
 import LaborTotalHoursText from "./LaborTotalHoursText";
 
+/* The API returns lines in workflow_activity_id order, so a hand-added line (newest id)
+   comes back last. Show them by start time instead. The sort is stable, so lines that start
+   at the same moment (Clock In, a zero-length Suspended, ...) keep the API's order;
+   lines without a start time go last. */
+const sortByStartTime = (lines) => {
+  if (!Array.isArray(lines)) return [];
+  const startMs = (line) => {
+    const t = line?.start_time ? moment(line.start_time).valueOf() : NaN;
+    return Number.isNaN(t) ? Infinity : t;
+  };
+  return [...lines].sort((a, b) => {
+    const sa = startMs(a);
+    const sb = startMs(b);
+    return sa === sb ? 0 : sa < sb ? -1 : 1;
+  });
+};
+
 /* =======================================================
     MAIN COMPONENT
 ======================================================= */
@@ -59,6 +79,11 @@ export default function LaborTimeSheet({ route, navigation }) {
   const styles = getStyles(fontSize, iconSize);
   // Without timeLog.edit the times are read-only: no time picker, no lock toggles
   const canEditTimeLog = useRolePermission(TIME_LOG_EDIT_PERMISSION);
+  /* "Fix in list" from the + overlay is offered to every role. Until that change is saved, the
+     times can be edited (picker only; the lock toggles still need timeLog.edit) so the
+     overlap can actually be fixed. */
+  const [fixingOverlap, setFixingOverlap] = useState(false);
+  const canEditTimes = canEditTimeLog || fixingOverlap;
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -96,6 +121,7 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [isClockingIn, setIsClockingIn] = useState(false);
   const clockInLockRef = useRef(false);
   const isShareOpenRef = useRef(false);
+  const [addLineVisible, setAddLineVisible] = useState(false);
   // Page tour: share, lock, list and total here; the filters and clock button
   // register in LaborDropdownHeader.
   const shareTourRef = useWalkthroughTarget(LABOR_TIME_SHEET_TOUR_ID, 'share');
@@ -119,7 +145,7 @@ export default function LaborTimeSheet({ route, navigation }) {
         const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         res = { data: await getLocalActivityLinesForToday(techCode) };
       }
-      setData(res?.data || []);
+      setData(sortByStartTime(res?.data));
       setClockText(res?.Clock || '');
     } catch (err) {
     } finally {
@@ -186,11 +212,11 @@ export default function LaborTimeSheet({ route, navigation }) {
   }, []);
 
   const onEdit = useCallback((item, type) => {
-    if (!canEditTimeLog) return;
+    if (!canEditTimes) return;
     setSelectedItem(item);
     setSelectedType(type);
     setTimePickerVisible(true);
-  }, [canEditTimeLog]);
+  }, [canEditTimes]);
 
   const toggleWorkflow = useCallback((key) => {
     setExpandedWorkflows((prev) => {
@@ -598,6 +624,76 @@ export default function LaborTimeSheet({ route, navigation }) {
     }
   }, [selectedItem, selectedType, data, isLocked, filteredData, baselineTotalSeconds]);
 
+  /* ── hand-added time lines ("+" in the filter row) ── */
+  const openAddLine = async () => {
+    // online only: Save sends the new lines to the create API
+    const network = await InternetConnectionCheck();
+    if (!network) {
+      showAppMessage("No Connection", "Connect to the internet to add a time line.");
+      return;
+    }
+    setAddLineVisible(true);
+  };
+
+  // A line from the "+" overlay, saved with the list's Save (edits first, then creates).
+  // adjustments: overlapping lines the user chose to auto-adjust, with their trimmed times.
+  // fixInList: the line overlaps others and the user will fix those times in the list.
+  const handleAddLine = (line, { adjustments = [], fixInList = false } = {}) => {
+      setAddLineVisible(false);
+
+      const adjusted = new Map(adjustments.map((a) => [getEntryId(a), a]));
+      const applyAdjustments = (items) =>
+        items.map((item) => {
+          const a = adjusted.get(getEntryId(item));
+          return a ? { ...item, start_time: a.start_time, end_time: a.end_time } : item;
+        });
+      // keep the list chronological so the new line sits where it happened
+      const insertSorted = (items) => {
+        const idx = items.findIndex(
+          (item) => item.start_time && moment(item.start_time).isAfter(moment(line.start_time))
+        );
+        return idx === -1 ? [...items, line] : [...items.slice(0, idx), line, ...items.slice(idx)];
+      };
+      const withLine = (items) => insertSorted(applyAdjustments(items));
+
+      setData((prev) => withLine(prev));
+      // adjusted lines are saved like any time edit in the list (same shape as handleTimeConfirm)
+      setAlteredRecords((prev) => {
+        const merged = new Map(prev.map((r) => [getEntryId(r), r]));
+        adjustments.forEach((a) => {
+          merged.set(getEntryId(a), {
+            workflow_activity_id: a.workflow_activity_id,
+            sponsor_id: a.sponsor_id,
+            work_order_id: a.work_order_id,
+            start_time: a.start_time,
+            end_time: a.end_time,
+          });
+        });
+        merged.set(getEntryId(line), line);
+        return Array.from(merged.values());
+      });
+      setHasChanges(true);
+
+      // a pending unlocked edit is reconciling against a baseline total; the new
+      // line's time and any auto-adjust trims are deliberate, so move the baseline with them
+      if (baselineTotalSeconds != null) {
+        const trimmedBefore = sumDurationSeconds(data.filter((item) => adjusted.has(getEntryId(item))));
+        const trimmedAfter = sumDurationSeconds(adjustments);
+        setBaselineTotalSeconds(
+          baselineTotalSeconds + sumDurationSeconds([line]) + trimmedAfter - trimmedBefore
+        );
+      }
+
+      // Fixing in the list means editing single records, and a locked edit shifts every
+      // line, so unlock. Then the overlaps show in red and Save waits until they're fixed.
+      if (fixInList && isLocked) setIsLocked(false);
+      if (fixInList) setFixingOverlap(true);
+      // same gap/overlap highlighting an unlocked edit gets
+      if (!isLocked || fixInList) {
+        setFlaggedIds(computeBoundaryFlags(withLine(filteredData)));
+      }
+  };
+
   const showAppMessage = (title, message, onOk) => {
     setMessageModal({
       visible: true,
@@ -629,11 +725,62 @@ export default function LaborTimeSheet({ route, navigation }) {
     setIsSaving(true);
     try {
       if (alteredRecords?.length > 0) {
-        const response = await ActivityLineUpdate(alteredRecords);
-        const message = response?.message || response?.Message || 'Your time entries have been saved successfully.';
-        showAppMessage('Changes Saved', message, () => fetchData());
-        setHasChanges(false);
-        setAlteredRecords([]);
+        // hand-added lines go to the create call, with their latest times from data
+        const newIds = new Set(data.filter((i) => i.is_new).map(getEntryId));
+        const newLines = data.filter((i) => newIds.has(getEntryId(i)));
+        const updates = alteredRecords.filter((r) => !newIds.has(getEntryId(r)));
+
+        const messages = [];
+        if (updates.length > 0) {
+          const response = await ActivityLineUpdate(updates);
+          messages.push(response?.message || response?.Message || 'Your time entries have been saved successfully.');
+          // saved: a failed create below must not resend these
+          setAlteredRecords((prev) => prev.filter((r) => newIds.has(getEntryId(r))));
+        }
+
+        let failedLines = [];
+        let createErrors = {};
+        if (newLines.length > 0) {
+          const { created, failed, errors } = await ActivityLineCreate(newLines);
+          createErrors = errors || {};
+          failedLines = newLines.filter((l) => failed.includes(getEntryId(l)));
+          if (created.length > 0) {
+            messages.push(`${created.length} new time line(s) added.`);
+          }
+        }
+
+        if (failedLines.length > 0) {
+          // refresh to pick up what did save, then put the failed lines back so they can be retried
+          await fetchData();
+          setData((prev) =>
+            [...prev, ...failedLines].sort((a, b) => moment(a.start_time).diff(moment(b.start_time)))
+          );
+          setAlteredRecords(failedLines);
+          setHasChanges(true);
+          // the rejected lines are fixed one by one in the list, whatever the role (see fixingOverlap)
+          setIsLocked(false);
+          setFixingOverlap(true);
+          // the server's reason per line (e.g. an overlap), so the technician knows what to change
+          const reasons = failedLines.map((l) => {
+            const wo = l.work_order_interface_number || MathTruncStringHandler(l.work_order_id);
+            const times = `${moment.utc(l.start_time).format('h:mm A')} - ${moment.utc(l.end_time).format('h:mm A')}`;
+            const reason = createErrors[getEntryId(l)] || "The server didn't say why.";
+            return `• #${wo} (${times}): ${reason}`;
+          });
+          showAppMessage(
+            'Some Lines Not Added',
+            [
+              ...messages,
+              `${failedLines.length} new time line(s) couldn't be added:\n${reasons.join('\n')}`,
+              "They're still in the list. Fix the times and tap Save to try again.",
+            ].join('\n\n')
+          );
+        } else {
+          showAppMessage('Changes Saved', messages.join('\n\n'), () => fetchData());
+          setHasChanges(false);
+          setAlteredRecords([]);
+          setFixingOverlap(false);
+        }
       } else {
         showAppMessage('No Changes to Save', "You haven't made any changes to these time entries.");
       }
@@ -795,6 +942,8 @@ export default function LaborTimeSheet({ route, navigation }) {
           onClockIn={handleClockIn}
           clockText={clockText}
           isClockingIn={isClockingIn}
+          // hand-added lines only from the Time view
+          onAddLine={selectedFilterType === "time" ? openAddLine : undefined}
           walkthroughTourId={LABOR_TIME_SHEET_TOUR_ID}
         />
       )}
@@ -818,7 +967,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             expandedWorkflows={expandedWorkflows}
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
-            canEdit={canEditTimeLog}
+            canEdit={canEditTimes}
             flaggedIds={flaggedIds}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -829,7 +978,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             expandedWorkflows={expandedWorkflows}
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
-            canEdit={canEditTimeLog}
+            canEdit={canEditTimes}
             flaggedIds={flaggedIds}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -838,7 +987,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           <LaborTypeTime
             sortedData={sortedData}
             onEdit={onEdit}
-            canEdit={canEditTimeLog}
+            canEdit={canEditTimes}
             orientation={orientation}
             flaggedIds={flaggedIds}
             isLocked={isLocked}
@@ -912,6 +1061,19 @@ export default function LaborTimeSheet({ route, navigation }) {
           anchorLayout={timeBtnLayout}
           onSelect={setSelectedFilterType}
           onClose={() => setTypesModalVisible(false)}
+        />
+      )}
+
+      {/* Add time line overlay */}
+      {addLineVisible && (
+        <AddTimeLineModal
+          visible={addLineVisible}
+          lineDate={filterDate || new Date()}
+          // every line on screen (today's, this technician's), including unsaved edits and
+          // hand-added lines, so a new line can't overlap any of them on any work order
+          existingLines={data}
+          onClose={() => setAddLineVisible(false)}
+          onAdd={handleAddLine}
         />
       )}
 

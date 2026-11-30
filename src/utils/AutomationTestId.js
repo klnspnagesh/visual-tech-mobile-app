@@ -408,6 +408,8 @@ export const reusable_component_test_ids = {
   bottomtab_communication: 'bottomtab_communication',
   bottomtab_no_access_return_login: 'bottomtab_no_access_return_login',
   bottomtab_clock_in_toast_undo: 'bottomtab_clock_in_toast_undo',
+  bottomtab_dashboard: 'bottomtab_dashboard',
+  dashboard_retry_button: 'dashboard_retry_button',
   bottomtab_clock_in_toast_close: 'bottomtab_clock_in_toast_close',
   search_filter_button: 'search_filter_button',
 }
@@ -686,6 +688,7 @@ export const parts_test_ids = {
   parts_catalog_card_image: 'parts_catalog_card_image',
   parts_catalog_card_status: (partNumber) => `parts_catalog_card_status_${partNumber}`,
   parts_catalog_card_status_item: (partNumber, status) => `parts_catalog_card_status_item_${partNumber}_${status}`,
+  parts_search_by: (value) => `parts_search_by_${value}`,
   parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
   parts_barcode_button: 'parts_barcode_button',
@@ -762,6 +765,15 @@ export const labor_test_ids = {
   labor_discard_modal_cancel: 'labor_discard_modal_cancel_button',
   labor_discard_modal_discard: 'labor_discard_modal_discard_button',
   labor_status_button: (label) => `labor_status_button_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
+  labor_default_status_row: 'labor_default_status_row',
+  labor_default_status_chip: (status) => `labor_default_status_chip_${String(status).replace(/\s+/g, '_')}`,
+  labor_current_status_text: 'labor_current_status_text',
+  labor_change_status_button: 'labor_change_status_button',
+  labor_change_status_option: (status) => `labor_change_status_option_${String(status).replace(/\s+/g, '_')}`,
+  labor_activity_status_modal: 'labor_activity_status_modal',
+  labor_activity_status_modal_close: 'labor_activity_status_modal_close',
+  labor_activity_status_search: 'labor_activity_status_search',
+  labor_activity_status_search_clear: 'labor_activity_status_search_clear',
   labor_schedule_modal_close: 'labor_schedule_modal_close_icon',
   labor_schedule_modal_time: 'labor_schedule_modal_time_field',
   labor_schedule_modal_date: 'labor_schedule_modal_date_field',
@@ -777,6 +789,28 @@ export const labor_test_ids = {
   labor_edit_time_activity_dropdown: 'labor_edit_time_activity_dropdown',
   labor_edit_time_reason_input: 'labor_edit_time_reason_input',
   labor_edit_time_change_another: 'labor_edit_time_change_another_button',
+  labor_time_filter_add_line: 'labor_time_filter_add_line_button',
+  labor_add_line_backdrop: 'labor_add_line_backdrop',
+  labor_add_line_close: 'labor_add_line_close_icon',
+  labor_add_line_back: 'labor_add_line_back_button',
+  labor_add_line_search: 'labor_add_line_search_input',
+  labor_add_line_search_loading: 'labor_add_line_search_loading',
+  labor_add_line_search_error: 'labor_add_line_search_error',
+  labor_add_line_wo_item: (id) => `labor_add_line_wo_item_${id}`,
+  labor_add_line_selected_wo: 'labor_add_line_selected_wo',
+  labor_add_line_technician: 'labor_add_line_technician_code',
+  labor_add_line_start_time: 'labor_add_line_start_time',
+  labor_add_line_end_time: 'labor_add_line_end_time',
+  labor_add_line_billable_time: 'labor_add_line_billable_time',
+  labor_add_line_conflict_notice: 'labor_add_line_conflict_notice',
+  labor_add_line_auto_adjust: 'labor_add_line_auto_adjust_button',
+  labor_add_line_fix_in_list: 'labor_add_line_fix_in_list_button',
+  // FormSelect derives the rest: _search, _option_<code>, _close, _backdrop
+  labor_add_line_activity_code: 'labor_add_line_activity_code',
+  labor_add_line_activity_code_retry: 'labor_add_line_activity_code_retry_button',
+  labor_add_line_error: 'labor_add_line_error',
+  labor_add_line_cancel: 'labor_add_line_cancel_button',
+  labor_add_line_submit: 'labor_add_line_add_button',
 };
 
 export const update_modal_test_ids = {
@@ -1090,6 +1124,9 @@ export const wo_list_modal_test_ids = {
   qr_generate_modal_backdrop: 'qr_generate_modal_backdrop',
   qr_generate_modal_cancel_button: 'qr_generate_modal_cancel_button',
   qr_generate_modal_download_button: 'qr_generate_modal_download_button',
+  qr_generate_modal_logo_qr: 'qr_generate_modal_logo_qr',
+  qr_generate_modal_plain_qr: 'qr_generate_modal_plain_qr',
+  qr_generate_modal_styled_qr: 'qr_generate_modal_styled_qr',
   sharing_options_copy_link: 'sharing_options_copy_link',
   sharing_options_copy_icon: 'sharing_options_copy_icon',
   sharing_options_quick_share_button: 'sharing_options_quick_share_button',
@@ -1156,6 +1193,7 @@ export const settings_modal_test_ids = {
   settings_modal_time_log: 'settings_modal_time_log',
   settings_modal_time_log_icon: 'settings_modal_time_log_icon',
   settings_modal_transaction_log: 'settings_modal_transaction_log',
+  settings_modal_all_logs: 'settings_modal_all_logs',
   settings_modal_survey_forms: 'settings_modal_survey_forms',
   settings_modal_report_bug: 'settings_modal_report_bug',
   settings_modal_text_icon_setting: 'settings_modal_text_icon_setting',
@@ -1169,6 +1207,55 @@ export const settings_modal_test_ids = {
   settings_modal_page_tutorials_switch: 'settings_modal_page_tutorials_switch',
   settings_modal_page_tutorials_reset: 'settings_modal_page_tutorials_reset',
   logout_modal_close: 'logout_modal_close_icon',
+};
+
+// All Logs screen (Settings drawer -> All Logs).
+export const all_logs_test_ids = {
+  back_button: 'all_logs_back_button',
+  picker_close: 'all_logs_picker_close',
+  header_title: 'all_logs_header_title',
+  filter_button: 'all_logs_filter_button',
+  range_chip: 'all_logs_range_chip',
+  user_chip: 'all_logs_user_chip',
+  action_chip: 'all_logs_action_chip',
+  from_date: 'all_logs_from_date',
+  to_date: 'all_logs_to_date',
+  search_input: 'all_logs_search_input',
+  error_text: 'all_logs_error_text',
+  list: 'all_logs_list',
+  row: 'all_logs_row',
+  empty: 'all_logs_empty',
+  total_text: 'all_logs_total_text',
+  record_text: 'all_logs_record_text',
+  picker_backdrop: 'all_logs_picker_backdrop',
+  picker_option: 'all_logs_picker_option',
+  // Header PDF icon and its Download Logs modal.
+  export_button: 'all_logs_export_button',
+  export_title: 'all_logs_export_title',
+  export_close_icon: 'all_logs_export_close_icon',
+  export_scope_all: 'all_logs_export_scope_all',
+  export_scope_page: 'all_logs_export_scope_page',
+  export_select_all: 'all_logs_export_select_all',
+  export_clear: 'all_logs_export_clear',
+  // Suffixed with the column key, e.g. all_logs_export_column_log_no.
+  export_column: 'all_logs_export_column',
+  export_error: 'all_logs_export_error',
+  export_close: 'all_logs_export_close',
+  export_preview: 'all_logs_export_preview',
+  export_download: 'all_logs_export_download',
+};
+
+// Logs section on a record's details page; each id is suffixed with the
+// record type (e.g. record_logs_toggle_work_order).
+export const record_logs_test_ids = {
+  toggle: 'record_logs_toggle',
+  list: 'record_logs_list',
+  empty: 'record_logs_empty',
+  offline: 'record_logs_offline',
+  error_text: 'record_logs_error_text',
+  load_more: 'record_logs_load_more',
+  // Header arrow to All Logs, when the record has more logs than the section shows.
+  view_all: 'record_logs_view_all',
 };
 
 export const estimate_details_test_ids = {
