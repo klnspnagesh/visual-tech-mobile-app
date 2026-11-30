@@ -49,6 +49,7 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
               text column beside the avatar). */}
           <ModalHeader
             title={techname || Strings.MESSAGE}
+            renameTitle={false}
             radius={5}
             style={styles.modalHeaderBar}
           />

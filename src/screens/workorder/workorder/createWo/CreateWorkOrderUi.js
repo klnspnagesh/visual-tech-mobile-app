@@ -140,6 +140,7 @@ import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
@@ -160,6 +161,8 @@ const NOTE_COMMENT_FIELDS = ['description', 'work_comment', 'bill_comment'];
 
 const CreateWorkOrderUi = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
+
+  const rt = useRenamedText();
   const [InfoViewExpanded, setInfoViewExpanded] = useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = useState(true);
   const [AddFieldsExpanded, setAddFieldsExpanded] = useState(true);
@@ -353,7 +356,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const isAddOrDuplicate = route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE;
   const title = isAddOrDuplicate ? 'Create Work Order' : '';
   const woDisplayName = !isAddOrDuplicate
-    ? (route?.params?.woName ? route?.params?.woName : 'Work Order')
+    ? (route?.params?.woName ? route?.params?.woName : rt('Work Order'))
     : '';
   const woNumber = !isAddOrDuplicate
     ? `#${route?.params?.interfacenumber ? route?.params?.interfacenumber : route?.params?.sono}`
@@ -2299,7 +2302,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         isHighlight={validationErrors[cfg.errorKey]}
         isRequired={isFieldRequired(cfg.masterField)}
         value={cfg.value}
-        placeholder={cfg.placeholder}
+        placeholder={rt(cfg.placeholder)}
         activeDropdownId={activeDropdownId}
         setActiveDropdownId={setActiveDropdownId}
         openAbove={openAboveMap[cfg.openAboveKey]}
@@ -2624,7 +2627,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
               style={{ alignSelf: 'stretch', alignItems: 'center' }}
             >
               {isAddOrDuplicate ? (
-                <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{title}</Text>
+                <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{rt(title)}</Text>
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%', justifyContent: 'center' }}>
                   <Text style={[CreateWoUiStyles.woText(fontSize), { flexShrink: 1, width: undefined, textAlign: 'right' }]} numberOfLines={1}>{woDisplayName}</Text>

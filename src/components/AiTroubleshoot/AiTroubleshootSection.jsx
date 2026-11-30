@@ -44,6 +44,7 @@ import { AiStages } from './useAiTroubleshoot';
 import AiTroubleshootChatModal, { toPlainText } from './AiTroubleshootChatModal';
 import AiRadioOption from './AiRadioOption';
 import AiWorkflowViewModal from './AiWorkflowViewModal';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 const ICON_SIZE = 24;
 const BTN_ICON_SIZE = 18;
@@ -125,6 +126,8 @@ const AiTroubleshootSection = ({
   onRenameWorkflow,
   canChat = true,
 }) => {
+
+  const rt = useRenamedText();
   const [attachPickerOpen, setAttachPickerOpen] = React.useState(false);
   const [chatOpenLocal, setChatOpenLocal] = React.useState(false);
   const chatOpen = chatOpenProp ?? chatOpenLocal;
@@ -198,7 +201,7 @@ const AiTroubleshootSection = ({
     stage === AiStages.COMMITTING ||
     stage === AiStages.SAVING_TEMPLATE;
 
-  const busyLabel =
+  const busyLabel = rt(
     stage === AiStages.DIAGNOSING
       ? 'Reading the work order…'
       : stage === AiStages.COMPOSING
@@ -209,7 +212,8 @@ const AiTroubleshootSection = ({
       ? 'Saving it as a workflow…'
       : hasExistingWorkflow
       ? 'Updating the workflow on this work order…'
-      : 'Adding it to this work order…';
+      : 'Adding it to this work order…',
+  );
 
   // The diagnosis lands as the first message of the conversation, so open it.
   React.useEffect(() => {
@@ -268,12 +272,12 @@ const AiTroubleshootSection = ({
 
       {equipmentList?.length > 1 && (
         <View style={styles.equipPicker}>
-          <Text style={styles.sectionLabel}>Which equipment? (optional)</Text>
+          <Text style={styles.sectionLabel}>{rt('Which equipment? (optional)')}</Text>
           {equipmentList.map(option => (
             <AiRadioOption
               key={option?.equipment_id}
               testID={ai_troubleshoot_test_ids.equipment_pick(option?.equipment_id)}
-              title={option?.equipment_type || option?.name || 'Equipment'}
+              title={option?.equipment_type || option?.name || rt('Equipment')}
               meta={option?.model_number}
               selected={Number(option?.equipment_id) === Number(equipment?.equipment_id)}
               onPress={() => setEquipment(option)}
@@ -394,7 +398,7 @@ const AiTroubleshootSection = ({
 
       {fieldNotes?.length > 0 && (
         <View style={styles.fieldNotes}>
-          <Text style={styles.sectionLabel}>What the work order says</Text>
+          <Text style={styles.sectionLabel}>{rt('What the work order says')}</Text>
           {fieldNotes.map(note => (
             <View key={note.field} style={styles.fieldNote}>
               <Text style={styles.fieldNoteLabel}>{note.label || note.field}</Text>
@@ -429,7 +433,7 @@ const AiTroubleshootSection = ({
                   {/* A guess from how this kind of equipment usually fails,
                       not something the work order or photos showed. */}
                   {cause.basis === 'equipment_knowledge'
-                    ? `${confidenceLabel(cause.confidence)} · Typical for this equipment`
+                    ? `${confidenceLabel(cause.confidence)} · ${rt('Typical for this equipment')}`
                     : confidenceLabel(cause.confidence)}
                 </Text>
               ) : null}
@@ -547,7 +551,7 @@ const AiTroubleshootSection = ({
         />
         <StepButton
           testID={ai_troubleshoot_test_ids.commit}
-          title="Add to work order"
+          title={rt('Add to work order')}
           Icon={AddIcon}
           onPress={commit}
           disabled={steps.length === 0}
@@ -683,13 +687,13 @@ const AiTroubleshootSection = ({
         equipment
           ? undefined
           : workOrderId
-          ? 'Describe the problem on this work order. No equipment or fault needs to be picked first.'
-          : 'Ask about this customer, their equipment or their work orders, or anything about field service work.'
+          ? rt('Describe the problem on this work order. No equipment or fault needs to be picked first.')
+          : rt('Ask about this customer, their equipment or their work orders, or anything about field service work.')
       }
       loading={chatLoading}
       starting={stage === AiStages.INTRO || stage === AiStages.DIAGNOSING}
       busy={!!linkStatus || chatBusy || stage === AiStages.DIAGNOSING || stage === AiStages.COMPOSING || stage === AiStages.COMMITTING}
-      busyLabel={
+      busyLabel={rt(
         linkStatus
           ? linkStatus
           : stage === AiStages.DIAGNOSING
@@ -702,8 +706,8 @@ const AiTroubleshootSection = ({
           ? hasExistingWorkflow
             ? 'Updating the workflow on the work order…'
             : 'Adding it to the work order…'
-          : toolStatus || 'Thinking…'
-      }
+          : toolStatus || 'Thinking…',
+      )}
       sessionCost={sessionCost}
       // Before the diagnosis, photos go with it; after, with the next message.
       // Either way the picker saves them to the work order (and its customer)

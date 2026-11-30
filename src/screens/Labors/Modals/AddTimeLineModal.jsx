@@ -24,6 +24,7 @@ import { theme } from '../../../theme';
 import { Varaitions } from '../../../utils/constants';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { labor_test_ids } from '../../../utils/AutomationTestId';
+import { renameText, useRenamedText } from '../../../Hooks/usePageNames';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
@@ -191,7 +192,7 @@ const stretchNeighbourOverGap = (lines, technicianCode, line, trimmed, skip, sta
 
 const lineWoLabel = (line) => {
   const number = line?.work_order_interface_number || MathTruncStringHandler(line?.work_order_id);
-  return number ? `work order #${number}` : 'another line';
+  return number ? renameText(`work order #${number}`) : 'another line';
 };
 
 const formatStoredTime = (iso) => (iso ? moment.utc(iso).format('h:mm A') : 'now');
@@ -205,6 +206,8 @@ const AddTimeLineModal = ({
   onAdd,
 }) => {
   const insets = useSafeAreaInsets();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const orientation = HandleModeChange();
   const technicianCode = String(
     useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''
@@ -279,13 +282,13 @@ const AddTimeLineModal = ({
         if (seq !== searchSeqRef.current) return; // a newer search replaced this one
         setRemoteResults((response?.data || []).map(fromSearchResult).filter(Boolean));
       } catch (e) {
-        if (seq === searchSeqRef.current) setRemoteError("Couldn't search all work orders.");
+        if (seq === searchSeqRef.current) setRemoteError(rt("Couldn't search all work orders."));
       } finally {
         if (seq === searchSeqRef.current) setSearchingRemote(false);
       }
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [search, visible]);
+  }, [search, visible, rt]);
 
   const filteredWorkOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -553,9 +556,9 @@ const AddTimeLineModal = ({
                   ListEmptyComponent={
                     searchingRemote ? null : (
                       <Text style={styles.emptyText}>
-                        {search.trim()
+                        {rt(search.trim()
                           ? 'No work orders match your search.'
-                          : 'No assigned work orders.'}
+                          : 'No assigned work orders.')}
                       </Text>
                     )
                   }

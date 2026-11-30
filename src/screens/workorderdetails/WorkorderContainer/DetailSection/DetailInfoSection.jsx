@@ -58,6 +58,7 @@ import WoSignatureThumbnails from '../../../../components/signature/WoSignatureT
 import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
 import { selectSignatureMissing, useWoSignatureEntry, useWoSignatureStore } from '../../../../store/WoSignatureStore';
 import {AddTagFace} from '../../../../components/molecules/AddTagChip';
+import { useNodeText } from '../../../../Hooks/usePageNames';
 import { getFieldLabel } from '../../../workorder/workorder/createWo/WorkOrderFields';
 
 // Renders nothing without an assignment. The check lives here, not in the
@@ -264,6 +265,9 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
   const canViewCommunication = getRolePermission('communication.view');
   const canCreateWoDetailsTag = getRolePermission('workOrders.details.tags.create');
   const canDeleteWoDetailsTag = getRolePermission('workOrders.details.tags.delete');
+  // Sponsor's name for the tags node (e.g. "Additional Info"): details node first, then the list node.
+  const nt = useNodeText();
+  const addTagLabel = nt('workOrders.details.tags', nt('workOrders.list.tags', 'Add Tag'));
 
   const isCustomerNameVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.CUSTOMERNAME] &&
@@ -537,7 +541,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
      accessibilityLabel={work_order_test_ids.work_order_tag_add_button}
       onPress={addTagHandler}
     >
-      <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
+      <AddTagFace label={addTagLabel} style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
     </Pressable>
   ) : null;
 
@@ -874,7 +878,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
 
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
-                        Info
+                        {nt('workOrders.details.tabs.info', 'Info')}
                       </Text>
                     </View>
                   </View>
@@ -1183,7 +1187,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                       onPress={handleAllTechnicians}
                       style={WoDetailsStyles.touchWrapper}>
                       <AddTagFace
-                        label="Add Technician"
+                        label={nt('workOrders.list.allTechnicians', 'Add Technician')}
                         style={styles.addTagView}
                         textStyle={styles.tagText(fontSize)}
                       />

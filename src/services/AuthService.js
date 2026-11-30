@@ -28,6 +28,7 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment, { jiraURL } from '../config/Environment';
 import CryptoJS from 'crypto-js';
+import { sanitizeLabels, sanitizeVersion } from '../utils/permissionTerms';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
@@ -139,6 +140,39 @@ export const fetchRolePermissionsAsync = async (userId) => {
   } catch {
     return null;
   }
+};
+
+const isTree = value => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * The user's permission tree plus the sponsor's page names:
+ *   { permissions, labels, version, hasLabels }
+ * From /api/Permissions/effective (same call the web makes) when it answers;
+ * otherwise from the older role_permissions/fetch, with hasLabels false so the
+ * store keeps whatever names it already had. null when neither answered
+ * (offline, HTTP error) - the persisted tree and names then stand.
+ */
+export const fetchRolePermissionBundleAsync = async (userId) => {
+  try {
+    const res = await middlewareApi.get(`/Permissions/effective?user_id=${userId}`);
+    const body = res.data;
+    console.log('[ScreenPreferences] /Permissions/effective response:', JSON.stringify(body, null, 2));
+    if (body?.success === true && isTree(body?.data?.permissions)) {
+      return {
+        permissions: body.data.permissions,
+        // Bad names or version are dropped; screens then show built-in text.
+        labels: sanitizeLabels(body.data.labels),
+        version: sanitizeVersion(body.data.version),
+        hasLabels: true,
+      };
+    }
+  } catch {
+    // Middleware without /api/Permissions yet, or a failure: use the older call.
+  }
+
+  const permissions = await fetchRolePermissionsAsync(userId);
+  if (permissions === null) return null;
+  return {permissions, labels: null, version: null, hasLabels: false};
 };
 
 export const fetchMobileSchemaAsync = async () => {

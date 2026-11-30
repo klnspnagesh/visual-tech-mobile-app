@@ -15,6 +15,7 @@ import {wostatusasync} from '../../services/WorkOrderService';
 import {ModalPositions} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
 import {molecules_common_test_ids} from '../../utils/AutomationTestId';
+import {renameText} from '../../Hooks/usePageNames';
 
 const SoStatusModal = ({handleNewStatusPush, ...props}) => {
   const {fontSize} = useFontSize();
@@ -51,7 +52,7 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
                   />
                   <CustomText
                     txtStyle={NoteDelete2Styles.ImageGallerytxt3(fontSize)}
-                    text={Strings.STATUSALERT2}
+                    text={renameText(Strings.STATUSALERT2)}
                   />
                   <CustomText
                     txtStyle={NoteDelete2Styles.ImageGallerytxt3(fontSize)}

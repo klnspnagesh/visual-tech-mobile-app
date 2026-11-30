@@ -29,6 +29,7 @@ import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 import usePartsStore from '../../store/PartsStore';
+import { renameText } from '../../Hooks/usePageNames';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -503,7 +504,7 @@ const PartsCatalogCard = ({
       {isCostMethod && isSerialOpen && serialData?.length > 0 && (
         <View style={styles.serialContainer}>
           <View style={styles.serialHeader}>
-            <Text style={styles.serialHeaderText}>Serial Parts</Text>
+            <Text style={styles.serialHeaderText}>{renameText('Serial Parts')}</Text>
          
           </View>
           {serialData.map((item, index) => {

@@ -185,6 +185,7 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
               mediaCount={card.mediaCount}
               onWorkflowPress={canViewWorkflows ? () => navigateTo(Strings.WORKFLOW) : undefined}
               onMediaPress={canViewMedia ? () => navigateTo(Strings.MEDIACENTER2) : undefined}
+              tabsLabelPrefix="estimates.details.tabs"
             />
           </View>
 

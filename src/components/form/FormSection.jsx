@@ -3,6 +3,7 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../theme';
 import {scale} from '../../utils/Responsive';
 import {formColors, formTextStyles} from './form.styles';
+import {useRenamedText} from '../../Hooks/usePageNames';
 
 /**
  * Titled block of content (Figma "Info Drop Down", "Additional Fields Drop
@@ -26,6 +27,8 @@ const FormSection = ({
   children,
 }) => {
   const [expanded, setExpanded] = useState(initiallyExpanded);
+  // A string title shows the sponsor's page names ("Work Orders (2)" -> "Jobs (2)").
+  const rt = useRenamedText();
 
   return (
     <View style={[styles.section, style]}>
@@ -41,7 +44,7 @@ const FormSection = ({
           style={styles.titleButton}>
           {Icon ? <Icon width={theme.iconSize.base} height={theme.iconSize.base} /> : null}
           <Text style={styles.title}>
-            {title}
+            {rt(title)}
             {required ? <Text style={styles.required}> *</Text> : null}
           </Text>
         </Pressable>

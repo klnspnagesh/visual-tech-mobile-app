@@ -18,6 +18,7 @@ import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
@@ -30,6 +31,7 @@ const EquipmentCannotBeSavedModal = ({
   navigation,
 }) => {
   const {fontSize} = useFontSize();
+  const rt = useRenamedText();
   const iconSizeValue = 20;
   const handleDiscard = () => {
     let transformedData = {};
@@ -74,7 +76,7 @@ const EquipmentCannotBeSavedModal = ({
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
-                    {Strings.ECONNOTBESAVEDDESC1}
+                    {rt(Strings.ECONNOTBESAVEDDESC1)}
                   </Text>
                   <Text
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle2(
@@ -86,7 +88,7 @@ const EquipmentCannotBeSavedModal = ({
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
                       fontSize,
                     )}>
-                    {Strings.ECONNOTBESAVEDDESC3}
+                    {rt(Strings.ECONNOTBESAVEDDESC3)}
                   </Text>
                 </View>
 

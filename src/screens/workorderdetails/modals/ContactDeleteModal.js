@@ -24,6 +24,7 @@ import { reusable_component_test_ids } from '../../../utils/AutomationTestId';
 import { theme } from '../../../theme';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 
 const ContactDeleteModal = ({
     isDeleteModal,
@@ -38,6 +39,8 @@ const ContactDeleteModal = ({
 }) => {
     const orientation = HandleModeChange();
     const { fontSize } = useFontSize();
+    // The message shows the sponsor's page names ("delete the Part?" -> "delete the Item?").
+    const rt = useRenamedText();
   const iconSizeValue = 22;
 
   const handleDeleteCartItem = () => {
@@ -73,7 +76,7 @@ const ContactDeleteModal = ({
                             <ModalHeader title={Strings.CONFIRM_DELETE} radius={10} />
                             <View style={WorkFlowModalStyles.completeWoView}>
                                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
-                                    {deleteText}
+                                    {rt(deleteText)}
                                 </Text>
                             </View>
                             <View>

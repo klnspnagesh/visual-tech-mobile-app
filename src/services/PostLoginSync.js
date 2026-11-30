@@ -1,5 +1,5 @@
 import { InteractionManager } from 'react-native';
-import { loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync } from './AuthService';
+import { loginUserDataAsync, workorderListAsync, fetchRolePermissionBundleAsync } from './AuthService';
 import { syncAllAttachmentsAfterLogin } from './AttachmentServices';
 import { syncDataplateAliases } from './AIServices';
 import { saveUserInLocalStorageAsync } from './LocalStorage';
@@ -10,7 +10,7 @@ import { downloadFormAttributeByWorkOrder } from './WorkFlowService';
 import { downloadMasterFields, downloadPreferences, initialBrowseData } from './WorkOrderService';
 import { generateUuiduuidv4 } from './Uuid';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
-import { useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../store/globalStore';
+import { useLoginDetailsStore, useNoteTypeList, setRolePermissionBundle } from '../store/globalStore';
 import { setThemeColorsFromLogin } from '../store/themeColorStore';
 import { DIVISION_QR_KEY, qrDesignFromLogin } from './QrSettingsService';
 import { withStep } from '../store/ApiLogStore';
@@ -115,8 +115,8 @@ export const applyLoginResponse = async (responseData, password) => {
   // first screen after login.
   setThemeColorsFromLogin(responseData);
 
-  const rolePerms = await fetchRolePermissionsAsync(responseData?.user_id);
-  setRolePermissions(rolePerms);
+  const permissionBundle = await fetchRolePermissionBundleAsync(responseData?.user_id);
+  setRolePermissionBundle(permissionBundle);
 
   useLoginDetailsStore.getState().setLoginDetails({
     create_work_order: responseData?.create_work_order === '1',

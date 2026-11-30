@@ -35,10 +35,14 @@ import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../../../store/globalStore';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { useRegisterAiContext } from '../../../../store/AiAssistantStore';
+import { useNodeText } from '../../../../Hooks/usePageNames';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const { fontSize } = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  // Sponsor's name for the equipment tab node (e.g. "Eqpt"), else "Equipments" with page renames.
+  const nt = useNodeText();
   const iconSizeValue = 24;
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [equipList, setEquipList] = useState(0);
@@ -188,10 +192,12 @@ useEffect(() => {
       }
     };
 
-    const handlerLongClick = useCallback(tag => {
-      setDeleteTagModalVisible(true);
-      SetDeleteTag(tag);
-    }, []);
+    // Unused: EquipmentCard handles tag long-press itself (with its own delete
+    // modal state), and these setters were never defined here (ReferenceError).
+    // const handlerLongClick = useCallback(tag => {
+    //   setDeleteTagModalVisible(true);
+    //   SetDeleteTag(tag);
+    // }, []);
 
    const searchFilterFunction = (text) => {
   setSearch(text);
@@ -250,7 +256,7 @@ useEffect(() => {
                 </Pressable>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                    {Strings.DETAILEQUIPMENTS}{' '}
+                    {nt('workOrders.details.tabs.equipment', Strings.DETAILEQUIPMENTS)}{' '}
                     {equipmentList &&
                       equipmentList.length > 0 &&
                       ` (${equipmentList.length})`}
@@ -316,7 +322,7 @@ useEffect(() => {
                   item={item}
                   index={index}
                   woViewExpanded
-                  handlerLongClick={handlerLongClick}
+                  // handlerLongClick={handlerLongClick} - EquipmentCard ignores this prop
                   navigation={navigation}
                   woId={route?.params?.sono}
                   uId={id}

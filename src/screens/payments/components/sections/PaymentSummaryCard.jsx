@@ -5,6 +5,7 @@ import { theme } from '../../../../theme';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { payments_test_ids } from '../../../../utils/AutomationTestId';
 import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 // Three-column cells: shrink to fit at large text instead of clipping.
 const FIT_CELL = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5 };
@@ -102,8 +103,8 @@ const PaymentSummaryCard = ({
       <View style={styles.divider} />
 
       <View style={styles.row}>
-        <AmountCell label="Parts:" value={partsAmt} />
-        <AmountCell label="Labors:" value={laborAmt} />
+        <AmountCell label={renameText('Parts:')} value={partsAmt} />
+        <AmountCell label={renameText('Labors:')} value={laborAmt} />
         <AmountCell label="Additional:" value={additionalAmt} />
       </View>
       <View style={styles.row}>

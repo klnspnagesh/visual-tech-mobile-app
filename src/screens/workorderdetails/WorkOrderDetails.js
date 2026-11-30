@@ -78,6 +78,7 @@ import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useNodeText } from '../../Hooks/usePageNames';
 import { getAssignmentStatus } from '../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 
 // isPreviewPending: opened on a date-filter / search preview whose download is still running. Only
@@ -122,6 +123,8 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const canViewEquipmentTab = getRolePermission('workOrders.details.tabs.equipment');
   const canViewCommunicationTab = getRolePermission('workOrders.details.tabs.communication');
   const canEditCommunication = getRolePermission('communication.edit');
+  // Sponsor's name for the communication tab node (e.g. "chat"), else "Communication".
+  const nt = useNodeText();
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -350,7 +353,7 @@ style={{flex:1}}
                         </Pressable>
                         <View style={{ flexShrink: 1 }}>
                           <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                            {Strings.COMMUNICATION}
+                            {nt('workOrders.details.tabs.communication', Strings.COMMUNICATION)}
                           </Text>
                         </View>
                       </View>
