@@ -91,15 +91,17 @@ export const getTaskScheduleTypesAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
+      // Endpoint moved from GET ?sponsorId= to POST with a JSON body (same as web)
       const response = await fetch(
-        Environment.middleWareUrl + `/Maintenance/get/scheduletypes?sponsorId=${sponsorId}`,
+        Environment.middleWareUrl + '/Maintenance/get/scheduletypes',
         {
-          method: APIMETHODS.GET,
+          method: APIMETHODS.POST,
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
             Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
+          body: JSON.stringify({SponsorId: Number(sponsorId) || null}),
         },
       );
       if (!response.ok) {

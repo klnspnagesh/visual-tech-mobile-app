@@ -109,8 +109,9 @@ const CreateTaskScreen = ({route, navigation}) => {
           ALLOWED_SCHEDULE_TYPES.includes(item?.schedule_type?.toLowerCase()),
         );
         const normalized = filtered.map(item => ({
-          id: item?.schedule_type_id,
+          id: item?.schedule_type_id ?? item?.schedule_type_code,
           name: `${item?.schedule_type_code} - ${item?.schedule_type_description}`,
+          code: item?.schedule_type_code,
           scheduleType: item?.schedule_type?.toLowerCase(),
         }));
         setTaskTypeOptions(normalized);
@@ -282,7 +283,7 @@ const CreateTaskScreen = ({route, navigation}) => {
       started_at: '',
       done_at: '',
       time_slot: '',
-      schedule_type_code: taskTypeObj?.name || '',
+      schedule_type_code: taskTypeObj?.code || '',
       ettc: ettc || '',
       address: addressObj?.name || '',
       city: cityText || '',
