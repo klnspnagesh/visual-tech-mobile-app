@@ -21,6 +21,7 @@ import FormCheckbox from '../../../../components/form/FormCheckbox';
 import usePartsStore from '../../../../store/PartsStore';
 import { useRolePermission } from '../../../../utils/rolePermissions';
 import { partsCostMethod } from '../../../../utils/constants';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 export const INVOICE_LINE_KEYS = ['parts', 'labor', 'misc'];
 
@@ -308,7 +309,7 @@ const InvoiceCardData = ({
                 {/* {filteredParts.length === 0 && <Text style={styles.noResults}>No parts found</Text>} */}
                 {filteredParts.length === 0 && (
                   <Text style={styles.noResults}>
-                    {parts?.length > 0 ? 'No parts found' : 'No parts added'}
+                    {renameText(parts?.length > 0 ? 'No parts found' : 'No parts added')}
                   </Text>
                 )}
                 {/* {parts?.map(p => ( */}
@@ -333,7 +334,7 @@ const InvoiceCardData = ({
                           testID={payments_test_ids.invoice_card_part_serials(woRef, p?.line_item_id)}
                         >
                           <View style={styles.serialHeaderBar}>
-                            <Text style={styles.serialHeaderText}>Serial Parts</Text>
+                            <Text style={styles.serialHeaderText}>{renameText('Serial Parts')}</Text>
                           </View>
                           {checkedSerials(p).map((s, index, list) => (
                             <SerialCatalogCard

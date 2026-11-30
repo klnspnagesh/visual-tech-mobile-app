@@ -34,6 +34,7 @@ import { TextInput } from 'react-native-paper';
 import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { useNodeText, useRenamedText } from '../../../../Hooks/usePageNames';
 
 const filterContactsBySearch = (list, text) => {
   if (!text) return list;
@@ -47,6 +48,10 @@ const filterContactsBySearch = (list, text) => {
 const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId, onInputFocus}) => {
 const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const { fontSize } = useFontSize();
+
+  const rt = useRenamedText();
+  // Sponsor's name for the contacts node (e.g. "WO parichayalu"), else "Contacts".
+  const nt = useNodeText();
   const canViewWoContacts = getRolePermission('workOrders.details.contacts.view');
   const canCreateWoContacts = getRolePermission('workOrders.details.contacts.create');
   const canEditWoContacts = getRolePermission('workOrders.details.contacts.edit');
@@ -293,7 +298,7 @@ const searchFilterFunction = (text) => {
 
                   <View style={{ flexShrink: 1 }}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {Strings.CONTACTS}
+                      {nt('workOrders.details.contacts', Strings.CONTACTS)}
                     </Text>
                   </View>
                 </View>
@@ -331,7 +336,7 @@ const searchFilterFunction = (text) => {
                 testID={work_order_test_ids.work_order_details_wo_contacts}
                 accessibilityLabel={work_order_test_ids.work_order_details_wo_contacts}>
                 <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
-                  {`${Strings.WORK_ORDER_CONTACTS}(${workOrderContacts.length}):`}
+                  {`${rt(Strings.WORK_ORDER_CONTACTS)}(${workOrderContacts.length}):`}
                 </Text>
                 {workOrderContacts
                   .filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))

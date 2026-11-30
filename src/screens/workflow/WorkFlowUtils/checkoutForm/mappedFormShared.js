@@ -4,6 +4,7 @@
 // engine's (Android WebView and iOS WKWebView paginate differently).
 
 import { ContentTypes } from '../../../../utils/constants';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 // Letter page at the CSS reference 96px/in — 8.5in × 11in.
 export const PAGE_W = 816;
@@ -144,7 +145,7 @@ export const renderFooterSignature = fields => {
   const signature = fields?.customer_signature_url;
   return `
     <div class="ais-foot">
-      <div><span class="ais-label">Customer Name: ${esc(fields?.Name ?? '')}</span></div>
+      <div><span class="ais-label">${esc(renameText('Customer Name:'))} ${esc(fields?.Name ?? '')}</span></div>
       <div>
         <span class="ais-label">Signature:</span>
         <div class="ais-sign-box">${signature ? `<img class="ais-sign-img" src="${signature}" />` : ''}</div>

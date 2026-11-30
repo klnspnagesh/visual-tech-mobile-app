@@ -37,6 +37,7 @@ import { showGlobalToast } from '../../../../utils/GlobalToast';
 import CartItemCounter from '../../../../components/CartItemCounter';
 import SerialCatalogCard from '../../../Parts/SerialCatalogCard';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 // Rows shown per search; the full catalog (paging, filters, serials) stays on the Parts screen.
 const MAX_RESULTS = 50;
@@ -180,7 +181,7 @@ const CatalogRow = React.memo(
             )}
           >
             <Text style={styles.serialBarText}>
-              {`Serial Parts${count > 0 ? ` · ${count} selected` : ''}`}
+              {`${renameText('Serial Parts')}${count > 0 ? ` · ${count} selected` : ''}`}
             </Text>
             <Icon
               name={serialsOpen ? 'chevron-up' : 'chevron-down'}
@@ -193,7 +194,7 @@ const CatalogRow = React.memo(
           <View style={styles.serialList}>
             {serials.length === 0 ? (
               <Text style={styles.emptyText}>
-                {Strings.NO_SERIAL_PARTS_TO_ADD}
+                {renameText(Strings.NO_SERIAL_PARTS_TO_ADD)}
               </Text>
             ) : (
               serials.map((s, index) => {
@@ -542,7 +543,7 @@ const PartsCatalogDropdown = ({
       if (response?.success === false) {
         showGlobalToast(
           response?.message ||
-            'Parts could not be added. They will retry when synced.',
+            renameText('Parts could not be added. They will retry when synced.'),
         );
         return;
       }
@@ -658,9 +659,9 @@ const PartsCatalogDropdown = ({
               onScrollBeginDrag={editingPartNumber ? Keyboard.dismiss : undefined}
               ListEmptyComponent={
                 <Text style={styles.emptyText}>
-                  {query.trim()
+                  {renameText(query.trim()
                     ? 'No parts found'
-                    : 'Type a part number or description'}
+                    : 'Type a part number or description')}
                 </Text>
               }
             />

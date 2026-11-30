@@ -70,6 +70,7 @@ import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore, useSubscribe
 import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
 import { useRolePermission } from '../../utils/rolePermissions';
+import { renameText } from '../../Hooks/usePageNames';
 
 
 
@@ -358,7 +359,7 @@ const SettingsDrawerContent = props => {
         activeWo?.reference_type ?? notesTagsTypes.work_order,
       );
       if (!navWoData?.id && !navWoData?.isTaskLunch) {
-        showToast('Work order details are not available offline.');
+        showToast(renameText('Work order details are not available offline.'));
         return;
       }
       await addAssignmentWithDetails(navWoData);

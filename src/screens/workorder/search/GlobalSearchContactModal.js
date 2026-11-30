@@ -14,12 +14,15 @@ import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 
 const Row = ({label, value}) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   if (value === null || value === undefined || value === '') return null;
   return (
     <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
+      <Text style={styles.rowLabel}>{rt(label)}</Text>
       <Text style={styles.rowValue}>{String(value)}</Text>
     </View>
   );

@@ -46,6 +46,7 @@ import { useAuthStore, useLoginDetailsStore, useSubscribedPackagesStore } from '
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { usePageTitle } from '../../Hooks/usePageNames';
 import { hasAnyAssignmentsForTech } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const Header = ({
@@ -60,8 +61,13 @@ const Header = ({
   getAssaignmentViaOpen,
   onTitlePress,
   showActions = true,
+  // Permission-tree key of the page ('workOrders', 'fileRoom', ...): the
+  // title shows the sponsor's page name. headerText stays the built-in text
+  // the checks below compare against.
+  pageKey,
 }) => {
   const isFocused = useIsFocused();
+  const displayHeaderText = usePageTitle(pageKey, headerText);
   // const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
@@ -297,7 +303,7 @@ const closeSyncErrorModal = () => {
            onPress={() => (onTitlePress ? onTitlePress() : expandAllWorkOrdersHandle())}     style={styles.touchWrapper}>
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize)}
-              text={headerText}
+              text={displayHeaderText}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.5}

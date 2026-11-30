@@ -21,6 +21,7 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 // import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
+import {useRenamedText} from '../../../../Hooks/usePageNames';
 
 const WorkOrderErrorModal = ({
   errorModal,
@@ -30,6 +31,8 @@ const WorkOrderErrorModal = ({
   onErrorPress,
 }) => {
   // const iconSizeValue = 22;
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const formatErrorLabel = (text) => {
   const map = {
     name: 'Name',
@@ -81,7 +84,7 @@ const WorkOrderErrorModal = ({
                     onPress={() => onErrorPress(error)}>
                     <View style={styles.errorItem}>
                       <Text style={styles.bullet}>{'\u2022'}</Text>
-                      <Text style={styles.errorText}>{formatErrorLabel(error)}</Text>
+                      <Text style={styles.errorText}>{rt(formatErrorLabel(error))}</Text>
                     </View>
                   </Pressable>
                 ))}

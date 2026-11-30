@@ -12,6 +12,7 @@ import {
 import insertOrReplaceBulkObjects, {WritePriority} from '../../../../sqlDatabase/DownloadWoData';
 import {fetchDetails, getStatusData} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {MathTruncStringHandler, numericIdOrRaw} from '../../../../components/MathTruncHandler';
+import {renameText} from '../../../../Hooks/usePageNames';
 
 // Work orders returned by the date filter / search API that aren't on the device yet are put
 // in the list store as "previews" so the regular WoCard can render them. They live under their
@@ -180,12 +181,12 @@ export const clearRemotePreviews = () =>
 export const canDownloadRemoteWorkOrder = async previewKey => {
   const item = useWorkOrderListStore.getState().workOrdersById[previewKey]?.remoteSource;
   if (!item?.assignment_id) {
-    Alert.alert('', 'No assignment found for this work order.');
+    Alert.alert('', renameText('No assignment found for this work order.'));
     return false;
   }
   const netState = await NetInfo.fetch();
   if (!netState?.isConnected || netState?.isInternetReachable === false) {
-    Alert.alert('Error', 'Please connect to the internet to download this work order.');
+    Alert.alert('Error', renameText('Please connect to the internet to download this work order.'));
     return false;
   }
   return true;
@@ -256,7 +257,7 @@ export const downloadRemoteWorkOrder = previewKey => {
 
         const workOrderObjects = workFlowRes.data.find(({tableName}) => tableName === 'work_order')?.objects;
         if (!workOrderObjects?.[0]) {
-          Alert.alert('', 'No assignment found for this work order.');
+          Alert.alert('', renameText('No assignment found for this work order.'));
           return null;
         }
 
@@ -266,7 +267,7 @@ export const downloadRemoteWorkOrder = previewKey => {
         assignmentId = findSyncedAssignmentId(workFlowRes.data, item.assignment_id);
       }
       if (assignmentId == null) {
-        Alert.alert('', 'No assignment found for this work order.');
+        Alert.alert('', renameText('No assignment found for this work order.'));
         return null;
       }
 
@@ -294,7 +295,7 @@ export const downloadRemoteWorkOrder = previewKey => {
       return assignmentKey;
     } catch (error) {
       console.error('[RemoteWorkOrderPreview] downloadRemoteWorkOrder error:', error);
-      Alert.alert('Error', 'Failed to download this work order.');
+      Alert.alert('Error', renameText('Failed to download this work order.'));
       return null;
     }
   })().finally(() => previewDownloads.delete(previewKey));

@@ -28,6 +28,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 import { workflows_test_ids } from '../../../../utils/AutomationTestId'
 import { workflowReferenceTypes, getActiveWorkflowParent } from '../../WorkflowParent';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 
 const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assignmentId }) => {;
   // Automation steps have work_order_workflow_id = 0; fall back to parent ID
@@ -43,6 +44,8 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
     message: [],
   });
   const { fontSize } = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
   // ── New store selectors for attach picker ─────────────────────────────────
@@ -216,7 +219,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
 
                 {/* <Text style={styles.eqptTxt}> */}
                 <ButtonLabel style={styles.eqptTxt}>
-                  Add Equipment
+                  {rt('Add Equipment')}
                 </ButtonLabel>
                   <Icon
                   name={'add'}

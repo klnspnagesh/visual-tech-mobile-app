@@ -11,6 +11,7 @@ import {labor_catalog_test_ids} from '../../../utils/AutomationTestId';
 import {useRolePermission} from '../../../utils/rolePermissions';
 import {CATALOG_TYPE, CATALOG_TYPES} from '../catalogTypes';
 import SearchIcon from '../../../assets/Images/SearchMain.svg';
+import {renameText} from '../../../Hooks/usePageNames';
 
 
 
@@ -19,7 +20,7 @@ const fieldsOf = typeFilterLabel => [
   {key: 'search', label: 'Search'},
   {key: 'name', label: 'Name'},
   {key: 'description', label: 'Description'},
-  {key: 'laborType', label: typeFilterLabel},
+  {key: 'laborType', label: renameText(typeFilterLabel)},
 ];
 
 /**

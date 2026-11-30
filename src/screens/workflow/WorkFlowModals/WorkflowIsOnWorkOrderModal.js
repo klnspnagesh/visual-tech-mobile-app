@@ -17,6 +17,7 @@ import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import Strings from '../../../utils/Strings';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
@@ -29,6 +30,8 @@ const WorkflowIsOnWorkOrderModal = ({
   handleOptionSelect,
 }) => {
   const {fontSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const iconSizeValue = 20;
   return (
     <View>
@@ -61,7 +64,7 @@ const WorkflowIsOnWorkOrderModal = ({
                     style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
-                    {'This workflow is already on the work order.'}
+                    {rt('This workflow is already on the work order.')}
                   </Text>
 
                   <Text

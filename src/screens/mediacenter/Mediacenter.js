@@ -645,6 +645,7 @@ const Mediacenter = ({ navigation }) => {
         IconWidth={theme.iconSize.px23}
         IconHeight={theme.iconSize.px23}
         headerText={Strings.FILEROOM}
+        pageKey="fileRoom"
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
         textSize={theme.fontSize.xl}

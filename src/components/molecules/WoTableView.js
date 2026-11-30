@@ -14,6 +14,7 @@ import {theme} from '../../theme';
 import {scale, isTablet} from '../../utils/Responsive';
 import {TERMINAL_ASSIGNMENT_STATUSES, BACKEND_TO_UI, ICONS} from '../../utils/constants';
 import EmptyListView from './EmptyListView';
+import {renameText} from '../../Hooks/usePageNames';
 
 const NAME_WIDTH = isTablet() ? 220 : scale(160);
 const CUSTOMER_WIDTH = isTablet() ? 180 : scale(140);
@@ -116,11 +117,11 @@ const WoTableView = ({
           showsHorizontalScrollIndicator={false}>
           <View style={[styles.headerRowInner, {width: TABLE_WIDTH, minHeight: HEADER_HEIGHT}]}>
             <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.centerText, {width: NUMBER_WIDTH}]}>
-              Work Order 
+              {renameText('Work Order')}
             </Text>
             <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, {width: NAME_WIDTH}]}>Name</Text>
             <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.cellSpaced, {width: CUSTOMER_WIDTH}]}>
-              Customer
+              {renameText('Customer')}
             </Text>
             <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.cellSpaced, {width: ADDRESS_WIDTH}]}>
               Address

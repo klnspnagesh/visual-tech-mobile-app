@@ -7,6 +7,7 @@ import { theme } from '../../../theme';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import { attachmentCachePath } from '../../../services/LocalDeviceStorage';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
@@ -113,6 +114,8 @@ const statusText = status => {
 
 const ManualWebFetcher = ({ url, fileName, title, onDone, onFailed, onCancel, onOpenInBrowser }) => {
   const insets = useSafeAreaInsets();
+  // Status text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const webRef = useRef(null);
   const [source, setSource] = useState(() => ({ html: STUB_HTML, baseUrl: `${originOf(url)}/` }));
   const [status, setStatus] = useState({ phase: 'connecting' });
@@ -304,7 +307,7 @@ const ManualWebFetcher = ({ url, fileName, title, onDone, onFailed, onCancel, on
                 testID={equipment_test_ids.equipment_library_manual_web_status}
                 accessibilityLabel={equipment_test_ids.equipment_library_manual_web_status}
               >
-                {statusText(status)}
+                {rt(statusText(status))}
               </Text>
             </View>
           </View>

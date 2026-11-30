@@ -53,6 +53,7 @@ import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import { buildShareUrl } from '../../services/WorkOrderService';
 import SharingOptionsModal from '../../screens/workorder/workorder/modals/SharingOptionsModal';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 const EquipDynamicHeader = ({
   route,
@@ -72,6 +73,7 @@ const EquipDynamicHeader = ({
   const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [titleBarWidth, setTitleBarWidth] = React.useState(0);
+  const rt = useRenamedText();
   const [titleContentWidth, setTitleContentWidth] = React.useState(0);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -484,7 +486,7 @@ const handleimgChange = async (
   };
   const equipmentReference = getEquipmentReference(headerEquipObj);
 
-  const equipmentTitleText = route?.params?.equipObj?.note || Strings.EQUIPMENTINFO;
+  const equipmentTitleText = route?.params?.equipObj?.note || rt(Strings.EQUIPMENTINFO);
   const fullEquipmentTitle = isValidReference(equipmentReference)
     ? `${equipmentTitleText} #${String(MathTruncStringHandler(equipmentReference))}`
     : equipmentTitleText;

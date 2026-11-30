@@ -6,6 +6,7 @@ import Colors from '../../../../utils/Colors';
 import { theme } from '../../../../theme';
 import DynamicButton from '../../../../components/DynamicButton';
 import { payments_test_ids } from '../../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 
 const formatUsd = n => `$ ${(Number(n) || 0).toFixed(2)}`;
 
@@ -18,6 +19,8 @@ const ATTACH_STATUS_TEXT = {
 };
 
 const PaymentReceiptView = ({ receipt, receiptFile, attachStatus, onViewReceipt, onDone }) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const rows = [
     ['Work Order #', receipt?.workOrderNumber],
     ['Customer', receipt?.customerName],
@@ -49,7 +52,7 @@ const PaymentReceiptView = ({ receipt, receiptFile, attachStatus, onViewReceipt,
       <View style={styles.table}>
         {rows.map(([label, value]) => (
           <View key={label} style={styles.row}>
-            <Text style={styles.label}>{label}</Text>
+            <Text style={styles.label}>{rt(label)}</Text>
             <Text style={styles.value} numberOfLines={2}>
               {String(value)}
             </Text>
@@ -63,7 +66,7 @@ const PaymentReceiptView = ({ receipt, receiptFile, attachStatus, onViewReceipt,
           testID={payments_test_ids.payment_receipt_attach_status}
           accessibilityLabel={payments_test_ids.payment_receipt_attach_status}
         >
-          {ATTACH_STATUS_TEXT[attachStatus]}
+          {rt(ATTACH_STATUS_TEXT[attachStatus])}
         </Text>
       )}
 

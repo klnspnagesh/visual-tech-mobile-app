@@ -27,6 +27,7 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
 import { getRolePermission } from '../utils/rolePermissions';
+import { useRenamedText } from '../Hooks/usePageNames';
 import { CATALOG_TYPE } from '../screens/catalogs/catalogTypes';
 import useIsConnected from './atoms/useIsConnected';
 import CommonSyncIcon from '../screens/workorder/workorder/createWo/CommonSyncIcon';
@@ -39,6 +40,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const iconSizeValue = theme.iconSize.px22;
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
+  const rt = useRenamedText();
 
   const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter, lineStatusByKey, setIsSavingCart } = usePartsStore();
   const { RegistrycartCounter, RegistryHandleBulkDataCartCounter } = useRegistryStore();
@@ -397,7 +399,7 @@ const handleSerialPartdata = (partNumber, item) => {
           adjustsFontSizeToFit
           minimumFontScale={0.5}
         >
-          {headerTitle}
+          {rt(headerTitle)}
         </Text>
       </View>
 

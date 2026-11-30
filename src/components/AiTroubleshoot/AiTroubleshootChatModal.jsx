@@ -25,6 +25,7 @@ import WrenchIcon from '../../assets/Images/WrenchOutline.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import Strings from '../../utils/Strings';
+import { renameText, useRenamedText } from '../../Hooks/usePageNames';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import AiActionCard from './AiActionCard';
 import AiPartsCard from './AiPartsCard';
@@ -55,7 +56,7 @@ const workOrderChoiceLabel = candidate => {
     : '';
   const date = candidate.date ? new Date(candidate.date) : null;
   return [
-    `Work order ${candidate.interfaceNumber}`,
+    `${renameText('Work order')} ${candidate.interfaceNumber}`,
     unit || candidate.name,
     candidate.customerName,
     candidate.status,
@@ -191,6 +192,8 @@ const AiTroubleshootChatModal = ({
   // The photo picker, rendered inside this modal so it opens on top of it.
   children,
 }) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [draft, setDraft] = React.useState('');
   const scrollRef = React.useRef(null);
 
@@ -347,7 +350,7 @@ const AiTroubleshootChatModal = ({
                 style={styles.linkBtn}
               >
                 <Text style={styles.linkText} numberOfLines={1}>
-                  {link.type === 'customer' ? 'Customer: ' : ''}
+                  {link.type === 'customer' ? rt('Customer: ') : ''}
                   {link.label}
                 </Text>
               </Pressable>
@@ -366,9 +369,9 @@ const AiTroubleshootChatModal = ({
           {starting && messages.length === 0 && !busy ? (
             <Text style={styles.hint}>
               {startingHint ||
-                'The work order, the equipment record and its history are read automatically. ' +
+                rt('The work order, the equipment record and its history are read automatically. ' +
                   'Describe what you are seeing or hearing on site, or send without a message to ' +
-                  'diagnose from the record alone.'}
+                  'diagnose from the record alone.')}
             </Text>
           ) : null}
           {loading && messages.length === 0 ? (
@@ -408,7 +411,7 @@ const AiTroubleshootChatModal = ({
                   accessibilityLabel={ai_troubleshoot_test_ids.chat_workflow_deleted(message.message_id)}
                   style={styles.deletedText}
                 >
-                  {Strings.AI_WORKFLOW_DELETED}
+                  {rt(Strings.AI_WORKFLOW_DELETED)}
                 </Text>
               ) : null}
               {onOpenLink && visibleLinks(message, !!onViewWorkflow).length >= SEARCH_RESULT_MIN ? (
@@ -481,9 +484,9 @@ const AiTroubleshootChatModal = ({
           {workOrderChoice && onPickWorkOrder ? (
             <View style={styles.choiceCard}>
               <Text style={styles.choiceTitle}>
-                {workOrderChoice.candidates?.length
+                {rt(workOrderChoice.candidates?.length
                   ? 'This conversation is not tied to a work order. Build the workflow on:'
-                  : 'This conversation is not tied to a work order.'}
+                  : 'This conversation is not tied to a work order.')}
               </Text>
               {(workOrderChoice.candidates || []).map(candidate => (
                 <Pressable
@@ -517,7 +520,7 @@ const AiTroubleshootChatModal = ({
                   disabled={busy}
                   hitSlop={8}
                 >
-                  <Text style={styles.linkText}>Not listed? Search all work orders</Text>
+                  <Text style={styles.linkText}>{rt('Not listed? Search all work orders')}</Text>
                 </Pressable>
               ) : null}
               <Pressable

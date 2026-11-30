@@ -26,6 +26,7 @@ import LocationSVGIcon from '../../../assets/Images/location.svg';
 import { scale } from '../../../utils/Responsive';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import MapModal from '../../../components/molecules/MapModal';
 import ModalHeader from '../../../components/molecules/ModalHeader';
@@ -42,6 +43,8 @@ const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
 const EMPTY_ERRORS = { customerName: false, email: false, telephone: false, address: false };
 
 const CustomerCreation = ({ visible, onClose, onSave }) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
 
   const [customerName, setCustomerName] = useState('');
   const [email, setEmail] = useState('');
@@ -348,7 +351,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                   onChangeText={handleCustomerNameChange}
                   placeholder="Please enter customer name"
                 />
-                {errors.customerName && <Text style={styles.errorMsg}>Customer name is required</Text>}
+                {errors.customerName && <Text style={styles.errorMsg}>{rt('Customer name is required')}</Text>}
 
                 <CustomTextInputField
                   label="Email"

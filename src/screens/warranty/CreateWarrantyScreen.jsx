@@ -48,6 +48,7 @@ import WarrantyMainHeader from './components/sections/MainHeader';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { updateStepComplete } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import { renameText } from '../../Hooks/usePageNames';
 
 const CUSTOMER_KEY_SET = new Set(CUSTOMER_FIELDS.map(f => f.key));
 const NO_FIELD_ERRORS = {};
@@ -882,7 +883,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           params: { fileName: 'AOSmithWarrantyClaimSummary', title: 'A.O.Smith Warranty Claim Summary', filePath, action: 'view', popCount: 2 },
         });
       } catch (error) {
-        setModalErrors(['Failed to generate warranty PDF.']);
+        setModalErrors([renameText('Failed to generate warranty PDF.')]);
         setErrorModal(true);
       } finally {
         setSubmittingClaim(false);
@@ -1164,7 +1165,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
       <ShowMessageModal
         messageModalVisible={claimSubmittedModal}
-        showMessage="Your warranty claim has been submitted and is being processed. You will be notified when the processing is complete."
+        showMessage={renameText('Your warranty claim has been submitted and is being processed. You will be notified when the processing is complete.')}
         primaryResponseButton={Strings.BTNPOSITIVE}
         handleMessageModal={handleClaimSubmittedOk}
         closeModal={handleClaimSubmittedOk}

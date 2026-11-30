@@ -89,6 +89,7 @@ const EstimateFormAdditionalFieldsSection = ({
             key={field.id}
             ref={registerField(fieldKey)}
             label={field.label}
+            renameLabel={false}
             required={field.required}>
             <AdditionalFieldControl
               field={field}

@@ -39,6 +39,7 @@ import MenuIcon from '../../../assets/Images/menu.svg';
 import Colors from '../../../utils/Colors';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import useWorkflowDataStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowUIStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { createActivityLine } from '../../../services/StatusChangeService';
@@ -59,6 +60,8 @@ const WorkFlowHeaderModal = ({
 }) => {
   let orientation = HandleModeChange();
   const {fontSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
 
   const JobStatusValue = status;
   const item = {
@@ -415,7 +418,7 @@ const WorkFlowHeaderModal = ({
           modalVisible={calculateSessionVisible}
           handleModal={() => setCalculateSessionVisible(false)}
           title={ModalStrings.CALCULATE_SESSION.title}
-          description={ModalStrings.CALCULATE_SESSION.description}
+          description={rt(ModalStrings.CALCULATE_SESSION.description)}
           actions={[
             ModalActions.CALCULATE,
             ModalActions.CANCEL,
