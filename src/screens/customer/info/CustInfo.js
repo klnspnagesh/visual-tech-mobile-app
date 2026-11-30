@@ -56,7 +56,7 @@ import ChatIcon from '../../../assets/Images/chat.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { toNationalDisplay } from '../../../utils/phoneFormat';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
@@ -544,6 +544,26 @@ const fetchFormattedPhone = async (contactList) => {
       if (touchesThisCustomer) {
         getCustomerInfo(false);
       }
+      // A memory board note added or removed for this customer on another device:
+      // re-check the header icon, and reload the row so the preview shows the new note.
+      // A DELETE may carry only recent_view_id, so any recent_view delete re-checks.
+      const memoryBoardRecords = socketRecords.filter(record => record?.tableName === 'recent_view');
+      const memoryBoardDeleted = memoryBoardRecords.some(record => record?.operation === 'DELETE');
+      const memoryBoardSaved = memoryBoardRecords.some(
+        record =>
+          record?.operation !== 'DELETE' &&
+          (record?.objects || []).some(
+            obj =>
+              Number(obj?.reference_type) === notesTagsTypes.customer &&
+              idVariants(obj?.reference_id)[0] === idVariants(custId)[0],
+          ),
+      );
+      if (memoryBoardSaved || memoryBoardDeleted) {
+        checkMemoryBoard();
+      }
+      if (memoryBoardSaved && !touchesThisCustomer) {
+        getCustomerInfo(false);
+      }
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
         if (
@@ -570,7 +590,7 @@ const fetchFormattedPhone = async (contactList) => {
         }
       }
     },
-    [handleCustomerSelectedNoteId, getCustomerInfo, route?.params?.custItem],
+    [handleCustomerSelectedNoteId, getCustomerInfo, checkMemoryBoard, route?.params?.custItem],
   );
 
   const setNewContact = item => {

@@ -12,6 +12,33 @@ import Strings from '../../../utils/Strings';
 import { getFormattedDate } from './workOrderUtils/WorkOrderUtils';
 import { refreshWorkOrderContactsIfMissing } from '../../../services/CustomerService';
 
+/**
+ * Re-reads each of this device's assignments on a work order from SQLite, so
+ * the store's technician list (every assignment row on the work order) picks
+ * up co-technicians added from another device.
+ */
+const refreshHeldAssignments = async woId => {
+  if (woId == null || Number(woId) === 0) return;
+  const store = useWorkOrderListStore.getState();
+  const held = (store.allWoAssignAndWoIdsMaster || []).filter(
+    (item) => Number(item?.woId) === Number(woId)
+  );
+  for (const item of held) {
+    const key = MathTruncStringHandler(item.assignmentId);
+    const workorder = await fetchDetails(
+      MathTruncHandler(woId),
+      store.assignments?.[key]?.customerId,
+      store.workOrdersById?.[key]?.interfacenumber,
+      // Keep the assignment's own status - the co-technician's row is not it.
+      store.workOrdersById?.[key]?.assignStatus || '',
+      item.assignmentId
+    );
+    if (workorder) {
+      store.addAssignmentWithDetails(workorder);
+    }
+  }
+};
+
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
       const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
@@ -95,6 +122,15 @@ const setSocketUpdate = useCallback(
           const assignment_status = record2?.objects?.[0]?.status;
           const scheduledDate = record2?.objects?.[0]?.scheduled;
 
+          // Another technician's assignment on a work order this device holds:
+          // not a new entry for this list, but a change to its technicians.
+          if (technicianId && Tech_Id !== technicianId) {
+            if (loggedInSponsor === sponsorId) {
+              await refreshHeldAssignments(sono);
+            }
+            break;
+          }
+
           if (scheduledDate && scheduledDate !== getFormattedDate()) break;
 
           const isTerminalAssignmentStatus = TERMINAL_ASSIGNMENT_STATUSES.includes(
@@ -143,6 +179,22 @@ const setSocketUpdate = useCallback(
           if (assignWorkOrderId === 0 && referenceType == notesTagsTypes.unapplied_time && isDone) {
             if (assignmentId != null) {
               store.removeAssignmentById(assignmentId);
+            }
+          }
+
+          // Co-technicians added from another device (one push can carry
+          // several, e.g. two technicians added at once): refresh each work
+          // order's technician list once.
+          if (operation !== 'DELETE') {
+            const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+            const coTechWoIds = new Set(
+              (first?.objects || [])
+                .filter((row) => row?.technician_code && row.technician_code !== Tech_Id)
+                .map((row) => Number(row?.work_order_id))
+                .filter(Boolean)
+            );
+            for (const woId of coTechWoIds) {
+              await refreshHeldAssignments(woId);
             }
           }
           break;

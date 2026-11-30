@@ -15,6 +15,7 @@ import { downloadMasterForms } from '../../services/LocalDeviceStorage';
 import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { localdbStepChoice } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 
 // Maintenance pushes (a workflow, its steps, their choices created or changed
 // on the server, the AI's included) saved the way the login sync saves them:
@@ -26,6 +27,13 @@ const MAINTENANCE_UPSERTS = {
     ),
   workflow_step: objects => localdbStepSummary(objects),
   workflow_step_choice: objects => localdbStepChoice(objects),
+};
+
+/** True when one of this device's assignments is on the given work order. */
+export const isWorkOrderHeld = workOrderId => {
+  if (workOrderId == null || Number(workOrderId) === 0) return false;
+  const held = useWorkOrderListStore.getState().allWoAssignAndWoIdsMaster || [];
+  return held.some(item => Number(item?.woId) === Number(workOrderId));
 };
 
 /** Device's IANA zone, or null — the server falls back rather than guessing. */
@@ -123,7 +131,11 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
 
         if (table === 'assignment') {
           const incomingTech = obj?.technician_code;
-          if (incomingTech && techId && incomingTech !== techId) {
+          // A co-technician added to a work order this device already holds
+          // (Add Technician on another device) is part of that work order's
+          // technician list, so it is kept. Other technicians' assignments on
+          // work orders this device doesn't hold stay out of its list.
+          if (incomingTech && techId && incomingTech !== techId && !isWorkOrderHeld(obj?.work_order_id)) {
             console.warn('⏭️  Skipping assignment event for different technician');
             return false;
           }
