@@ -83,6 +83,23 @@ const CreateTaskScreen = ({route, navigation}) => {
     setValidationErrors(prev => ({...prev, address_Err: false}));
   };
 
+  // A different task type asks for a different link (customer, work order or
+  // address only), so what was picked for the old type is cleared.
+  const handleTaskTypeSelect = item => {
+    if (item?.scheduleType !== taskTypeObj?.scheduleType) {
+      setCustomerObj({});
+      setWoObj({});
+      setAddressObj({});
+      setCityText('');
+      setStateText('');
+      setZipText('');
+      setCountryText('');
+      setValidationErrors(prev => ({...prev, customer_Err: false, wo_Err: false, address_Err: false}));
+    }
+    setTaskTypeObj(item);
+    setValidationErrors(prev => ({...prev, taskType_Err: false}));
+  };
+
   const handleSelectTechnician = () => {
     SubNavigation({
       to: 'AllTechnicians',
@@ -177,7 +194,9 @@ const CreateTaskScreen = ({route, navigation}) => {
         const res = await fetchWoListBasedOnTech();
         const normalized = (res || []).map(item => ({
           id: item?.work_order_id,
-          name: item?.interface_number || item?.work_order_id,
+          // As text: SQLite can hand back a numeric id, and the dropdown calls
+          // string methods on its value (CustomSearchDropdown: textInput.trim()).
+          name: String(item?.interface_number || item?.work_order_id || ''),
         }));
         setWoOptions(normalized);
       } catch (error) {
@@ -254,14 +273,16 @@ const CreateTaskScreen = ({route, navigation}) => {
     }
 
     const empId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-    const referenceObj = customerObj?.id
-      ? customerObj
-      : woObj?.id
-        ? woObj
-        : null;
+    // OLD: the customer when one was picked, else the work order, whatever the
+    // task type, so a type change could send a work order task linked to a customer.
+    // const referenceObj = customerObj?.id ? customerObj : woObj?.id ? woObj : null;
+    const isWoTask = scheduleType === 'wo';
+    const referenceObj =
+      scheduleType === 'customer' ? customerObj : isWoTask ? woObj : null;
 
     const taskPayload = {
       task_id: 0,
+      name: taskName?.trim() || '',
       status: statusObj?.name || '',
       note: description || '',
       created_by: empId || '',
@@ -273,7 +294,7 @@ const CreateTaskScreen = ({route, navigation}) => {
       scheduled_time: taskTime ? moment(taskTime).format('HH:mm:ss') : '',
       transaction_id: '',
       technician_code: technicianObj?.technician_code || '',
-      interface_number: woObj?.name || '',
+      interface_number: isWoTask ? woObj?.name || '' : '',
       reference_id: referenceObj?.id != null ? String(referenceObj.id) : '',
       reference_type: scheduleType || '',
       traveling_at: '',
@@ -349,10 +370,7 @@ const CreateTaskScreen = ({route, navigation}) => {
             technicianObj={technicianObj}
             taskTypeOptions={taskTypeOptions}
             taskTypeObj={taskTypeObj}
-            onTaskTypeSelect={item => {
-              setTaskTypeObj(item);
-              setValidationErrors(prev => ({...prev, taskType_Err: false}));
-            }}
+            onTaskTypeSelect={handleTaskTypeSelect}
             taskName={taskName}
             onTaskNameChange={text => {
               setTaskName(text);
