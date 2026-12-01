@@ -29,8 +29,9 @@ import CreateEstimateIcon from '../../../assets/Images/CreateEstimate.svg';
 const useCreateMenuItems = ({navigation, hasAssignments}) => {
   const createWOEnable = useLoginDetailsStore(state => state.create_work_order);
   const canCreateWorkOrder = useRolePermission('workOrders.list.create');
-  // TODO: gate on 'tasks.list.create' once that permission key exists server-side.
-  const canCreateTask = true;
+  // OLD: TODO: gate on 'tasks.list.create' once that permission key exists server-side.
+  // const canCreateTask = true;
+  const canCreateTask = useRolePermission('workOrders.task.create');
   const canCreateEstimate = useRolePermission('estimates.list.create');
   // The page's name wins here ("Create Job" from workOrders -> "Jobs"); the
   // action's own name (workOrders.list.create, estimates.list.create) is not used.

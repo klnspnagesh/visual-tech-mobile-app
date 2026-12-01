@@ -13,6 +13,7 @@ import {useTaskListLoader} from '../../task/utils/taskLocalData';
 import WoTaskItem from '../../task/components/list/WoTaskItem';
 import {taskMatchesSearch} from '../../task/components/list/WoTaskCard';
 import {normalizeTime} from './workOrderUtils/WorkOrderUtils';
+import {useRolePermission} from '../../../utils/rolePermissions';
 
 const ESTIMATE_ITEM = 'estimate';
 const TASK_ITEM = 'task';
@@ -41,6 +42,8 @@ const WoMainList = ({
   const taskIds = useTaskStore(state => state.taskIds);
   const tasksById = useTaskStore(state => state.tasksById);
   const reloadTasks = useTaskListLoader();
+  // workOrders.task.view off: no tasks in the list.
+  const canViewTasks = useRolePermission('workOrders.task.view');
 
   // OLD: estimates, then every task, then the work order assignments.
   // Estimates first; then work orders and tasks in one list by scheduled date
@@ -48,7 +51,7 @@ const WoMainList = ({
   // created) is at the bottom. The search text filters tasks here (the work
   // orders arrive already filtered).
   const listData = useMemo(() => {
-    const tasks = taskIds
+    const tasks = (canViewTasks ? taskIds : [])
       .filter(taskId => taskMatchesSearch(tasksById[taskId], search))
       .map(taskId => {
         const task = tasksById[taskId];
@@ -80,7 +83,7 @@ const WoMainList = ({
       ...estimateIds.map(estimateId => ({type: ESTIMATE_ITEM, estimateId})),
       ...merged,
     ];
-  }, [estimateIds, taskIds, tasksById, search, allWoAssignAndWoIds]);
+  }, [estimateIds, taskIds, tasksById, search, allWoAssignAndWoIds, canViewTasks]);
 
   const handleRefresh = useCallback(() => {
     reloadEstimates();

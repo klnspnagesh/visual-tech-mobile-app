@@ -352,6 +352,11 @@ const CreateTaskScreen = ({route, navigation}) => {
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         extraHeight={150}
+        // CustomSearchDropdown's list has nestedScrollEnabled={false}, so on
+        // Android the page would take every drag while a list is open
+        // (same as CreateWarrantyScreen / CreateWorkOrderUi).
+        scrollEnabled={!activeDropdownId}
+        nestedScrollEnabled={!activeDropdownId}
         contentContainerStyle={styles.contentContainer}>
         <Pressable
           style={styles.sectionHeader}

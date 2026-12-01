@@ -8,15 +8,20 @@ import {moderateScale, scale} from '../../../../utils/Responsive';
 import {work_order_test_ids} from '../../../../utils/AutomationTestId';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
 import {isOfflineTask} from '../../../../sqlDatabase/LocalDbComponents/DbTask';
+import {MathTruncStringHandler} from '../../../../components/MathTruncHandler';
 
-export const getTaskKey = (task, index) => task?.task_id ?? task?.uuid_id ?? index;
+// SQLite on iOS reads the id back as a float ("123.0"); MathTruncStringHandler drops the ".0".
+// OLD: export const getTaskKey = (task, index) => task?.task_id ?? task?.uuid_id ?? index;
+export const getTaskKey = (task, index) =>
+  MathTruncStringHandler(task?.task_id) ?? task?.uuid_id ?? index;
 
 // "Task #123". A task created offline has no server number until it syncs, so
 // it shows its uuid ("Task #a1b2...") until then.
 export const getTaskTitle = (task, index) =>
   isOfflineTask(task)
     ? `Task #${task?.uuid_id ?? ''}`
-    : `Task #${task?.task_id ?? (index != null ? index + 1 : '')}`;
+    : // OLD: `Task #${task?.task_id ?? (index != null ? index + 1 : '')}`;
+      `Task #${MathTruncStringHandler(task?.task_id) ?? (index != null ? index + 1 : '')}`;
 
 export const formatTaskAddress = task =>
   [task?.address, task?.city, task?.state, task?.zip]
@@ -69,7 +74,7 @@ export const taskMatchesSearch = (task, searchText) => {
   const text = searchText?.trim().toLowerCase();
   if (!text) return true;
   return [
-    isOfflineTask(task) ? task?.uuid_id : task?.task_id,
+    isOfflineTask(task) ? task?.uuid_id : MathTruncStringHandler(task?.task_id),
     task?.note,
     task?.interface_number,
     task?.schedule_type_code,
@@ -121,31 +126,21 @@ const WoTaskCard = ({task, index, onPress}) => {
           ellipsizeMode="tail">
           {getTaskTitle(task, index)}
         </Text>
-        {/* OLD: outlined green pill, only drawn when task.status was set:
-        {task?.status ? (
-          <View style={styles.statusPill}>
-            <Text testID={work_order_test_ids.work_order_task_status(taskKey)} style={styles.statusText}
-              numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-              {task.status}
-            </Text>
-          </View>
-        ) : null} */}
         <TaskStatusBadge task={task} testID={work_order_test_ids.work_order_task_status(taskKey)} />
       </View>
-      {/* Note, address and schedule use the work order card's text styles:
-          customer name (customerText), address and schedule (reqDate). */}
-      {task?.note ? (
+      {/* !! so an empty string renders nothing instead of a bare '' outside <Text>. */}
+      {!!task?.note && (
         <Text style={Workorderstyles.customerText()} numberOfLines={2} ellipsizeMode="tail">
           {task.note}
         </Text>
-      ) : null}
-      {address ? (
+      )}
+      {!!address && (
         <Text style={Workorderstyles.reqDate()} numberOfLines={2}>
           {address}
         </Text>
-      ) : null}
+      )}
       {/* OLD: {scheduled ? <Text style={styles.detailText}>{`on ${scheduled}`}</Text> : null} */}
-      {scheduled ? <Text style={Workorderstyles.reqDate()}>{scheduled}</Text> : null}
+      {!!scheduled && <Text style={Workorderstyles.reqDate()}>{scheduled}</Text>}
     </Pressable>
   );
 };

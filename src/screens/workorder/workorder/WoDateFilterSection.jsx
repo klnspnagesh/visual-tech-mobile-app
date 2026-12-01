@@ -23,6 +23,7 @@ import {
   seedRemotePreviews,
 } from './workOrderUtils/RemoteWorkOrderPreview';
 import {renameText} from '../../../Hooks/usePageNames';
+import {useRolePermission} from '../../../utils/rolePermissions';
 
 const getTodayDateString = () => moment().format('YYYY-MM-DD');
 
@@ -44,6 +45,9 @@ const WoDateFilterSection = ({
   const estimatesById = useEstimateStore(state => state.estimatesById);
   const taskIds = useTaskStore(state => state.taskIds);
   const tasksById = useTaskStore(state => state.tasksById);
+  // workOrders.task.view off: no tasks in the date-filter / search results.
+  const canViewTasks = useRolePermission('workOrders.task.view');
+  const visibleTaskIds = useMemo(() => (canViewTasks ? taskIds : []), [canViewTasks, taskIds]);
 
   const [search, setSearch] = useState('');
   const [datePickerStatus, setDatePickerStatus] = useState(false);
@@ -230,7 +234,7 @@ const WoDateFilterSection = ({
         }
       });
       // Then tasks scheduled on a selected day (already in schedule order).
-      taskIds.forEach(taskId => {
+      visibleTaskIds.forEach(taskId => {
         const day = String(tasksById[taskId]?.scheduled ?? '').slice(0, 10);
         if (days.has(day)) {
           flattened.push({taskId, key: `task-${taskId}`});
@@ -241,7 +245,7 @@ const WoDateFilterSection = ({
     // A search (here: a work order number sent to the API) also lists the
     // tasks that match it locally, ahead of the work orders.
     if (search.trim()) {
-      taskIds.forEach(taskId => {
+      visibleTaskIds.forEach(taskId => {
         if (taskMatchesSearch(tasksById[taskId], search)) {
           flattened.push({taskId, key: `task-${taskId}`});
         }
@@ -277,7 +281,7 @@ const WoDateFilterSection = ({
       });
     }
     return flattened;
-  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, taskIds, tasksById]);
+  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById]);
 
   return (
     <View style={styles.container}>
