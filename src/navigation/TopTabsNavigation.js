@@ -400,10 +400,12 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   useEffect(() => {
     if (!toastMessage) return;
     setToastVisible(true);
+    // The view-only workflow notice is brief; every other toast keeps its 10 seconds.
+    const toastDurationMs = toastMessage === Strings.WORKFLOW_NOT_IN_TEAM ? 2000 : 10000;
     const timer = setTimeout(() => {
       setToastVisible(false);
       useLabourStore.getState().setToastMessage('');
-    }, 10000);
+    }, toastDurationMs);
     return () => clearTimeout(timer);
   }, [toastMessage]);
 

@@ -301,6 +301,7 @@ export default {
   CALENDER: 'Calender',
   PHOTOSCREEN: 'Photoscreen',
   NOWORKFLOWS: 'No Workflows.',
+  WORKFLOW_NOT_IN_TEAM: "Read-only: this workflow isn't assigned to your team.",
   NOWORKFLOW: 'No workflows.',
   NOWORKFLOWSMATCH: 'There are no matching workflows',
   NORELATEDSTEPS: 'There are no Related Steps',

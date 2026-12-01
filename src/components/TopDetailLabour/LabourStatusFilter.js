@@ -33,6 +33,7 @@ import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { areAllRequiredWorkflowsComplete, areAllWorkflowsComplete, getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { excludeViewOnlyWorkflows } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
@@ -334,7 +335,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
 
       // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
-        const wfEntries = await getWoWorkFlow(sono, WORK_ORDER_PARENT);
+        // View-only workflows (outside the user's teams) are never started.
+        const wfEntries = await excludeViewOnlyWorkflows(await getWoWorkFlow(sono, WORK_ORDER_PARENT), WORK_ORDER_PARENT);
         // const msg = (wfEntries?.length || 0) > 0
         //   ? Strings.TO_START_WKFL
         //   : Strings.TO_START_WKFL_NONE;

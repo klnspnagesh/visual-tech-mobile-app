@@ -24,6 +24,8 @@ import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
+import { getAllowedWorkflowIds } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { filterFolderItemsByAllowedIds } from '../workflowTeamFilter';
 import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
 import AiWorkflowMark, { aiWorkflowName } from '../../../components/AiTroubleshoot/AiWorkflowMark';
 import EmptyListView from '../../../components/molecules/EmptyListView';
@@ -252,37 +254,49 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     return () => { show.remove(); hide.remove(); };
   }, []);
 
+  // Online and offline lists alike are narrowed to the user's team workflows when the role asks for it.
+  const setTeamFilteredItems = useCallback(async items => {
+    const list = Array.isArray(items) ? items : [];
+    let allowedIds = null;
+    try {
+      allowedIds = await getAllowedWorkflowIds();
+    } catch (error) {
+      console.error('Team workflow filter failed:', error);
+    }
+    setAllItems(filterFolderItemsByAllowedIds(list, allowedIds));
+  }, []);
+
   const fetchFolders = useCallback(async () => {
     setIsLoading(true);
     setListContentH(0); // drop the previous list's measurement while reloading
     if(isConnected) {
       getWorkFlowFoldersAsync()
-        .then(data => setAllItems(Array.isArray(data) ? data : []))
+        .then(data => setTeamFilteredItems(data))
         .catch(() => setAllItems([]))
         .finally(() => setIsLoading(false));
     }else{
       const offlineData = await getWorkflowFolderData();
-      setAllItems(offlineData || []);
+      await setTeamFilteredItems(offlineData);
       setIsLoading(false)
     }
-  }, [isConnected]);
+  }, [isConnected, setTeamFilteredItems]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
       if (isConnected) {
         const data = await getWorkFlowFoldersAsync();
-        setAllItems(Array.isArray(data) ? data : []);
+        await setTeamFilteredItems(data);
       } else {
         const offlineData = await getWorkflowFolderData();
-        setAllItems(offlineData || []);
+        await setTeamFilteredItems(offlineData);
       }
     } catch {
       setAllItems([]);
     } finally {
       setRefreshing(false);
     }
-  }, [isConnected]);
+  }, [isConnected, setTeamFilteredItems]);
 
   // Space between the top of the dropdown and the keyboard (or screen bottom when hidden).
   // The floor is raw px, not scale() — scale() is width-based, so in landscape it would
