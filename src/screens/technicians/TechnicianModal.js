@@ -68,6 +68,7 @@ const modalWidth =
             {/* Header */}
             <ModalHeader
               title={props.technicianName}
+              renameTitle={false}
               left={
                 <Avatar.Text
                   size={30}

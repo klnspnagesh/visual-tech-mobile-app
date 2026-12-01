@@ -29,6 +29,7 @@ import openAiRecord from './openAiRecord';
 import AiWorkOrderPicker from './AiWorkOrderPicker';
 import AiAssistantFab from './AiAssistantFab';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 // Off any record: history only, nothing to diagnose.
 const NO_RECORD = { key: 'no_record', scope: 'none', equipmentList: [] };
@@ -79,6 +80,8 @@ const AiAssistantSession = ({
   const viewRef = React.useRef(initialView);
   const backStack = React.useRef(initialBackStack);
   const canChat = useRolePermission('aiAssistant.chat');
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const show = React.useCallback(next => {
     const target = next === AiView.CHAT && !canChat ? AiView.HISTORY : next;
     viewRef.current = target;
@@ -268,7 +271,7 @@ const AiAssistantSession = ({
             <Text style={styles.historyMeta}>
               {new Date(session.created_date).toLocaleDateString()}
               {session.equipment_type ? ` · ${session.equipment_type}` : ''}
-              {session.work_order_id ? ` · Work order ${session.work_order_id}` : ''}
+              {session.work_order_id ? ` · ${rt('Work order')} ${session.work_order_id}` : ''}
               {` · ${session.message_count} message${session.message_count === 1 ? '' : 's'}`}
             </Text>
             {session.last_reply ? (

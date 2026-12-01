@@ -12,6 +12,7 @@ import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
 import { SURVEY_KIOSK } from '../surveyKioskStrings';
 import { useSubscribedPackagesStore } from '../../../store/globalStore';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 
 /** True when the logged-in user's packages include Visual Tech Survey. */
 export const useHasSurveyPackage = () => {
@@ -22,6 +23,8 @@ export const useHasSurveyPackage = () => {
 export default function CustomerSurveyMenuItem({ onPress, style, textStyle }) {
   const hasPackage = useHasSurveyPackage();
   const allowed = useRolePermission(CUSTOMER_SURVEY_PERMISSION);
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   if (!hasPackage || !allowed) return null;
   const id = work_order_test_ids.work_order_header_customer_survey;
   return (
@@ -33,7 +36,7 @@ export default function CustomerSurveyMenuItem({ onPress, style, textStyle }) {
       onPress={onPress}
       style={style}>
       <Icon name="clipboard-outline" size={theme.iconSize.px22} color={Colors.black3} />
-      <Text style={textStyle}>{SURVEY_KIOSK.ACTION}</Text>
+      <Text style={textStyle}>{rt(SURVEY_KIOSK.ACTION)}</Text>
     </Pressable>
   );
 }

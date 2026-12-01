@@ -3,6 +3,7 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import Colors from '../../utils/Colors';
 import {theme, SvgTint, useThemeColors} from '../../theme';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import {useRenamedText} from '../../Hooks/usePageNames';
 
 
 const recolorHeaderText = (node, color) => {
@@ -45,8 +46,13 @@ const ModalHeader = ({
   style,
   titleStyle,
   subtitleStyle,
+  // A string title shows the sponsor's page names ("Work Order Status" ->
+  // "Job Status"). Pass false when the title is record data (a customer,
+  // technician or equipment name) so it is shown as stored.
+  renameTitle = true,
 }) => {
   const themeColors = useThemeColors();
+  const rt = useRenamedText();
   const headerText = themeColors.headerText;
   const insetTop = typeof inset === 'number' ? inset : inset?.top ?? 0;
   const insetHorizontal =
@@ -68,7 +74,7 @@ const ModalHeader = ({
           centerTitle && styles.centered,
           titleStyle,
         ]}>
-        {title}
+        {renameTitle && typeof title === 'string' ? rt(title) : title}
       </Text>
     ) : (
       recolorHeaderText(title, headerText)

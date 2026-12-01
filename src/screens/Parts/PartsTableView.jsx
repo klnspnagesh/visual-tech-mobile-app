@@ -25,6 +25,7 @@ import usePartsStore from '../../store/PartsStore';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
+import { renameText } from '../../Hooks/usePageNames';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
@@ -469,7 +470,7 @@ const PartsTableView = ({
           style={styles.horizontalScroll}
         >
           <View style={[styles.scrollableHeader, { minHeight: HEADER_HEIGHT, width: PART_WIDTH + descWidth + WHS_WIDTH + STOCK_WIDTH + NET_PRICE_WIDTH + (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) + STATUS_WIDTH + 20 }]}>
-            <Text style={styles.headerPart} {...HEADER_CELL}>Part Number</Text>
+            <Text style={styles.headerPart} {...HEADER_CELL}>{renameText('Part Number')}</Text>
             <Text style={[styles.headerDesc, { width: descWidth }]} {...HEADER_CELL}>Description</Text>
             <Text style={styles.headerWhs} {...HEADER_CELL}>Warehouse</Text>
             <Text style={styles.headerStock} {...HEADER_CELL}>Stock</Text>

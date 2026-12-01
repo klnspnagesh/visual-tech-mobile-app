@@ -50,6 +50,7 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {downloadWorkOrder, parseWorkOrderAssignments} from '../../../services/WorkOrderDownload';
 import {getRolePermission} from '../../../utils/rolePermissions';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import {
   ProcessTechDataApi,
@@ -91,6 +92,8 @@ const GlobalSearch = ({navigation, route}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const {fontSize} = useFontSize();
+  // Section labels and messages show the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -777,7 +780,7 @@ const GlobalSearch = ({navigation, route}) => {
   const isRecentSectionVisible = isRecentSearchOpen && (hasHistory || hasRecentlyOpened);
 
   const downloadSuccessMessage = useMemo(() => {
-    const label = DOWNLOAD_SUCCESS_LABEL[currentDownloadResult?.type] ?? 'item';
+    const label = rt(DOWNLOAD_SUCCESS_LABEL[currentDownloadResult?.type] ?? 'item');
     const capitalized = label.charAt(0).toUpperCase() + label.slice(1);
     const subject = currentDownloadResult?.title
       ? `${capitalized} ${currentDownloadResult.title}`
@@ -786,7 +789,7 @@ const GlobalSearch = ({navigation, route}) => {
     const counter =
       downloadResultQueue.length > 1 ? ` (1 of ${downloadResultQueue.length})` : '';
     return `${subject} downloaded successfully. Do you want to navigate to the ${label}?${counter}`;
-  }, [currentDownloadResult, downloadResultQueue.length]);
+  }, [currentDownloadResult, downloadResultQueue.length, rt]);
 
   const flatData = useMemo(() => {
     if (!searchResults) return [];
@@ -806,7 +809,7 @@ const GlobalSearch = ({navigation, route}) => {
         _type: 'section_header',
         _key: `header-${key}`,
         _sectionKey: key,
-        label,
+        label: rt(label),
         count: rows.length,
         isCollapsed,
       });
@@ -815,7 +818,7 @@ const GlobalSearch = ({navigation, route}) => {
       }
     }
     return results;
-  }, [searchResults, activeFilters, collapsedSections]);
+  }, [searchResults, activeFilters, collapsedSections, rt]);
 
   const recentData = useMemo(
     () => [...searchHistory].reverse(),
@@ -1091,7 +1094,7 @@ const GlobalSearch = ({navigation, route}) => {
       {infoModal.visible && (
         <ShowMessageModal
           messageModalVisible={infoModal.visible}
-          showMessage={infoModal.message}
+          showMessage={rt(infoModal.message)}
           primaryResponseButton="OK"
           primaryButtonIcon={CheckRing}
           handleMessageModal={handleCloseInfoModal}

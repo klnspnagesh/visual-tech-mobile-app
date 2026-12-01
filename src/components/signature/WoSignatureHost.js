@@ -9,6 +9,7 @@ import Strings from '../../utils/Strings';
 import { MODAL_HANDOFF_DELAY, REQUEST_STATUS_SIGNATURE } from '../../services/StatusSignatureGate';
 import { canSignStage, getSignatureSignerName, getSignatureStage, saveWoSignature, toWoId } from '../../services/WoSignatureService';
 import { selectCompletionSignatureMissing, selectSignatureMissing, useWoSignatureStore } from '../../store/WoSignatureStore';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 const IOS_MODAL_HANDOFF_DELAY = 650;
 // Store actions never change identity.
@@ -25,6 +26,8 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
   const statusRejection = useWoSignatureStore(state => (state.statusRejection?.woId === woId ? state.statusRejection : null));
   const [isSaving, setIsSaving] = useState(false);
   const [nameError, setNameError] = useState('');
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const requestStage = request?.stage;
   const requestOpen = !!request;
   useEffect(() => setNameError(''), [requestStage, requestOpen]);
@@ -130,7 +133,7 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
     return (
       <ShowMessageModal
         messageModalVisible
-        showMessage={`This work order does not have a ${stage?.noticeLabel} signature. Please add it first.`}
+        showMessage={rt(`This work order does not have a ${stage?.noticeLabel} signature. Please add it first.`)}
         multipleActions={true}
         primaryResponseButton="Sign"
         primaryButtonIcon={SignatureIcon}

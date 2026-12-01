@@ -16,6 +16,7 @@ import WrenchIcon from '../../assets/Images/WrenchOutline.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
+import { useRenamedText } from '../../Hooks/usePageNames';
 import { buildTree } from './workflowTree';
 import AiWorkflowEditor from './AiWorkflowEditor';
 import ModalHeader from '../molecules/ModalHeader';
@@ -23,6 +24,8 @@ import ModalHeader from '../molecules/ModalHeader';
 const ICON_SIZE = 24;
 
 const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow, canEdit, onSaveEdit }) => {
+
+  const rt = useRenamedText();
   const { top, children } = React.useMemo(() => buildTree(workflow?.steps), [workflow]);
   const [editing, setEditing] = React.useState(false);
   // Closed or reloaded (a save reloads it): back to the view.
@@ -145,11 +148,11 @@ const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow, canEd
             ) : (
               <>
                 <Text style={styles.hint}>
-                  {workflow?.on_work_order
+                  {rt(workflow?.on_work_order
                     ? canEdit
                       ? 'This workflow is on the work order; work it from the Workflows tab, or tap Edit to change it.'
                       : 'Read only. This workflow is on the work order; work it from the Workflows tab.'
-                    : 'Read only. This workflow is not on the work order.'}
+                    : 'Read only. This workflow is not on the work order.')}
                 </Text>
                 {top.length === 0 ? (
                   <Text style={styles.hint}>This workflow has no steps.</Text>

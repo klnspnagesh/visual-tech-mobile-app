@@ -32,10 +32,13 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 import EmptyListView from '../../components/molecules/EmptyListView';
+import { useNodeText } from '../../Hooks/usePageNames';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
   const insets = useSafeAreaInsets();
+  // Sponsor's name for the technicians node (e.g. "Tech User"), else "Add Technician".
+  const nt = useNodeText();
   const [loading, setLoading] = useState(false);
   const [technicianList, setTechnicianList] = useState([]);
   const [searchText, setSearchText] = useState('');
@@ -222,7 +225,7 @@ return (
           </Pressable>
         </View>
         <View style={styles.addcust(orientation)}>
-          <Text style={styles.addcustText(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Add Technician</Text>
+          <Text style={styles.addcustText(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{nt('workOrders.list.allTechnicians', 'Add Technician')}</Text>
         </View>
         <View style={{ width: '5%', alignItems: 'flex-end' }}>
           <Pressable

@@ -32,6 +32,7 @@ import { deletePendingTransactionByClientId } from '../../sqlDatabase/LocalDbCom
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
 import PartImage, { usePartImage } from './PartImage';
+import { renameText } from '../../Hooks/usePageNames';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -350,7 +351,7 @@ const PartsDetails = ({ navigation, route }) => {
             },
           ].map((field, index) => (
             <View key={index} style={styles.fieldRow}>
-              <Text style={styles.label}>{field.label}:</Text>
+              <Text style={styles.label}>{renameText(field.label)}:</Text>
               <Text style={styles.value}>{field.value || '-'}</Text>
             </View>
           ))}

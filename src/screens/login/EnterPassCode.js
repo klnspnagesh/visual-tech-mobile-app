@@ -26,7 +26,7 @@ import {
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
-import { fetchRolePermissionsAsync, getModifiedWoByDate, loginAsync } from '../../services/AuthService';
+import { fetchRolePermissionBundleAsync, getModifiedWoByDate, loginAsync } from '../../services/AuthService';
 import { syncDataplateAliases } from '../../services/AIServices';
 import { syncUserThemeColorsAsync } from '../../services/UserService';
 import Colors from '../../utils/Colors';
@@ -37,7 +37,7 @@ import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {  getAuthToken, getFeatureFlags, getPassCodePin, removePassCodePin } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
 import { syncTaskDropdowns } from '../../services/TaskService';
-import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions, useSubscribedPackagesStore } from '../../store/globalStore';
+import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissionBundle, useSubscribedPackagesStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
@@ -179,14 +179,14 @@ const EnterPassCode = ({ navigation }) => {
   const setZustandRolePermissions = async () => {
     try {
       const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
-      const rolePerms = await fetchRolePermissionsAsync(userId);
-      setRolePermissions(rolePerms);
+      const permissionBundle = await fetchRolePermissionBundleAsync(userId);
+      setRolePermissionBundle(permissionBundle);
     } catch (error) {
       console.error(error);
       // Still record that the attempt finished - permission-gated navigators
       // show a loader until it is, and a null payload keeps whatever was
       // persisted from the previous session.
-      setRolePermissions(null);
+      setRolePermissionBundle(null);
     }
   };
   // ---- Event-driven submission when 4 digits entered ----

@@ -81,6 +81,7 @@ import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscar
 import { MathTruncStringHandler } from '../MathTruncHandler';
 import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useRenamedText } from '../../Hooks/usePageNames';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import TitleTooltipModal from './TitleTooltipModal';
 
@@ -120,6 +121,8 @@ const DynamicHeader = ({
   const [isInSelection, setIsInSelection] = useState(false);
   // Measured for the title recentring below (title row width, title width).
   const [titleRowWidth, setTitleRowWidth] = useState(0);
+  // Built-in title text with the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [titleWidth, setTitleWidth] = useState(0);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   // Width of the icons on the right; the centred title is inset by it so it
@@ -663,7 +666,7 @@ const getTitleConfig = () => {
   const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? route?.sono : interfaceNumber;
   return {
     onPress: onPressHandler,
-    labelPrefix: ` ${route?.woName ?? route?.customerName ?? 'Work Order'}`,
+    labelPrefix: ` ${route?.woName ?? route?.customerName ?? rt('Work Order')}`,
     labelSuffix: `#${headerNumber}`,
   };
 };

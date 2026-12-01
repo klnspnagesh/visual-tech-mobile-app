@@ -408,6 +408,7 @@ const renderItemFun = ({ item, index }) => {
       value={item?.value}
       editable={!Boolean(activeDropdownId)}
       label={item?.name}
+      renameLabel={false}
       required={
         item?.additional === true &&
         item?.required === true
@@ -445,6 +446,7 @@ const renderItemFun = ({ item, index }) => {
         }
         editable={false}
         label={item?.name}
+        renameLabel={false}
         required={
           item?.additional === true &&
           item?.required === true
@@ -1129,6 +1131,7 @@ const fetchFormattedPhone = async (contactList) => {
                                 handleInputChange(text, 'telephone')
                             }
                             returnKeyType='done'
+                          renameLabel={false}
                           label={handleMatchedMasterField(
                           ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
                         )?.name || 'Phone Number'}
@@ -1153,6 +1156,7 @@ const fetchFormattedPhone = async (contactList) => {
                             editable={!Boolean(activeDropdownId)}
                             onChangeText={text => handleInputChange(text, 'email')}
                             // returnKeyType='done'
+                          renameLabel={false}
                           label={handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)?.name ||
                        'Email'}  leftIconRequire={true}
                           LogoComponent={PersonsIcon}
@@ -1181,6 +1185,7 @@ const fetchFormattedPhone = async (contactList) => {
                           editable={false}
                           value={customerData?.address || ''}
                           onChangeText={text => handleInputChange(text, 'address')}
+                          renameLabel={false}
                           label={handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)?.name ||
                          'Address'}
                           rightIconRequire={true}

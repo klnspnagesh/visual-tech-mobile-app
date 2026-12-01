@@ -34,6 +34,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import { getPartsByWarehouse, getAllWarehousesParts, applyPendingReservations } from '../../sqlDatabase/LocalDbComponents/DbParts';
 import { getPendingReservationsByWarehouse } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { renameText } from '../../Hooks/usePageNames';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -445,7 +446,7 @@ const searchFilterFunction = useCallback((text) => {
             <Animated.View style={{ transform: [{ rotate: spin }] }}>
               <Icon name="settings-sharp" size={theme.iconSize.px55} color={Colors.blue7} />
             </Animated.View>
-            <Text style={styles.loaderText}>Loading Parts...</Text>
+            <Text style={styles.loaderText}>{renameText('Loading Parts...')}</Text>
           </View>
         )}
       </View>

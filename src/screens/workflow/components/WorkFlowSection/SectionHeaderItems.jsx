@@ -32,6 +32,7 @@ import { getRolePermission } from '../../../../utils/rolePermissions';
 import { workflowReferenceTypes } from '../../WorkflowParent';
 import { workflowPermission } from '../../WorkflowParent';
 import {AddTagFace} from '../../../../components/molecules/AddTagChip';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 
 const SectionHeaderItems = ({
     workflowHeaderRouteParams,
@@ -52,6 +53,8 @@ const SectionHeaderItems = ({
     );
     const { fontSize } = useFontSize();
     const themeColors = useThemeColors();
+    // Built-in text shows the sponsor's page names (display only).
+    const rt = useRenamedText();
     const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
@@ -76,7 +79,7 @@ const hasEquipment = Boolean(equipmentItem?.equipment_id);
 const compactEquipmentTitle = [
     equipmentItem?.equipment_type,
     equipmentItem?.manufacturer_code,
-].filter(Boolean).join(' / ') || Strings.EQUIPMENTINFO;
+].filter(Boolean).join(' / ') || rt(Strings.EQUIPMENTINFO);
 const compactEquipmentMeta = [
     equipmentItem?.model_number ? `Model: ${equipmentItem.model_number}` : null,
     equipmentItem?.serial_number ? `Serial: ${equipmentItem.serial_number}` : null,

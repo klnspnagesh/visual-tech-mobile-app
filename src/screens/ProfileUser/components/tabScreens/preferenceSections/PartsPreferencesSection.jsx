@@ -6,6 +6,7 @@ import { PARTS_DROPDOWN_FIELDS, PARTS_TOGGLE_FIELDS } from '../../utils/UserPref
 import { PreferenceDropdownField } from './PreferenceDropdownField';
 import { PreferenceToggleField } from './PreferenceToggleField';
 import { styles } from './PreferenceStyles';
+import { useRenamedText } from '../../../../../Hooks/usePageNames';
 
 export const PartsPreferencesSection = ({
   formValues,
@@ -14,7 +15,10 @@ export const PartsPreferencesSection = ({
   onToggle,
   activeDropdownId,
   onDropDownActive,
-}) => (
+}) => {
+
+  const rt = useRenamedText();
+  return (
   <View style={styles.section}>
     <UserMainHeader
       Icon={PartsIcon}
@@ -35,13 +39,14 @@ export const PartsPreferencesSection = ({
             onDropDownActive={onDropDownActive}
           />
         ))}
-        <Text style={styles.subheading}>Adding Parts to Jobs</Text>
+        <Text style={styles.subheading}>{rt('Adding Parts to Jobs')}</Text>
         {PARTS_TOGGLE_FIELDS.map(field => (
           <PreferenceToggleField key={field.key} field={field} value={formValues[field.key]} onChange={onChange} />
         ))}
       </>
     )}
   </View>
-);
+  );
+};
 
 export default PartsPreferencesSection;

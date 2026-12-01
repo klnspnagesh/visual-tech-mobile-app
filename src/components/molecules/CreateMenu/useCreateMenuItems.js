@@ -2,6 +2,8 @@ import {useMemo} from 'react';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {useLoginDetailsStore} from '../../../store/globalStore';
 import {useRolePermission} from '../../../utils/rolePermissions';
+import {useRenamedText} from '../../../Hooks/usePageNames';
+// import {useNodeText} from '../../../Hooks/usePageNames';
 import {transactionType} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import {molecules_common_test_ids} from '../../../utils/AutomationTestId';
@@ -30,12 +32,17 @@ const useCreateMenuItems = ({navigation, hasAssignments}) => {
   // TODO: gate on 'tasks.list.create' once that permission key exists server-side.
   const canCreateTask = true;
   const canCreateEstimate = useRolePermission('estimates.list.create');
+  // The page's name wins here ("Create Job" from workOrders -> "Jobs"); the
+  // action's own name (workOrders.list.create, estimates.list.create) is not used.
+  // const nt = useNodeText();
+  const rt = useRenamedText();
 
   return useMemo(
     () => [
       {
         key: 'create_work_order',
-        label: Strings.CREATE_WO,
+
+        label: rt(Strings.CREATE_WO),
         Icon: CreateWorkOrderIcon,
         visible: !!(createWOEnable && canCreateWorkOrder),
         testID: molecules_common_test_ids.create_menu_work_order,
@@ -65,7 +72,8 @@ const useCreateMenuItems = ({navigation, hasAssignments}) => {
       },
       {
         key: 'create_estimate',
-        label: Strings.CREATE_ESTIMATE,
+        // label: nt('estimates.list.create', Strings.CREATE_ESTIMATE),
+        label: rt(Strings.CREATE_ESTIMATE),
         Icon: CreateEstimateIcon,
         visible: !!canCreateEstimate,
         testID: molecules_common_test_ids.create_menu_estimate,
@@ -84,6 +92,7 @@ const useCreateMenuItems = ({navigation, hasAssignments}) => {
       canCreateWorkOrder,
       canCreateTask,
       canCreateEstimate,
+      rt,
     ],
   );
 };

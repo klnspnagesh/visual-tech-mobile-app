@@ -20,6 +20,7 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import { insertOneCustomerOnSelect } from '../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import { deleteCustomerRecordsMissingFromServer } from '../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
+import { renameText } from '../Hooks/usePageNames';
 
 
 export const getCustomersOnlineAsync = async () => {
@@ -735,7 +736,7 @@ try {
       });
     // 🛑 If API failed, stop here
   if (!resJson?.success) {
-      Alert.alert(resJson?.reason || 'Failed to update customer.');
+      Alert.alert(resJson?.reason || renameText('Failed to update customer.'));
       return { success: false, reason: resJson?.reason || 'API failed' };
     }
     await insertTransactionFromObject(

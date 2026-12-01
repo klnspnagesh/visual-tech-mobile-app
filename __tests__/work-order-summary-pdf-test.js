@@ -38,6 +38,8 @@ jest.mock('../src/services/LocalDeviceStorage', () => ({
 jest.mock('../src/store/globalStore', () => ({
   useLoginDetailsStore: { getState: () => ({ companyId: 788 }) },
 }));
+// No sponsor page names in these tests: built-in text passes through unchanged.
+jest.mock('../src/Hooks/usePageNames', () => ({ renameText: text => text }));
 
 jest.mock('../src/services/PartsService', () => ({ getRegistryDataAync: jest.fn() }));
 jest.mock('../src/sqlDatabase/LocalDbComponents/DbAttachments', () => ({

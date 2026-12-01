@@ -19,6 +19,7 @@ import CreditCardIcon from '../../../assets/Images/Creditcard.svg';
 import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../../utils/constants';
 import { postAdditionalChargeFields } from '../../../services/PaymentService';
 import { payments_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import { useRolePermission, useRolePermissionsReady } from '../../../utils/rolePermissions';
 import PaymentMethodsCard from '../components/utils/PaymentMethodsCard';
 import PaymentReceiptView from '../components/sections/PaymentReceiptView';
@@ -82,6 +83,8 @@ const PaymentProcessModal = ({
   onViewReceipt,
 }) => {
   const themeColors = useThemeColors();
+
+  const rt = useRenamedText();
   const permissionsReady = useRolePermissionsReady();
   const collectPermission = useRolePermission('workOrders.details.paymentCollection.collect');
   const canCollectPayment = permissionsReady && collectPermission;
@@ -171,7 +174,7 @@ const PaymentProcessModal = ({
       if (chargeRef) {
         setRecordFailed(true);
         setSaveError(
-          `The payment was taken (transaction ${chargeRef}) but could not be recorded on the work order. Do not collect it again.`,
+          rt(`The payment was taken (transaction ${chargeRef}) but could not be recorded on the work order. Do not collect it again.`),
         );
       } else {
         setSaveError('Could not record the payment. Please try again.');

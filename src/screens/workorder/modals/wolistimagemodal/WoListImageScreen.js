@@ -43,6 +43,7 @@ import {
   isVideo,
   isViewableDocument,
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
+import { renameText } from "../../../../Hooks/usePageNames";
 
 import VideoComponent from "./VideoComponent";
 import AttachmentDeleteModal from "./AttachmentDeleteModal";
@@ -896,7 +897,7 @@ export const WoListImageScreen = memo((props) => {
     });
 
     if (nameExists) {
-      Alert.alert('Name already exists', `"${newName}" is already used by another attachment in this work order. Please choose a different name.`);
+      Alert.alert('Name already exists', `"${newName}" ${renameText('is already used by another attachment in this work order. Please choose a different name.')}`);
       return;
     }
 

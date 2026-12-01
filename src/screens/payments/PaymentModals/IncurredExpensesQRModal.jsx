@@ -12,6 +12,7 @@ import RNQRGenerator from 'rn-qr-generator';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { payments_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const InfoRow = ({ label, value }) => (
@@ -30,6 +31,8 @@ const IncurredExpensesQRModal = ({
   customerId,
   paymentLink,
 }) => {
+
+  const rt = useRenamedText();
   const [qrUri, setQrUri] = useState('');
   const displayLink = paymentLink ?? 'https://www.9packsoftware/paymentsecurelink.com';
 
@@ -72,7 +75,7 @@ const IncurredExpensesQRModal = ({
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
           <View style={styles.infoCard}>
             <InfoRow
-              label="Work Order #"
+              label={rt('Work Order #')}
               value={workOrderName ? `#${workOrderName}` : '—'}
             />
             <InfoRow
@@ -84,7 +87,7 @@ const IncurredExpensesQRModal = ({
               value={balanceDue ?? '$0'}
             />
             <InfoRow
-              label="Customer ID:"
+              label={rt('Customer ID:')}
               value={customerId ? `#${customerId}` : '—'}
             />
 

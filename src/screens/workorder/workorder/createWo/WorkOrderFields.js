@@ -3,6 +3,8 @@ import { ORIGINALWOMASTERFIELDS, createworkorderUI_keys } from '../../../../util
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { emailValidation } from '../../../../utils/MobileEmailValidations';
+import { useRolePermissionsStore } from '../../../../store/globalStore';
+import { ownNodeLabel } from '../../../../utils/permissionTerms';
 
 // Add an entry here (keyboardType + validate) to give any text field
 // format validation driven by cfg.fieldType, e.g. fieldType: 'phone'.
@@ -461,8 +463,34 @@ export const getFieldCharLength = (fieldName, defaultLength, showHideWoFields) =
   return field?.characterlength ? Number(field.characterlength) : defaultLength;
 };
 
+// Master fields whose permission node is named workOrders.details.fields.<master_field>.
+const WO_LABEL_NODE_FIELDS = new Set([
+  ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
+  ORIGINALWOMASTERFIELDS.WORKORDERNAME,
+  ORIGINALWOMASTERFIELDS.ADDRESS,
+  ORIGINALWOMASTERFIELDS.WODATE,
+  ORIGINALWOMASTERFIELDS.WOTYPE,
+  ORIGINALWOMASTERFIELDS.WOSTATUS,
+  ORIGINALWOMASTERFIELDS.CALLTYPECODE,
+  ORIGINALWOMASTERFIELDS.WOREASON,
+  ORIGINALWOMASTERFIELDS.WODESCRIPTION,
+  ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
+  ORIGINALWOMASTERFIELDS.WOCOMMENT,
+  ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+  ORIGINALWOMASTERFIELDS.EMAIL,
+]);
+
+// Sponsor's page name for the field's permission node (e.g. "WO Address"), first;
+// then the work-order field setup's name; then the built-in label.
 export const getFieldLabel = (fieldName, defaultLabel, showHideWoFields) => {
+  const nodeLabel = WO_LABEL_NODE_FIELDS.has(fieldName)
+    ? ownNodeLabel(
+        useRolePermissionsStore.getState().permissionLabels,
+        `workOrders.details.fields.${fieldName}`,
+      )
+    : null;
   return (
+    nodeLabel ||
     showHideWoFields?.find(item => item?.master_field === fieldName)?.name ||
     defaultLabel
   );

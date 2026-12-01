@@ -17,6 +17,7 @@ import {
   takeTableBlock,
   wrapDocument,
 } from './mappedFormShared';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 // Fixed title block, as on the web form
 const FORM_TITLE = 'HVAC SYSTEM';
@@ -92,8 +93,9 @@ const renderPageHeader = (fields, title, subtitle) => {
 const renderInfoTable = fields => {
   const custCity = [fields.cust_city, fields.cust_state, fields.cust_zip_code].filter(Boolean).join(' ');
   const address = [fields.cust_Address, custCity].filter(Boolean).map(esc).join('<br/>');
+  // Built-in labels show the sponsor's page names ("Customer Name:").
   const pair = (l1, v1, l2, v2) =>
-    `<tr><th>${l1}</th><td>${v1}</td><th>${l2}</th><td>${v2}</td></tr>`;
+    `<tr><th>${esc(renameText(l1))}</th><td>${v1}</td><th>${esc(renameText(l2))}</th><td>${v2}</td></tr>`;
   return `
     <table class="sf-info">
       ${pair('Customer Name:', esc(fields.Name), 'Interface Number:', esc(fields.equip_interface_number))}

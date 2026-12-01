@@ -21,6 +21,7 @@ import { scale,moderateScale,isTablet,responsiveFont } from '../../../utils/Resp
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 const InfoRow = React.memo(({ label, value }) => {
   return (
     <View style={styles.row}>
@@ -37,6 +38,7 @@ const EquipInfoModal = ({
   hideOpenButton = false,
 }) => {
   const { width, height } = useWindowDimensions();
+  const rt = useRenamedText();
   const isLandscape = width > height;
   const btnSizeValue = 20;
   const [user, setUser] = useState('');
@@ -154,6 +156,7 @@ const modalHeight = useMemo(() => {
             {/* HEADER */}
             <ModalHeader
               title={`${equipmentData?.equipment_type ?? ''} / ${equipmentData?.manufacturer_code ?? ''}`}
+              renameTitle={false}
               onClose={handlecloseModal}
               closeTestID={equipment_test_ids.equipment_info_modal_close_icon}
               inset={0}
@@ -167,7 +170,7 @@ const modalHeight = useMemo(() => {
                 data={rows}
                 keyExtractor={(_, i) => i.toString()}
                 renderItem={({ item }) => (
-                  <InfoRow label={item.label} value={item.value} />
+                  <InfoRow label={rt(item.label)} value={item.value} />
                 )}
                 contentContainerStyle={{
                   paddingHorizontal: scale(10),
