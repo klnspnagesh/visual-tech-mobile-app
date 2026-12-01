@@ -114,7 +114,7 @@ const selectRows = (sql, params) =>
 export const getAllowedWorkflowIds = async parent => {
   const teamWorkflowsOnlyWork = getRolePermission(workflowPermission('teamWorkflowsOnlyWork', parent));
   const viewTeamWorkflowsOnly = getRolePermission(workflowPermission('viewTeamWorkflowsOnly', parent));
-  console.log(teamWorkflowsOnlyWork,viewTeamWorkflowsOnly,'yugfygeyfhgeyh')
+
   if (teamWorkflowsOnlyWork !== true || viewTeamWorkflowsOnly === true) return null;
 
   const loginState = useLoginDetailsStore.getState();
