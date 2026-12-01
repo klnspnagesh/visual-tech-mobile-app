@@ -294,13 +294,22 @@ const CreateTaskScreen = ({route, navigation}) => {
     try {
       setSaving(true);
       const response = await createTaskAsync(taskPayload);
-      // Into the local task table and the work order list right away. Offline,
-      // createTaskAsync sends nothing and returns undefined: nothing to store.
-      if (response) await storeCreatedTask(taskPayload, response);
+      // Offline, createTaskAsync queues the call (synced once back online, like
+      // a work order) and has already put the task in the local table and list,
+      // where its card shows the uuid until it syncs. No alert, as Create Work Order.
+      if (response?.offline) {
+        setSaving(false);
+        navigation.goBack();
+        return;
+      }
+      // Into the local task table and the work order list right away.
+      await storeCreatedTask(taskPayload, response);
       setSaving(false);
-      Alert.alert('Task Saved', JSON.stringify(response, null, 2), [
-        {text: 'OK', onPress: () => navigation.goBack()},
-      ]);
+      // OLD: an alert showing the raw CreateTask response before going back.
+      // Alert.alert('Task Saved', JSON.stringify(response, null, 2), [
+      //   {text: 'OK', onPress: () => navigation.goBack()},
+      // ]);
+      navigation.goBack();
     } catch (error) {
       setSaving(false);
       Alert.alert('Task Save Failed', error?.message || 'Something went wrong.');

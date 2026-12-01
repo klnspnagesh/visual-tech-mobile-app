@@ -33,6 +33,9 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
 import { resolveOfflineIds } from './OfflineIdResolver';
+import { buildCreateTaskBody } from './TaskService';
+import { getWorkOrderInterfaceNumber } from '../sqlDatabase/LocalDbComponents/DbTask';
+import { hasAlphabets } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 const isNetworkError = err => {
   const msg = String(err?.message || err || '');
   return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
@@ -324,6 +327,12 @@ const runUploadTransactions = async () => {
             `Customer edit rejected for ${transaction.transaction_id}: ${result?.reason}`,
           );
         }
+        // Same for a refused task (CreateTask answers success: false, as online).
+        if (transaction.table_name === tableName?.task && result?.success === false) {
+          throw new Error(
+            `Task create rejected for ${transaction.transaction_id}: ${result?.reason || result?.message}`,
+          );
+        }
         const timelineWoId = await laborTimelineWorkOrderId(transaction).catch(() => null);
         if (timelineWoId != null) {
           laborTimelineWorkOrderIds.add(String(timelineWoId));
@@ -603,6 +612,24 @@ const buildPayload = async (transaction) => {
     transType = transaction.transaction_type === transactionType?.TYPE_ADD
       ? transactionType?.TYPE_ADD_CONTACT
       : transactionType?.TYPE_EDIT_CONTACT;
+
+  } else if (transaction.table_name === tableName?.task) {
+
+    // Same body as the online CreateTask call (TaskService.createTaskAsync).
+    // A task on a work order created offline was saved with that work order's
+    // uuid: resolveOfflineIds swaps in its server id, and its interface number
+    // is read here once the work order has synced.
+    let taskData = jsonData;
+    if (taskData?.reference_type === 'wo' && hasAlphabets(taskData?.reference_id)) {
+      // Until the work order syncs its row holds no number, or the uuid itself;
+      // a real number may contain letters (e.g. "WO-1023").
+      const interfaceNumber = String(await getWorkOrderInterfaceNumber(taskData.reference_id) ?? '');
+      if (interfaceNumber && interfaceNumber !== String(taskData.reference_id)) {
+        taskData = {...taskData, interface_number: interfaceNumber};
+      }
+    }
+    bodyData = buildCreateTaskBody(taskData, transaction.client_id, transaction.transaction_id);
+    transType = transactionType?.TYPE_ADD_TASK;
 
   } else if (transaction.table_name === tableName?.customer) {
 

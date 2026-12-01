@@ -56,7 +56,9 @@ const WoMainList = ({
           type: TASK_ITEM,
           taskId,
           sortAt: scheduleSortValue(task?.scheduled, task?.scheduled_time),
-          createdOrder: Number(task?.task_id) || 0,
+          // An offline task's placeholder id is -(time created): newer than
+          // every synced task, in the order they were created.
+          createdOrder: Math.abs(Number(task?.task_id)) || 0,
         };
       })
       // Same time: the older (lower id) one first.

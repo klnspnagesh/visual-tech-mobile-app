@@ -8,7 +8,7 @@ import {work_order_test_ids} from '../../../utils/AutomationTestId';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import {openMapWithDestination} from '../../../components/molecules/MapUtil';
 import LocationIcon from '../../../assets/Images/location.svg';
-import {formatTaskAddress, formatTaskScheduled, TaskStatusBadge} from '../components/list/WoTaskCard';
+import {formatTaskAddress, formatTaskScheduled, getTaskTitle, TaskStatusBadge} from '../components/list/WoTaskCard';
 
 const formatDateTime = value => {
   if (!value) return '';
@@ -111,7 +111,7 @@ const WoTaskDetailsModal = ({task, onClose}) => {
         />
         <View testID={work_order_test_ids.work_order_task_details_modal} style={styles.card}>
           <ModalHeader
-            title={`Task #${task?.task_id ?? ''}`}
+            title={getTaskTitle(task)}
             onClose={onClose}
             closeTestID={work_order_test_ids.work_order_task_details_close}
             radius={moderateScale(theme.radius.lg)}

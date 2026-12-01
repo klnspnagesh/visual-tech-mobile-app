@@ -33,6 +33,7 @@ import { LoginValidation } from '../screens/login/ValidateLogin';
 import { applyFreshSchema } from '../sqlDatabase/LocalDbComponents/DbSchema';
 import { initComPDF } from '../utils/ComPDFService';
 import { syncEstimatesFromServer } from '../screens/estimate/data/estimateLocalData';
+import { syncTaskDropdowns } from './TaskService';
 
 const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
@@ -177,6 +178,8 @@ const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
     withStep('Sync estimates', () => syncEstimatesFromServer()),
     withStep('Sync countries/states/cities', () => localdbAllCountries()),
     withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
+    // Create Task's schedule types and landmark addresses, for offline use.
+    withStep('Sync task dropdowns', () => syncTaskDropdowns()),
     withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs()),
   ]);
 

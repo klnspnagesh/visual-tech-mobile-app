@@ -7,8 +7,16 @@ import {theme} from '../../../../theme';
 import {moderateScale, scale} from '../../../../utils/Responsive';
 import {work_order_test_ids} from '../../../../utils/AutomationTestId';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
+import {isOfflineTask} from '../../../../sqlDatabase/LocalDbComponents/DbTask';
 
 export const getTaskKey = (task, index) => task?.task_id ?? task?.uuid_id ?? index;
+
+// "Task #123". A task created offline has no server number until it syncs, so
+// it shows its uuid ("Task #a1b2...") until then.
+export const getTaskTitle = (task, index) =>
+  isOfflineTask(task)
+    ? `Task #${task?.uuid_id ?? ''}`
+    : `Task #${task?.task_id ?? (index != null ? index + 1 : '')}`;
 
 export const formatTaskAddress = task =>
   [task?.address, task?.city, task?.state, task?.zip]
@@ -61,7 +69,7 @@ export const taskMatchesSearch = (task, searchText) => {
   const text = searchText?.trim().toLowerCase();
   if (!text) return true;
   return [
-    task?.task_id,
+    isOfflineTask(task) ? task?.uuid_id : task?.task_id,
     task?.note,
     task?.interface_number,
     task?.schedule_type_code,
@@ -111,7 +119,7 @@ const WoTaskCard = ({task, index, onPress}) => {
           style={styles.title}
           numberOfLines={1}
           ellipsizeMode="tail">
-          {`Task #${task?.task_id ?? index + 1}`}
+          {getTaskTitle(task, index)}
         </Text>
         {/* OLD: outlined green pill, only drawn when task.status was set:
         {task?.status ? (
