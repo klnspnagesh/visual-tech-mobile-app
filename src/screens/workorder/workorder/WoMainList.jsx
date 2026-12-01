@@ -12,9 +12,20 @@ import useTaskStore from '../../../store/UseTaskStore';
 import {useTaskListLoader} from '../../task/utils/taskLocalData';
 import WoTaskItem from '../../task/components/list/WoTaskItem';
 import {taskMatchesSearch} from '../../task/components/list/WoTaskCard';
+import {normalizeTime} from './workOrderUtils/WorkOrderUtils';
 
 const ESTIMATE_ITEM = 'estimate';
 const TASK_ITEM = 'task';
+
+// Scheduled date + time as a number, read the way the work order list sorts
+// (WorkOrderListStore.transformWorkOrders), so tasks and work orders share one
+// timeline. Unscheduled / unreadable: Infinity, at the bottom.
+const scheduleSortValue = (scheduled, scheduledTime) => {
+  const day = String(scheduled ?? '').slice(0, 10);
+  if (!day) return Infinity;
+  const value = new Date(`${day}T${normalizeTime(scheduledTime)}`).getTime();
+  return Number.isNaN(value) ? Infinity : value;
+};
 
 const WoMainList = ({
   navigation,
@@ -31,18 +42,43 @@ const WoMainList = ({
   const tasksById = useTaskStore(state => state.tasksById);
   const reloadTasks = useTaskListLoader();
 
-  // Estimates first, then tasks, then the work order assignments. The search
-  // text filters tasks here (the work orders arrive already filtered).
-  const listData = useMemo(
-    () => [
+  // OLD: estimates, then every task, then the work order assignments.
+  // Estimates first; then work orders and tasks in one list by scheduled date
+  // and time, earliest at the top, so the latest-scheduled (e.g. one just
+  // created) is at the bottom. The search text filters tasks here (the work
+  // orders arrive already filtered).
+  const listData = useMemo(() => {
+    const tasks = taskIds
+      .filter(taskId => taskMatchesSearch(tasksById[taskId], search))
+      .map(taskId => {
+        const task = tasksById[taskId];
+        return {
+          type: TASK_ITEM,
+          taskId,
+          sortAt: scheduleSortValue(task?.scheduled, task?.scheduled_time),
+          createdOrder: Number(task?.task_id) || 0,
+        };
+      })
+      // Same time: the older (lower id) one first.
+      .sort((a, b) => a.sortAt - b.sortAt || a.createdOrder - b.createdOrder);
+
+    // Merge into the work orders, which keep their own order (already by
+    // schedule); at the same time the work order stays ahead of the task.
+    const workOrders = allWoAssignAndWoIds ?? [];
+    const merged = [];
+    let t = 0;
+    workOrders.forEach(wo => {
+      const woAt = scheduleSortValue(wo?.scheduled, wo?.scheduled_time);
+      while (t < tasks.length && tasks[t].sortAt < woAt) merged.push(tasks[t++]);
+      merged.push(wo);
+    });
+    while (t < tasks.length) merged.push(tasks[t++]);
+
+    return [
       ...estimateIds.map(estimateId => ({type: ESTIMATE_ITEM, estimateId})),
-      ...taskIds
-        .filter(taskId => taskMatchesSearch(tasksById[taskId], search))
-        .map(taskId => ({type: TASK_ITEM, taskId})),
-      ...(allWoAssignAndWoIds ?? []),
-    ],
-    [estimateIds, taskIds, tasksById, search, allWoAssignAndWoIds],
-  );
+      ...merged,
+    ];
+  }, [estimateIds, taskIds, tasksById, search, allWoAssignAndWoIds]);
 
   const handleRefresh = useCallback(() => {
     reloadEstimates();
