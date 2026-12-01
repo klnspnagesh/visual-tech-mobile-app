@@ -44,6 +44,7 @@ import { insertWorkflowData } from './WorkFlowService';
 import { insertNestedWOSteps } from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 // Background sync only ever writes work order workflow rows (see WorkflowParent.js)
 import { WORK_ORDER_PARENT } from '../screens/workflow/WorkflowParent';
+import { findServerTask, replaceOfflineTask } from '../screens/task/utils/taskLocalData';
 
 const reconcileOfflinePlaceholderAssignment = async (placeholderId, realAssignment) => {
   const placeholder = await getAssignmentById(placeholderId);
@@ -1042,6 +1043,25 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         unlinkPayload = JSON.parse(transactionData);
       } catch (_) {}
       await UpdateTransactionFun(transID, JSON.stringify(data), unlinkPayload?.link_relation_id);
+      break;
+    }
+
+    case transactionType.TYPE_ADD_TASK: {
+      // A task created offline reached the server: mark the call synced (with the
+      // server's task_id) and put the server's task in place of the offline row.
+      const serverTask = findServerTask(data);
+      await UpdateTransactionFun(
+        transID,
+        JSON.stringify(data),
+        serverTask?.task_id ?? null,
+        data?.mobileTranslog?.transaction_id,
+      );
+      await UpdateTransactionInUUID(data, transID, clientId);
+      let sentTask = null;
+      try {
+        sentTask = JSON.parse(transactionData);
+      } catch (_) {}
+      await replaceOfflineTask(clientId, sentTask, data);
       break;
     }
 
