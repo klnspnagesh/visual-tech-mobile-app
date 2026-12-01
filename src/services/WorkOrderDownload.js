@@ -16,6 +16,7 @@ import {
   ProcessTechEnrichedDataApi,
 } from './WorkOrderService';
 import {GlobalSearchAsync} from './GlobalSearchServices';
+import {syncWoAttachmentsFromServer} from './AttachmentServices';
 
 const toDatePart = value => String(value ?? '').split('T')[0];
 
@@ -121,6 +122,9 @@ export const downloadWorkOrder = async (item, selectedAssignment, fromScreen = '
 
   await processWoAttachmentApi(item.interface_number).catch(error =>
     console.error('[downloadWorkOrder] processWoAttachmentApi error:', error),
+  );
+  syncWoAttachmentsFromServer(workOrderObjects[0]?.work_order_id).catch(error =>
+    console.warn('[downloadWorkOrder] attachment sync failed', error?.message),
   );
 
   // Fall back to the highest assignment if the chosen one isn't in the

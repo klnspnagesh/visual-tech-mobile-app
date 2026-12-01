@@ -42,6 +42,7 @@ import {
   workorderListAsync,
 } from '../../services/AuthService';
 import { applyAttachmentSyncEvents } from '../../services/ModifiedWoSync';
+import { syncWoAttachmentsFromServer, WO_SIGNATURE_SYNC_TYPES } from '../../services/AttachmentServices';
 import { SocketChangesFunction } from '../../components/SocketChanges';
 import { canSyncFromErp, fetchUpdatedDataFromErp } from './DetailAsyncServices';
 import { useWebSocket } from '../WebSocket/WebSocketContext';import SelectComTypeModal from './modals/SelectComTypeModal';
@@ -156,6 +157,9 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       if (modifiedRes) {
         await applyAttachmentSyncEvents(modifiedRes, event => SocketChangesFunction(event, saveFlagForSocketRender))
           .catch(error => console.warn('[WorkOrderDetails] attachment sync failed', error?.message));
+      }
+      if (sono) {
+        await syncWoAttachmentsFromServer(sono, WO_SIGNATURE_SYNC_TYPES, { forceRefresh: true });
       }
       // Read the status the sync just wrote; woObject is the stale navigation param,
       // and fetchDetails stores whatever status it is given as assignStatus.
