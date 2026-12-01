@@ -1,5 +1,6 @@
-import React from 'react';
+import React, {useRef, useState} from 'react';
 import {View, Pressable} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import moment from 'moment';
 
 import {theme} from '../../../../theme';
@@ -20,7 +21,13 @@ const TimeLogo = () => (
   <Icon name={'time-outline'} size={theme.iconSize.sm} color={Colors.black} />
 );
 
+const TASK_TYPE_LABEL = 'Task Type';
+// Gap kept under the open list, and the least it shrinks to (about 3 rows).
+const LIST_BOTTOM_GAP = 16;
+const LIST_MIN_HEIGHT = 150;
+
 const TaskFields = ({
+  screenRef,
   activeDropdownId,
   setActiveDropdownId,
   onDropDownActive,
@@ -59,6 +66,29 @@ const TaskFields = ({
   description,
   onDescriptionChange,
 }) => {
+  const {bottom: bottomInset} = useSafeAreaInsets();
+  const taskTypeRef = useRef(null);
+  const taskTypeClosedHeight = useRef(0);
+  const [taskTypeListStyle, setTaskTypeListStyle] = useState(undefined);
+
+  // CustomSearchDropdown sizes its list from the whole screen height, and the
+  // page can't scroll while it's open, so the last task types ran off-screen.
+  // Fit the list to the space actually left below the field. The screen's
+  // bottom is measured the same way as the field: on Android the window
+  // height and measureInWindow don't share an origin, which left the list a
+  // status bar too tall and cut off the last task type.
+  const handleDropDownActive = id => {
+    onDropDownActive(id);
+    if (id !== TASK_TYPE_LABEL) return;
+    screenRef?.current?.measureInWindow((sx, screenY, sw, screenHeight) => {
+      taskTypeRef.current?.measureInWindow((x, y) => {
+        const spaceBelow =
+          screenY + screenHeight - bottomInset - (y + taskTypeClosedHeight.current) - LIST_BOTTOM_GAP;
+        setTaskTypeListStyle({maxHeight: Math.max(spaceBelow, LIST_MIN_HEIGHT)});
+      });
+    });
+  };
+
   return (
     <>
       <Pressable onPress={onSelectTechnician} disabled={Boolean(activeDropdownId)}>
@@ -77,11 +107,19 @@ const TaskFields = ({
         </View>
       </Pressable>
 
-      <View style={{zIndex: activeDropdownId === 'taskType' ? 999 : 3}}>
+      <View
+        ref={taskTypeRef}
+        // Field height while closed; once open the list adds to it.
+        onLayout={e => {
+          if (activeDropdownId !== TASK_TYPE_LABEL) {
+            taskTypeClosedHeight.current = e.nativeEvent.layout.height;
+          }
+        }}
+        style={{zIndex: activeDropdownId === 'taskType' ? 999 : 3}}>
         <CustomSearchDropdown
           isLabelRequired={true}
           data={taskTypeOptions}
-          dropDownLabel={'Task Type'}
+          dropDownLabel={TASK_TYPE_LABEL}
           dropdownIdLabel={'id'}
           dropdownNameLabel={'name'}
           isRequired={true}
@@ -90,9 +128,10 @@ const TaskFields = ({
           placeholder={'Select Task Type'}
           activeDropdownId={activeDropdownId}
           setActiveDropdownId={setActiveDropdownId}
-          onDropDownActive={onDropDownActive}
+          onDropDownActive={handleDropDownActive}
           onItemSelect={onTaskTypeSelect}
           dropdownMargin={8}
+          dropdownContainerStyle={taskTypeListStyle}
         />
       </View>
 

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {View, Text, Pressable, Alert, StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
@@ -39,6 +39,7 @@ const CreateTaskScreen = ({route, navigation}) => {
   }));
   const [taskTypeObj, setTaskTypeObj] = useState({});
   const [taskTypeOptions, setTaskTypeOptions] = useState([]);
+  const screenRef = useRef(null);
   const [statusObj, setStatusObj] = useState({});
   const [taskName, setTaskName] = useState('');
   const [addressOptions, setAddressOptions] = useState([]);
@@ -338,7 +339,10 @@ const CreateTaskScreen = ({route, navigation}) => {
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'}}>
+    <View
+      ref={screenRef}
+      collapsable={false}
+      style={{flex: 1, backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff'}}>
       <TaskScreenHeader
         fontSize={fontSize}
         onBack={handleBack}
@@ -368,6 +372,7 @@ const CreateTaskScreen = ({route, navigation}) => {
 
         {taskInfoExpanded && (
           <TaskFields
+            screenRef={screenRef}
             activeDropdownId={activeDropdownId}
             setActiveDropdownId={setActiveDropdownId}
             onDropDownActive={handleBgColorForDropDown}
