@@ -33,6 +33,7 @@ import { workflowReferenceTypes } from '../../WorkflowParent';
 import { workflowPermission } from '../../WorkflowParent';
 import {AddTagFace} from '../../../../components/molecules/AddTagChip';
 import { useRenamedText } from '../../../../Hooks/usePageNames';
+import { useIsViewOnlyWorkflow } from '../../WorkflowStore/stores/ViewOnlyWorkflowStore';
 
 const SectionHeaderItems = ({
     workflowHeaderRouteParams,
@@ -42,8 +43,8 @@ const SectionHeaderItems = ({
     assignmentId,
     isScrollingRef,
     pressTimeoutRef,
-    isReadOnly,
-    onReadOnlyPress,
+    isReadOnly: isWoReadOnly,
+    onReadOnlyPress: onWoReadOnlyPress,
     isStickyCompact = false,
     inStickyOverlay = false,
     onCollapsedLayout,
@@ -51,6 +52,17 @@ const SectionHeaderItems = ({
     const section = useWorkflowDataStore(
         state => (sectionWfId ? state.workflowsById[sectionWfId] : null)
     );
+    // A workflow outside the user's teams is view-only: locked like a read-only work order,
+    // with its own message. Otherwise the work order's own lock and message apply unchanged.
+    const isViewOnly = useIsViewOnlyWorkflow(section);
+    const isReadOnly = isWoReadOnly || isViewOnly;
+    const onReadOnlyPress = useCallback(() => {
+        if (!isWoReadOnly && isViewOnly) {
+            useLabourStore.getState().setToastMessage(Strings.WORKFLOW_NOT_IN_TEAM);
+            return;
+        }
+        onWoReadOnlyPress?.();
+    }, [isWoReadOnly, isViewOnly, onWoReadOnlyPress]);
     const { fontSize } = useFontSize();
     const themeColors = useThemeColors();
     // Built-in text shows the sponsor's page names (display only).
@@ -219,6 +231,17 @@ const compactEquipmentMeta = [
       );
 
 
+    // Shown under everything else in the header of a view-only workflow.
+    const viewOnlyNotice = isViewOnly ? (
+        <Text
+            testID={workflows_test_ids.workflow_not_in_team_text(sectionWfId)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_not_in_team_text(sectionWfId)}
+            style={[styles.viewOnlyText, { color: themeColors.bodyText }]}>
+            {Strings.WORKFLOW_NOT_IN_TEAM}
+        </Text>
+    ) : null;
+
     if (sectionWfId && !section) {
         return null;
     }
@@ -294,10 +317,11 @@ const compactEquipmentMeta = [
                         setShowDots={setShowDots}
                         scrollWidth={scrollWidth}
                         iconStyle={Workorderstyles.iconHorizontal}
-                        onLongPressTag={handlerLongClick}
+                        onLongPressTag={isViewOnly ? onReadOnlyPress : handlerLongClick}
                         leadingComponent={addTagButton}
                         instanceId={sectionWfId}
                     />
+                    {viewOnlyNotice}
                 </>
             ) : (
                 <>
@@ -333,12 +357,12 @@ const compactEquipmentMeta = [
                         setShowDots={setShowDots}
                         scrollWidth={scrollWidth}
                         iconStyle={Workorderstyles.iconHorizontal}
-                        onLongPressTag={handlerLongClick}
+                        onLongPressTag={isViewOnly ? onReadOnlyPress : handlerLongClick}
                         leadingComponent={addTagButton}
                         instanceId={sectionWfId}
                     />
                     {hasEquipment && (
-                        <View style={styles.paddingH8}>
+                        <View style={styles.paddingH8} pointerEvents={isViewOnly ? Status.NONE : Status.AUTO}>
                             <EquipmentCard
                                 key={equipmentItem?.equipment_id}
                                 item={equipmentItem}
@@ -352,6 +376,7 @@ const compactEquipmentMeta = [
                             />
                         </View>
                     )}
+                    {viewOnlyNotice}
                 </>
             )}
 
@@ -445,6 +470,14 @@ const styles = StyleSheet.create({
         marginLeft: 4,
       }),
       paddingH8: {paddingHorizontal: 8},
+      viewOnlyText: {
+        marginHorizontal: 8,
+        marginTop: 2,
+        marginBottom: 2,
+        fontSize: theme.fontSize.xs,
+        fontFamily: theme.fontFamily.regular,
+        fontStyle: 'italic',
+      },
       compactEquipmentRow: {
         marginHorizontal: 8,
         marginTop: 3,

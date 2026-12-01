@@ -121,9 +121,7 @@ export const localdbStepChoice = async (stepChoice) => {
       // Already logged above; keep going so one bad batch doesn't drop the rest.
     }
   }
-  console.log(
-    `[localdbStepChoice] Done: ${inserted}/${formattedItems.length} rows inserted/updated`,
-  );
+
 };
 
 export default localdbStepChoice;
