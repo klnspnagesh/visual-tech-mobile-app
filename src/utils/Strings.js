@@ -99,6 +99,12 @@ export default {
   WOLISTIMAGEMODAL: 'WoListImageModal',
   WOLISTIMAGESCREEN: 'WoListImageScreen',
   THEREARENOWOTODISPLAY: 'There are no Work Orders to display',
+  TASKSTATUSDONE: 'Done',
+  TASKSTATUSSTARTED: 'Started',
+  TASKSTATUSARRIVED: 'Arrived',
+  TASKSTATUSTRAVELING: 'Traveling',
+  TASKSTATUSRECEIVED: 'Received',
+  TASKSTATUSOPEN: 'Open',
   DESCRIPTION:
     'This Work Order will be completed on an Ac uni located towards the back of the house',
   WONUMBER: 'Date',

@@ -267,6 +267,8 @@ const closeSyncErrorModal = () => {
           }}
         </Pressable>
 
+        {/* OLD: Create Task button beside Create New Work Order. Removed: tasks are
+            created from the "+" create menu (useCreateMenuItems, create_task).
         <Pressable
           style={{alignItems: 'center', alignSelf: 'flex-start'}}
           onPress={() => {
@@ -291,7 +293,7 @@ const closeSyncErrorModal = () => {
               </View>
             </View>
           </View>
-        </Pressable>
+        </Pressable> */}
       </View>
 
       {data?.length > 3 && (

@@ -91,7 +91,7 @@ import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/Creat
 import CreateWorkOrderUi from '../screens/workorder/workorder/createWo/CreateWorkOrderUi';
 import {EstimateDetailsScreen, CreateEstimateScreen, EstimateEditSectionsScreen} from '../screens/estimate';
 import {LaborCatalogScreen, LaborCatalogDetailsScreen} from '../screens/catalogs';
-import CreateTaskScreen from '../screens/task/createTask/CreateTaskScreen';
+import CreateTaskScreen from '../screens/task/CreateTaskScreen';
 import AllCustomers from '../screens/customer/settings/AllCustomers';
 import AllTechnicians from '../screens/technicians/AllTechnicians';
 import CustomerContact from '../screens/customer/CustomerContact';

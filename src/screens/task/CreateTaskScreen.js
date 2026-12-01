@@ -5,19 +5,20 @@ import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
-import {theme} from '../../../theme';
-import Colors from '../../../utils/Colors';
-import {useFontSize} from '../../../components/FontSizeContext';
-import TaskScreenHeader from './components/TaskScreenHeader';
-import TaskFields from './components/TaskFields';
-import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
-import {getTaskScheduleTypesAync, getTaskLandMarksAddressAync, createTaskAsync} from '../../../services/TaskService';
-import {getAllExistedCustomers} from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
-import {fetchWoListBasedOnTech} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {SubNavigation} from '../../../navigation/SubNavigation';
-import {useLoginDetailsStore} from '../../../store/globalStore';
-import Strings from '../../../utils/Strings';
-import {STATUS_MAP} from '../../../utils/constants';
+import {theme} from '../../theme';
+import Colors from '../../utils/Colors';
+import {useFontSize} from '../../components/FontSizeContext';
+import TaskScreenHeader from './components/sections/TaskScreenHeader';
+import TaskFields from './components/sections/TaskFields';
+import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import {getTaskScheduleTypesAync, getTaskLandMarksAddressAync, createTaskAsync} from '../../services/TaskService';
+import {getAllExistedCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import {fetchWoListBasedOnTech} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {useLoginDetailsStore} from '../../store/globalStore';
+import Strings from '../../utils/Strings';
+import {STATUS_MAP} from '../../utils/constants';
+import {storeCreatedTask} from './utils/taskLocalData';
 
 const ALLOWED_SCHEDULE_TYPES = ['customer', 'float', 'wo'];
 
@@ -103,7 +104,6 @@ const CreateTaskScreen = ({route, navigation}) => {
     const fetchTaskTypes = async () => {
       try {
         const res = await getTaskScheduleTypesAync();
-        console.log('Task Schedule Types:', res);
         const list = Array.isArray(res) ? res : res?.data ?? [];
         const filtered = list.filter(item =>
           ALLOWED_SCHEDULE_TYPES.includes(item?.schedule_type?.toLowerCase()),
@@ -127,11 +127,9 @@ const CreateTaskScreen = ({route, navigation}) => {
     const fetchAddresses = async () => {
       try {
         const res = await getTaskLandMarksAddressAync();
-        console.log('Task LandMarks Address:', JSON.stringify(res));
         const list = Array.isArray(res)
           ? res
           : res?.data ?? res?.Data ?? res?.result ?? res?.Result ?? [];
-        console.log('Task LandMarks Address list:', JSON.stringify(list));
         const normalized = list.map(item => ({
           ...item,
           id:
@@ -153,7 +151,6 @@ const CreateTaskScreen = ({route, navigation}) => {
         }));
         setAddressOptions(normalized);
       } catch (error) {
-        console.log('Task LandMarks Address error:', error);
         setAddressOptions([]);
       }
     };
@@ -297,6 +294,9 @@ const CreateTaskScreen = ({route, navigation}) => {
     try {
       setSaving(true);
       const response = await createTaskAsync(taskPayload);
+      // Into the local task table and the work order list right away. Offline,
+      // createTaskAsync sends nothing and returns undefined: nothing to store.
+      if (response) await storeCreatedTask(taskPayload, response);
       setSaving(false);
       Alert.alert('Task Saved', JSON.stringify(response, null, 2), [
         {text: 'OK', onPress: () => navigation.goBack()},
@@ -314,6 +314,7 @@ const CreateTaskScreen = ({route, navigation}) => {
         onBack={handleBack}
         onSave={handleSave}
         saveDisabled={Boolean(activeDropdownId) || saving}
+        saving={saving}
         onTitlePress={() => setTaskInfoExpanded(prev => !prev)}
       />
 

@@ -53,6 +53,8 @@ export const createTaskAsync = async taskData => {
         reference_type: Number(taskData?.reference_type) || 0,
         data: {
           ...taskData,
+          // Keep empty on create: sending a uuid_id here made AddTask look for an
+          // existing task ("task not found for given task_id/sponsor_id").
           uuid_id: taskData?.uuid_id || '',
         },
       };
@@ -62,9 +64,6 @@ export const createTaskAsync = async taskData => {
         Authorization: `${BEARER_VALUE} ${getToken()}`,
       };
       const requestBody = JSON.stringify(obj);
-      console.log('[CreateTask] URL:', Environment.middleWareUrl + '/CommonIntegrations/CreateTask');
-      console.log('[CreateTask] Headers:', JSON.stringify(requestHeaders));
-      console.log('[CreateTask] Body:', requestBody);
       const response = await fetch(
         Environment.middleWareUrl + '/CommonIntegrations/CreateTask',
         {
@@ -74,8 +73,6 @@ export const createTaskAsync = async taskData => {
         },
       );
       const resJson = await response.json();
-      console.log('[CreateTask] Response status:', response.status);
-      console.log('[CreateTask] Response body:', JSON.stringify(resJson));
       if (!response.ok || resJson?.success === false) {
         throw new Error(resJson?.reason || resJson?.message || 'Failed to create task');
       }

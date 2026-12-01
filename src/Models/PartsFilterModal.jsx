@@ -59,13 +59,27 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
         .then(res => {
           const mapped = [
             { id: null, name: 'All Warehouses' },
-            ...(res ?? []).map(item => ({
-              id: item.WhsCode,
-              name: `${item.WhsCode} - ${item.Description}`,
-            })),
+            ...(res ?? []).map(item => {
+              // Some warehouses come back without a description; show the code alone then
+              const description = String(
+                item.Description ?? item.WhsName ?? '',
+              ).trim();
+              const hasDescription =
+                description !== '' && description !== 'null' && description !== 'undefined';
+              return {
+                id: item.WhsCode,
+                name: hasDescription
+                  ? `${item.WhsCode} - ${description}`
+                  : String(item.WhsCode),
+              };
+            }),
           ];
           setWarehouseData(mapped);
           if (hasSavedFiltersRef.current) {
+            // Refresh saved labels from the fresh list so a stale name isn't shown
+            setSelectedWarehouses(prev =>
+              prev.map(w => mapped.find(m => m.id === w.id) ?? w),
+            );
             return;
           }
           // Preselect the logged-in technician's warehouse on first load;

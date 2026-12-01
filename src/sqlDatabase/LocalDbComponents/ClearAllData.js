@@ -42,6 +42,7 @@ const allTables = [
     'city',
     'tag_maintenance',
     'workflow_folder',
+    'task',
   ];
 
 export const clearAllTableData = async () => {

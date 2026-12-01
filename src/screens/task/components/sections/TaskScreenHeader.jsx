@@ -1,12 +1,12 @@
 import React from 'react';
-import {View, Text, Pressable, StyleSheet} from 'react-native';
+import {View, Text, Pressable, StyleSheet, ActivityIndicator} from 'react-native';
 
 import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 
-const TaskScreenHeader = ({fontSize, title = 'Create Task', onBack, onSave, saveDisabled, onTitlePress}) => (
+const TaskScreenHeader = ({fontSize, title = 'Create Task', onBack, onSave, saveDisabled, saving, onTitlePress}) => (
   <>
     <View style={styles.headerRow}>
       <Pressable
@@ -24,8 +24,14 @@ const TaskScreenHeader = ({fontSize, title = 'Create Task', onBack, onSave, save
       <Pressable
         style={styles.savebtn}
         onPress={onSave}
-        disabled={saveDisabled}>
-        <SaveIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
+        disabled={saveDisabled || saving}>
+        {/* While the task is being sent: a loader in the save icon's place
+            (same box, so the header doesn't shift). */}
+        {saving ? (
+          <ActivityIndicator size="small" color={Colors.blue7} />
+        ) : (
+          <SaveIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
+        )}
       </Pressable>
     </View>
     <View style={styles.divider} />
