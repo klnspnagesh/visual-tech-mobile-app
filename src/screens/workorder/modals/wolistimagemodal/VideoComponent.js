@@ -29,6 +29,7 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   runOnJS,
+  Reanimated3DefaultSpringConfig,
 } from "react-native-reanimated";
  
 import Colors from "../../../../utils/Colors";
@@ -103,7 +104,9 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
       bars.forEach((bar) => {
         bar.value = withSpring(
           20 + Math.random() * 60,
-          { damping: 8 }
+          // Reanimated 4's default spring is mass 4 / stiffness 900; keep the
+          // v3 base so damping 8 bounces the bars as it did before.
+          { ...Reanimated3DefaultSpringConfig, damping: 8 }
         );
       });
     }, 300);

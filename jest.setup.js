@@ -167,6 +167,12 @@ jest.mock('@shopify/react-native-skia', () =>
   ),
 );
 
+// Reanimated 4 runs worklets through react-native-worklets, whose native
+// module throws at import outside a device. Its shipped mock keeps the JS API.
+jest.mock('react-native-worklets', () =>
+  require('react-native-worklets/src/mock'),
+);
+
 // Hardware and SDK libraries the app imports at load: in Jest there is no
 // camera, PDF engine, downloader or notifier. Each becomes a module whose
 // every export is a no-op (components render nothing), which is all an

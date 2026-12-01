@@ -1413,7 +1413,11 @@ const HandleWrkflwErrClose = () => {
                     disabled={spinnerSave}
                     onPress={handleBackButton}
                   >
-                    <View style={{ opacity: spinnerSave ? 0.2 : 1 }}>
+                    {/* collapsable={false}: at opacity 1 Android flattens this
+                        View away; pressing Save (opacity 0.2) un-flattens it and
+                        Fabric crashes moving the SVG in ("View already has a
+                        parent"). Keeping it a real view avoids the move. */}
+                    <View collapsable={false} style={{ opacity: spinnerSave ? 0.2 : 1 }}>
                       <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
                     </View>
                   </Pressable>
