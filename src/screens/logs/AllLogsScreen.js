@@ -37,6 +37,7 @@ import AllLogsExportModal from './AllLogsExportModal';
 import {generateActivityLogPdf, PDF_DATE_FORMAT} from './generateActivityLogPdf';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {PDFCOMVIEW} from '../../utils/constants';
+import {renameText, useRenamedText} from '../../Hooks/usePageNames';
 
 
 
@@ -71,7 +72,7 @@ const recordLabel = row => {
   if (row?.subject) return row.subject;
   const type = row?.record_type || (row?.customer_id ? 'customer' : '');
   const id = row?.[RECORD_ID_KEYS[type]];
-  return id ? `${ACTIVITY_LOG.RECORD_FALLBACK[type]}${id}` : '';
+  return id ? `${renameText(ACTIVITY_LOG.RECORD_FALLBACK[type])}${id}` : '';
 };
 
 const optionLabel = (options, value) =>
@@ -233,6 +234,8 @@ export const LogRow = React.memo(({row}) => {
 
 const AllLogsScreen = ({navigation, route}) => {
   const themeColors = useThemeColors();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const permissionsReady = useRolePermissionsReady();
   const canView = useRolePermission(ALL_LOGS_PERMISSION);
 
@@ -478,7 +481,7 @@ const AllLogsScreen = ({navigation, route}) => {
     try {
       const {rows, total: matched} = scope === 'all' ? await fetchAllForExport() : {rows: items, total: items.length};
       const recordName = record
-        ? `${ACTIVITY_LOG.RECORD_FALLBACK[record.record_type]}${record.record_id}`
+        ? `${rt(ACTIVITY_LOG.RECORD_FALLBACK[record.record_type])}${record.record_id}`
         : '';
       let dateFilter = optionLabel(RANGE_OPTIONS, preset);
       if (preset === 'custom') {
@@ -551,7 +554,7 @@ const AllLogsScreen = ({navigation, route}) => {
       <Text style={styles.intro}>{ACTIVITY_LOG.INTRO}</Text>
       {record ? (
         <Text testID={all_logs_test_ids.record_text} style={styles.recordText} numberOfLines={1}>
-          {`${ACTIVITY_LOG.RECORD}: ${ACTIVITY_LOG.RECORD_FALLBACK[record.record_type]}${record.record_id}`}
+          {`${ACTIVITY_LOG.RECORD}: ${rt(ACTIVITY_LOG.RECORD_FALLBACK[record.record_type])}${record.record_id}`}
         </Text>
       ) : null}
       {showFilters && (

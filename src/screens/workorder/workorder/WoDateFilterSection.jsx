@@ -8,6 +8,9 @@ import WoFilterModal from '../modals/wofiltermodal/WoFilterModal';
 import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
 import WoMainList from './WoMainList';
+import WoTaskItem from '../../task/components/list/WoTaskItem';
+import {taskMatchesSearch} from '../../task/components/list/WoTaskCard';
+import useTaskStore from '../../../store/UseTaskStore';
 import EstimateCard from '../../estimate/list/EstimateCard';
 import useEstimateStore from '../../estimate/store/useEstimateStore';
 import {getFilteredWoByDatesAsync, getSearchedWoByDatesAsync} from '../../../services/AuthService';
@@ -19,6 +22,8 @@ import {
   remotePreviewKey,
   seedRemotePreviews,
 } from './workOrderUtils/RemoteWorkOrderPreview';
+import {renameText} from '../../../Hooks/usePageNames';
+import {useRolePermission} from '../../../utils/rolePermissions';
 
 const getTodayDateString = () => moment().format('YYYY-MM-DD');
 
@@ -38,6 +43,11 @@ const WoDateFilterSection = ({
   const network = useIsConnected();
   const estimateIds = useEstimateStore(state => state.estimateIds);
   const estimatesById = useEstimateStore(state => state.estimatesById);
+  const taskIds = useTaskStore(state => state.taskIds);
+  const tasksById = useTaskStore(state => state.tasksById);
+  // workOrders.task.view off: no tasks in the date-filter / search results.
+  const canViewTasks = useRolePermission('workOrders.task.view');
+  const visibleTaskIds = useMemo(() => (canViewTasks ? taskIds : []), [canViewTasks, taskIds]);
 
   const [search, setSearch] = useState('');
   const [datePickerStatus, setDatePickerStatus] = useState(false);
@@ -120,7 +130,7 @@ const WoDateFilterSection = ({
 
     } catch (error) {
       console.error('getFilteredWoByDatesAsync - error:', error);
-      Alert.alert('Error', 'Failed to fetch work orders for the selected dates.');
+      Alert.alert('Error', renameText('Failed to fetch work orders for the selected dates.'));
       showResults([]);
     } finally {
       setDatePickerStatus(false);
@@ -202,7 +212,7 @@ const WoDateFilterSection = ({
       showResults(results);
     } catch (error) {
       console.error('getSearchedWoByDatesAsync - error:', error);
-      Alert.alert('Error', 'Failed to search work orders.');
+      Alert.alert('Error', renameText('Failed to search work orders.'));
     }
   }, [network, showResults]);
 
@@ -221,6 +231,23 @@ const WoDateFilterSection = ({
         const day = date ? moment(date).format('YYYY-MM-DD') : null;
         if (day && days.has(day)) {
           flattened.push({estimateId, key: `estimate-${estimateId}`});
+        }
+      });
+      // Then tasks scheduled on a selected day (already in schedule order).
+      visibleTaskIds.forEach(taskId => {
+        const day = String(tasksById[taskId]?.scheduled ?? '').slice(0, 10);
+        if (days.has(day)) {
+          flattened.push({taskId, key: `task-${taskId}`});
+        }
+      });
+    }
+
+    // A search (here: a work order number sent to the API) also lists the
+    // tasks that match it locally, ahead of the work orders.
+    if (search.trim()) {
+      visibleTaskIds.forEach(taskId => {
+        if (taskMatchesSearch(tasksById[taskId], search)) {
+          flattened.push({taskId, key: `task-${taskId}`});
         }
       });
     }
@@ -254,7 +281,7 @@ const WoDateFilterSection = ({
       });
     }
     return flattened;
-  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById]);
+  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById]);
 
   return (
     <View style={styles.container}>
@@ -277,6 +304,8 @@ const WoDateFilterSection = ({
           renderItem={({ item }) =>
             item.estimateId != null ? (
               <EstimateCard estimateId={item.estimateId} navigation={navigation} openModal={openModal} />
+            ) : item.taskId != null ? (
+              <WoTaskItem taskId={item.taskId} />
             ) : (
               <WoAssignmentCard
                 assignmentId={item.assignmentId}
@@ -297,6 +326,7 @@ const WoDateFilterSection = ({
           openModal={openModal}
           isRefreshing={isRefreshing}
           onRefresh={onRefresh}
+          search={search}
         />
       )}
 

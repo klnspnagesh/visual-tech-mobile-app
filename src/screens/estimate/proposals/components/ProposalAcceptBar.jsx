@@ -7,6 +7,7 @@ import {scale} from '../../../../utils/Responsive';
 import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestId';
 import textStyles from '../../details/estimateDetails.styles';
 import {formatMoney} from '../proposalTotals';
+import {renameText} from '../../../../Hooks/usePageNames';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 // Figma "Info w/ Tooltip" text.
@@ -26,7 +27,7 @@ const ProposalAcceptBar = ({acceptInFull, onAcceptInFullChange, total, onTotalPr
         testID={estimate_edit_sections_test_ids.accept_in_full}
       />
       <InfoTooltip
-        text={ACCEPT_IN_FULL_HINT}
+        text={renameText(ACCEPT_IN_FULL_HINT)}
         testID={estimate_edit_sections_test_ids.accept_in_full_info}
       />
     </View>
@@ -39,7 +40,7 @@ const ProposalAcceptBar = ({acceptInFull, onAcceptInFullChange, total, onTotalPr
       accessibilityRole="button"
       hitSlop={HIT_SLOP}
       onPress={onTotalPress}>
-      <Text style={[textStyles.secondaryText, styles.underline]}>Estimate Total</Text>
+      <Text style={[textStyles.secondaryText, styles.underline]}>{renameText('Estimate Total')}</Text>
       <Text style={textStyles.secondaryText}>
         $<Text style={textStyles.boldText}>{formatMoney(total).slice(1)}</Text>
       </Text>

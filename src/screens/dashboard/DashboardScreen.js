@@ -307,6 +307,7 @@ const DashboardScreen = ({navigation}) => {
         IconWidth={theme.iconSize.px23}
         IconHeight={theme.iconSize.px23}
         headerText={Strings.DASHBOARD}
+        pageKey="dashboard"
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
         textSize={theme.fontSize.xl}

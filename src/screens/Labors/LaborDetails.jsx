@@ -18,6 +18,7 @@ import MiscIcon from '../../assets/Images/miscoutline.svg';
 import DynamicButton from '../../components/DynamicButton';
 import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { labor_test_ids } from '../../utils/AutomationTestId';
+import { renameText } from '../../Hooks/usePageNames';
 
 const { width } = Dimensions.get('window');
 
@@ -89,7 +90,7 @@ const LaborDetails = ({ navigation }) => {
 
       {/* Equipment Item */}
       <View style={styles.section}>
-        {[{ label: 'Equipment Item', value: labor.equipmentItem },
+        {[{ label: renameText('Equipment Item'), value: labor.equipmentItem },
         { label: 'Type', value: labor.type },
         { label: 'Total Hours', value: labor.totalHours },
         { label: 'Cost', value: `US$${labor.cost.toFixed(2)}` },
@@ -116,7 +117,7 @@ const LaborDetails = ({ navigation }) => {
       {/* Labor Manual */}
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
-          Labor Manual
+          {renameText('Labor Manual')}
         </Text>
       </View>
 

@@ -4,6 +4,7 @@ import { theme } from '../../../../theme';
 import { user_main_header_test_ids } from '../../../../utils/AutomationTestId';
 import AddIcon from '../../../../assets/Images/AddIcon.svg';
 import { styles } from '../../../warranty/WarrantyStyles';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 
 export const UserMainHeader = React.memo(function UserMainHeader({
   Icon,
@@ -18,6 +19,9 @@ export const UserMainHeader = React.memo(function UserMainHeader({
   // A header holding its own controls (a switch, the add button) must not be one
   // accessibility element, or iOS hides those controls from Appium.
   const containsControls = !!rightAccessory || !!showAdd;
+  // The shown title uses the sponsor's page names; the testIDs keep the
+  // built-in title so Appium ids don't change.
+  const rt = useRenamedText();
   return (
     <Pressable
       onPress={onToggle}
@@ -29,7 +33,7 @@ export const UserMainHeader = React.memo(function UserMainHeader({
     >
       <View style={styles.sectionHeaderLeft}>
         <Icon width={theme.iconSize.base} height={theme.iconSize.base} />
-        <Text style={styles.sectionTitle}>{title}</Text>
+        <Text style={styles.sectionTitle}>{rt(title)}</Text>
       </View>
       <View style={[styles.sectionHeaderRight, localStyles.sectionHeaderRightShrink]}>
         {rightAccessory}

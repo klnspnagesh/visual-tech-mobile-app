@@ -8,11 +8,12 @@ import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-nati
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
+import { renameText, useRenamedText } from '../../Hooks/usePageNames';
 
 const MAX_QUANTITY = 20;
 
 const stockText = part => {
-  if (part.serialized) return 'Serial-tracked: add it from the Parts screen to pick serials.';
+  if (part.serialized) return renameText('Serial-tracked: add it from the Parts screen to pick serials.');
   if (!part.inCatalog) return 'Not in your synced catalog.';
   if (part.onHand == null) return `Warehouse ${part.whscode}`;
   const short = Number(part.quantity) > part.onHand ? ' (not enough)' : '';
@@ -21,6 +22,8 @@ const stockText = part => {
 
 const AiPartsCard = ({ suggestion, onChange, onAdd, onDismiss, disabled }) => {
   const { status, parts = [], note, error, result } = suggestion;
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const saving = status === 'saving';
   const locked = disabled || saving || status === 'saved';
   const picked = parts.filter(p => p.selected && !p.serialized);
@@ -30,7 +33,7 @@ const AiPartsCard = ({ suggestion, onChange, onAdd, onDismiss, disabled }) => {
       <View testID={ai_troubleshoot_test_ids.parts_card} accessible={false} style={styles.card}>
         <View style={styles.row}>
           <ActivityIndicator size="small" color={Colors.blue7} />
-          <Text style={[styles.muted, styles.rowText]}>Finding the right parts…</Text>
+          <Text style={[styles.muted, styles.rowText]}>{rt('Finding the right parts…')}</Text>
         </View>
       </View>
     );
@@ -39,7 +42,7 @@ const AiPartsCard = ({ suggestion, onChange, onAdd, onDismiss, disabled }) => {
   return (
     <View testID={ai_troubleshoot_test_ids.parts_card} accessible={false} style={styles.card}>
       <Text style={styles.title}>
-        {parts.length ? 'Parts for this work order' : 'No parts to suggest'}
+        {rt(parts.length ? 'Parts for this work order' : 'No parts to suggest')}
       </Text>
       {note ? <Text style={styles.muted}>{note}</Text> : null}
       {parts.map(part => (
@@ -115,8 +118,8 @@ const AiPartsCard = ({ suggestion, onChange, onAdd, onDismiss, disabled }) => {
           accessibilityLabel={ai_troubleshoot_test_ids.parts_status}
           style={styles.status}
         >
-          {`Added ${result?.count} part${result?.count === 1 ? '' : 's'} to the work order` +
-            (result?.offline ? '. They will sync when you are back online.' : '.')}
+          {rt(`Added ${result?.count} part${result?.count === 1 ? '' : 's'} to the work order` +
+            (result?.offline ? '. They will sync when you are back online.' : '.'))}
         </Text>
       ) : (
         <View style={styles.buttons}>
@@ -143,7 +146,7 @@ const AiPartsCard = ({ suggestion, onChange, onAdd, onDismiss, disabled }) => {
                 <ActivityIndicator size="small" color={Colors.white} />
               ) : (
                 <Text style={styles.primaryText}>
-                  {`Add ${picked.length} part${picked.length === 1 ? '' : 's'}`}
+                  {rt(`Add ${picked.length} part${picked.length === 1 ? '' : 's'}`)}
                 </Text>
               )}
             </Pressable>

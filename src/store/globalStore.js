@@ -11,6 +11,7 @@ import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListS
 import useEstimateStore from '../screens/estimate/store/useEstimateStore';
 import useProposalStore from '../screens/estimate/store/useProposalStore';
 import useEstimateCartStore from '../screens/estimate/store/useEstimateCartStore';
+import useTaskStore from './UseTaskStore';
 import useEquipmentManualsStore from '../screens/equipment/library/EquipmentManualsStore';
 import { clearLicenseCache, removeAllLicenseKeys } from '../screens/login/pinStore';
 import { clockInOut } from '../services/StatusChangeService';
@@ -115,6 +116,13 @@ export const useLoginDetailsStore = create(
   )
 );
 
+// True when two { path: name } label maps hold the same names (null == null).
+const sameLabels = (a, b) => {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => a[k] === b[k]);
+};
 
 export const useRolePermissionsStore = create(
   persist(
@@ -125,6 +133,38 @@ export const useRolePermissionsStore = create(
       // Both look like {} otherwise, and screens that build their layout from
       // permissions must not render the pre-load state as a set of denials.
       rolePermissionsLoaded: false,
+
+      // Page names: { "workOrders": "Job", ... } from /api/Permissions/effective,
+      // read through usePageTitle / useRenamedText (src/Hooks/usePageNames.js).
+      // null = nothing renamed or not loaded: every screen shows built-in text.
+      permissionLabels: null,
+      permissionLabelsVersion: null,
+
+      // { permissions, labels, version, hasLabels } from fetchRolePermissionBundleAsync.
+      // Labels are replaced only when the answer came from the endpoint that
+      // carries them; an older-endpoint fallback or a failed fetch (null) keeps
+      // the persisted names, so a flaky network never flips titles back and forth.
+      setRolePermissionBundle: (bundle) =>
+        set((state) => {
+          const permissions = bundle?.permissions;
+          const next = {
+            rolePermissions:
+              permissions && typeof permissions === 'object'
+                ? permissions
+                : state.rolePermissions,
+            rolePermissionsLoaded: true,
+          };
+          if (bundle?.hasLabels) {
+            // Same names as before keep the same object, so screens reading
+            // page names don't re-render on every refresh.
+            const labels = bundle.labels ?? null;
+            next.permissionLabels = sameLabels(state.permissionLabels, labels)
+              ? state.permissionLabels
+              : labels;
+            next.permissionLabelsVersion = bundle.version ?? null;
+          }
+          return next;
+        }),
 
       setRolePermissions: (permissions) =>
         set((state) => ({
@@ -143,12 +183,18 @@ export const useRolePermissionsStore = create(
         set(() => ({
           rolePermissions: {},
           rolePermissionsLoaded: false,
+          permissionLabels: null,
+          permissionLabelsVersion: null,
         })),
     }),
     {
       name: 'role-permissions-storage',
       storage: createJSONStorage(() => persistStorage),
-      partialize: (state) => ({ rolePermissions: state.rolePermissions }),
+      partialize: (state) => ({
+        rolePermissions: state.rolePermissions,
+        permissionLabels: state.permissionLabels,
+        permissionLabelsVersion: state.permissionLabelsVersion,
+      }),
       onRehydrateStorage: () => (state) => {
         // Rehydration is async, so the flag is raised here rather than in the
         // initial state - and only when something was actually stored.
@@ -162,6 +208,10 @@ export const useRolePermissionsStore = create(
 
 export const setRolePermissions = (permissions) => {
   useRolePermissionsStore.getState().setRolePermissions(permissions);
+};
+
+export const setRolePermissionBundle = (bundle) => {
+  useRolePermissionsStore.getState().setRolePermissionBundle(bundle);
 };
 
 export const clearRolePermissions = () => {
@@ -281,6 +331,7 @@ export const useGlobalSessionStore = create(
         useEstimateStore.getState().resetEstimates();
         useProposalStore.getState().resetProposals();
         useEstimateCartStore.getState().resetEstimateCarts();
+        useTaskStore.getState().resetTasks();
         useEquipmentManualsStore.getState().clearManuals();
         useSubscribedPackagesStore.getState().clearSubscribedPackages();
         // Back to the application default, so the login screen never shows the

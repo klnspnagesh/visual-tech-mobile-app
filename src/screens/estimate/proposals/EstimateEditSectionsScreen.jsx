@@ -44,6 +44,7 @@ import menuStyles from './components/proposalMenu.styles';
 import FilterIcon from '../../../assets/Images/FilterAlt.svg';
 import PlusIcon from '../../../assets/Images/PlusMain.svg';
 import MediaIcon from '../../../assets/Images/BookFilled.svg';
+import {renameText} from '../../../Hooks/usePageNames';
 
 /** "Show as" in the chips' filter menu: one list, or grouped by item type. */
 const LINE_VIEW = {MIXED: 'mixed', CATEGORIES: 'categories'};
@@ -187,7 +188,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
       {key: 'quick-divider', type: ACTION_MENU_ENTRY.DIVIDER},
       {
         key: 'parts',
-        label: 'Add part(s)',
+        label: renameText('Add part(s)'),
         Icon: itemTypeOf(PROPOSAL_ITEM_TYPE.PART).Icon,
         onPress: openPartsCatalog,
         visible: canViewParts,
@@ -259,7 +260,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
         groupByCategory: lineView === LINE_VIEW.CATEGORIES,
       });
       if (!result?.success) {
-        Alert.alert('Error', result?.reason || 'Failed to generate the estimate PDF.');
+        Alert.alert('Error', result?.reason || renameText('Failed to generate the estimate PDF.'));
         return;
       }
       SubNavigation({
@@ -268,7 +269,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
         params: {
           fileName: result.data.name,
           filePath: result.data.path,
-          title: 'Estimate Proposals',
+          title: renameText('Estimate Proposals'),
           action: 'view',
           estimateId,
         },
@@ -443,7 +444,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
                   <ProposalItemGroup
                     key={group.type}
                     Icon={group.Icon}
-                    label={group.groupLabel}
+                    label={renameText(group.groupLabel)}
                     count={group.lineItems.length}
                     subtotal={group.subtotal}>
                     {group.lineItems.map(renderLineItem)}

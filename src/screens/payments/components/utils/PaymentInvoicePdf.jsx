@@ -3,6 +3,7 @@ import RNFS from 'react-native-fs';
 import { Platform, Image } from 'react-native';
 import moment from 'moment';
 import { BASE64_CHARS } from '../../../../utils/constants';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 // ── Page constants (portrait A4) ─────────────────────────────────────────────
 const PW = 595;
@@ -145,7 +146,7 @@ export async function generatePaymentInvoicePdf(data = {}) {
 
   const rX = PW - M - 175;
   page.drawText(`Invoice #${invNum}`,    { x: rX, y: y - 8,  size: 8, font: bold, color: C_BLACK });
-  page.drawText(`Work Order #${invWO}`, { x: rX, y: y - 21, size: 8, font: bold, color: C_BLACK });
+  page.drawText(`${renameText('Work Order #')}${invWO}`, { x: rX, y: y - 21, size: 8, font: bold, color: C_BLACK });
   page.drawText(invDate,                 { x: rX, y: y - 34, size: 8, font,       color: C_BLACK });
 
   const badgeW = font.widthOfTextAtSize(invStat, 8) + 16;
@@ -164,7 +165,7 @@ export async function generatePaymentInvoicePdf(data = {}) {
   const custAddr = cust.address ?? 'New York, NY 10001';
   const custMail = cust.email   ?? 'michael.chang@email.com';
 
-  page.drawText('CUSTOMER', { x: M, y: y - 8, size: 8, font, color: C_GRAY });
+  page.drawText(renameText('CUSTOMER'), { x: M, y: y - 8, size: 8, font, color: C_GRAY });
   y -= 8;
   page.drawText(custCo,   { x: M, y: y - 12, size: 10, font: bold, color: C_BLACK });
   page.drawText(custName, { x: M, y: y - 25, size: 9,  font,       color: C_BLACK });
@@ -175,7 +176,7 @@ export async function generatePaymentInvoicePdf(data = {}) {
   // ── Work Order Summary box ────────────────────────────────────────────────
   const WO_H = 68;
   page.drawRectangle({ x: M, y: y - WO_H, width: CW, height: WO_H, borderColor: C_LGRAY, borderWidth: 0.5, color: C_WHITE });
-  page.drawText('WORK ORDER SUMMARY', { x: M + 8, y: y - 12, size: 8.5, font: bold, color: C_BLACK });
+  page.drawText(renameText('WORK ORDER SUMMARY'), { x: M + 8, y: y - 12, size: 8.5, font: bold, color: C_BLACK });
   page.drawText(clip(wo.description ?? 'Diagnose and repair a malfunctioning thermostat in a Vulcan convection oven.', 92), { x: M + 8, y: y - 27, size: 8, font, color: C_BLACK });
   page.drawText(clip(wo.notes  ?? 'Heating element replaced and temperature calibrated.', 92),          { x: M + 8, y: y - 40, size: 8, font, color: C_BLACK });
   page.drawText(clip(wo.result ?? 'Replaced heating element; calibrated to 350°F.', 92),                { x: M + 8, y: y - 53, size: 8, font, color: C_BLACK });
@@ -197,7 +198,7 @@ export async function generatePaymentInvoicePdf(data = {}) {
 
   secs.forEach(sec => {
     // Section category row
-    const secLabel  = `${sec.label ?? ''} (${sec.count ?? (sec.items ?? []).length})`;
+    const secLabel  = `${renameText(sec.label ?? '')} (${sec.count ?? (sec.items ?? []).length})`;
     const subTotStr = `Subtotal ${fmt$(sec.subtotal)}`;
     page.drawRectangle({ x: tX, y: y - ROW_H, width: CW, height: ROW_H, color: C_SECTION_BG });
     page.drawText(secLabel, { x: tX + 4, y: y - ROW_H + 5, size: 8, font: bold, color: C_BLACK });
@@ -236,7 +237,7 @@ export async function generatePaymentInvoicePdf(data = {}) {
     { label: 'LABORS',        val: fmt$(sum.labors) },
     { label: 'MISCELLANEOUS', val: fmt$(sum.miscellaneous) },
   ].forEach(row => {
-    page.drawText(row.label, { x: sLX, y: sy, size: 8, font, color: C_BLACK });
+    page.drawText(renameText(row.label), { x: sLX, y: sy, size: 8, font, color: C_BLACK });
     const vw = font.widthOfTextAtSize(row.val, 8);
     page.drawText(row.val, { x: sRX - vw, y: sy, size: 8, font, color: C_BLACK });
     sy -= 12;
@@ -273,7 +274,7 @@ export async function generatePaymentInvoicePdf(data = {}) {
   let pry = y - 12;
   page.drawText('Payment Request', { x: M + 8, y: pry, size: 9, font: bold, color: C_BLACK });
   pry -= 13;
-  page.drawText(`Work Order #${prWO}`, { x: M + 8, y: pry, size: 8, font, color: C_BLACK });
+  page.drawText(`${renameText('Work Order #')}${prWO}`, { x: M + 8, y: pry, size: 8, font, color: C_BLACK });
   pry -= 12;
   page.drawText(`Invoice #${prInv}`,   { x: M + 8, y: pry, size: 8, font, color: C_BLACK });
   pry -= 12;
@@ -283,7 +284,7 @@ export async function generatePaymentInvoicePdf(data = {}) {
   pry -= 14;
   let pillX = M + 8;
   secs.forEach(sec => {
-    const pillLabel = `${sec.label} (${sec.count ?? (sec.items ?? []).length})`;
+    const pillLabel = `${renameText(sec.label)} (${sec.count ?? (sec.items ?? []).length})`;
     const pW = font.widthOfTextAtSize(pillLabel, 7) + 14;
     page.drawRectangle({ x: pillX, y: pry - 11, width: pW, height: 13, borderColor: C_LGRAY, borderWidth: 0.5, color: C_WHITE });
     page.drawText(pillLabel, { x: pillX + 7, y: pry - 8, size: 7, font, color: C_GRAY });

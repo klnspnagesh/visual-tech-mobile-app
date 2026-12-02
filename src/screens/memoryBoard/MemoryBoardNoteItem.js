@@ -20,6 +20,7 @@ import WorkFlowIcon from '../../assets/Images/WorkFlowWrench.svg';
 import ClipBoardIcon from '../../assets/Images/clipboard.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { memory_board_test_ids } from '../../utils/AutomationTestId';
+import { renameText } from '../../Hooks/usePageNames';
 
 const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
   const { fontSize } = useFontSize();
@@ -53,7 +54,7 @@ const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
             </View>
           </View>
           <View style={styles.rowPadding9}>
-            <Text style={styles.mediumLabel}>Customer Name :</Text>
+            <Text style={styles.mediumLabel}>{renameText('Customer Name :')}</Text>
             <Text numberOfLines={1} style={styles.customerNameText(fontSize)}>
               {item.customer_name}
             </Text>
@@ -128,7 +129,7 @@ const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
             </Text>
           </View>
           <View style={styles.rowPadding9}>
-            <Text style={styles.mediumLabel}>Customer :</Text>
+            <Text style={styles.mediumLabel}>{renameText('Customer :')}</Text>
             <Text numberOfLines={1} style={styles.marginLeft5}>
               {item.reference_id}
             </Text>

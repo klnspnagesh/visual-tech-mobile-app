@@ -131,7 +131,7 @@ import EditMainIcon from '../../assets/Images/EditPencil.svg';
 import { WORK_ORDER_PARENT, workflowReferenceTypes, getActiveWorkflowParent } from './WorkflowParent';
 import useWorkflowParentClaim from './useWorkflowParentClaim';
 import AiWorkflowMark, { aiWorkflowName } from '../../components/AiTroubleshoot/AiWorkflowMark';
-import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { getAllowedWorkflowIds, insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import { ESTIMATE_CHILD_OFFLINE_MESSAGE } from '../../services/EstimateService';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
@@ -350,8 +350,16 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
             }
-            setspecificWorkFlow(data);
-            setFilteredWorkflows(data);
+            // Narrowed to the user's team workflows when the role asks for it (null = all).
+            getAllowedWorkflowIds()
+              .catch(() => null)
+              .then(allowedIds => {
+                const visible = allowedIds
+                  ? data.filter(wf => allowedIds.has(Number(wf.workflow_id)))
+                  : data;
+                setspecificWorkFlow(visible);
+                setFilteredWorkflows(visible);
+              });
           },
           (tx, error) => {
             return false;
@@ -981,7 +989,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       // Listed by the server but not yet in this device's own list (an
       // AI-generated workflow is never pushed there): added from the list's
       // entry, and kept locally so later lookups of it find it.
-      if (!workflow && item.name) {
+      // When the list is team-restricted the dropdown only offers allowed workflows,
+      // so an id missing from the (already filtered) local list is not added.
+      if (!workflow && item.name && !(await getAllowedWorkflowIds())) {
         workflow = {
           workflow_id: workflowId,
           workflow_name: item.name,

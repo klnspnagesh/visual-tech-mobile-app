@@ -253,11 +253,31 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
               item?.local_id !== newAttachment.local_id
             );
           }
+          // A synced offline upload arrives with its server id AND local_id (the
+          // offline id), and can already be in the list as both its offline row and
+          // the server row the socket echo added. DB rows carry only attachment_id
+          // and store/socket rows carry id (string or number), so compare both,
+          // normalized — matching on item.id alone missed both and appended a copy.
+          const keyOf = item => normalizeId(item?.id ?? item?.attachment_id);
+          const newKey = keyOf(newAttachment);
+          const localKey = normalizeId(newAttachment?.local_id);
+          const isSameAttachment = item => {
+            const itemKey = keyOf(item);
+            return (
+              (newKey != null && newKey !== '' && itemKey === newKey) ||
+              (localKey != null && localKey !== '' &&
+                (itemKey === localKey || normalizeId(item?.local_id) === localKey))
+            );
+          };
+          // Replace the first copy, drop any other copy of the same attachment.
+          const replaceAt = index => [
+            ...prev.slice(0, index),
+            newAttachment,
+            ...prev.slice(index + 1).filter(item => !isSameAttachment(item)),
+          ];
           const sameIdIndex = prev.findIndex(item => item?.id && item.id === newAttachment.id);
           if (sameIdIndex !== -1) {
-            const updated = [...prev];
-            updated[sameIdIndex] = newAttachment;
-            return updated;
+            return replaceAt(sameIdIndex);
           }
           const newRefType = newAttachment?.reference_type;
           const isForeignRefType = newRefType != null &&
@@ -268,24 +288,19 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
             const ownerWo = normalizeId(newAttachment?.work_order_id ?? newAttachment?.workorder_id);
             const hasOwner = newRefType != null || (ownerWo != null && ownerWo !== '' && ownerWo !== '0');
             if (hasOwner) return prev;
-            const newKey = normalizeId(newAttachment?.id ?? newAttachment?.attachment_id);
             if (newKey == null || newKey === '') return prev;
-            const cachedIndex = prev.findIndex(
-              item => normalizeId(item?.id ?? item?.attachment_id) === newKey,
-            );
+            const cachedIndex = prev.findIndex(item => keyOf(item) === newKey);
             if (cachedIndex === -1) return prev;
             const updated = [...prev];
             updated[cachedIndex] = { ...prev[cachedIndex], ...newAttachment };
             return updated;
           }
           const existsIndex = prev.findIndex(item =>
-            ((item.id || item.attachment_id) === newAttachment.local_id) ||
+            isSameAttachment(item) ||
             (item?.attachment_name && item.attachment_name === newAttachment.attachment_name)
           );
           if (existsIndex !== -1) {
-            const updated = [...prev];
-            updated[existsIndex] = newAttachment;
-            return updated;
+            return replaceAt(existsIndex);
           }
           return [...prev, newAttachment];
         });

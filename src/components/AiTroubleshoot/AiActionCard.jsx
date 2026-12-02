@@ -8,6 +8,7 @@ import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { AiActionStatus } from './useAiToolLoop';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 const STATUS_TEXT = {
   [AiActionStatus.DONE]: 'Saved',
@@ -18,6 +19,8 @@ const STATUS_TEXT = {
 const AiActionCard = ({ action, onDecide, disabled }) => {
   const id = action.tool_call_id;
   const pending = action.status === AiActionStatus.PENDING;
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const statusText =
     action.status === AiActionStatus.FAILED
       ? action.error || 'Could not be saved'
@@ -28,7 +31,7 @@ const AiActionCard = ({ action, onDecide, disabled }) => {
       testID={ai_troubleshoot_test_ids.action_card(id)}
       style={styles.card}
     >
-      <Text style={styles.title}>{action.title || action.name}</Text>
+      <Text style={styles.title}>{rt(action.title || action.name)}</Text>
       {(action.lines || []).map((line, index) => (
         <Text key={String(index)} style={styles.line} selectable>
           {line}

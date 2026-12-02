@@ -4,8 +4,12 @@ import { theme } from '../../../../theme';
 import { create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 import AddIcon from '../../../../assets/Images/AddIcon.svg';
 import { styles } from '../../WarrantyStyles';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 
 export const SectionHeader = React.memo(function SectionHeader({ Icon, title, showAdd, onAddPress, expanded, onToggle, disabled }) {
+  // The shown title uses the sponsor's page names; the testIDs keep the
+  // built-in title so Appium ids don't change.
+  const rt = useRenamedText();
   return (
     <Pressable
       onPress={onToggle}
@@ -17,7 +21,7 @@ export const SectionHeader = React.memo(function SectionHeader({ Icon, title, sh
     >
       <View style={styles.sectionHeaderLeft}>
         <Icon width={theme.iconSize.base} height={theme.iconSize.base} />
-        <Text style={styles.sectionTitle}>{title}</Text>
+        <Text style={styles.sectionTitle}>{rt(title)}</Text>
       </View>
       <View style={styles.sectionHeaderRight}>
         {showAdd && (

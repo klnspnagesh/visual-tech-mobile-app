@@ -23,6 +23,7 @@ import { MathTruncStringHandler } from '../../../../components/MathTruncHandler'
 import { notesTagsTypes } from '../../../../utils/constants';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import Strings from '../../../../utils/Strings';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const PAGE_W = 816;
 const PDF_WIDTH_PT = 612;
@@ -231,7 +232,7 @@ const buildHtml = ({ logo, woNo, division, customer, lineItems, materialTotal, l
       <thead>
         <tr>
           <th style="width:8%">Qty</th>
-          <th style="width:18%">Part No.</th>
+          <th style="width:18%">${renameText('Part No.')}</th>
           <th>Description</th>
           <th style="width:14%">Unit Price</th>
           <th style="width:14%">Extended</th>
@@ -257,7 +258,7 @@ const buildHtml = ({ logo, woNo, division, customer, lineItems, materialTotal, l
   const laborSection =
     laborRows.length > 0
       ? `
-    <div class="wos-section-title">Labor:</div>
+    <div class="wos-section-title">${renameText('Labor:')}</div>
     <table class="wos-table">
       <thead>
         <tr>
@@ -286,8 +287,8 @@ const buildHtml = ({ logo, woNo, division, customer, lineItems, materialTotal, l
     </table>
     <div class="wos-total">Total Hours: ${esc(laborRows.reduce((sum, row) => sum + (parseFloat(row.hours) || 0), 0).toFixed(2))}</div>`
       : `
-    <div class="wos-section-title">Labor:</div>
-    <div class="wos-empty">No labor has been added</div>`;
+    <div class="wos-section-title">${renameText('Labor:')}</div>
+    <div class="wos-empty">${renameText('No labor has been added')}</div>`;
 
   return `<!DOCTYPE html>
 <html>
@@ -344,7 +345,7 @@ const buildHtml = ({ logo, woNo, division, customer, lineItems, materialTotal, l
     ${lineItemsSection}
     ${laborSection}
     <div class="wos-foot">
-      <div><span class="wos-label">Customer Name: ${esc(customer?.name ?? '')}</span></div>
+      <div><span class="wos-label">${renameText('Customer Name:')} ${esc(customer?.name ?? '')}</span></div>
       <div class="wos-sign-group">
         ${signatures?.pre ? `
         <div class="wos-sign-col">
@@ -358,7 +359,7 @@ const buildHtml = ({ logo, woNo, division, customer, lineItems, materialTotal, l
         </div>` : ''}
       </div>
     </div>
-    <div class="wos-note">Please Note: This is not an invoice and is a work order summary only. A final invoice will be issued once work is completed.</div>
+    <div class="wos-note">${renameText('Please Note: This is not an invoice and is a work order summary only. A final invoice will be issued once work is completed.')}</div>
   </body>
 </html>`;
 };
@@ -487,7 +488,7 @@ export const generateEstimateSummaryPdf = async ({ estimateId }) => {
     const connected = await isOnline();
     const form = await loadDivisionMasterForm(MASTER_FORM_FLAGS.ESTIMATE, connected);
     if (!form) {
-      return { success: false, reason: Strings.SUMMARY_NO_ESTIMATE_FORM };
+      return { success: false, reason: renameText(Strings.SUMMARY_NO_ESTIMATE_FORM) };
     }
     return await generateSummary(form, { estimate_id: MathTruncStringHandler(estimateId) }, connected);
   } catch (error) {

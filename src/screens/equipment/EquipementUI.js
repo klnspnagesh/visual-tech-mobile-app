@@ -124,6 +124,7 @@ import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail';
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { renameText, useRenamedText } from '../../Hooks/usePageNames';
 
 // Returns a valid moment for a stored equipment date, or null for null/"null"/unparseable values.
 const parseEquipDate = value => {
@@ -171,6 +172,8 @@ const EquipementUI = ({
   const canEditWarrantyDateField = getRolePermission('equipment.details.fields.warranty_date.edit');
   const canViewEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.view');
   const canEditEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.edit');
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const canViewManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.view');
   const canEditManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.edit');
   // Only restricts the EDIT flow (isFieldVisible/handleDisabledField already only apply
@@ -971,6 +974,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         value={item?.value}
         editable={!Boolean(activeDropdownId)}
         label={item?.name}
+        renameLabel={false}
         required={item?.required}
         errorBorder={hasError}
         onChangeText={text => onChangeTextHandler(text, item)}
@@ -1001,6 +1005,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           value={formatViewDate(item?.value)}
           editable={false}
           label={item?.name}
+          renameLabel={false}
           required={item?.required}
           errorBorder={hasError}
           rightIconRequire
@@ -1773,8 +1778,8 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         ...prev,
         ...(aiEquipmentType && !aiEquipmentTypeMatched && {
           equipment_type: aiEquipmentTypeAmbiguous
-            ? `Equipment Type "${aiEquipmentType}" matches multiple options. Please select one.`
-            : `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
+            ? `${renameText('Equipment Type')} "${aiEquipmentType}" matches multiple options. Please select one.`
+            : `${renameText('Equipment Type')} "${aiEquipmentType}" ${renameText('not found in dropdown options. Please select a valid Equipment Type.')}`,
         }),
         ...(aiManufacturer && !aiManufacturerMatched && {
           manufacturer: aiManufacturerAmbiguous
@@ -2251,10 +2256,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
             ? `Model Number "${modelNumber?.model}" does not match the selected Manufacturer.`
             : '',
           equipment_type: equipType?.equipment_code && !existedEquipType
-            ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`
+            ? `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Manufacturer.`
             : '',
           manufacturer: equipType?.equipment_code && !existedEquipType
-            ? `Manufacturer "${item?.manufacturer_code}" does not match the selected Equipment Type.`
+            ? `Manufacturer "${item?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
         }));
 
@@ -2290,7 +2295,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
           // } else {
           // setScanEquipErrors(prev => ({
           //   ...prev,
-          //   equipment_type: `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`,
+          //   equipment_type: `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Manufacturer.`,
           // }));
           // if (modelNumber?.model) {
           //   return;
@@ -2319,13 +2324,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
         setScanEquipErrors(prev => ({
           ...prev,
           model: modelMismatchOnEquipType
-            ? `Model Number "${modelNumber?.model}" does not match the selected Equipment Type.`
+            ? `Model Number "${modelNumber?.model}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
           manufacturer: manufactureID?.manufacturer_code && !existedManufacturerType
-            ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`
+            ? `Manufacturer "${manufactureID?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
           equipment_type: manufactureID?.manufacturer_code && !existedManufacturerType
-            ? `Equipment Type "${item?.equipment_code}" does not match the selected Manufacturer.`
+            ? `${renameText('Equipment Type')} "${item?.equipment_code}" does not match the selected Manufacturer.`
             : '',
         }));
 
@@ -2359,7 +2364,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
           // } else {
           // setScanEquipErrors(prev => ({
           //   ...prev,
-          //   manufacturer: `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`,
+          //   manufacturer: `Manufacturer "${manufactureID?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`,
           // }));
           // if (modelNumber?.model) {
           //   return;
@@ -2386,10 +2391,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
             ? `Model Number "${modelNumber?.model}" does not match the selected Manufacturer.`
             : '',
           equipment_type: equipType?.equipment_code
-            ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`
+            ? `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Manufacturer.`
             : '',
           manufacturer: equipType?.equipment_code
-            ? `Manufacturer "${item?.manufacturer_code}" does not match the selected Equipment Type.`
+            ? `Manufacturer "${item?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
         }));
       } else {
@@ -2402,13 +2407,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
         IsConnected && setScanEquipErrors(prev => ({
           ...prev,
           model: modelNumber?.model
-            ? `Model Number "${modelNumber?.model}" does not match the selected Equipment Type.`
+            ? `Model Number "${modelNumber?.model}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
           manufacturer: manufactureID?.manufacturer_code
-            ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`
+            ? `Manufacturer "${manufactureID?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
           equipment_type: manufactureID?.manufacturer_code
-            ? `Equipment Type "${item?.equipment_code}" does not match the selected Manufacturer.`
+            ? `${renameText('Equipment Type')} "${item?.equipment_code}" does not match the selected Manufacturer.`
             : '',
         }));
       }
@@ -2538,13 +2543,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
       setScanEquipErrors(prev => ({
         ...prev,
         equipment_type: eqipTypeMismatch
-          ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Model Number.`
+          ? `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Model Number.`
           : '',
         manufacturer: manfMismatch
           ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Model Number.`
           : '',
         model: (manfMismatch || eqipTypeMismatch)
-          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && 'Equipment Type'].filter(Boolean).join(' and ')}.`
+          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && renameText('Equipment Type')].filter(Boolean).join(' and ')}.`
           : '',
       }));
     } else {
@@ -2559,13 +2564,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
       IsConnected && setScanEquipErrors(prev => ({
         ...prev,
         equipment_type: eqipTypeMismatch
-          ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Model Number.`
+          ? `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Model Number.`
           : '',
         manufacturer: manfMismatch
           ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Model Number.`
           : '',
         model: (manfMismatch || eqipTypeMismatch)
-          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && 'Equipment Type'].filter(Boolean).join(' and ')}.`
+          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && renameText('Equipment Type')].filter(Boolean).join(' and ')}.`
           : '',
       }));
     }
@@ -2650,7 +2655,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 )}
                 value={formatEquipType(equipType)}
                 getDisplayValue={formatEquipType}
-                placeholder={'Search for equipment types to display'}
+                placeholder={rt('Search for equipment types to display')}
                 openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                 onDropDownActive={label => {
                   handleBgColorForDropDown(label);

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const TotalChargesTable = React.memo(({
   partsSaleAmt = '0.00',
@@ -14,8 +15,8 @@ const TotalChargesTable = React.memo(({
   <View style={styles.totalsSection}>
     <Text style={styles.totalsTitle}>Total Charges</Text>
     <View style={styles.totalsRow}>
-      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Parts</Text>
-      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Labor:</Text>
+      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{renameText('Parts')}</Text>
+      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{renameText('Labor:')}</Text>
       <Text style={[styles.totalsLabel, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Additional Charge:</Text>
     </View>
     <View style={styles.totalsRow}>

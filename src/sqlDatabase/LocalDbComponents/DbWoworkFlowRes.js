@@ -16,6 +16,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { generateUniqueUuid32 } from '../../services/Uuid';
 import useWorkflowDataStore from '../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { splitUnlinkedCompleteFormSteps } from '../../utils/unlinkedFormSteps';
+import { excludeViewOnlyWorkflows } from './DbWorkFlows';
 
 
 const collectNestedIdsFromChoiceAttribute = (rows) => {
@@ -118,7 +119,8 @@ export const getWoWorkFlow = async (sono, parent) => {
 };
 
 export const areAllRequiredWorkflowsComplete = async (sono, parent) => {
-  const wfEntries = (await getWoWorkFlow(sono, parent)) || [];
+  // View-only workflows (outside the user's teams) are not validated.
+  const wfEntries = (await excludeViewOnlyWorkflows((await getWoWorkFlow(sono, parent)) || [], parent)) || [];
   const requiredEntries = wfEntries.filter(wf => {
     const attr = safeParse(wf.attribute, [{}])?.[0] || {};
     return attr.workflow_required === true;
@@ -127,7 +129,8 @@ export const areAllRequiredWorkflowsComplete = async (sono, parent) => {
 };
 
 export const areAllWorkflowsComplete = async (sono, parent) => {
-  const wfEntries = (await getWoWorkFlow(sono, parent)) || [];
+  // View-only workflows (outside the user's teams) are not validated.
+  const wfEntries = (await excludeViewOnlyWorkflows((await getWoWorkFlow(sono, parent)) || [], parent)) || [];
   return wfEntries.every(wf => wf.workflow_complete);
 };
 

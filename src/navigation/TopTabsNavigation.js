@@ -38,6 +38,7 @@ import WoSignatureHost from '../components/signature/WoSignatureHost';
 import { useWoCompletionSignatureMissing, useWoSignatureMissing, useWoSignatureStore } from '../store/WoSignatureStore';
 import { WorkflowTabVisibleProvider } from '../screens/workflow/WorkflowContext';
 import { useSubscribedPackagesStore } from '../store/globalStore';
+import { renameText } from '../Hooks/usePageNames';
 
 const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
 
@@ -201,7 +202,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       active = false;
       Alert.alert(
         'Download is taking too long',
-        'This work order could not be downloaded in time. Please check your connection and try again.',
+        renameText('This work order could not be downloaded in time. Please check your connection and try again.'),
         [{ text: 'OK', onPress: leavePreview }],
         { cancelable: false },
       );
@@ -310,15 +311,16 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   );
 
   const routes = useMemo(() => {
-    if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS }];
+    if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS, labelPath: 'workOrders.details.tabs.info' }];
     const base = [
-      { key: 'details', title: Strings.DETAILS },
-      ...(canViewWorkflowTab ? [{ key: 'workflow', title: Strings.WORKFLOW }] : []),
-      ...(canViewMediaCenterTab ? [{ key: 'media', title: Strings.MEDIACENTER2 }] : []),
+      { key: 'details', title: Strings.DETAILS, labelPath: 'workOrders.details.tabs.info' },
+      // labelPath: the tab's permission node; its sponsor name shows as the label (TopTabsTabBar).
+      ...(canViewWorkflowTab ? [{ key: 'workflow', title: Strings.WORKFLOW, labelPath: 'workOrders.details.tabs.workflows' }] : []),
+      ...(canViewMediaCenterTab ? [{ key: 'media', title: Strings.MEDIACENTER2, labelPath: 'workOrders.details.tabs.mediaCenter' }] : []),
     ];
 
     if (subscribedPackages?.hasVisualTechParts && canViewRegistryTab) {
-      base.push({ key: 'registry', title: Strings.REGISTRY });
+      base.push({ key: 'registry', title: Strings.REGISTRY, labelPath: 'workOrders.details.tabs.registry' });
     }
 
     return base;
@@ -390,7 +392,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       return;
     }
     const message = isWoCompleted
-      ? 'This work order is completed.'
+      ? renameText('This work order is completed.')
       : 'The assignment is inactive. Navigate to an active assignment.';
     useLabourStore.getState().setToastMessage(message);
   }, [isWoCompleted, signatureLocked, completionSignatureMissing, params?.sono]);
@@ -398,10 +400,12 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   useEffect(() => {
     if (!toastMessage) return;
     setToastVisible(true);
+    // The view-only workflow notice is brief; every other toast keeps its 10 seconds.
+    const toastDurationMs = toastMessage === Strings.WORKFLOW_NOT_IN_TEAM ? 2000 : 10000;
     const timer = setTimeout(() => {
       setToastVisible(false);
       useLabourStore.getState().setToastMessage('');
-    }, 10000);
+    }, toastDurationMs);
     return () => clearTimeout(timer);
   }, [toastMessage]);
 

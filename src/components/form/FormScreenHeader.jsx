@@ -6,6 +6,7 @@ import {scale} from '../../utils/Responsive';
 import {scaleIconBox} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
 import {formColors, formTextStyles} from './form.styles';
+import {useRenamedText} from '../../Hooks/usePageNames';
 import CloseIcon from '../../assets/Images/HeaderClose.svg';
 import SaveIcon from '../../assets/Images/HeaderSave.svg';
 
@@ -30,6 +31,8 @@ const FormScreenHeader = ({
 }) => {
   // Re-render on the icon-size setting so the save slot stays as wide as the close icon.
   useFontSize();
+  // The title shows the sponsor's page names ("Create Estimate" -> "Create Quote").
+  const rt = useRenamedText();
 
   return (
     <View>
@@ -47,7 +50,7 @@ const FormScreenHeader = ({
         {leadingActions ?? null}
 
         <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-          {title}
+          {rt(title)}
         </Text>
 
         {actions ?? null}

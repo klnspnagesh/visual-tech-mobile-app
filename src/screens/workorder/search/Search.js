@@ -18,6 +18,7 @@ import InputPlaceholder, {
   showsPlaceholderOverlay,
 } from '../../../components/atoms/InputPlaceholder';
 import {reusable_component_test_ids} from '../../../utils/AutomationTestId';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 // Every search bar is the same height (SearchStyles.container). Screens still
@@ -52,7 +53,7 @@ const Search = ({
   backgroundColor,
   borderWidth,
   borderColor,
-  placeholder,
+  placeholder: builtInPlaceholder,
   containerStyle,
   iconColor,
   inputStyle,
@@ -74,6 +75,10 @@ const Search = ({
   // Re-renders on the icon setting, so the PNG search icon below keeps up
   // with the vector one (a PNG does not scale on its own).
   useFontSize();
+  // The placeholder shows the sponsor's page names ("Search Equipment" ->
+  // "Search Assets"), so screens pass the built-in text.
+  const rt = useRenamedText();
+  const placeholder = rt(builtInPlaceholder);
   const placeholderColor = placeholderTextColor || Colors.searchColor;
   const isControlled = value !== undefined && value !== null;
   const [typedEmpty, setTypedEmpty] = useState(true);
