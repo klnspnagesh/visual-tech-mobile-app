@@ -36,6 +36,7 @@ import { reusable_component_test_ids, passcode_test_ids } from '../../utils/Auto
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {  getAuthToken, getFeatureFlags, getPassCodePin, removePassCodePin } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
+import { syncTaskDropdowns } from '../../services/TaskService';
 import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissionBundle, useSubscribedPackagesStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
@@ -211,6 +212,8 @@ const EnterPassCode = ({ navigation }) => {
               // An unlock does not log in again, so colours the user changed
               // from web since then come from usersetting/fetch instead.
               syncUserThemeColorsAsync();
+              // Create Task's schedule types and landmark addresses, for offline use.
+              syncTaskDropdowns();
             }
             verifyPasscode()
             if (storedAuthToken && !isComPDFInitialized()) {

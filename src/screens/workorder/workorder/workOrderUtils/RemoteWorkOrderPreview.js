@@ -35,16 +35,19 @@ const sameId = (a, b) => a != null && b != null && (String(a) === String(b) || N
 // Store key of the downloaded assignment for this API row, or undefined when it isn't on the device.
 // The API's assignment_id is the ERP's id, which the device keeps as the assignment's reference_id;
 // the store (like the socket sync) keys the assignment by its own assignment_id.
+const findTechnicianRow = (techniciansById, storeAssignmentId) =>
+  techniciansById?.[storeAssignmentId] ??
+  Object.values(techniciansById || {}).find(t => sameId(t?.assignment_id, storeAssignmentId));
+
 export const findDownloadedAssignmentKey = (workOrdersById, interfaceNumber, assignmentId, techniciansById) =>
   Object.entries(workOrdersById || {}).find(([storeAssignmentId, wo]) => {
     if (wo?.isRemotePreview) return false;
-    const stored = wo?.interfacenumber ?? wo?.interface_number;
-    if (String(stored) !== String(interfaceNumber)) return false;
+    if (!sameId(wo?.interfacenumber ?? wo?.interface_number, interfaceNumber)) return false;
     if (assignmentId == null) return true;
     return (
       sameId(storeAssignmentId, assignmentId) ||
       sameId(wo?.assignmentId, assignmentId) ||
-      sameId(techniciansById?.[storeAssignmentId]?.reference_id, assignmentId)
+      sameId(findTechnicianRow(techniciansById, storeAssignmentId)?.reference_id, assignmentId)
     );
   })?.[0];
 

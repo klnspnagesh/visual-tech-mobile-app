@@ -6,6 +6,7 @@ import { ensureAiAliasTable } from './DbAiAlias';
 import { ensureDataplateOcrHistoryTable } from './DbDataplateOcrHistory';
 import { ensurePartsTable } from './DbParts';
 import { ensureRegistryCartTable, ensureRegistryCartSnapshotTable } from './DbRegistryCart';
+import { ensureTaskLookupTable, ensureTaskTable } from './DbTask';
 import { clearTableColumnsCache } from '../DbWriteQueue';
 
 const DEVICE_OWNED_TABLES = [
@@ -14,6 +15,8 @@ const DEVICE_OWNED_TABLES = [
   ['parts', ensurePartsTable],
   ['registry_cart', ensureRegistryCartTable],
   ['registry_cart_snapshot', ensureRegistryCartSnapshotTable],
+  ['task', ensureTaskTable],
+  ['task_lookup', ensureTaskLookupTable],
 ];
 
 const APP_VERSION_KEY = 'APP_VERSION';

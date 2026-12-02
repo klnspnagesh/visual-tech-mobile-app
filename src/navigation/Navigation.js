@@ -91,6 +91,7 @@ import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/Creat
 import CreateWorkOrderUi from '../screens/workorder/workorder/createWo/CreateWorkOrderUi';
 import {EstimateDetailsScreen, CreateEstimateScreen, EstimateEditSectionsScreen} from '../screens/estimate';
 import {LaborCatalogScreen, LaborCatalogDetailsScreen} from '../screens/catalogs';
+import CreateTaskScreen from '../screens/task/CreateTaskScreen';
 import AllCustomers from '../screens/customer/settings/AllCustomers';
 import AllTechnicians from '../screens/technicians/AllTechnicians';
 import CustomerContact from '../screens/customer/CustomerContact';
@@ -199,6 +200,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={Strings.MISC_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
       <ProtectedStack.Screen name={Strings.FLAT_RATE_CATALOG_SCREEN} component={LaborCatalogScreen} />
       <ProtectedStack.Screen name={Strings.FLAT_RATE_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
+      <ProtectedStack.Screen name={Strings.CREATE_TASK_UI} component={CreateTaskScreen} />
       <ProtectedStack.Screen name={Strings.CUSTOMER_CONTACT} component={CustomerContact} />
       <ProtectedStack.Screen name={Strings.ALL_CUSTOMERS} component={AllCustomers} />
       <ProtectedStack.Screen name={Strings.FULLSCREENWITHZOOM} component={FullScreenWithZoom} />
