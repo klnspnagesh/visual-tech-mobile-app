@@ -693,6 +693,68 @@ export const getWoAttachmentsWithLinks = async (referenceId, referenceType, spon
   }
 };
 
+export const WO_SIGNATURE_SYNC_TYPES = [
+  notesTagsTypes.work_order_pre_signature,
+  notesTagsTypes.work_order_post_signature,
+];
+
+export const WO_ATTACHMENT_SYNC_TYPES = [...WO_SIGNATURE_SYNC_TYPES, notesTagsTypes.work_order];
+
+const syncWoAttachmentTypeFromServer = async (workOrderId, referenceType, forceRefresh) => {
+  const result = await getWoAttachmentsWithLinks(workOrderId, referenceType);
+  const resultArr = Array.isArray(result) ? result : [];
+  const attachments = (resultArr.find(t => t?.tableName === 'attachment')?.objects ?? [])
+    .map(attachment => ({ ...attachment, work_order_id: workOrderId }));
+  const links = resultArr.find(t => t?.tableName === 'attachment_link')?.objects ?? [];
+
+  const removedIds = await deleteAttachmentsMissingFromServer(workOrderId, referenceType, resultArr)
+    .catch(error => {
+      console.warn('[AttachmentServices] remove deleted attachments failed', referenceType, error?.message);
+      return [];
+    });
+  const { removeAttachmentById, setAttachmentsFromApi } = useWorkOrderListStore.getState();
+  (removedIds ?? []).forEach(id => removeAttachmentById(id));
+
+  let rows = [];
+  if (attachments.length) {
+    await insertAttachmentLinks(links);
+    rows = await originalWoDownLoadAttachments(attachments, workOrderId, undefined, { forceRefresh });
+  }
+
+  if (referenceType === notesTagsTypes.work_order) {
+    if (rows.length) setAttachmentsFromApi(rows);
+  } else if (rows.length || removedIds?.length) {
+    EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: workOrderId });
+  }
+  return { rows, changed: rows.length > 0 || removedIds?.length > 0 };
+};
+
+export const syncWoAttachmentsFromServer = async (
+  woId,
+  referenceTypes = WO_ATTACHMENT_SYNC_TYPES,
+  { forceRefresh = false } = {},
+) => {
+  const workOrderId = MathTruncStringHandler(woId);
+  if (!workOrderId || !/^\d+$/.test(String(workOrderId))) return [];
+  const results = await Promise.allSettled(
+    referenceTypes.map(referenceType => syncWoAttachmentTypeFromServer(workOrderId, referenceType, forceRefresh)),
+  );
+  const saved = [];
+  let changed = false;
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      saved.push(...result.value.rows);
+      changed = changed || result.value.changed;
+    } else {
+      console.warn('[AttachmentServices] syncWoAttachmentsFromServer failed', referenceTypes[index], result.reason?.message);
+    }
+  });
+  if (changed) {
+    useWorkOrderListStore.getState().getWoStatsBasedOnId(workOrderId, { attachment: true });
+  }
+  return saved;
+};
+
 /**
  * Unified API: Fetch all attachments for a sponsor
  */

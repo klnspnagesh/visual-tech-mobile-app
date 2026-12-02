@@ -13,6 +13,7 @@ import insertOrReplaceBulkObjects, {WritePriority} from '../../../../sqlDatabase
 import {fetchDetails, getStatusData} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {MathTruncStringHandler, numericIdOrRaw} from '../../../../components/MathTruncHandler';
 import {renameText} from '../../../../Hooks/usePageNames';
+import {syncWoAttachmentsFromServer} from '../../../../services/AttachmentServices';
 
 // Work orders returned by the date filter / search API that aren't on the device yet are put
 // in the list store as "previews" so the regular WoCard can render them. They live under their
@@ -256,7 +257,9 @@ export const downloadRemoteWorkOrder = previewKey => {
         await insertOrReplaceBulkObjects(workFlowRes.data, {priority: WritePriority.HIGH});
         downloadMissingWorkflows(workFlowRes.data, woNo);
 
-        processWoAttachmentApi(woNo).catch(error => console.error('processWoAttachmentApi error', error));
+        const attachmentsProcessed = processWoAttachmentApi(woNo).catch(error =>
+          console.error('processWoAttachmentApi error', error),
+        );
 
         const workOrderObjects = workFlowRes.data.find(({tableName}) => tableName === 'work_order')?.objects;
         if (!workOrderObjects?.[0]) {
@@ -265,6 +268,10 @@ export const downloadRemoteWorkOrder = previewKey => {
         }
 
         workOrderId = workOrderObjects[0]?.work_order_id;
+        const downloadedWorkOrderId = workOrderId;
+        attachmentsProcessed
+          .then(() => syncWoAttachmentsFromServer(downloadedWorkOrderId))
+          .catch(error => console.warn('[RemoteWorkOrderPreview] attachment sync failed', error?.message));
         customerId = workOrderObjects[0]?.customer_id;
         interfaceNumber = workOrderObjects[0]?.interface_number;
         assignmentId = findSyncedAssignmentId(workFlowRes.data, item.assignment_id);
