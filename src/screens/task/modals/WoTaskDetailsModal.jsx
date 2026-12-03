@@ -126,15 +126,26 @@ const WoTaskDetailsModal = ({task, onClose}) => {
                 </Text>
               </View>
             ) : null} */}
-            {/* Status at the top right, above the fields (it sat on the Schedule heading before the headings went). */}
+            {/* OLD: status alone at the top right, above the fields - left an empty band above Scheduled:
             <View style={styles.statusRow}>
               <TaskStatusBadge
                 task={task}
                 testID={work_order_test_ids.work_order_task_details_field('status')}
               />
+            </View> */}
+            {/* Status as the first label/value row, lined up with the fields under it. */}
+            <View style={styles.row}>
+              <Text style={styles.label}>Status</Text>
+              <View style={styles.statusValue}>
+                <TaskStatusBadge
+                  task={task}
+                  testID={work_order_test_ids.work_order_task_details_field('status')}
+                />
+              </View>
             </View>
             {sections.map(section => (
-              <View key={section.title} style={styles.section}>
+              // OLD: <View key={section.title} style={styles.section}> - groups split by blank gap only.
+              <View key={section.title} style={[styles.section, styles.sectionDivider]}>
                 {/* OLD: section heading (Schedule, Location, Details, Progress, Record), the first
                     one with the status badge at its right edge:
                 <View style={styles.sectionHeader}>
@@ -214,7 +225,22 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.regular,
   },
   section: {
-    gap: scale(theme.spacing.xs),
+    // OLD: gap: scale(theme.spacing.xs),
+    gap: scale(theme.spacing.sm),
+  },
+  // A hairline above each group (and so under Status) now the headings are gone.
+  sectionDivider: {
+    paddingTop: scale(theme.spacing.md),
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.TXTINPT,
+  },
+  // Badge keeps its own width inside the value column.
+  statusValue: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    alignItems: 'flex-start',
   },
   statusRow: {
     flexDirection: 'row',
@@ -247,9 +273,11 @@ const styles = StyleSheet.create({
     width: '38%',
     flexShrink: 0,
     // OLD: fontSize: theme.fontSize.sm - same size as the value now they share a line.
-    fontSize: theme.fontSize.base,
+    // OLD: fontSize: theme.fontSize.base, color: Colors.gray6,
+    // Same as EquipInfoModal's label.
+    fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
-    color: Colors.gray6,
+    color: Colors.black,
   },
   // OLD: valueRow was only {flexDirection: 'row', alignItems: 'flex-start', gap}.
   valueRow: {
@@ -266,9 +294,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     flexBasis: 0,
     minWidth: 0,
-    fontSize: theme.fontSize.base,
+    // OLD: fontSize: theme.fontSize.base, color: Colors.black2,
+    // Same as EquipInfoModal's value.
+    fontSize: theme.fontSize.px13,
     fontFamily: theme.fontFamily.regular,
-    color: Colors.black2,
+    color: Colors.gray1,
+    letterSpacing: 0.5,
   },
   mapButton: {
     flexShrink: 0,

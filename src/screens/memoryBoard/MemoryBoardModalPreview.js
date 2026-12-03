@@ -914,12 +914,15 @@ useEffect(() => {
                     style={[
                       styles.memorycontainer,
                       {
+                        // Fixed heights (the old % values of the card's minHeight):
+                        // a % height resolved against the card's minHeight after
+                        // layout, so the button row overflowed the card's bottom.
                         height:
                           orientation === Varaitions.LANDSCAPE
                             ? isKeyboardVisible
-                              ? '25%'
-                              : '35%'
-                            : '50%',
+                              ? WINDOWWIDTH * 0.125
+                              : WINDOWWIDTH * 0.175
+                            : WINDOWHEIGHT * 0.19,
                       },
                     ]}>
                     <TextInput
@@ -1403,7 +1406,9 @@ const styles = StyleSheet.create({
   newsecondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
     minHeight: 35,
-    width: '50%',
+    // Same width as the Save button (firstBtn) beside it, so the pair is even.
+    // width: '50%',
+    width: '48%',
     borderColor: Colors.gray4,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
