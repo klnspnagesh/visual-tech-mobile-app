@@ -55,6 +55,7 @@ import UserDetailsScreen from '../screens/ProfileUser/components/tabScreens/User
 import UserSchedulesScreen from '../screens/ProfileUser/components/tabScreens/UserSchedulesScreen';
 import UserComingSoon from '../screens/ProfileUser/components/utils/UserComingSoon';
 import UserPaymentScreen from '../screens/ProfileUser/components/tabScreens/UserPaymentScreen';
+import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 
 // --------------------------------------------------
 
@@ -438,10 +439,11 @@ const UserTopTabsNavigation = ({ navigation }) => {
       setUserThemeColors(userColors);
     }
     if (fieldsChanged || signatureChanged || imageChanged) await loadUserDetails();
-    Alert.alert(
-      'Details',
-      uploadPending ? 'Saved. Your changes will upload when you are back online.' : 'Details saved.',
-    );
+    // Alert.alert(
+    //   'Details',
+    //   uploadPending ? 'Saved. Your changes will upload when you are back online.' : 'Details saved.',
+    // );
+    return true;
   };
 
   const saveSchedule = async () => {
@@ -456,23 +458,80 @@ const UserTopTabsNavigation = ({ navigation }) => {
     // (and the web's table settings) on every schedule save.
     await mergeUserSettingAsync(userSettingPayload({ schedule: schedulePayload }), 'Unable to save schedule');
     await loadUserSetting();
-    Alert.alert('Schedule', 'Schedule saved.');
+    // Alert.alert('Schedule', 'Schedule saved.');
+    return true;
   };
 
   // Saves only the tab that is currently open.
   const SAVE_HANDLERS = { details: saveDetails, schedule: saveSchedule };
+
+  // Go back once a save has posted. Done from an effect, after the reloaded values
+  // have rendered, so the discard guard compares fresh values and only stops the
+  // back for edits still unsaved (e.g. on the other tab).
+  const [leaveAfterSave, setLeaveAfterSave] = useState(false);
+  useEffect(() => {
+    if (!leaveAfterSave) return;
+    setLeaveAfterSave(false);
+    navigation.goBack();
+  }, [leaveAfterSave, navigation]);
 
   const handleSave = async () => {
     const save = SAVE_HANDLERS[ROUTES[index]?.key];
     if (!save || saving) return;
     setSaving(true);
     try {
-      await save();
+      // true only when something was posted (not on a validation stop or no change)
+      if (await save()) setLeaveAfterSave(true);
     } catch (error) {
       Alert.alert(ROUTES[index]?.title, error?.message || 'Unable to save');
     } finally {
       setSaving(false);
     }
+  };
+
+  // Same comparisons saveDetails / saveSchedule make: true when Save on either tab would post something.
+  const hasUnsavedChanges = values => {
+    const signatureChanged =
+      !!values.signature?.startsWith('data:') && values.signature !== loadedSignatureRef.current;
+    return (
+      JSON.stringify(pickDetails(values)) !== loadedDetailsRef.current ||
+      signatureChanged ||
+      !!values.newUserImage?.uri ||
+      JSON.stringify(pickThemeColors(values.userColors)) !== loadedColorsRef.current ||
+      JSON.stringify(buildSchedulePayload(values.schedule, values.autoClockInEnabled)) !==
+        loadedScheduleRef.current
+    );
+  };
+
+  // Leaving with unsaved edits asks first, like the work order screens: the header
+  // back arrow, Android back and swipe-back all come through beforeRemove.
+  const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const formValuesRef = useRef(formValues);
+  formValuesRef.current = formValues;
+  const leaveActionRef = useRef(null);
+  const allowLeaveRef = useRef(false);
+
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', event => {
+        if (allowLeaveRef.current || !hasUnsavedChanges(formValuesRef.current)) return;
+        event.preventDefault();
+        leaveActionRef.current = event.data.action;
+        setDiscardModalVisible(true);
+      }),
+    [navigation],
+  );
+
+  const closeDiscardModal = () => {
+    leaveActionRef.current = null;
+    setDiscardModalVisible(false);
+  };
+
+  const handleDiscardChanges = () => {
+    const action = leaveActionRef.current;
+    setDiscardModalVisible(false);
+    allowLeaveRef.current = true;
+    if (action) navigation.dispatch(action);
   };
 
   const title = ROUTES[index]?.title;
@@ -576,6 +635,14 @@ const UserTopTabsNavigation = ({ navigation }) => {
         )}
         style={{ backgroundColor: Colors.white }}
       />
+
+      {discardModalVisible && (
+        <CreateWoSaveDiscardModal
+          isVisible={discardModalVisible}
+          onClose={closeDiscardModal}
+          handleDiscardButton={handleDiscardChanges}
+        />
+      )}
     </View>
   );
 };
