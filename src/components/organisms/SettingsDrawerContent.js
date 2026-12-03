@@ -59,7 +59,8 @@ import { getPassCodePin } from '../../screens/login/pinStore';
 import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Avatar from '../atoms/Avatar';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { useUserProfileImage } from '../../Hooks/useUserProfileImage';
+// import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
 import Toast from '../../utils/Toast';
 import { getUsersActiveWo, getActivityLines, clockInOut } from '../../services/StatusChangeService';
@@ -109,7 +110,7 @@ const SettingsDrawerContent = props => {
   const [activityLines, setActivityLines] = useState([]);
   const [clockActionLoading, setClockActionLoading] = useState(false);
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
-  const [userAvatar, setUserAvatar] = useState(null);
+  // const [userAvatar, setUserAvatar] = useState(null);
   const isConnected = useIsConnected();
   const canViewAi = useRolePermission('aiAssistant.view');
 
@@ -125,13 +126,19 @@ const SettingsDrawerContent = props => {
     getUserFromStorage();
   }, []);
 
+  // Nothing writes 'userAvatar' - the photo set in Profile > Details is shown instead.
+  // useEffect(() => {
+  //   const loadUserAvatar = async () => {
+  //     const avatarPath = await getUserFromStorageAsync('userAvatar');
+  //     setUserAvatar(avatarPath ? { uri: `file://${avatarPath}` } : null);
+  //   };
+  //   loadUserAvatar();
+  // }, []);
+  const userImageUri = useUserProfileImage();
+  const [userImageFailed, setUserImageFailed] = useState(false);
   useEffect(() => {
-    const loadUserAvatar = async () => {
-      const avatarPath = await getUserFromStorageAsync('userAvatar');
-      setUserAvatar(avatarPath ? { uri: `file://${avatarPath}` } : null);
-    };
-    loadUserAvatar();
-  }, []);
+    setUserImageFailed(false);
+  }, [userImageUri]);
 
   const handleLogoutModal = () => {
     setLogoutModal(true);
@@ -460,12 +467,16 @@ const SettingsDrawerContent = props => {
                 navigation.navigate(USERSCREEN);
               }}
             >
-              {userAvatar ? (
-                <Avatar.Image
-                  size={theme.iconSize.xxl}
-                  source={userAvatar}
-                  style={styles.avatar}
-                />
+              {userImageUri && !userImageFailed ? (
+                // Ring keeps the circle visible when the photo's edges match the drawer.
+                <View style={styles.avatarRing}>
+                  <Avatar.Image
+                    size={theme.iconSize.xxl}
+                    source={{ uri: userImageUri }}
+                    style={[styles.avatar, styles.avatarClip]}
+                    onError={() => setUserImageFailed(true)}
+                  />
+                </View>
               ) : (
                 <Avatar.Text
                   size={theme.iconSize.xxl}
@@ -1026,6 +1037,25 @@ const styles = StyleSheet.create({
   },
   avatarLabel: {
     color: Colors.black3,
+  },
+  // Clips the photo to the circle - Android doesn't always round the Image itself.
+  avatarClip: {
+    borderRadius: 999,
+    overflow: 'hidden',
+  },
+  avatarRing: {
+    // 999: stays a circle at any icon-size setting.
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.gray4,
+    padding: 1,
+    // Raised look: thin white rim with a drop shadow (Android needs the background for elevation).
+    backgroundColor: Colors.white,
+    elevation: 10,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 5,
   },
   activeWoCard: {
     width: '100%',

@@ -21,6 +21,7 @@ import FilterIcon from '../assets/Images/Preferences.svg';
 import WorkflowIcon from '../assets/Images/WrenchOutline.svg';
 import WorkflowIconFocused from '../assets/Images/WorkFlowWrench.svg';
 import CreditCardIcon from '../assets/Images/Creditcard.svg';
+import DeleteIcon from '../assets/Images/Delete.svg';
 
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
@@ -50,6 +51,8 @@ import {
 } from '../services/UserService';
 import { loginUserDataAsync } from '../services/AuthService';
 import { useLoginDetailsStore } from '../store/globalStore';
+import { EventRegister } from 'react-native-event-listeners';
+import { USER_IMAGE_CHANGED } from '../Hooks/useUserProfileImage';
 
 import UserDetailsScreen from '../screens/ProfileUser/components/tabScreens/UserDetailsScreen';
 import UserSchedulesScreen from '../screens/ProfileUser/components/tabScreens/UserSchedulesScreen';
@@ -360,6 +363,8 @@ const UserTopTabsNavigation = ({ navigation }) => {
     setDetailsLocked(Boolean(record?.technician_code ?? data?.technician_code));
     // newUserImage: a picked photo not saved yet - cleared once reloaded.
     setFormValues(prev => ({ ...prev, ...details, signature, userImage, newUserImage: null }));
+    // The app header's avatar shows the same image.
+    EventRegister.emit(USER_IMAGE_CHANGED, userImage);
   };
 
   useEffect(() => {
@@ -641,6 +646,7 @@ const UserTopTabsNavigation = ({ navigation }) => {
           isVisible={discardModalVisible}
           onClose={closeDiscardModal}
           handleDiscardButton={handleDiscardChanges}
+          discardIcon={DeleteIcon}
         />
       )}
     </View>

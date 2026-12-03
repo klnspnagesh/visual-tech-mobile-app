@@ -209,6 +209,8 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
       {fieldsExpanded && (
         <>
           <View style={styles.avatarWrapper}>
+            {/* Same raised ring as the app header and drawer avatar, when there is a photo. */}
+            <View style={avatarSource ? styles.avatarRing : null}>
             <View style={styles.avatarCircle}>
               {avatarSource ? (
                 <Image source={{ uri: toAvatarUri(avatarSource) }} style={styles.avatarImage} />
@@ -233,6 +235,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
               >
                 <EditIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
               </Pressable>
+            </View>
             </View>
             <DynamicButton
               title={avatarSource ? 'Change Image' : 'Upload an Image'}
@@ -404,6 +407,19 @@ const styles = StyleSheet.create({
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
     borderRadius: AVATAR_SIZE / 2,
+  },
+  avatarRing: {
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.gray4,
+    padding: 2,
+    // Raised look: thin white rim with a drop shadow (Android needs the background for elevation).
+    backgroundColor: Colors.white,
+    elevation: 10,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
   },
   // Matches CustomTextInputField's label and box.
   signatureLabel: {
