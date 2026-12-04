@@ -1214,10 +1214,11 @@ export const WoListImageScreen = memo((props) => {
         <RenderModalHeaderFooter
           onBack={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
-          onEdit={screenName !== 'PartsCatalog' && isImage(currentAttachment?.file_type) ? handleEditImage : undefined}
+          // UserProfileImage: the profile photo isn't an attachment here - view and download only.
+          onEdit={screenName !== 'PartsCatalog' && screenName !== 'UserProfileImage' && isImage(currentAttachment?.file_type) ? handleEditImage : undefined}
           workOrderAttachments={attachments?.length}
           onDownload={isVideo(currentAttachment?.file_type) ? undefined : attachmentDownload}
-          onRename={screenName !== 'PartsCatalog' ? () => setRenameModal(true) : undefined}
+          onRename={screenName !== 'PartsCatalog' && screenName !== 'UserProfileImage' ? () => setRenameModal(true) : undefined}
           screenName={screenName}
           fileName={fileName}
         />
