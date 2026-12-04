@@ -38,6 +38,7 @@ import PersonIcon from '../../assets/Images/PersonButton.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { useTechnicianAvatar } from '../../Hooks/useTechnicianAvatar';
+import { useUserProfileImage } from '../../Hooks/useUserProfileImage';
 import Avatar from '../atoms/Avatar';
 import { reusable_component_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
@@ -83,12 +84,15 @@ const Header = ({
   const techAvatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
   const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
+  // The photo set in Profile > Details comes first, then the technician's photo.
+  const userImageUri = useUserProfileImage();
+  const headerPhotoUri = userImageUri || techPhoto?.uri;
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
 
 
   useEffect(() => {
     setAvatarImageFailed(false);
-  }, [techPhoto?.uri]);
+  }, [headerPhotoUri]);
 
   useEffect(() => {
     if (isFocused){
@@ -249,13 +253,16 @@ const closeSyncErrorModal = () => {
                accessible={true}
                accessibilityLabel={reusable_component_test_ids.home_technician_icon}
                 onPress={handleOpenSettingsModal}>
-                {techPhoto?.uri && !avatarImageFailed ? (
+                {headerPhotoUri && !avatarImageFailed ? (
+                  // Ring keeps the circle visible when the photo's edges match the header.
+                  <View style={styles.avatarRing}>
                     <Avatar.Image
                       size={30}
-                      source={{ uri: techPhoto.uri }}
+                      source={{ uri: headerPhotoUri }}
                       style={styles.avatarImage}
                       onError={() => setAvatarImageFailed(true)}
                     />
+                  </View>
                 ) : techAvatar ? (
                     <Avatar.Text
                       size={25}
@@ -376,6 +383,23 @@ backbtnIconStyle: {
     },
   avatarImage: {
     backgroundColor: Colors.tochableColor,
+    // Clips the photo to the circle - Android doesn't always round the Image itself.
+    borderRadius: 15,
+    overflow: 'hidden',
+  },
+  avatarRing: {
+    // 999: stays a circle at any icon-size setting.
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.gray4,
+    padding: 1,
+    // Raised look: thin white rim with a drop shadow (Android needs the background for elevation).
+    backgroundColor: Colors.white,
+    elevation: 8,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
   },
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {

@@ -247,6 +247,9 @@ export const getReadOnlyParams = async (subscribedPackages, assignmentId, workOr
 
 export const extractNoteDescription = (raw) => {
   if (!raw) return raw;
-  const match = raw.match(/['"]([^'"]+)['"]/);
-  return match ? match[1] : raw;
+  const text = String(raw).trim();
+  const match =
+    text.match(/^\[\s*(?:\d+\s+)?(["'])([\s\S]*)\1(?:(?!\1)[\s\S])*\]$/) ||
+    text.match(/^(?:\d+\s+)?(["'])([\s\S]*)\1\s*\|[\s\S]*$/);
+  return match ? match[2] : raw;
 };

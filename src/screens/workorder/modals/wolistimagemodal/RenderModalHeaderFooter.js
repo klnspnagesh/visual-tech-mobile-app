@@ -63,7 +63,7 @@ export const RenderModalHeaderFooter = React.memo(
                 <EditPencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
             )}
-            {screenName !== 'FileRoom' && screenName !== 'PartsCatalog' && (
+            {screenName !== 'FileRoom' && screenName !== 'PartsCatalog' && screenName !== 'UserProfileImage' && (
               <Pressable
                 testID={wo_list_image_test_ids.wo_image_header_delete}
                 accessible={true}
@@ -192,7 +192,7 @@ const handleNavigation = (object) => {
   }
 };
 return (
-  screenName !== 'ReportBugPreview' && screenName !== 'PartsCatalog' && (
+  screenName !== 'ReportBugPreview' && screenName !== 'PartsCatalog' && screenName !== 'UserProfileImage' && (
     <View style={styles.footer}>
       {/* No reference yet (e.g. dataplate scan on equipment that isn't saved) — hide instead of showing ": 0". */}
       {!!originalRefId && (
