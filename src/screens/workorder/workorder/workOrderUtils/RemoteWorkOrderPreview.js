@@ -76,6 +76,16 @@ const toScheduledTime = stime => {
   return stime != null && Number.isFinite(hour) ? moment({hour}).format('HH:mm:ss') : '';
 };
 
+// Orders API rows ({wo, assignment}) by the schedule their cards show: date, then
+// toScheduledTime(stime), the same `${scheduled}T${scheduled_time}` order as today's local list.
+// toScheduledTime drops the fraction of stime, so equal times fall back to the raw stime.
+const scheduleSortKey = ({wo, assignment}) =>
+  `${String(assignment?.sdate ?? wo?.work_order_date ?? '').slice(0, 10)}T${toScheduledTime(assignment?.stime)}`;
+
+export const compareRemoteRowsBySchedule = (a, b) =>
+  scheduleSortKey(a).localeCompare(scheduleSortKey(b)) ||
+  (Number(a.assignment?.stime) || 0) - (Number(b.assignment?.stime) || 0);
+
 // Same field names fetchDetails produces, so WoCard and its children read a preview like any other card.
 const buildRemotePreview = (wo, assignment, statusData) => {
   const key = remotePreviewKey(wo, assignment);

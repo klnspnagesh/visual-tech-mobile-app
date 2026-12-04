@@ -344,8 +344,10 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     });
   }
 
+    const infoPhone = String(woDetails?.telephone || customerData?.phone || '').replace(/\D/g, '');
+
     const phoneLink = () => {
-        const phone = customerData?.phone;
+        const phone = infoPhone;
         const prefix = callingCode ? `+${callingCode}` : '';
         Linking.openURL(`tel:${prefix}${phone}`);
     }
@@ -650,9 +652,9 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     isWoNameVisible && { key: 'woName', text: `${woDetails?.name}` },
     // Shown only when customerData has a name, so fall back to it while the prop is empty.
     isCustomerNameVisible && { key: 'customerName', text: String(customerName || customerData.name) },
-    canViewCustomerTelephone && customerData?.phone && {
+    canViewCustomerTelephone && infoPhone && {
       key: 'phone',
-      text: `${callingCode ? `+${callingCode} ` : ''}${customerData.phone.replace(
+      text: `${callingCode ? `+${callingCode} ` : ''}${infoPhone.replace(
         /(\d{3})(\d{3})(\d{4})/,
         (_, areaCode, prefix, lineNumber) => `${areaCode}-${prefix}-${lineNumber}`,
       )}`,
@@ -941,7 +943,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
 
                     {subscribedPackages?.hasCommunications &&
                       canViewCustomerTelephone &&
-                      customerData?.phone && (
+                      !!infoPhone && (
                         <View>
                           <Pressable
                             testID={work_order_test_ids.work_order_details_phone_icon}

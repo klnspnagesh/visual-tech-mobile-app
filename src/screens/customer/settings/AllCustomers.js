@@ -600,6 +600,8 @@ ListFooterComponent={
             ...(defaultCustomer || {}),
             customer_id: defaultCustomer?.customer_id,
             name: data?.customerName,
+            email: data?.email,
+            telephone: data?.telephone,
             address: data?.address,
             city: data?.city,
             state: data?.state,

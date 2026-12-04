@@ -1190,6 +1190,9 @@ export async function fetchDetails(
       work_comment:woDetailsObj?.work_comment,
       bill_comment:woDetailsObj?.bill_comment,
       email_id: woDetailsObj?.email_id || '',
+      // The work order's own phone (set at create, e.g. a new customer typed on the default
+      // customer); Customer.phone below is the customer record's.
+      telephone: woDetailsObj?.telephone || '',
       call_type_code: woDetailsObj?.call_type_code || '',
       woAdress: {
           street_1: woDetailsObj?.address || '',
