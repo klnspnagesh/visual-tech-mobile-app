@@ -21,7 +21,8 @@ import Strings from '../../utils/Strings';
 import PaymentProcessModal from './PaymentModals/PaymentProcessModal';
 import { payments_test_ids } from '../../utils/AutomationTestId';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
-import { completeWoDoneStatus } from '../../services/WorkOrderDoneStatusService';
+import { completeWoDoneStatus, DEPART_AFTER_PAYMENT_EVENT } from '../../services/WorkOrderDoneStatusService';
+import { EventRegister } from 'react-native-event-listeners';
 import { theme } from '../../theme';
 import usePartsStore from '../../store/PartsStore';
 import { scaleIconBox } from '../../utils/Values';
@@ -56,6 +57,8 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const woObject = route?.params?.woObject;
   const customerName = route?.params?.customerName;
   const custNo = route?.params?.custNo;
+  // Set when opened from an estimate's Registry tab: parts use the estimate's cart.
+  const estimateId = route?.params?.estimateId;
   const sono = woObject?.id;
   const assignmentId = woObject?.assignmentId;
   const interfacenumber = route?.params?.interfacenumber ?? woObject?.interfacenumber ?? woObject?.interface_number;
@@ -64,6 +67,10 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   // Set when opened from the Done status (requestWoDoneStatus): the work order is
   // marked Done only after a payment is recorded here, or when nothing is due.
   const completeDoneOnPayment = route?.params?.completeDoneOnPayment;
+  // Set when a Departed status change was refused by /workorder/update
+  // (requestPaymentBeforeDepart): the Departed flow resumes after payment.
+  const completeDepartOnPayment = route?.params?.completeDepartOnPayment;
+  const completesOnPayment = !!(completeDoneOnPayment || completeDepartOnPayment);
 
   const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
 
@@ -102,10 +109,15 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     }
   };
 
-  // Runs the deferred Done status change once. Returns false if it was already running.
+  // Runs the deferred Done / Departed status change once. Returns false if it was already running.
   const completeDoneStatus = async () => {
-    if (!completeDoneOnPayment || completingDoneRef.current) return false;
+    if (!completesOnPayment || completingDoneRef.current) return false;
     completingDoneRef.current = true;
+    if (completeDepartOnPayment) {
+      // WorkflowModalHost runs Addlabourlines → /workorder/update → next assignment.
+      EventRegister.emit(DEPART_AFTER_PAYMENT_EVENT, completeDepartOnPayment);
+      return true;
+    }
     setCompletingDone(true);
     try {
       await completeWoDoneStatus({ ...completeDoneOnPayment, navigation });
@@ -182,7 +194,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
 
   const handleCollectPayment = () => {
     // Opened from Done with nothing left to collect: ask before marking the WO Done.
-    if (completeDoneOnPayment && toCents(balanceDue) <= 0) {
+    if (completesOnPayment && toCents(balanceDue) <= 0) {
       setDoneConfirmVisible(true);
       return;
     }
@@ -217,12 +229,14 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
         showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
 
-        {completeDoneOnPayment && (
+        {completesOnPayment && (
           <Text
             testID={payments_test_ids.done_payment_required_notice}
             accessibilityLabel={payments_test_ids.done_payment_required_notice}
             style={styles.doneNotice}>
-            {Strings.PAYMENT_REQUIRED_FOR_DONE}
+            {completeDepartOnPayment
+              ? Strings.PAYMENT_REQUIRED_FOR_STATUS.replace('{status}', completeDepartOnPayment.status)
+              : Strings.PAYMENT_REQUIRED_FOR_DONE}
           </Text>
         )}
 
@@ -246,6 +260,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           <InvoiceCardData
             interfacenumber={interfacenumber}
             sono={sono}
+            estimateId={estimateId}
             type={type}
             location={location}
             navigation={navigation}
@@ -302,10 +317,14 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
       {doneConfirmVisible && (
         <ShowMessageModal
           messageModalVisible={doneConfirmVisible}
-          showMessage={Strings.NO_BALANCE_MARK_DONE}
+          showMessage={
+            completeDepartOnPayment
+              ? Strings.NO_BALANCE_CHANGE_STATUS.replace('{status}', completeDepartOnPayment.status)
+              : Strings.NO_BALANCE_MARK_DONE
+          }
           multipleActions
           secondaryResponseButton={Strings.CANCEL}
-          primaryResponseButton={Strings.MARK_DONE}
+          primaryResponseButton={completeDepartOnPayment ? Strings.CONTINUE_STATUS_CHANGE : Strings.MARK_DONE}
           isLoading={completingDone}
           closeModal={() => setDoneConfirmVisible(false)}
           handleMessageModal={async () => {
@@ -330,7 +349,8 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         previousAmount={previousAmount}
         amountError={amountError}
         charges={charges}
-        onPaymentRecorded={completeDoneOnPayment ? completeDoneStatus : undefined}        onPaymentComplete={() => {
+        onPaymentRecorded={completesOnPayment ? completeDoneStatus : undefined}
+        onPaymentComplete={() => {
           setPaymentModalVisible(false);
           navigation.pop(1);
         }}

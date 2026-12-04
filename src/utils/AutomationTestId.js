@@ -1287,6 +1287,7 @@ export const estimate_details_test_ids = {
   contacts_search: 'estimate_details_contacts_search',
   contacts_add: 'estimate_details_contacts_add',
   registry_loading: 'estimate_details_registry_loading',
+  registry_collect_payment: 'estimate_details_registry_collect_payment',
   contacts_primary_card: 'estimate_details_contacts_primary_card',
   work_orders_section: 'estimate_details_work_orders_section',
   proposals_section: 'estimate_details_proposals_section',

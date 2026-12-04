@@ -487,7 +487,7 @@ useEffect(() => {
 
   return (
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
-         {totalPartsCount > 0 && (
+         {/* {totalPartsCount > 0 && ( */}
            <View style={styles.header}>
             <View style={styles.headerLeft}>
   {isConnected && (
@@ -540,7 +540,7 @@ useEffect(() => {
           </View>
 
       </View>
-         )}
+         {/* )} */}
     <View style={styles.header}>
    
       <Pressable
