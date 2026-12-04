@@ -15,8 +15,8 @@ Each card element is a permission node:
 
 | Group | Node | Shows |
 |---|---|---|
-| Fixed | `parts.card.fixed.partName` | Part name (the card title) |
 | Fixed | `parts.card.fixed.image` | Part image on the left |
+| Header | `parts.card.header.partName` | Part name (value only) |
 | Header | `parts.card.header.manufacturerNumber` | `Manufacture # : …` |
 | Header | `parts.card.header.partNumber` | `Part # : …` |
 | Header | `parts.card.header.warehouse` | `Warehouse : …` |
@@ -83,8 +83,9 @@ Calls that land together share one request. Offline, or on a failed call, the sa
 
 - `src/screens/Parts/partsCardLayout.js`: element list, `resolvePartsCardLayout(permissions, order)` and
   the `usePartsCardLayout()` hook.
-- `src/screens/Parts/PartsCatalogCard.jsx`: shows the image and title only when switched on; renders the
-  header lines and the details (price, stock, status) in the sponsor's order. On Collect Payment, Part #
+- `src/screens/Parts/PartsCatalogCard.jsx`: shows the image only when switched on; renders the
+  header lines and the details (price, stock, status) in the sponsor's order. The first header line
+  is the card title, in the title font, whichever element it is (the part name by default). On Collect Payment, Part #
   and Warehouse still share one row, placed where the first of the two comes in the order.
 - `src/services/AuthService.js`, `src/store/globalStore.js`: carry `order` from the call to the store.
 
@@ -109,8 +110,9 @@ element off to hide it, drag it (or use the arrows) to move it within its group,
 app is open, or as soon as it's opened or back online. To force it, pull down on the Parts Catalog list.
 Nothing needs to be set on the device, and no re-login is needed.
 
-**What can be changed:** the image and part name can only be hidden. Manufacture #, Part # and
-Warehouse can be hidden and reordered among themselves; so can price, stock and status.
+**What can be changed:** the image can only be hidden. The part name, Manufacture #, Part # and
+Warehouse can be hidden and reordered among themselves, and the first of them is the card title. Price,
+stock and status can be hidden and reordered among themselves.
 
 ## Playthrough (dummy data)
 
@@ -118,12 +120,12 @@ Sample sponsor *Demo Plumbing*, sample part **WH-1001 "Water heater element"**, 
 warehouse **MAIN**, net price **$45.00**, **12 in stock**.
 
 1. On the web as an admin of *Demo Plumbing*, open **Settings › Dashboard Setup › Parts Card**.
-2. Switch **Image** off. Drag **Warehouse** above **Part #**. Drag **Stock** above **Price**. Click **Save**.
+2. Switch **Image** off. Drag **Warehouse** to the top of Header, above **Part name**. Drag **Stock** above **Price**. Click **Save**.
 3. On the phone, sign in as a technician of *Demo Plumbing* and keep the app open.
 4. Open a work order › **Parts** › **Parts Catalog** and search `WH-1001`. (If the card hasn't changed
    within a few seconds, pull down on the list.)
-5. The card shows no image. The lines read, top to bottom: *Water heater element*,
-   `Manufacture # : AOS-77`, `Warehouse : MAIN`, `Part # : WH-1001`, then `12 in Stock`, `$45.00` and the
+5. The card shows no image. `Warehouse : MAIN` is the title, in the title font. Below it:
+   *Water heater element*, `Manufacture # : AOS-77`, `Part # : WH-1001`, then `12 in Stock`, `$45.00` and the
    status dropdown, with the quantity controls on the right.
 6. On the web, rename **Part #** to `Item #` under **Sponsor › Page Names** and save. Without touching the
    phone, the line changes to `Item # : WH-1001`.
@@ -135,7 +137,7 @@ warehouse **MAIN**, net price **$45.00**, **12 in stock**.
 | testID | Element |
 |---|---|
 | `parts_catalog_card_image` | Image (absent when hidden) |
-| `parts_catalog_card_partName_<partNumber>` | Title |
+| `parts_catalog_card_partName_<partNumber>` | Part name line (the title when it comes first) |
 | `parts_catalog_card_manufacturerNumber_<partNumber>` | Manufacture # line |
 | `parts_catalog_card_partNumber_<partNumber>` | Part # line |
 | `parts_catalog_card_warehouse_<partNumber>` | Warehouse line |

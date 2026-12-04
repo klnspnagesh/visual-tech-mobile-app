@@ -159,21 +159,24 @@ const PartsCatalogCard = ({
       ? Number(product?.extended_price ?? 0)
       : netPrice * value;
  
-  // Header lines (Manufacture #, Part #, Warehouse) in the sponsor's order;
-  // an element with no value for this part is skipped.
+  // Header lines (part name, Manufacture #, Part #, Warehouse) in the
+  // sponsor's order; an element with no value for this part is skipped. The
+  // first one is the card title (title font); the part name shows its value
+  // only, the others "Label : value".
   const headerValues = {
+    partName: category,
     manufacturerNumber: manufactureCode,
     partNumber: itemType,
     warehouse: product?.WhsCode,
   };
-  const renderHeaderLine = (key, extraStyle) => (
+  const renderHeaderLine = (key, extraStyle, isTitle) => (
     <Text
       key={key}
       testID={parts_test_ids.parts_catalog_card_element(key, itemType)}
-      style={[styles.subtitle, extraStyle]}
+      style={[isTitle ? styles.title : styles.subtitle, extraStyle]}
       numberOfLines={extraStyle ? 1 : undefined}
     >
-      {elementLabel(key)} : {headerValues[key]}
+      {key === 'partName' ? headerValues[key] : `${elementLabel(key)} : ${headerValues[key]}`}
     </Text>
   );
   const renderHeader = () => {
@@ -183,13 +186,19 @@ const PartsCatalogCard = ({
     const pairOnOneRow =
       screenName === 'Invoice' && keys.includes('partNumber') && keys.includes('warehouse');
     const out = [];
-    keys.forEach((key) => {
-      if (!pairOnOneRow || (key !== 'partNumber' && key !== 'warehouse')) {
-        out.push(renderHeaderLine(key));
+    keys.forEach((key, i) => {
+      const isTitle = i === 0;
+      // The title keeps its own line, so the Invoice pair only forms below it.
+      if (isTitle || !pairOnOneRow || (key !== 'partNumber' && key !== 'warehouse')) {
+        out.push(renderHeaderLine(key, undefined, isTitle));
         return;
       }
       if (out.some((el) => el.key === 'partWhs')) return;
-      const pair = keys.filter((k) => k === 'partNumber' || k === 'warehouse');
+      const pair = keys.filter((k, j) => j > 0 && (k === 'partNumber' || k === 'warehouse'));
+      if (pair.length < 2) {
+        out.push(renderHeaderLine(key));
+        return;
+      }
       out.push(
         <View key="partWhs" style={styles.partWhsRow}>
           {pair.map((k) => renderHeaderLine(k, styles.partWhsText))}
@@ -465,15 +474,6 @@ const PartsCatalogCard = ({
           )}
 
           <View style={[styles.content, !layout.show.image && styles.contentNoImage]}>
-            {layout.show.partName && (
-              <Text
-                testID={parts_test_ids.parts_catalog_card_element('partName', itemType)}
-                style={styles.title}
-              >
-                {category}
-              </Text>
-            )}
-
             {renderHeader()}
 
           {/* Not on the Collect Payment parts cards (screenName "Invoice"). */}

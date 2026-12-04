@@ -16,21 +16,20 @@ import Strings from '../../utils/Strings';
 
 export const PARTS_CARD_ROOT = 'parts.card';
 
-// Built-in order. `reorderable: false`: the image is always on the left and
-// the name is the title, so they can only be hidden.
+// Built-in order. `reorderable: false`: the image is always on the left, so
+// it can only be hidden. The part name moves with the header lines, and
+// whichever header element comes first is drawn as the card title.
 export const PARTS_CARD_GROUPS = [
   {
     key: 'fixed',
     reorderable: false,
-    elements: [
-      {key: 'partName', label: Strings.PARTS_CARD_PART_NAME},
-      {key: 'image', label: Strings.PARTS_CARD_IMAGE},
-    ],
+    elements: [{key: 'image', label: Strings.PARTS_CARD_IMAGE}],
   },
   {
     key: 'header',
     reorderable: true,
     elements: [
+      {key: 'partName', label: Strings.PARTS_CARD_PART_NAME},
       {key: 'manufacturerNumber', label: Strings.PARTS_CARD_MANUFACTURER_NUMBER},
       {key: 'partNumber', label: Strings.PARTS_CARD_PART_NUMBER},
       {key: 'warehouse', label: Strings.PARTS_CARD_WAREHOUSE},
