@@ -84,6 +84,7 @@ import { getRolePermission } from '../../utils/rolePermissions';
 import { useRenamedText } from '../../Hooks/usePageNames';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import TitleTooltipModal from './TitleTooltipModal';
+import WoStatusSyncIcon from './WoStatusSyncIcon';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -968,7 +969,7 @@ const closeSyncErrorModal = () => {
             </Text>
           </Pressable>
         </View>
-        <View>
+        <View style={{ flexDirection: 'row', alignItems: alignProps.ITEMSCENTER, alignSelf: alignProps.FLEXEND }}>
           <Text
             style={{
               alignSelf: alignProps.FLEXEND,
@@ -979,6 +980,12 @@ const closeSyncErrorModal = () => {
             }}>
             {woStatus || statusData?.status}
           </Text>
+          {/* yellow / green / red: the last status change sending, synced, refused by the ERP */}
+          <WoStatusSyncIcon
+            workOrderId={route?.sono}
+            testID={work_order_test_ids.work_order_header_status_sync}
+            style={{ marginTop: 3 }}
+          />
         </View>
       </View>
       <View style={[styles.bottomLine(orientation,statusData?.color)]} />

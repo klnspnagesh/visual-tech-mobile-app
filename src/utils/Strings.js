@@ -737,4 +737,9 @@ export default {
   DELETE_ATTACHMENT: 'Delete Attachment',
   REMOVE_ATTACHMENT: 'Remove Attachment',
   CONFIRM_DELETE: 'Confirm Delete',
+  // Work order status sync icon (tap to read)
+  STATUS_SYNC_TITLE: 'Status sync',
+  STATUS_SYNC_PENDING: 'Waiting to send the status to the ERP.',
+  STATUS_SYNC_SYNCED: 'Status synced with the ERP.',
+  STATUS_SYNC_FAILED: 'The ERP did not accept the status change.',
 };

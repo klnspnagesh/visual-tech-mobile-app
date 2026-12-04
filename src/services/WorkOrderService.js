@@ -28,6 +28,7 @@ import Strings from '../utils/Strings';
 import { getSharePin, initLicenseCache } from '../screens/login/pinStore';
 import { ninePackApi, middlewareApi } from './ApiClient';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { setWoStatusSync, WO_STATUS_SYNC, apiErrorMessage } from '../store/WoStatusSyncStore';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -159,6 +160,9 @@ export const wostatusasync = async (sono, status) => {
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(actionType),
     }
+    // Sync icon beside the status: yellow while sending (or queued offline), green when the ERP
+    // accepts, red with the ERP's text when it refuses.
+    setWoStatusSync(sono, WO_STATUS_SYNC.PENDING);
     if (isConnected) {
       const res = await ninePackApi.put(requestPath)
         .then(resp => resp.data)
@@ -169,8 +173,14 @@ export const wostatusasync = async (sono, status) => {
           // nothing - retrying a refused change can't succeed, and callers must
           // not apply it locally.
           if (resJson?.success && !resJson?.data?.status) {
+            setWoStatusSync(sono, WO_STATUS_SYNC.ERROR, resJson?.message);
             return {...resJson, success: false, rejected: true};
           }
+          setWoStatusSync(
+            sono,
+            resJson.success ? WO_STATUS_SYNC.SYNCED : WO_STATUS_SYNC.ERROR,
+            resJson.success ? '' : resJson?.message,
+          );
           if (resJson.success) {
             await insertTransactionFromObject({
               ...transaction_object,
@@ -188,6 +198,9 @@ export const wostatusasync = async (sono, status) => {
           // fetch-based call, throws on non-2xx) - it must still queue the
           // transaction for retry, same as the falsy-success branch above,
           // or the status update is silently lost instead of retried.
+          // The ERP refused it (HTTP 400 with its text): red; no answer at all: still waiting (yellow).
+          const erpText = apiErrorMessage(_err);
+          setWoStatusSync(sono, _err?.response ? WO_STATUS_SYNC.ERROR : WO_STATUS_SYNC.PENDING, erpText);
           await insertTransactionFromObject(transaction_object, null, isConnected);
           throw new Error('Failed to update work order status online');
         });
