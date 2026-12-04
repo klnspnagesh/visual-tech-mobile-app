@@ -29,7 +29,8 @@ import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 import usePartsStore from '../../store/PartsStore';
-import { renameText } from '../../Hooks/usePageNames';
+import { renameText, useNodeText } from '../../Hooks/usePageNames';
+import { PARTS_CARD_ELEMENTS, usePartsCardLayout } from './partsCardLayout';
 import { STATUS_REFERENCE_TYPES, useHasStatusForReferenceType } from '../../utils/statusReferenceTypes';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
@@ -107,10 +108,20 @@ const PartsCatalogCard = ({
   // post-login fetch both resolve after first paint), and a getState() read
   // would keep showing the info icon from the previous session's value.
   const canViewPartsDetails = useRolePermission('parts.details.view');
+  // Which elements show and in what order, as the sponsor set it in web
+  // Settings > Dashboard Setup > Parts Card (partsCardLayout.js).
+  const layout = usePartsCardLayout();
+  const nt = useNodeText();
+  // An element's label: the sponsor's name for its node, else the built-in one.
+  const elementLabel = (key) => nt(PARTS_CARD_ELEMENTS[key].path, PARTS_CARD_ELEMENTS[key].label);
 
   const itemType = product?.part_number;
-  const category = product?.manufacturer_description;
-  const description = product?.description;
+  // Part name: manufacturer_description, or the description when a part has
+  // none (as the cart preview does) - many parts carry the name only there.
+  const nameFromDescription = !String(product?.manufacturer_description ?? '').trim();
+  const category = nameFromDescription ? product?.description : product?.manufacturer_description;
+  // The Description line is left out when it is already shown as the name.
+  const description = nameFromDescription && layout.show.partName ? null : product?.description;
   const netPrice = Number(product?.net_price ?? product?.unit_price ?? 0);
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
@@ -155,6 +166,94 @@ const PartsCatalogCard = ({
       ? Number(product?.extended_price ?? 0)
       : netPrice * value;
  
+  // Header lines (part name, Manufacture #, Part #, Warehouse) in the
+  // sponsor's order; an element with no value for this part is skipped. The
+  // first one is the card title (title font); the part name shows its value
+  // only, the others "Label : value".
+  const headerValues = {
+    partName: category,
+    manufacturerNumber: manufactureCode,
+    partNumber: itemType,
+    warehouse: product?.WhsCode,
+  };
+  const renderHeaderLine = (key, extraStyle, isTitle) => (
+    <Text
+      key={key}
+      testID={parts_test_ids.parts_catalog_card_element(key, itemType)}
+      style={[isTitle ? styles.title : styles.subtitle, extraStyle]}
+      numberOfLines={extraStyle ? 1 : undefined}
+    >
+      {key === 'partName' ? headerValues[key] : `${elementLabel(key)} : ${headerValues[key]}`}
+    </Text>
+  );
+  const renderHeader = () => {
+    const keys = layout.header.filter((key) => !!headerValues[key]);
+    // Collect Payment (screenName "Invoice"): Part # and Warehouse share one
+    // row, placed where the first of the two comes in the order.
+    const pairOnOneRow =
+      screenName === 'Invoice' && keys.includes('partNumber') && keys.includes('warehouse');
+    const out = [];
+    keys.forEach((key, i) => {
+      const isTitle = i === 0;
+      // The title keeps its own line, so the Invoice pair only forms below it.
+      if (isTitle || !pairOnOneRow || (key !== 'partNumber' && key !== 'warehouse')) {
+        out.push(renderHeaderLine(key, undefined, isTitle));
+        return;
+      }
+      if (out.some((el) => el.key === 'partWhs')) return;
+      const pair = keys.filter((k, j) => j > 0 && (k === 'partNumber' || k === 'warehouse'));
+      if (pair.length < 2) {
+        out.push(renderHeaderLine(key));
+        return;
+      }
+      out.push(
+        <View key="partWhs" style={styles.partWhsRow}>
+          {pair.map((k) => renderHeaderLine(k, styles.partWhsText))}
+        </View>,
+      );
+    });
+    return out;
+  };
+
+  // Registry lines get the pill only when editable (else the badge, top-right).
+  // Hidden until the status table has line-item statuses (reference_type 30).
+  const showStatusPill =
+    hasLineItemStatuses && screenName !== 'Invoice' && !isCostMethod && (screenName !== 'Registry' || canEditRegistryStatus);
+
+  // Price, stock and status in the sponsor's order, beside the qty controls.
+  const renderDetail = (key) => {
+    if (key === 'price') {
+      return (
+        <View key={key} testID={parts_test_ids.parts_catalog_card_element(key, itemType)}>
+          <View style={styles.NetPriceView}>
+            {screenName === 'Registry' && (
+              <Text style={styles.subtitle}>Net Price : </Text>
+            )}
+            <Text style={styles.valueText}>${netPrice?.toFixed(2)}</Text>
+          </View>
+          {screenName === 'Registry' && (
+            <Text style={styles.subtitle}>Ext. Price : ${price?.toFixed(2)}</Text>
+          )}
+        </View>
+      );
+    }
+    if (key === 'stock') {
+      return (
+        <Text
+          key={key}
+          testID={parts_test_ids.parts_catalog_card_element(key, itemType)}
+          style={styles.stock}
+        >
+          {stock} in Stock
+        </Text>
+      );
+    }
+    if (key === 'status') {
+      return showStatusPill ? <React.Fragment key={key}>{renderStatusPill()}</React.Fragment> : null;
+    }
+    return null;
+  };
+
   const closeModal = () => setStockModal(prev => ({ ...prev, visible: false }));
 
   const warnAndProceed = (onProceed) =>
@@ -339,7 +438,8 @@ const PartsCatalogCard = ({
           <View style={styles.cameraIconWrapper}>
             {!readOnly && (
               <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4,justifyContent:'flex-end' }}>
-                {canViewPartsDetails && (
+                {/* Info: the role key and the sponsor's Parts Card switch. */}
+                {canViewPartsDetails && layout.show.info && (
                   <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })}>
                     <Icon name="information-circle-outline" size={theme.iconSize.px29} color={"#222"} />
                   </Pressable>
@@ -365,80 +465,26 @@ const PartsCatalogCard = ({
  
         {/* TOP ROW : IMAGE + DETAILS */}
         <View style={{ flexDirection: 'row' }}>
-          <Pressable
-            testID={parts_test_ids.parts_catalog_card_image}
-            accessible={true}
-            accessibilityLabel={parts_test_ids.parts_catalog_card_image}
-            onPress={handleImagePress}
-            style={styles.imageContainer}
-          >
-            <PartImage
-              image={partImage}
-              fallbackSource={partslogo}
-              style={{ height: 64, width: 64 }}
-              logoSize={theme.iconSize.giant}
-            />
-          </Pressable>
- 
-          <View style={styles.content}>
-            <Text style={styles.title}>
-              {category}
-            </Text>
- 
-            {manufactureCode && (
-              <Text style={styles.subtitle}>
-                Manufacture # : {manufactureCode}
-              </Text>
-            )}
- 
-            {/* Collect Payment (screenName "Invoice"): Part # and Warehouse on one row. */}
-            {screenName === 'Invoice' ? (
-              (!!itemType || !!product?.WhsCode) && (
-                <View style={styles.partWhsRow}>
-                  {!!itemType && (
-                    <Text style={[styles.subtitle, styles.partWhsText]} numberOfLines={1}>
-                      Part # : {itemType}
-                    </Text>
-                  )}
-                  {!!product?.WhsCode && (
-                    <Text style={[styles.subtitle, styles.partWhsText]} numberOfLines={1}>
-                      Warehouse : {product?.WhsCode}
-                    </Text>
-                  )}
-                </View>
-              )
-            ) : (
-              <>
-            {itemType && (
-              <Text style={styles.subtitle}>
-                Part # : {itemType}
-              </Text>
-            )}
-             {product?.WhsCode &&
-                <Text style={styles.subtitle}>
-                Warehouse : {product?.WhsCode}
-              </Text>
-            }
-              </>
-            )}
- 
-            <View style={styles.NetPriceView}>
-              {screenName === 'Registry' && (
-                <Text style={[styles.subtitle, ]}>
-                  Net Price :
-                </Text>
-              )}
-              <Text style={styles.valueText}>${netPrice?.toFixed(2)}</Text>
-            </View>
- 
-            {screenName === 'Registry' &&
-              <Text style={styles.subtitle}>
-                Ext. Price : ${price?.toFixed(2)}
-              </Text>
-            }
- 
-           
-          {/* {description && ( */}
+          {layout.show.image && (
+            <Pressable
+              testID={parts_test_ids.parts_catalog_card_image}
+              accessible={true}
+              accessibilityLabel={parts_test_ids.parts_catalog_card_image}
+              onPress={handleImagePress}
+              style={styles.imageContainer}
+            >
+              <PartImage
+                image={partImage}
+                fallbackSource={partslogo}
+                style={{ height: 64, width: 64 }}
+                logoSize={theme.iconSize.giant}
+              />
+            </Pressable>
+          )}
+
+          <View style={[styles.content, !layout.show.image && styles.contentNoImage]}>
+            {renderHeader()}
+
           {/* Not on the Collect Payment parts cards (screenName "Invoice"). */}
           {description && screenName !== 'Invoice' && (
             <View>
@@ -447,15 +493,10 @@ const PartsCatalogCard = ({
               </Text>
             </View>
           )}
- 
-            {/* </View> */}
+
           <View style={styles.stockRow}>
             <View style={styles.stockContainer}>
-              <Text style={styles.stock}>
-                {stock} in Stock
-              </Text>
-              {/* Registry lines get it only when editable (else the badge, top-right). */}
-              {hasLineItemStatuses && screenName !== 'Invoice' && !isCostMethod && (screenName !== 'Registry' || canEditRegistryStatus) && renderStatusPill()}
+              {layout.details.map(renderDetail)}
             </View>
             {readOnly ? (
               <View style={[styles.floatingContainer, styles.readOnlyQtyDeleteRow]}>
@@ -600,6 +641,10 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     // padding:5
+  },
+  // Image hidden by the sponsor's parts card layout: keep text off the edge.
+  contentNoImage: {
+    paddingLeft: scale(8),
   },
   title: {
     fontFamily: theme.fontFamily.bold,

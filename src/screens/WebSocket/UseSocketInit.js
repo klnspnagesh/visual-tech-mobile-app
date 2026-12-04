@@ -11,6 +11,7 @@ import {upsertDivision} from '../../sqlDatabase/LocalDbComponents/DbDynamicPrefe
 import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useLoginDetailsStore, getToken } from '../../store/globalStore';
+import { handlePermissionVersionEvent } from '../../services/permissionRefresh';
 import { downloadMasterForms } from '../../services/LocalDeviceStorage';
 import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -150,6 +151,12 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
 
       if (!shouldProcessEvent(data)) {
         return;
+      }
+
+      // Permissions / page names / Parts Card layout saved on web: reload them
+      // (only when the version differs from the one held, and for this sponsor).
+      if (data?.[0]?.tableName === 'permission_version') {
+        return handlePermissionVersionEvent(data);
       }
 
       if (
