@@ -31,6 +31,7 @@ import { getRolePermission, useRolePermission } from '../../utils/rolePermission
 import usePartsStore from '../../store/PartsStore';
 import { renameText, useNodeText } from '../../Hooks/usePageNames';
 import { PARTS_CARD_ELEMENTS, usePartsCardLayout } from './partsCardLayout';
+import { STATUS_REFERENCE_TYPES, useHasStatusForReferenceType } from '../../utils/statusReferenceTypes';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -129,6 +130,8 @@ const PartsCatalogCard = ({
   // onStatusChange (it decides per line via canEditStatus); read-only registry
   // cards (warranty, workflow) keep the badge.
   const canEditRegistryStatus = screenName === 'Registry' && !readOnly && !!onStatusChange;
+  // Line-item statuses are only offered once the status table has one (reference_type 30).
+  const hasLineItemStatuses = useHasStatusForReferenceType(STATUS_REFERENCE_TYPES.LINE_ITEM);
 
   // Status pill, under the stock count (catalog and editable Registry lines).
   const renderStatusPill = (positionStyle) => (
@@ -213,8 +216,9 @@ const PartsCatalogCard = ({
   };
 
   // Registry lines get the pill only when editable (else the badge, top-right).
+  // Hidden until the status table has line-item statuses (reference_type 30).
   const showStatusPill =
-    screenName !== 'Invoice' && !isCostMethod && (screenName !== 'Registry' || canEditRegistryStatus);
+    hasLineItemStatuses && screenName !== 'Invoice' && !isCostMethod && (screenName !== 'Registry' || canEditRegistryStatus);
 
   // Price, stock and status in the sponsor's order, beside the qty controls.
   const renderDetail = (key) => {

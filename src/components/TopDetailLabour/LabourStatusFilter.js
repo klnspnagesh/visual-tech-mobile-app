@@ -699,17 +699,12 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
     }
   };
 
-  console.log('[LabourStatusFilter] activity_visibility:', activityVisibility,
-    '| default_statuses:', defaultStatuses.length,
-    '| assignStatus:', assignStatus,
-    '| currentStatus:', currentStatus,
-    '| labour buttons:', listToShow.length);
+
 
   if (activityVisibility ? listToShow.length === 0 : defaultStatuses.length === 0) return null;
 
     return (
         <View style={{ width: '100%' }} onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}>
-          {console.log(activityVisibility,defaultStatuses,'ijdifjidhchndih')}
             {activityVisibility ? (
             <ScrollView
                 horizontal
