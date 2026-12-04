@@ -33,6 +33,7 @@ const CustomTextInputField = forwardRef((
         // The label and placeholder show the sponsor's page names ("Work Order"
         // -> "Job"). Pass false when they are server field names, shown as stored.
         renameLabel = true,
+        showLimitWarning = true,
     }, ref) => {
 
     const [hasTyped, setHasTyped] = useState(false);
@@ -115,7 +116,7 @@ const counterText =
                     </Text>
                 )}
             </View>
-            {hasTyped && maxLength && (value?.length ?? 0) >= maxLength && (
+            {showLimitWarning && hasTyped && maxLength && (value?.length ?? 0) >= maxLength && (
                 <Text style={styles.charLimitWarning}>
                     Character limit reached ({maxLength} characters max)
                 </Text>

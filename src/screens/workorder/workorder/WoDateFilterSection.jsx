@@ -19,6 +19,7 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import {
   clearRemotePreviews,
   findDownloadedAssignmentKey,
+  compareRemoteRowsBySchedule,
   remotePreviewKey,
   seedRemotePreviews,
 } from './workOrderUtils/RemoteWorkOrderPreview';
@@ -268,18 +269,21 @@ const WoDateFilterSection = ({
         });
     }
 
+    // One card per assignment, ordered by schedule (date + converted stime).
+    const apiRows = [];
     for (const wo of Array.isArray(dateFilteredResults) ? dateFilteredResults : []) {
       const assignments = wo?.assignments?.length ? wo.assignments : [null];
-      assignments.forEach((assignment, idx) => {
-        // Downloaded rows use their real assignment; the rest use the preview seedRemotePreviews stored.
-        const downloadedKey = findDownloadedAssignmentKey(workOrdersById, wo?.interface_number, assignment?.assignment_id, techniciansById);
-        flattened.push({
-          assignmentId: downloadedKey ?? remotePreviewKey(wo, assignment),
-          // Changes once the row is downloaded, so the card remounts on its real data.
-          key: `wo-${wo?.interface_number}-${assignment?.assignment_id ?? idx}-${downloadedKey ? 'local' : 'remote'}`,
-        });
-      });
+      assignments.forEach((assignment, idx) => apiRows.push({wo, assignment, idx}));
     }
+    apiRows.sort(compareRemoteRowsBySchedule).forEach(({wo, assignment, idx}) => {
+      // Downloaded rows use their real assignment; the rest use the preview seedRemotePreviews stored.
+      const downloadedKey = findDownloadedAssignmentKey(workOrdersById, wo?.interface_number, assignment?.assignment_id, techniciansById);
+      flattened.push({
+        assignmentId: downloadedKey ?? remotePreviewKey(wo, assignment),
+        // Changes once the row is downloaded, so the card remounts on its real data.
+        key: `wo-${wo?.interface_number}-${assignment?.assignment_id ?? idx}-${downloadedKey ? 'local' : 'remote'}`,
+      });
+    });
     return flattened;
   }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById]);
 
