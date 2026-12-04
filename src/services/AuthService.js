@@ -28,7 +28,7 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment, { jiraURL } from '../config/Environment';
 import CryptoJS from 'crypto-js';
-import { sanitizeLabels, sanitizeVersion } from '../utils/permissionTerms';
+import { sanitizeLabels, sanitizeOrder, sanitizeVersion } from '../utils/permissionTerms';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
@@ -145,8 +145,8 @@ export const fetchRolePermissionsAsync = async (userId) => {
 const isTree = value => !!value && typeof value === 'object' && !Array.isArray(value);
 
 /**
- * The user's permission tree plus the sponsor's page names:
- *   { permissions, labels, version, hasLabels }
+ * The user's permission tree plus the sponsor's page names and order:
+ *   { permissions, labels, order, version, hasLabels }
  * From /api/Permissions/effective (same call the web makes) when it answers;
  * otherwise from the older role_permissions/fetch, with hasLabels false so the
  * store keeps whatever names it already had. null when neither answered
@@ -162,6 +162,9 @@ export const fetchRolePermissionBundleAsync = async (userId) => {
         permissions: body.data.permissions,
         // Bad names or version are dropped; screens then show built-in text.
         labels: sanitizeLabels(body.data.labels),
+        // The sponsor's order of a node's children (e.g. parts card elements,
+        // web: Settings > Dashboard Setup > Parts Card). null = built-in order.
+        order: sanitizeOrder(body.data.order),
         version: sanitizeVersion(body.data.version),
         hasLabels: true,
       };
@@ -172,7 +175,7 @@ export const fetchRolePermissionBundleAsync = async (userId) => {
 
   const permissions = await fetchRolePermissionsAsync(userId);
   if (permissions === null) return null;
-  return {permissions, labels: null, version: null, hasLabels: false};
+  return {permissions, labels: null, order: null, version: null, hasLabels: false};
 };
 
 export const fetchMobileSchemaAsync = async () => {
