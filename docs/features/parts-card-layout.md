@@ -45,6 +45,40 @@ The app reads them from the same call it already makes for permissions and page 
 in `useRolePermissionsStore`, which persists to AsyncStorage (so the layout also shows offline) and is
 cleared on logout.
 
+### When a change reaches the phone (no re-login)
+
+Every permission save on web (role or user grants, Page Names, Parts Card layout) bumps the sponsor's
+row in `permission_version`. That change travels the same sync path as the rest of the app's data:
+
+1. **Database:** trigger `trigger_permission_version_notify` on `public.permission_version`
+   (function `vt_permission_version_notify`) sends
+   `{"tableName":"permission_version","objects":[{"sponsor_id":167,"permission_version_number":2289}]}`
+   on the `data_change` channel. The SQL file is `public.vt_permission_version_notify.sql`, next to the other
+   parts card SQL in the web branch (`docs/features/`), waiting for a DB repo version folder. It's applied
+   on pack_dev only.
+2. **visual-tech-api** (`database.service.ts`, `emitPermissionVersion`, branch `VTA-PermissionVersionSync`):
+   sends the event to the socket room of every phone of that sponsor's users signed in today, the same way
+   division preference changes are sent.
+3. **Mobile** (`src/services/permissionRefresh.js`): `UseSocketInit` passes the event to
+   `handlePermissionVersionEvent`. It ignores other sponsors and a version the app already holds;
+   otherwise it reloads `/api/Permissions/effective` and the card updates on screen.
+
+The socket is off while the app is in the background or offline, so the app also reloads permissions:
+
+- in the sync that runs when the app returns to the foreground or comes back online
+  (`pullServerChanges` in `BottomtabsNavigation.js`)
+- on pull to refresh of the Parts Catalog list or table (`PartsScreen`)
+- at login, passcode unlock and Work Orders pull to refresh, as before
+
+Calls that land together share one request. Offline, or on a failed call, the saved copy stays.
+
+| Situation | Card shows |
+|---|---|
+| Online, app open | New layout within seconds |
+| App in background | New layout when it's opened |
+| Offline | Last saved layout |
+| Back online | New layout right away |
+
 ### Code
 
 - `src/screens/Parts/partsCardLayout.js`: element list, `resolvePartsCardLayout(permissions, order)` and
@@ -71,9 +105,9 @@ sets.
 **Changing the parts card (web, admins):** open **Settings › Dashboard Setup › Parts Card**. Switch an
 element off to hide it, drag it (or use the arrows) to move it within its group, then **Save**.
 
-**On the phone or tablet:** the parts cards pick up the new layout the next time permissions load: at
-login, when the passcode unlocks the app, or on pull-to-refresh of the Work Orders list. Nothing needs
-to be set on the device.
+**On the phone or tablet:** the parts cards pick up the new layout by themselves, within seconds while the
+app is open, or as soon as it's opened or back online. To force it, pull down on the Parts Catalog list.
+Nothing needs to be set on the device, and no re-login is needed.
 
 **What can be changed:** the image and part name can only be hidden. Manufacture #, Part # and
 Warehouse can be hidden and reordered among themselves; so can price, stock and status.
@@ -85,15 +119,16 @@ warehouse **MAIN**, net price **$45.00**, **12 in stock**.
 
 1. On the web as an admin of *Demo Plumbing*, open **Settings › Dashboard Setup › Parts Card**.
 2. Switch **Image** off. Drag **Warehouse** above **Part #**. Drag **Stock** above **Price**. Click **Save**.
-3. On the phone, sign in as a technician of *Demo Plumbing* (or pull to refresh the Work Orders list).
-4. Open a work order › **Parts** › **Parts Catalog** and search `WH-1001`.
+3. On the phone, sign in as a technician of *Demo Plumbing* and keep the app open.
+4. Open a work order › **Parts** › **Parts Catalog** and search `WH-1001`. (If the card hasn't changed
+   within a few seconds, pull down on the list.)
 5. The card shows no image. The lines read, top to bottom: *Water heater element*,
    `Manufacture # : AOS-77`, `Warehouse : MAIN`, `Part # : WH-1001`, then `12 in Stock`, `$45.00` and the
    status dropdown, with the quantity controls on the right.
-6. On the web, rename **Part #** to `Item #` under **Sponsor › Page Names**, save, and refresh on the phone:
-   the line now reads `Item # : WH-1001`.
-7. On the web, switch **Image** back on and drag the elements back; save. After a refresh the phone card
-   is back to the built-in layout.
+6. On the web, rename **Part #** to `Item #` under **Sponsor › Page Names** and save. Without touching the
+   phone, the line changes to `Item # : WH-1001`.
+7. Turn on airplane mode on the phone. On the web, switch **Image** back on and drag the elements back;
+   save. The phone keeps the old card. Turn airplane mode off: the card goes back to the built-in layout.
 
 ## Automation IDs
 
