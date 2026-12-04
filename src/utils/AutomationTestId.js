@@ -56,6 +56,9 @@ export const work_order_test_ids = {
   work_order_card_interface_number: 'work_order_card_interface_number',
   work_order_card_customer_name: 'work_order_card_customer_name',
   work_order_card_status_badge: 'work_order_card_status_badge',
+  // Status sync icon beside the status (card + details header): pending / synced / error
+  work_order_card_status_sync: 'work_order_card_status_sync',
+  work_order_header_status_sync: 'work_order_header_status_sync',
   work_order_card_address: 'work_order_card_address',
   work_order_card_schedule: 'work_order_card_schedule',
   work_order_card_contact_icon: 'work_order_card_contact_icon',

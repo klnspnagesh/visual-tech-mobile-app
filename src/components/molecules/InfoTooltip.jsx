@@ -11,12 +11,15 @@ const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 const AUTO_HIDE_MS = 4000;
 const MAX_WIDTH = 200;
 
-/**
- * Figma "Info w/ Tooltip": an info icon that shows a dark tooltip bubble
- * under it on tap (tap again, or wait, to hide). The bubble floats over the
- * content below, so give the parent row a zIndex when it sits above siblings.
- */
-const InfoTooltip = ({text, iconSize = theme.iconSize.sm, testID}) => {
+
+const InfoTooltip = ({
+  text,
+  iconSize = theme.iconSize.sm,
+  testID,
+  icon,
+  align = 'left',
+  accessibilityLabel,
+}) => {
   const [isVisible, setIsVisible] = useState(false);
   // Re-render on the icon-size setting: the bubble sits under the scaled icon.
   useFontSize();
@@ -34,14 +37,21 @@ const InfoTooltip = ({text, iconSize = theme.iconSize.sm, testID}) => {
       <Pressable
         testID={testID}
         accessible={true}
-        accessibilityLabel={text}
+        accessibilityLabel={accessibilityLabel ?? text}
+        accessibilityHint={accessibilityLabel ? text : undefined}
         accessibilityRole="button"
         hitSlop={HIT_SLOP}
         onPress={() => setIsVisible(prev => !prev)}>
-        <InfoIcon width={iconSize} height={iconSize} />
+        {icon ?? <InfoIcon width={iconSize} height={iconSize} />}
       </Pressable>
       {isVisible ? (
-        <View style={[styles.bubble, {top: scaleIconBox(iconSize) - 2}]} pointerEvents="none">
+        <View
+          style={[
+            styles.bubble,
+            align === 'right' ? styles.bubbleRight : styles.bubbleLeft,
+            {top: scaleIconBox(iconSize) - 2},
+          ]}
+          pointerEvents="none">
           <Text style={styles.text}>{text}</Text>
         </View>
       ) : null}
@@ -57,7 +67,6 @@ const styles = StyleSheet.create({
   },
   bubble: {
     position: 'absolute',
-    left: 0,
     width: scale(MAX_WIDTH),
     paddingHorizontal: scale(theme.spacing.sm),
     paddingVertical: scale(theme.spacing.xs),
@@ -69,6 +78,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 2,
     elevation: 4,
+  },
+  bubbleLeft: {
+    left: 0,
+  },
+  bubbleRight: {
+    right: 0,
   },
   // Figma "Tooltip Text": Medium 10 / 16, letter spacing 0.5
   text: {

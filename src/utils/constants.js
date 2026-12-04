@@ -1439,16 +1439,9 @@ export const STATUS_FLOW = {
     Lunch: [ "Started", "Done"],
 };
 
-export const ALLOWED_STATUSES = [
-  'PSEARCH',
-  'COMPL',
-  'QUOTEC',
-  'MANAGER',
-  'CONT',
-  'ACCTG',
-  'INST',
-  'REVIEW',
-];
+// OLD: export const ALLOWED_STATUSES = ['PSEARCH','COMPL','QUOTEC','MANAGER','CONT','ACCTG','INST','REVIEW'];
+// The Departure list is no longer hardcoded: it is the local status rows with status_type = 'D'
+// (utils/statusReferenceTypes.js: filterDepartureStatuses / isDepartureStatusInDb).
 
 export const TERMINAL_ASSIGNMENT_STATUSES = ['SUSPENDED', 'DEPARTED', 'DONE']
 
