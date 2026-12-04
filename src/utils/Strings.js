@@ -427,6 +427,8 @@ export default {
 
   //Library
   RECENTLYVIEWD: 'Recently Viewed Items',
+  RECENTLYVIEWED_WOS: 'Recently Viewed Work Orders',
+  SHOW_MORE: 'Show more',
   DOCUMENTS: 'Documents',
   PARTSMANUALS: 'Parts Manuals',
   USERMANUALS: 'User Manuals',
@@ -742,4 +744,16 @@ export default {
   STATUS_SYNC_PENDING: 'Waiting to send the status to the ERP.',
   STATUS_SYNC_SYNCED: 'Status synced with the ERP.',
   STATUS_SYNC_FAILED: 'The ERP did not accept the status change.',
+
+  // Parts card elements (built-in names; Page Names wins). See
+  // screens/Parts/partsCardLayout.js.
+  PARTS_CARD_PART_NAME: 'Part name',
+  PARTS_CARD_IMAGE: 'Image',
+  PARTS_CARD_INFO: 'Info',
+  PARTS_CARD_PART_NUMBER: 'Part #',
+  PARTS_CARD_MANUFACTURER_NUMBER: 'Manufacture #',
+  PARTS_CARD_WAREHOUSE: 'Warehouse',
+  PARTS_CARD_PRICE: 'Price',
+  PARTS_CARD_STATUS: 'Status',
+  PARTS_CARD_STOCK: 'Stock',
 };

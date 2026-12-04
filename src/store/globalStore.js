@@ -140,7 +140,12 @@ export const useRolePermissionsStore = create(
       permissionLabels: null,
       permissionLabelsVersion: null,
 
-      // { permissions, labels, version, hasLabels } from fetchRolePermissionBundleAsync.
+      // { "parts.card.header": ["warehouse", ...] } - the sponsor's order of a
+      // node's children, from the same call; read with usePartsCardLayout
+      // (src/screens/Parts/partsCardLayout.js). null = built-in order.
+      permissionOrder: null,
+
+      // { permissions, labels, order, version, hasLabels } from fetchRolePermissionBundleAsync.
       // Labels are replaced only when the answer came from the endpoint that
       // carries them; an older-endpoint fallback or a failed fetch (null) keeps
       // the persisted names, so a flaky network never flips titles back and forth.
@@ -162,6 +167,11 @@ export const useRolePermissionsStore = create(
               ? state.permissionLabels
               : labels;
             next.permissionLabelsVersion = bundle.version ?? null;
+            const order = bundle.order ?? null;
+            next.permissionOrder =
+              JSON.stringify(state.permissionOrder) === JSON.stringify(order)
+                ? state.permissionOrder
+                : order;
           }
           return next;
         }),
@@ -185,6 +195,7 @@ export const useRolePermissionsStore = create(
           rolePermissionsLoaded: false,
           permissionLabels: null,
           permissionLabelsVersion: null,
+          permissionOrder: null,
         })),
     }),
     {
@@ -194,6 +205,7 @@ export const useRolePermissionsStore = create(
         rolePermissions: state.rolePermissions,
         permissionLabels: state.permissionLabels,
         permissionLabelsVersion: state.permissionLabelsVersion,
+        permissionOrder: state.permissionOrder,
       }),
       onRehydrateStorage: () => (state) => {
         // Rehydration is async, so the flag is raised here rather than in the

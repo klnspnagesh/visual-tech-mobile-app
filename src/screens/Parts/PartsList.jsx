@@ -474,6 +474,8 @@ if (viewMode === 'grid') {
                 onEditCost={handleEditCost}
                 getCounterKey={(item) => (item?.part_number || '') + (item?.WhsCode || '')}
                 getSavedQty={getSavedQty}
+                refreshing={isRefresh}
+                onRefresh={onRefresh}
                 loadMore={loadMore}
                 loadingMore={loadingMore}
                 isWoCompleted={isWoCompleted}

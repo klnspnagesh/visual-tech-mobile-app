@@ -35,6 +35,7 @@ import { getPartsByWarehouse, getAllWarehousesParts, applyPendingReservations } 
 import { getPendingReservationsByWarehouse } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { renameText } from '../../Hooks/usePageNames';
+import { refreshRolePermissions } from '../../services/permissionRefresh';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -120,6 +121,17 @@ const PartsScreen = ({ navigation, route }) => {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
+  // Pull to refresh reloads the permissions, so a Parts Card layout (or any
+  // permission / page name) saved on web shows without a re-login.
+  const [isRefresh, setIsRefresh] = useState(false);
+  const onRefresh = useCallback(async () => {
+    setIsRefresh(true);
+    try {
+      await refreshRolePermissions();
+    } finally {
+      setIsRefresh(false);
+    }
+  }, []);
   const viewMode = partsViewMode;
   const setViewMode = setPartsViewMode;
 
@@ -433,6 +445,8 @@ const searchFilterFunction = useCallback((text) => {
         data={filteredData}
         setFilteredData={setFilteredData}
         screenName={"Parts"}
+        isRefresh={isRefresh}
+        onRefresh={onRefresh}
         setDisableSave={setDisableSave}
         isSearching={isSearching}
   hasSearched={hasSearched}
