@@ -104,6 +104,10 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import {
   loadAllDropdownData,
 } from '../../../equipment/components/EquipDropDownAPI';
+import {
+  STATUS_REFERENCE_TYPES,
+  filterStatusesByReferenceType,
+} from '../../../../utils/statusReferenceTypes';
 import AIModal from '../../../../components/AIModal/AIModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import Colors from '../../../../utils/Colors';
@@ -767,6 +771,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const data = await loadAllDropdownData();
       const workOrderTyperes = data?.allWorkOrderTypes || [];
       const statusTypeRes = data?.allStatus || [];
+      const woStatusTypeRes = filterStatusesByReferenceType(
+        statusTypeRes,
+        STATUS_REFERENCE_TYPES.WORK_ORDER,
+      );
       const callTyperes = data?.allCallTypes || [];
       const reasonTyperes = data?.woReasons || [];
       const allCountries = data?.allCountries || [];
@@ -774,14 +782,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const allCities = data?.allCities || [];
 
       setgetWoType(workOrderTyperes);
-      setstatusType(statusTypeRes);
+      setstatusType(woStatusTypeRes);
       setwoCallType(callTyperes);
       setwoReasonType(reasonTyperes);
       setCountryArry(allCountries);
       setStateArry(allStates);
       setCityArry(allCities)
 
-      const defaultDuplicateStatus = statusTypeRes?.find(
+      const defaultDuplicateStatus = woStatusTypeRes?.find(
         item => ['open'].includes(item?.status?.trim().toLowerCase()));
       const resolveStatus = (statusValue) => {
         return getStatusType(
@@ -828,6 +836,15 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
               if (results.rows.length === 0) return;
 
               const workOrderDetails = results.rows.item(0);
+
+              // Editing a WO whose status isn't a work-order status: keep that row in the
+              // dropdown so it still shows and saves (same as the estimate form).
+              if (creationType !== creationTypes.DUPLICATE) {
+                const ownStatus = findStatusTypeObj(workOrderDetails?.status, statusTypeRes);
+                if (ownStatus && !woStatusTypeRes.includes(ownStatus)) {
+                  setstatusType([...woStatusTypeRes, ownStatus]);
+                }
+              }
 
               // 3️⃣ Prepare additional fields if editing
               let updatedFields = [];
@@ -2333,7 +2350,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const getDropdownField = key =>
     dropdownFieldsConfig.find(cfg => cfg.key === key);
-
   const filteredAdditionalFields = getFilteredAdditionalFieldsUtil(getAddFields, { route, creationType, creationTypes });
 
   const handleDisabledAdditionalField = item =>

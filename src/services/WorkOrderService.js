@@ -405,7 +405,6 @@ export const downloadPreferences = async () => {
 const getPreferenceAync = async () => {
   try {
     const response = await middlewareApi.get('/Maintenance/GetDivisionPreferences');
-    console.log('getPreferenceAync response:', response.data);
     return response.data;
   } catch (error) {
     throw error;

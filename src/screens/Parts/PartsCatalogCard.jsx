@@ -30,6 +30,7 @@ import CheckRing from '../../assets/Images/CheckRing.svg';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 import usePartsStore from '../../store/PartsStore';
 import { renameText } from '../../Hooks/usePageNames';
+import { STATUS_REFERENCE_TYPES, useHasStatusForReferenceType } from '../../utils/statusReferenceTypes';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -118,6 +119,8 @@ const PartsCatalogCard = ({
   // onStatusChange (it decides per line via canEditStatus); read-only registry
   // cards (warranty, workflow) keep the badge.
   const canEditRegistryStatus = screenName === 'Registry' && !readOnly && !!onStatusChange;
+  // Line-item statuses are only offered once the status table has one (reference_type 30).
+  const hasLineItemStatuses = useHasStatusForReferenceType(STATUS_REFERENCE_TYPES.LINE_ITEM);
 
   // Status pill, under the stock count (catalog and editable Registry lines).
   const renderStatusPill = (positionStyle) => (
@@ -452,7 +455,7 @@ const PartsCatalogCard = ({
                 {stock} in Stock
               </Text>
               {/* Registry lines get it only when editable (else the badge, top-right). */}
-              {screenName !== 'Invoice' && !isCostMethod && (screenName !== 'Registry' || canEditRegistryStatus) && renderStatusPill()}
+              {hasLineItemStatuses && screenName !== 'Invoice' && !isCostMethod && (screenName !== 'Registry' || canEditRegistryStatus) && renderStatusPill()}
             </View>
             {readOnly ? (
               <View style={[styles.floatingContainer, styles.readOnlyQtyDeleteRow]}>
