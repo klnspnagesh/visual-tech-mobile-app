@@ -290,7 +290,7 @@ const requestStoragePermission = async () => {
         />
         <TransactionTextData
           labelName={'Status'}
-          labelValue={item?.server_sync === 1 ? '200' : '500'}
+          labelValue={item?.server_sync === 1 ? 'Synced' : 'Pending'}
         />
         <TransactionTextData labelName={'Client Id'} labelValue={item?.client_id} />
         <TransactionTextData labelName={'Table Name'} labelValue={item?.table_name} />

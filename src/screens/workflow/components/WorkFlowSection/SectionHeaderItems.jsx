@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
 import React, { useState, useCallback, useEffect} from 'react'
-import {theme} from '../../../../theme';
+import {theme, useThemeColors} from '../../../../theme';
 import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
 import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
@@ -25,12 +25,15 @@ import { isTablet } from 'react-native-device-info';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
-import Icon from 'react-native-vector-icons/Ionicons';
+// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { workflowReferenceTypes } from '../../WorkflowParent';
 import { workflowPermission } from '../../WorkflowParent';
+import {AddTagFace} from '../../../../components/molecules/AddTagChip';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
+import { useIsViewOnlyWorkflow } from '../../WorkflowStore/stores/ViewOnlyWorkflowStore';
 
 const SectionHeaderItems = ({
     workflowHeaderRouteParams,
@@ -40,8 +43,8 @@ const SectionHeaderItems = ({
     assignmentId,
     isScrollingRef,
     pressTimeoutRef,
-    isReadOnly,
-    onReadOnlyPress,
+    isReadOnly: isWoReadOnly,
+    onReadOnlyPress: onWoReadOnlyPress,
     isStickyCompact = false,
     inStickyOverlay = false,
     onCollapsedLayout,
@@ -49,7 +52,21 @@ const SectionHeaderItems = ({
     const section = useWorkflowDataStore(
         state => (sectionWfId ? state.workflowsById[sectionWfId] : null)
     );
+    // A workflow outside the user's teams is view-only: locked like a read-only work order,
+    // with its own message. Otherwise the work order's own lock and message apply unchanged.
+    const isViewOnly = useIsViewOnlyWorkflow(section);
+    const isReadOnly = isWoReadOnly || isViewOnly;
+    const onReadOnlyPress = useCallback(() => {
+        if (!isWoReadOnly && isViewOnly) {
+            useLabourStore.getState().setToastMessage(Strings.WORKFLOW_NOT_IN_TEAM);
+            return;
+        }
+        onWoReadOnlyPress?.();
+    }, [isWoReadOnly, isViewOnly, onWoReadOnlyPress]);
     const { fontSize } = useFontSize();
+    const themeColors = useThemeColors();
+    // Built-in text shows the sponsor's page names (display only).
+    const rt = useRenamedText();
     const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
@@ -74,7 +91,7 @@ const hasEquipment = Boolean(equipmentItem?.equipment_id);
 const compactEquipmentTitle = [
     equipmentItem?.equipment_type,
     equipmentItem?.manufacturer_code,
-].filter(Boolean).join(' / ') || Strings.EQUIPMENTINFO;
+].filter(Boolean).join(' / ') || rt(Strings.EQUIPMENTINFO);
 const compactEquipmentMeta = [
     equipmentItem?.model_number ? `Model: ${equipmentItem.model_number}` : null,
     equipmentItem?.serial_number ? `Serial: ${equipmentItem.serial_number}` : null,
@@ -209,24 +226,22 @@ const compactEquipmentMeta = [
          accessible={true}
          accessibilityLabel={workflows_test_ids.workflow_add_tag}
          onPressIn={() => isReadOnly ? onReadOnlyPress?.() : tagHandler(section?.work_order_workflow_id)}>
-          <View style={styles.addTagView}      
-          pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
-            <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-            <Icon
-              name={Strings.ADDPLUS}
-              size={theme.iconSize.sm}
-              color={'black'}
-            />
-          </View>
+          <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO} />
         </Pressable>
       );
 
-    /* <-------- TagModal SECTION END -------------------------->*/
 
-    // The sticky-header overlay can keep pointing at a workflow id for one
-    // render after that workflow/section is removed. In that window the store
-    // lookup returns undefined, so bail out instead of rendering a header
-    // (and child actions) against a missing section.
+    // Shown under everything else in the header of a view-only workflow.
+    const viewOnlyNotice = isViewOnly ? (
+        <Text
+            testID={workflows_test_ids.workflow_not_in_team_text(sectionWfId)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_not_in_team_text(sectionWfId)}
+            style={[styles.viewOnlyText, { color: themeColors.bodyText }]}>
+            {Strings.WORKFLOW_NOT_IN_TEAM}
+        </Text>
+    ) : null;
+
     if (sectionWfId && !section) {
         return null;
     }
@@ -236,11 +251,15 @@ const compactEquipmentMeta = [
             testID="workflow-card"
             accessible={true}
             accessibilityLabel={"workflow-card"}
-            style={styles.sectionHeaderContainerStyles(
-                isCollapsed,
-                isStickyCompact,
-                inStickyOverlay,
-            )}>
+            style={[
+                styles.sectionHeaderContainerStyles(
+                    isCollapsed,
+                    isStickyCompact,
+                    inStickyOverlay,
+                ),
+                // A workflow card is the tenant's body colour, as web.
+                { backgroundColor: themeColors.body },
+            ]}>
             {inStickyOverlay ? (
                 <>
                     {/* Collapsed sticky view = title + equipment name. The overlay
@@ -298,10 +317,11 @@ const compactEquipmentMeta = [
                         setShowDots={setShowDots}
                         scrollWidth={scrollWidth}
                         iconStyle={Workorderstyles.iconHorizontal}
-                        onLongPressTag={handlerLongClick}
+                        onLongPressTag={isViewOnly ? onReadOnlyPress : handlerLongClick}
                         leadingComponent={addTagButton}
                         instanceId={sectionWfId}
                     />
+                    {viewOnlyNotice}
                 </>
             ) : (
                 <>
@@ -337,12 +357,12 @@ const compactEquipmentMeta = [
                         setShowDots={setShowDots}
                         scrollWidth={scrollWidth}
                         iconStyle={Workorderstyles.iconHorizontal}
-                        onLongPressTag={handlerLongClick}
+                        onLongPressTag={isViewOnly ? onReadOnlyPress : handlerLongClick}
                         leadingComponent={addTagButton}
                         instanceId={sectionWfId}
                     />
                     {hasEquipment && (
-                        <View style={styles.paddingH8}>
+                        <View style={styles.paddingH8} pointerEvents={isViewOnly ? Status.NONE : Status.AUTO}>
                             <EquipmentCard
                                 key={equipmentItem?.equipment_id}
                                 item={equipmentItem}
@@ -356,6 +376,7 @@ const compactEquipmentMeta = [
                             />
                         </View>
                     )}
+                    {viewOnlyNotice}
                 </>
             )}
 
@@ -392,10 +413,6 @@ const styles = StyleSheet.create({
 
     sectionHeaderContainerStyles: (flag, isStickyCompact, inStickyOverlay) => ({
         backgroundColor: '#fff',
-        // Inside the pinned overlay the outer overlay provides the single
-        // shadow. Carrying elevation/shadow here too makes Android composite a
-        // dark box while the crossfade animates opacity, and stacks shadows
-        // during the fade — so drop them when rendered in the overlay.
         elevation: inStickyOverlay ? 0 : 4,
         margin: 4,
         marginTop: 0,
@@ -453,6 +470,14 @@ const styles = StyleSheet.create({
         marginLeft: 4,
       }),
       paddingH8: {paddingHorizontal: 8},
+      viewOnlyText: {
+        marginHorizontal: 8,
+        marginTop: 2,
+        marginBottom: 2,
+        fontSize: theme.fontSize.xs,
+        fontFamily: theme.fontFamily.regular,
+        fontStyle: 'italic',
+      },
       compactEquipmentRow: {
         marginHorizontal: 8,
         marginTop: 3,

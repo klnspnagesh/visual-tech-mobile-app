@@ -13,6 +13,8 @@ const useWorkOrderDetailsStore = create((set, get) => ({
     [Strings.WODETAILSEQUIPMENTS]: false,
     [Strings.WODETAILSAITROUBLESHOOT]: false,
     [Strings.WODETAILSCOMMUNICATIONS]: false,
+
+    [Strings.WODETAILSLOGS]: false,
     [Strings.WODETAILSTECHNICIANS]: false,
     [Strings.WODETAILSADDITIONALFIELDS]: false,
   },
@@ -39,6 +41,8 @@ const useWorkOrderDetailsStore = create((set, get) => ({
       [Strings.WODETAILSEQUIPMENTS]: isCollapsed,
       [Strings.WODETAILSAITROUBLESHOOT]: isCollapsed,
       [Strings.WODETAILSCOMMUNICATIONS]: isCollapsed,
+
+      [Strings.WODETAILSLOGS]: isCollapsed,
       [Strings.WODETAILSTECHNICIANS]: isCollapsed,
       [Strings.WODETAILSADDITIONALFIELDS]: isCollapsed,
     }});
@@ -56,6 +60,8 @@ const useWorkOrderDetailsStore = create((set, get) => ({
         [Strings.WODETAILSEQUIPMENTS]: collapseValue,
         [Strings.WODETAILSAITROUBLESHOOT]: collapseValue,
         [Strings.WODETAILSCOMMUNICATIONS]: collapseValue,
+
+        [Strings.WODETAILSLOGS]: collapseValue,
         [Strings.WODETAILSTECHNICIANS]: collapseValue,
         [Strings.WODETAILSADDITIONALFIELDS]: collapseValue,
       }
@@ -71,6 +77,8 @@ const useWorkOrderDetailsStore = create((set, get) => ({
       [Strings.WODETAILSEQUIPMENTS]: false,
     [Strings.WODETAILSAITROUBLESHOOT]: false,
       [Strings.WODETAILSCOMMUNICATIONS]: false,
+
+      [Strings.WODETAILSLOGS]: false,
       [Strings.WODETAILSTECHNICIANS]: false,
       [Strings.WODETAILSADDITIONALFIELDS]: false,
     }
@@ -88,6 +96,8 @@ const useWorkOrderDetailsStore = create((set, get) => ({
         [Strings.WODETAILSEQUIPMENTS]: false,
     [Strings.WODETAILSAITROUBLESHOOT]: false,
         [Strings.WODETAILSCOMMUNICATIONS]: false,
+
+        [Strings.WODETAILSLOGS]: false,
         [Strings.WODETAILSTECHNICIANS]: false,
         [Strings.WODETAILSADDITIONALFIELDS]: false,
       },

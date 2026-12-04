@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+﻿import React, { useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,11 @@ import {
 } from '../../../utils/Values';
 import { DocumentPickerTabs, ORIGINALWOMASTERFIELDS, PDFCOMVIEW } from '../../../utils/constants';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { generateWorkOrderSummaryPdf } from '../WorkorderContainer/DetailSection/WorkOrderSummaryPdf';
+import {
+  MASTER_FORM_FLAGS,
+  generateWorkOrderSummaryPdf,
+  loadDivisionMasterForm,
+} from '../WorkorderContainer/DetailSection/WorkOrderSummaryPdf';
 import MediaAddModal from './MediaAddModal';
 
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
@@ -46,10 +50,11 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import ViewFormIcon from '../../../assets/Images/View_Form_Icon.svg';
-import { useLoginDetailsStore } from '../../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import { renameText } from '../../../Hooks/usePageNames';
 
 
 const DetailHeaderModal = ({
@@ -89,7 +94,26 @@ const DetailHeaderModal = ({
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const [sharingModal, setSharingModal] = React.useState(false);
+  // iOS only: a Modal can't be presented while this menu's Modal is still dismissing,
+  // so on iOS the share modal opens from this menu's onDismiss instead.
+  const openShareOnDismissRef = useRef(false);
   const [isGeneratingWorkOrderSummary, setIsGeneratingWorkOrderSummary] = React.useState(false);
+  const [hasSummaryForm, setHasSummaryForm] = React.useState(false);
+  const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing);
+  const isSummaryDisabled = isGeneratingWorkOrderSummary || isOfflineSyncing;
+
+  useEffect(() => {
+    if (!handleWorkflowHeaderCloseModal) {
+      return undefined;
+    }
+    let active = true;
+    loadDivisionMasterForm(MASTER_FORM_FLAGS.WORK_ORDER)
+      .then(form => active && setHasSummaryForm(!!form))
+      .catch(() => active && setHasSummaryForm(false));
+    return () => {
+      active = false;
+    };
+  }, [handleWorkflowHeaderCloseModal]);
   const statusPreference =
         showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   const canChangeWorkOrderStatus = getRolePermission('workOrders.details.statusChange');
@@ -448,7 +472,7 @@ const DetailHeaderModal = ({
     try {
       const result = await generateWorkOrderSummaryPdf({ sono: route.sono });
       if (!result?.success) {
-        Alert.alert('Error', result?.reason || 'Failed to generate the work order summary PDF.');
+        Alert.alert('Error', result?.reason || renameText('Failed to generate the work order summary PDF.'));
         return;
       }
       handleWorkFlowHeaderModal();
@@ -459,10 +483,13 @@ const DetailHeaderModal = ({
           fileName: result.data.name,
           filePath: result.data.path,
           workorder: route.sono,
-          title: 'Work Order Summary',
+          title: renameText('Work Order Summary'),
           action: 'view',
         },
       });
+      if (result.stale) {
+        Alert.alert(Strings.SUMMARY_STALE_TITLE, Strings.SUMMARY_STALE_MESSAGE);
+      }
     } finally {
       setIsGeneratingWorkOrderSummary(false);
     }
@@ -500,8 +527,19 @@ const DetailHeaderModal = ({
     `#/WoDetails/${woidAndAssign}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
 
    setShareURL(Url);
-   setSharingModal(!sharingModal);
+   if (Platform.OS === 'ios') {
+     openShareOnDismissRef.current = true;
+   } else {
+     setSharingModal(!sharingModal);
+   }
 };
+
+  const handleHeaderModalDismiss = () => {
+    if (openShareOnDismissRef.current) {
+      openShareOnDismissRef.current = false;
+      setSharingModal(true);
+    }
+  };
 return (
     <View>
       <Modal
@@ -509,6 +547,7 @@ return (
         transparent={true}
         propagateSwipe={true}
         supportedOrientations={['portrait', 'landscape']}
+        onDismiss={handleHeaderModalDismiss}
         visible={handleWorkflowHeaderCloseModal}>
         <Pressable
           testID={work_order_test_ids.work_order_header_modal_backdrop}
@@ -562,13 +601,15 @@ return (
                     </Text>
                   </Pressable>
 
+                {hasSummaryForm && (
                 <Pressable
                  testID={work_order_test_ids.work_order_header_summary}
                  accessible={true}
                  accessibilityLabel={work_order_test_ids.work_order_header_summary}
                  onPress={handleGenerateWorkOrderSummary}
-                 disabled={isGeneratingWorkOrderSummary}
-                    style={DetailModalStyles.headerModal}>
+                 disabled={isSummaryDisabled}
+                 accessibilityState={{ disabled: isSummaryDisabled }}
+                    style={[DetailModalStyles.headerModal, isOfflineSyncing && { opacity: 0.5 }]}>
                     {isGeneratingWorkOrderSummary
                       ? <ActivityIndicator size="small" color={Colors.blue7} />
                       : <ViewFormIcon width={iconSizeValue} height={iconSizeValue} />}
@@ -576,6 +617,7 @@ return (
                       Summary
                     </Text>
                   </Pressable>
+                )}
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({

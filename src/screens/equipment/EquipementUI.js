@@ -124,7 +124,14 @@ import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail';
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { renameText, useRenamedText } from '../../Hooks/usePageNames';
 
+// Returns a valid moment for a stored equipment date, or null for null/"null"/unparseable values.
+const parseEquipDate = value => {
+  if (!value || ['null', 'undefined'].includes(String(value).trim())) return null;
+  const parsedDate = moment(value, [moment.ISO_8601, 'YYYY/MM/DD', 'YYYY-MM-DD', 'MM/DD/YYYY'], true);
+  return parsedDate.isValid() ? parsedDate : null;
+};
 
 const EquipementUI = ({
   data,
@@ -165,6 +172,8 @@ const EquipementUI = ({
   const canEditWarrantyDateField = getRolePermission('equipment.details.fields.warranty_date.edit');
   const canViewEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.view');
   const canEditEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.edit');
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const canViewManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.view');
   const canEditManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.edit');
   // Only restricts the EDIT flow (isFieldVisible/handleDisabledField already only apply
@@ -231,8 +240,6 @@ const EquipementUI = ({
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
-  const scannedEquipTypeRef = React.useRef(null);
-  const scannedManufacturerRef = React.useRef(null);
   const IsConnected = useIsConnected();
   const [serial, setSerial] = React.useState('');
   const [installDate, setInstallDate] = useState('');
@@ -779,8 +786,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
               : {}),
       );
 
-      setWarrantyDate(equipObject?.warranty_date);
-      setInstallDate(equipObject?.installed_date);
+      // Drop null/unparseable dates so the picker never gets an Invalid Date and bad values aren't saved back
+      setWarrantyDate(parseEquipDate(equipObject?.warranty_date) ? equipObject?.warranty_date : '');
+      setInstallDate(parseEquipDate(equipObject?.installed_date) ? equipObject?.installed_date : '');
 
       if (typeof equipObject?.active === 'object') {
         const val = statusArray?.find(
@@ -896,7 +904,8 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   const renderItemFun = (item, index) => {
     const isDate = item?.control_type === 'Date';
     const isBrowseAdditional =
-      item?.additional === true && item?.control_type === 'Browse';
+      item?.additional === true &&
+      (item?.control_type === 'Browse' || Number(item?.browse) > 0);
 
     const isDisabled = handleDisabledAdditionalField(item);
     const hasError = emptyRequiredFields?.includes(item?.field_id);
@@ -965,6 +974,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         value={item?.value}
         editable={!Boolean(activeDropdownId)}
         label={item?.name}
+        renameLabel={false}
         required={item?.required}
         errorBorder={hasError}
         onChangeText={text => onChangeTextHandler(text, item)}
@@ -995,6 +1005,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           value={formatViewDate(item?.value)}
           editable={false}
           label={item?.name}
+          renameLabel={false}
           required={item?.required}
           errorBorder={hasError}
           rightIconRequire
@@ -1351,6 +1362,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       const parsedName = String(fields.manufacturerName || '').trim().toLowerCase();
       const parsedIsKnown = parsedName.length > 0 && backupManfacturerArr?.some(mfg =>
         String(mfg?.manufacturer_code || '').trim().toLowerCase() === parsedName ||
+        String(mfg?.manufacturer_name || '').trim().toLowerCase() === parsedName ||
         String(mfg?.manufacturer_description || '').trim().toLowerCase() === parsedName,
       );
       if (!parsedIsKnown) {
@@ -1554,10 +1566,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       // Scanned text bypasses the input's maxLength and leading-space trim, so
       // collapse line breaks/extra spaces and cut it to the note's limit.
       const noteMaxLength = getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTNOTE, 500);
+      let noteFilled = false;
       const setScannedNote = value => {
         const note = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, noteMaxLength);
         if (!canSetNote || !note) return;
         setEquipNote(note);
+        noteFilled = true;
       };
 
       // Support both API result keys and OCR-parsed dataplate keys
@@ -1568,26 +1582,11 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       const noteVal = canSetNote ? resultObject['Note'] ?? '' : '';
       const locationVal = canSetLocation ? resultObject['Location'] ?? '' : '';
 
-      let scanEquipTypeCode = null;
-      let scanManufacturerCode = null;
-      const applyScanEquipType = value => {
-        setEquipType(value);
-        scanEquipTypeCode = value?.equipment_code ?? null;
-      };
-      const applyScanManufacturer = value => {
-        setManfactureID(value);
-        scanManufacturerCode = value?.manufacturer_code ?? null;
-      };
+      // Each scan starts with a clean slate; errors from a previous scan don't carry over.
+      setScanEquipErrors({});
 
       // The additional fields on screen; replaced when the scan loads a new equipment type.
       let scanAdditionalFields = addtionalFields;
-
-      const keysToRemove = [];
-      if (noteVal?.length > 0) keysToRemove.push(equipementUI_keys.Note);
-      if (locationVal?.length > 0) keysToRemove.push(equipementUI_keys.Equipment_Loacation);
-      if (keysToRemove.length > 0) {
-        setHighlightedFields(highlightedFields.filter(it => !keysToRemove.includes(it)));
-      }
 
       if (canSetSerial && String(serialNumber).trim()) {
         setEquipSeqNo(serialNumber);
@@ -1599,14 +1598,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       }
       let aiEquipmentTypeMatched = false;
       let aiManufacturerMatched = false;
+      let aiEquipmentTypeAmbiguous = false;
+      let aiManufacturerAmbiguous = false;
 
       const aiWarrantyDate = normalizeAIDate(resultObject['Warranty Date']);
       if (canSetWarrantyDate && aiWarrantyDate) {
         setWarrantyDate(aiWarrantyDate);
-        const higlitField = highlightedFields.filter(
-          it => it !== equipementUI_keys.Warranty_Date,
-        );
-        setHighlightedFields(higlitField);
       }
 
       const matchLike = (searchValue, targetValue) => {
@@ -1616,50 +1613,99 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         return search === target;
       };
 
-      const matchWithIncludes = (searchValue, targetValue) => {
-        if (!searchValue || !targetValue) return false;
-        const search = searchValue.toLowerCase().trim();
-        const target = targetValue.toLowerCase().trim();
-        if (!search || !target) return false;
-        return search.includes(target) || target.includes(search);
+      const toWords = value => String(value ?? '').toLowerCase().match(/[a-z0-9]+/g) || [];
+
+      const findWordMatch = (searchValue, items, getTarget) => {
+        const searchWords = toWords(searchValue);
+        if (!searchWords.length) return {};
+        const searchSet = new Set(searchWords);
+        let best;
+        let bestShared = 0;
+        let bestSize = Infinity;
+        let bestKey = '';
+        let ambiguous = false;
+        // getTarget may return several values (e.g. code, name and description); each is
+        // scored on its own, and only a tie between different items is ambiguous.
+        (items || []).forEach(item => {
+          [].concat(getTarget(item)).forEach(target => {
+            const targetSet = new Set(toWords(target));
+            if (!targetSet.size) return;
+            const targetWords = [...targetSet];
+            const targetKey = [...targetWords].sort().join(' ');
+            const isMatch =
+              targetWords.every(word => searchSet.has(word)) ||
+              [...searchSet].every(word => targetSet.has(word));
+            if (!isMatch) return;
+            const shared = targetWords.filter(word => searchSet.has(word)).length;
+            if (shared > bestShared || (shared === bestShared && targetSet.size < bestSize)) {
+              best = item;
+              bestShared = shared;
+              bestSize = targetSet.size;
+              bestKey = targetKey;
+              ambiguous = false;
+            } else if (
+              shared === bestShared &&
+              targetSet.size === bestSize &&
+              targetKey !== bestKey &&
+              item !== best
+            ) {
+              ambiguous = true;
+            }
+          });
+        });
+        return ambiguous ? { ambiguous } : { item: best };
       };
 
       if (aiManufacturer) {
-        const matchedManufacturer = backupManfacturerArr?.find(mfg =>
-          matchLike(aiManufacturer, mfg?.manufacturer_code)
-        );
+        // Exact match on code, then name, then description; failing that, a word match
+        // across all three (a typo in one, e.g. the description, is covered by the others).
+        let matchedManufacturer;
+        for (const field of ['manufacturer_code', 'manufacturer_name', 'manufacturer_description']) {
+          matchedManufacturer = backupManfacturerArr?.find(mfg => matchLike(aiManufacturer, mfg?.[field]));
+          if (matchedManufacturer) break;
+        }
         if (matchedManufacturer) {
-          applyScanManufacturer(matchedManufacturer);
+          setManfactureID(matchedManufacturer);
           aiManufacturerMatched = true;
         } else {
-          const matchedManufacturers = backupManfacturerArr?.filter(mfg =>
-            matchWithIncludes(aiManufacturer, mfg?.manufacturer_description)
-          ) || [];
-          if (matchedManufacturers.length > 0) {
-            applyScanManufacturer(matchedManufacturers[0]);
+          const { item: wordMatchedManufacturer, ambiguous } = findWordMatch(
+            aiManufacturer,
+            backupManfacturerArr,
+            mfg => [mfg?.manufacturer_description, mfg?.manufacturer_name, mfg?.manufacturer_code],
+          );
+          aiManufacturerAmbiguous = !!ambiguous;
+          if (wordMatchedManufacturer) {
+            setManfactureID(wordMatchedManufacturer);
             aiManufacturerMatched = true;
           }
         }
       }
 
       if (aiEquipmentType) {
-        const matchedEquipType = backupEquipTypeArr?.find(eqType =>
-          matchLike(aiEquipmentType, eqType?.equipment_code)
-        );
+        // Same as the manufacturer: exact match on code, then name, then description;
+        // failing that, a word match across all three.
+        let matchedEquipType;
+        for (const field of ['equipment_code', 'equipment_type_name', 'equipment_description']) {
+          matchedEquipType = backupEquipTypeArr?.find(eqType => matchLike(aiEquipmentType, eqType?.[field]));
+          if (matchedEquipType) break;
+        }
         if (matchedEquipType) {
-          applyScanEquipType(matchedEquipType);
+          setEquipType(matchedEquipType);
           aiEquipmentTypeMatched = true;
           setScannedNote(matchedEquipType?.equipment_description)
           scanAdditionalFields = await setAddFieldsDynamic(matchedEquipType?.equipment_code);
         } else {
-          const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
-            matchWithIncludes(aiEquipmentType, eqType?.equipment_description)
-          ) || [];
-          if (matchedEquipTypes.length > 0) {
-            applyScanEquipType(matchedEquipTypes[0]);
+          const { item: wordMatchedEquipType, ambiguous } = findWordMatch(
+            aiEquipmentType,
+            backupEquipTypeArr,
+            eqType => [eqType?.equipment_description, eqType?.equipment_type_name, eqType?.equipment_code],
+          );
+          aiEquipmentTypeAmbiguous = !!ambiguous;
+          if (wordMatchedEquipType) {
+            setEquipType(wordMatchedEquipType);
             aiEquipmentTypeMatched = true;
-            setScannedNote(matchedEquipTypes[0]?.equipment_description)
-            scanAdditionalFields = await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
+            setScannedNote(wordMatchedEquipType?.equipment_description)
+            scanAdditionalFields = await setAddFieldsDynamic(wordMatchedEquipType?.equipment_code);
           }
         }
       }
@@ -1669,9 +1715,17 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           canSetModel && setModelNumber({ model: aiModelNumber, category: 'manual' });
         } else {
           const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(aiModelNumber)}`;
-          const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+          const modalsResponse = await getEquipmentModelNumers(dynamicUrl, { reportError: true });
 
-          if (modalsResponse?.length > 0) {
+          if (modalsResponse === null) {
+            if (canSetModel) {
+              setModelNumber({ model: aiModelNumber, category: 'manual' });
+              setScanEquipErrors(prev => ({
+                ...prev,
+                model: `Could not verify model "${aiModelNumber}". Check connection.`,
+              }));
+            }
+          } else if (modalsResponse?.length > 0) {
             canSetModel && setModelNumber(modalsResponse[0]);
             // Also update equipment type and manufacturer from the matched model
             if (canSetEquipType && modalsResponse[0]?.equip_type) {
@@ -1679,7 +1733,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
                 it => it?.equipment_code === modalsResponse[0]?.equip_type
               );
               if (equiTypeFromModel) {
-                applyScanEquipType(equiTypeFromModel);
+                setEquipType(equiTypeFromModel);
                 aiEquipmentTypeMatched = true;
                 setScannedNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
                 scanAdditionalFields = await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
@@ -1690,19 +1744,19 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
                 it => it?.manufacturer_code === modalsResponse[0]?.brand
               );
               if (manfCodeFromModel) {
-                applyScanManufacturer(manfCodeFromModel);
+                setManfactureID(manfCodeFromModel);
                 aiManufacturerMatched = true;
               }
             }
             // Narrowing the dropdowns to the model only makes sense when the model is filled in.
             if (canSetModel) {
               const newEquipTypeArr = backupEquipTypeArr?.filter(
-                item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+                item => modalsResponse?.some(it => it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase())
               );
               setEquipTypeArr(newEquipTypeArr);
 
               const newManfArr = backupManfacturerArr?.filter(
-                item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+                item => modalsResponse?.some(it => it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase())
               );
               setManfArr(newManfArr);
 
@@ -1723,29 +1777,37 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       setScanEquipErrors(prev => ({
         ...prev,
         ...(aiEquipmentType && !aiEquipmentTypeMatched && {
-          equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
+          equipment_type: aiEquipmentTypeAmbiguous
+            ? `${renameText('Equipment Type')} "${aiEquipmentType}" matches multiple options. Please select one.`
+            : `${renameText('Equipment Type')} "${aiEquipmentType}" ${renameText('not found in dropdown options. Please select a valid Equipment Type.')}`,
         }),
         ...(aiManufacturer && !aiManufacturerMatched && {
-          manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
+          manufacturer: aiManufacturerAmbiguous
+            ? `Manufacturer "${aiManufacturer}" matches multiple options. Please select one.`
+            : `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
         }),
       }));
       if (aiEquipmentType && !aiEquipmentTypeMatched) {
-        applyScanEquipType({ equipment_code: aiEquipmentType, category: 'manual' });
+        setEquipType({ equipment_code: aiEquipmentType, category: 'manual' });
       }
       if (aiManufacturer && !aiManufacturerMatched) {
-        applyScanManufacturer({ manufacturer_code: aiManufacturer, category: 'manual' });
+        setManfactureID({ manufacturer_code: aiManufacturer, category: 'manual' });
       }
 
-      if (!scanEquipTypeCode && scannedEquipTypeRef.current &&
-          equipType?.equipment_code === scannedEquipTypeRef.current) {
-        setEquipType({});
+      const filledKeys = [
+        ...(canSetSerial && String(serialNumber).trim() ? [equipementUI_keys.Serial_Number] : []),
+        ...(canSetModel && aiModelNumber ? [equipementUI_keys.Model_Number] : []),
+        ...(aiManufacturer || aiManufacturerMatched ? [equipementUI_keys.Equipment_Manufacturer] : []),
+        ...(aiEquipmentType || aiEquipmentTypeMatched
+          ? [equipementUI_keys.Equipment_Type, equipementUI_keys.EquipType]
+          : []),
+        ...(noteFilled ? [equipementUI_keys.Note] : []),
+        ...(canSetLocation && String(locationVal).trim() ? [equipementUI_keys.Equipment_Loacation] : []),
+        ...(canSetWarrantyDate && aiWarrantyDate ? [equipementUI_keys.Warranty_Date] : []),
+      ];
+      if (filledKeys.length > 0) {
+        setHighlightedFields(prev => prev.filter(it => !filledKeys.includes(it)));
       }
-      if (!scanManufacturerCode && scannedManufacturerRef.current &&
-          manufactureID?.manufacturer_code === scannedManufacturerRef.current) {
-        setManfactureID({});
-      }
-      scannedEquipTypeRef.current = scanEquipTypeCode;
-      scannedManufacturerRef.current = scanManufacturerCode;
 
       // Fill Volts / Amps / Capacity into the additional fields (of the scanned
       // equipment type, when one was matched above) whose label names them.
@@ -2194,10 +2256,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
             ? `Model Number "${modelNumber?.model}" does not match the selected Manufacturer.`
             : '',
           equipment_type: equipType?.equipment_code && !existedEquipType
-            ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`
+            ? `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Manufacturer.`
             : '',
           manufacturer: equipType?.equipment_code && !existedEquipType
-            ? `Manufacturer "${item?.manufacturer_code}" does not match the selected Equipment Type.`
+            ? `Manufacturer "${item?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
         }));
 
@@ -2205,7 +2267,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
         // if (equipType?.equipment_code && existedEquipType) {
           const equipModelArr = modalsResponse?.filter((it) =>
-            it?.brand.toLowerCase() === item?.manufacturer_code?.toLowerCase()
+            it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase()
             // && it?.equip_type.toLowerCase() === equipType?.equipment_code?.toLowerCase()
           )
           updateModelNumber(equipModelArr,equipType?.equipment_code);
@@ -2233,7 +2295,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
           // } else {
           // setScanEquipErrors(prev => ({
           //   ...prev,
-          //   equipment_type: `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`,
+          //   equipment_type: `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Manufacturer.`,
           // }));
           // if (modelNumber?.model) {
           //   return;
@@ -2262,13 +2324,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
         setScanEquipErrors(prev => ({
           ...prev,
           model: modelMismatchOnEquipType
-            ? `Model Number "${modelNumber?.model}" does not match the selected Equipment Type.`
+            ? `Model Number "${modelNumber?.model}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
           manufacturer: manufactureID?.manufacturer_code && !existedManufacturerType
-            ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`
+            ? `Manufacturer "${manufactureID?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
           equipment_type: manufactureID?.manufacturer_code && !existedManufacturerType
-            ? `Equipment Type "${item?.equipment_code}" does not match the selected Manufacturer.`
+            ? `${renameText('Equipment Type')} "${item?.equipment_code}" does not match the selected Manufacturer.`
             : '',
         }));
 
@@ -2277,7 +2339,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
         // if (manufactureID?.manufacturer_code && existedManufacturerType) {
           const equipModelArr = modalsResponse?.filter((it) =>
             // it?.brand.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase() && 
-            it?.equip_type.toLowerCase() === item?.equipment_code?.toLowerCase()
+            it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase()
           )
           updateModelNumber(equipModelArr,manufactureID?.manufacturer_code);
           setEquipModels(equipModelArr);
@@ -2302,7 +2364,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
           // } else {
           // setScanEquipErrors(prev => ({
           //   ...prev,
-          //   manufacturer: `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`,
+          //   manufacturer: `Manufacturer "${manufactureID?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`,
           // }));
           // if (modelNumber?.model) {
           //   return;
@@ -2329,10 +2391,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
             ? `Model Number "${modelNumber?.model}" does not match the selected Manufacturer.`
             : '',
           equipment_type: equipType?.equipment_code
-            ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`
+            ? `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Manufacturer.`
             : '',
           manufacturer: equipType?.equipment_code
-            ? `Manufacturer "${item?.manufacturer_code}" does not match the selected Equipment Type.`
+            ? `Manufacturer "${item?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
         }));
       } else {
@@ -2345,13 +2407,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
         IsConnected && setScanEquipErrors(prev => ({
           ...prev,
           model: modelNumber?.model
-            ? `Model Number "${modelNumber?.model}" does not match the selected Equipment Type.`
+            ? `Model Number "${modelNumber?.model}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
           manufacturer: manufactureID?.manufacturer_code
-            ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`
+            ? `Manufacturer "${manufactureID?.manufacturer_code}" ${renameText('does not match the selected Equipment Type.')}`
             : '',
           equipment_type: manufactureID?.manufacturer_code
-            ? `Equipment Type "${item?.equipment_code}" does not match the selected Manufacturer.`
+            ? `${renameText('Equipment Type')} "${item?.equipment_code}" does not match the selected Manufacturer.`
             : '',
         }));
       }
@@ -2391,8 +2453,14 @@ const dropdownErrorModalScroll = (fieldRef) => {
       return;
     }
     const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(text)}`
-    const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
-    if (modalsResponse?.length > 0) {
+    const modalsResponse = await getEquipmentModelNumers(dynamicUrl, { reportError: true });
+    if (modalsResponse === null) {
+      setEquipModels([]);
+      setScanEquipErrors(prev => ({
+        ...prev,
+        model: `Could not verify model "${text}". Check connection.`,
+      }));
+    } else if (modalsResponse?.length > 0) {
       const uniqueEquipModels = [
         ...modalsResponse.reduce((map, item) => {
           const key = item?.model?.toLowerCase();
@@ -2428,9 +2496,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       await setAddFieldsDynamic(item?.equip_type);
     }
     if (modalsResponse?.length > 0) {
-      const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
+      const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code?.toLowerCase() === modalsResponse[0]?.equip_type?.toLowerCase())
       const newEquipTypeArr = backupEquipTypeArr?.filter(
-        item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+        item => modalsResponse?.some(it => it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase())
       )
       if (eqipTypeNotExisted) {
         setEquipType(
@@ -2445,9 +2513,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       setEquipTypeArr(newEquipTypeArr);
 
       const manfNotExisted = Object.keys(manufactureID || {})?.length <= 0
-      const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === modalsResponse[0]?.brand.toLowerCase());
+      const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code?.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase());
       const newManfArr = backupManfacturerArr?.filter(
-        item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+        item => modalsResponse?.some(it => it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase())
       )
       if (manfNotExisted) {
         setManfactureID((modalsResponse?.length == 1 || newManfArr?.length === 1) ? manfCode : {});
@@ -2475,13 +2543,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
       setScanEquipErrors(prev => ({
         ...prev,
         equipment_type: eqipTypeMismatch
-          ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Model Number.`
+          ? `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Model Number.`
           : '',
         manufacturer: manfMismatch
           ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Model Number.`
           : '',
         model: (manfMismatch || eqipTypeMismatch)
-          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && 'Equipment Type'].filter(Boolean).join(' and ')}.`
+          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && renameText('Equipment Type')].filter(Boolean).join(' and ')}.`
           : '',
       }));
     } else {
@@ -2496,13 +2564,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
       IsConnected && setScanEquipErrors(prev => ({
         ...prev,
         equipment_type: eqipTypeMismatch
-          ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Model Number.`
+          ? `${renameText('Equipment Type')} "${equipType?.equipment_code}" does not match the selected Model Number.`
           : '',
         manufacturer: manfMismatch
           ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Model Number.`
           : '',
         model: (manfMismatch || eqipTypeMismatch)
-          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && 'Equipment Type'].filter(Boolean).join(' and ')}.`
+          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && renameText('Equipment Type')].filter(Boolean).join(' and ')}.`
           : '',
       }));
     }
@@ -2587,7 +2655,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 )}
                 value={formatEquipType(equipType)}
                 getDisplayValue={formatEquipType}
-                placeholder={'Search for equipment types to display'}
+                placeholder={rt('Search for equipment types to display')}
                 openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
                 onDropDownActive={label => {
                   handleBgColorForDropDown(label);
@@ -2677,7 +2745,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 accessible={true}
                 accessibilityLabel={equipment_test_ids.equipment_serial}
                 placeholder={equipementUI_keys.SerialNumber_Placeholder}
-                value={serial || String(equipSeqNo)}
+                value={serial || (equipSeqNo ? String(equipSeqNo) : '')}
                 editable={!Boolean(activeDropdownId)}
                 maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, 50)}
                 label={
@@ -3047,7 +3115,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             mode={Strings.DATEE}
             // minimumDate={new Date()}
             onConfirm={handleDateConfirm}
-            date={new Date(installDate || previousDate)}
+            date={parseEquipDate(installDate)?.toDate() ?? new Date(previousDate)}
             onCancel={() => handleDatePickerModal()}
             // onReset={() => {
             //   setInstallDate('');
@@ -3065,7 +3133,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
             mode={Strings.DATEE}
             onConfirm={handleDateConfirmWarranty}
-            date={new Date(warrantyDate || previousWarrentyDate)}
+            date={parseEquipDate(warrantyDate)?.toDate() ?? new Date(previousWarrentyDate)}
             // minimumDate={new Date()}
             onCancel={() => handleDatePickerModalWarranty()}
             // onReset={() => {

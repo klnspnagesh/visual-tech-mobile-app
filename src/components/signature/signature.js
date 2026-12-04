@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert, ScrollView } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Dimensions, Alert, ScrollView } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
@@ -19,9 +19,12 @@ import DynamicButton from '../DynamicButton';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
-import { scale } from '../../utils/Responsive';
+// Only the commented-out footerButton cap used scale.
+// import { scale } from '../../utils/Responsive';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
- 
+import ModalHeader from '../molecules/ModalHeader';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
+
 export const signatureWebStyle = `
   .m-signature-pad {
     box-shadow: none;
@@ -318,29 +321,26 @@ const SignatureScreen = ({
             visible={isVisible}>
             <View style={styles.modalContainer}>
                 <View style={styles.modalMain(orientation, isLandscape, viewportWidth, viewportHeight, insets)}>
-                    <View style={styles.modalHeader}>
-                        <Text style={styles.headerText}>
-                        {signatureType.workflow
+                    <ModalHeader
+                        title={signatureType.workflow
                         ? 'Sign Off Workflow'
                         : signatureType.master_form
                         ? 'Sign Form'
                         : ''
                         }
-                        </Text>
-                        <Pressable
-                            onPress={onClose}
-                            disabled={isLoading}
-                            testID={reusable_component_test_ids.signature_close_button}
-                            accessible={true}
-                            accessibilityLabel={reusable_component_test_ids.signature_close_button}
-                        >
+                        onClose={onClose}
+                        closeDisabled={isLoading}
+                        closeTestID={reusable_component_test_ids.signature_close_button}
+                        closeIcon={
                             <CustomIcon
                                 imageUrl={CloseImg}
                                 imageStyle={styles.closeImgStyle(iconSize)}
                             />
-                        </Pressable>
-                    </View>
- 
+                        }
+                        inset={7}
+                        radius={5}
+                    />
+                   
                     {/* Capped and scrollable: a long instruction at a large text size
                         otherwise pushed the pad and its Save button out of the card. */}
                     <ScrollView style={styles.stepInfo}>
@@ -406,7 +406,7 @@ const SignatureScreen = ({
                         </View>
  
  
-                        <View style={styles.footer(isLandscape)}>
+                        <DynamicButtonGroup style={styles.footer}>
                             <DynamicButton
                                 title={'Clear'}
                                 Icon={CloseMainIcon}
@@ -414,7 +414,8 @@ const SignatureScreen = ({
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleGoBack}
                                 disabled={isLoading}
-                                style={isLandscape && styles.footerButton}
+                                // DynamicButtonGroup shares the width equally; a maxWidth cap would leave the buttons short of the row.
+                                // style={isLandscape && styles.footerButton}
                             />
                             <DynamicButton
                                 title="Save"
@@ -423,9 +424,9 @@ const SignatureScreen = ({
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleSave}
                                 loading={isLoading}
-                                style={isLandscape && styles.footerButton}
+                                // style={isLandscape && styles.footerButton}
                             />
-                        </View>
+                        </DynamicButtonGroup>
                     </View>
                 </View>
             </View>
@@ -492,11 +493,22 @@ const styles = StyleSheet.create({
         alignItems: alignProps.ITEMSCENTER,
         justifyContent: JustifyContentProps.SPACEBETWEEN,
         // padding: 10,
+        // backgroundColor: Colors.modalHeaderBg,
+        // paddingHorizontal: 8,
+        // Cancel the modalMain padding so the red bar runs edge to edge.
+        marginTop: -7,
+        marginHorizontal: -7,
+        marginBottom: 8,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderTopLeftRadius: 5,
+        borderTopRightRadius: 5,
     },
     headerText: {
         fontSize: theme.fontSize.lg,
         fontWeight: 'bold',
         color: '#080808',
+        // color: Colors.modalHeaderText,
     },
     stepInfo: {
         flexGrow: 0,
@@ -507,18 +519,17 @@ const styles = StyleSheet.create({
         fontFamily: theme.fontFamily.medium,
         // fontWeight:"bold"
     },
-    footer: isLandscape => ({
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: scale(10),
-        paddingBottom: isLandscape ? scale(8) : scale(15),
-        paddingTop: isLandscape ? scale(8) : scale(12),
-    }),
+    // modalMain pads 7 and container adds 5 below, so 3 more on the sides
+    // makes the side gaps 10 like the gap between the buttons.
+    footer: {
+        paddingTop: 10,
+        paddingHorizontal: 3,
+    },
     // DynamicButton's own width is 45% of its parent; on a landscape-width
     // container that balloons into oversized, far-apart buttons, so cap it.
-    footerButton: {
-        maxWidth: scale(160),
-    },
+    // footerButton: {
+    //     maxWidth: scale(160),
+    // },
     dashedBorder: {
         position: 'absolute',
         top: 0,

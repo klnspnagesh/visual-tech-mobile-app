@@ -1,4 +1,14 @@
-import {StyleSheet, Text, View, Pressable, Modal, Animated, ScrollView} from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+  Modal,
+  Animated,
+  ScrollView,
+  Dimensions,
+  useWindowDimensions,
+} from 'react-native';
 import React, {useState, useRef, useEffect} from 'react';
 import Colors from '../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -9,20 +19,37 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import {dropdownOptions, NETWORKLOGS} from '../../utils/constants';
+import {dropdownOptions, NETWORKLOGS, ALL_LOGS} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
+import {useRolePermission} from '../../utils/rolePermissions';
+import {ALL_LOGS_PERMISSION} from '../../screens/logs/AllLogsScreen';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const DROPDOWN_WIDTH = 175;
 
+// All Logs opens its own screen, like Network Logs. It is added here rather than
+// to dropdownOptions, which DbTransaction reads by index.
+const ALL_LOGS_OPTION = {key: 'all_logs', value: Strings.ALLLOGS};
+
 const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
   const {fontSize} = useFontSize();
+  const {width: windowWidth} = useWindowDimensions();
   const dropdownButtonRef = useRef(null);
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [buttonTop, setButtonTop] = useState(0);
-  const [buttonLeft, setButtonLeft] = useState(0);
+  // The button hugs its label at the right of the header, so the menu is
+  // anchored to the button's right edge and may grow leftwards past it.
+  const [buttonRight, setButtonRight] = useState(0);
   const [buttonWidth, setButtonWidth] = useState(DROPDOWN_WIDTH);
   const overlayOpacity = useRef(new Animated.Value(0)).current;
+  // Same key the All Logs screen and VTAPI's /activity-log check.
+  const canViewAllLogs = useRolePermission(ALL_LOGS_PERMISSION);
+  // All Logs is read from VTAPI only, so offline it is hidden, not shown failing.
+  const isConnected = useIsConnected();
+  // OLD: const menuOptions = canViewAllLogs ? [ALL_LOGS_OPTION, ...dropdownOptions] : dropdownOptions;
+  const menuOptions =
+    canViewAllLogs && isConnected ? [ALL_LOGS_OPTION, ...dropdownOptions] : dropdownOptions;
 
   const handleBackPress = () => {
     navigation.goBack();
@@ -37,7 +64,8 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
         return;
       }
       setButtonTop(py + height + 2);
-      setButtonLeft(px);
+      const screenWidth = Dimensions.get('window').width;
+      setButtonRight(Math.max(0, screenWidth - (px + width)));
       setButtonWidth(width);
     });
   };
@@ -65,6 +93,10 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
     setDropdownVisible(false);
     if (item.key === 'network_logs') {
       navigation.navigate(NETWORKLOGS);
+      return;
+    }
+    if (item.key === ALL_LOGS_OPTION.key) {
+      navigation.navigate(ALL_LOGS);
       return;
     }
     handleDropdownChange(item);
@@ -99,7 +131,6 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
             accessibilityLabel={local_db_test_ids.t_header_dropdown_toggle}
             onPress={() => setDropdownVisible(true)}
             style={styles.dropdown}
-            onLayout={measureDropdownButton}
           >
             {/* A control label: one line, shrunk to fit the button at a large
                 text size (never below its designed size) rather than cut off. */}
@@ -107,7 +138,7 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.5}
-              style={styles.selectedTextStyle(fontSize)}>
+              style={styles.selectedTextStyle}>
               {selectedOptionLabel || 'Select an Option'}
             </Text>
             <Icon
@@ -147,13 +178,15 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
               styles.dropdownPosition,
               {
                 top: buttonTop,
-                left: buttonLeft,
-                width: buttonWidth,
+                right: buttonRight,
+                minWidth: buttonWidth,
+                maxWidth: Math.max(buttonWidth, windowWidth - buttonRight - 8),
               },
             ]}
           >
             <ScrollView nestedScrollEnabled>
-              {dropdownOptions.map((item) => (
+              {/* OLD: {dropdownOptions.map((item) => ( */}
+              {menuOptions.map((item) => (
                 <Pressable
                   key={item.key}
                   testID={local_db_test_ids.t_header_dropdown_item(item.key)}
@@ -217,11 +250,9 @@ const styles = StyleSheet.create({
     color: Colors.black,
   }),
   dropdown: {
-    // At least half the row (the 1x layout); takes any space the title does
-    // not need, so a large label has room before it has to shrink.
-    minWidth: '50%',
-    flexGrow: 1,
+    flexGrow: 0,
     flexShrink: 1,
+    minWidth: 0,
     borderRadius: 7,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
@@ -282,14 +313,14 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontWeight: 'bold',
   },
-  selectedTextStyle: fontSize => ({
+  selectedTextStyle: {
     fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: theme.fontFamily.medium,
-    flex: 1,
+    flexShrink: 1,
     textAlign: 'center',
-  }),
+  },
   placeholderStyle: fontSize => ({
     fontSize: theme.fontSize.sm,
     color: Colors.black,

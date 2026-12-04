@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Keyboard, Modal, Pressable, View} from 'react-native';
 import {useResponsive} from '../../../utils/Responsive';
 import {ScaleLimitReset} from '../../../theme/ScaleLimit';
+import {SvgTintReset} from '../../../theme/SvgTint';
 import styles, {POPOVER_ANCHOR_GAP, POPOVER_SCREEN_GUTTER} from './AnchoredPopover.styles';
 
 /**
@@ -58,6 +59,9 @@ const useKeyboardHeight = enabled => {
  * dimmed:        darken everything behind the panel
  * anchorContent: drawn exactly over the anchor, above the dimming - e.g. the
  *                open state of the field that opened the panel
+ * statusBarTranslucent: set when the trigger sits in a statusBarTranslucent Modal, so this
+ *                panel's window starts at the same top and the measured position lines up
+ *                (Android; edge-to-edge is off)
  */
 const AnchoredPopover = ({
   anchor,
@@ -70,6 +74,7 @@ const AnchoredPopover = ({
   style,
   children,
   testID,
+  statusBarTranslucent = false,
 }) => {
   const {width: windowWidth, height: windowHeight} = useResponsive();
   const keyboardHeight = useKeyboardHeight(!!anchor);
@@ -110,6 +115,7 @@ const AnchoredPopover = ({
       transparent
       animationType="fade"
       supportedOrientations={['portrait', 'landscape']}
+      statusBarTranslucent={statusBarTranslucent}
       onRequestClose={onClose}>
       <Pressable
         testID={testID ? `${testID}_backdrop` : undefined}
@@ -141,8 +147,11 @@ const AnchoredPopover = ({
             style,
           ]}>
           {/* The panel is content: it grows fully even when its trigger sits
-              in size-limited chrome (theme/ScaleLimit). */}
-          <ScaleLimitReset>{children}</ScaleLimitReset>
+              in size-limited chrome (theme/ScaleLimit), and its icons keep
+              their own colours under a tinted header (theme/SvgTint). */}
+          <ScaleLimitReset>
+            <SvgTintReset>{children}</SvgTintReset>
+          </ScaleLimitReset>
         </View>
       </Pressable>
     </Modal>

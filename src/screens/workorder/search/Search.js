@@ -9,25 +9,51 @@ import {
   IconNames,
   JustifyContentProps,
   alignProps,
+  scaleIconBox,
 } from '../../../utils/Values';
 import CustomIcon from '../../../components/atoms/CustomIcon';
+import {useFontSize} from '../../../components/FontSizeContext';
 import FilterIcon from '../../../assets/Images/Filter.svg';
 import InputPlaceholder, {
   showsPlaceholderOverlay,
 } from '../../../components/atoms/InputPlaceholder';
 import {reusable_component_test_ids} from '../../../utils/AutomationTestId';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
+
+// Every search bar is the same height (SearchStyles.container). Screens still
+// pass their own heights, paddings and input margins in containerStyle /
+// inputStyle; those are dropped so no screen's bar ends up taller or shorter.
+const CONTAINER_HEIGHT_KEYS = ['height', 'minHeight', 'maxHeight', 'paddingVertical', 'paddingTop', 'paddingBottom'];
+const INPUT_HEIGHT_KEYS = [...CONTAINER_HEIGHT_KEYS, 'marginVertical', 'marginTop', 'marginBottom'];
+const withoutHeightKeys = (style, keys) => {
+  const flat = StyleSheet.flatten(style);
+  if (!flat) return flat;
+  const rest = {...flat};
+  if (rest.padding != null) {
+    // Keep a `padding` shorthand's sides; only its vertical part goes.
+    rest.paddingHorizontal = rest.paddingHorizontal ?? rest.padding;
+    delete rest.padding;
+  }
+  if (rest.margin != null && keys === INPUT_HEIGHT_KEYS) {
+    rest.marginHorizontal = rest.marginHorizontal ?? rest.margin;
+    delete rest.margin;
+  }
+  keys.forEach(key => delete rest[key]);
+  return rest;
+};
 
 const Search = ({
   onChangeText,
   onBlur,
   value,
   width,
-  height,
+  // OLD: height - the bar's min height; ignored now, see SearchStyles.container.
+  height: _height,
   backgroundColor,
   borderWidth,
   borderColor,
-  placeholder,
+  placeholder: builtInPlaceholder,
   containerStyle,
   iconColor,
   inputStyle,
@@ -46,6 +72,13 @@ const Search = ({
   // See atoms/InputPlaceholder: Android otherwise clips a placeholder longer
   // than the field ("Please input search" at a large text size). Drawn over
   // the input at the position it reports, so the input itself is untouched.
+  // Re-renders on the icon setting, so the PNG search icon below keeps up
+  // with the vector one (a PNG does not scale on its own).
+  useFontSize();
+  // The placeholder shows the sponsor's page names ("Search Equipment" ->
+  // "Search Assets"), so screens pass the built-in text.
+  const rt = useRenamedText();
+  const placeholder = rt(builtInPlaceholder);
   const placeholderColor = placeholderTextColor || Colors.searchColor;
   const isControlled = value !== undefined && value !== null;
   const [typedEmpty, setTypedEmpty] = useState(true);
@@ -60,10 +93,14 @@ const Search = ({
     }
     onChangeText?.(text);
   };
+  const barStyle = withoutHeightKeys(containerStyle, CONTAINER_HEIGHT_KEYS);
+  const textStyle = withoutHeightKeys(inputStyle, INPUT_HEIGHT_KEYS);
+  const textContainerStyle = withoutHeightKeys(inputContainerStyle, INPUT_HEIGHT_KEYS);
   return (
     <View
       style={[
-        SearchStyles.container(width, height),
+        // OLD: SearchStyles.container(width, height),
+        SearchStyles.container(width),
         {
           backgroundColor,
           borderWidth,
@@ -72,7 +109,8 @@ const Search = ({
           borderBottomWidth,
           // top: 9,
         },
-        containerStyle,
+        // OLD: containerStyle,
+        barStyle,
       ]}>
       {isIconVisible && isSearch === undefined ? (
         <Icon
@@ -83,7 +121,10 @@ const Search = ({
       ) : (
         <CustomIcon
           imageUrl={require(GlobalSearchIcon)}
-          imageStyle={styles.settingsIcon(theme.iconSize.sm, theme.iconSize.sm)}
+          imageStyle={styles.settingsIcon(
+            scaleIconBox(theme.iconSize.sm),
+            scaleIconBox(theme.iconSize.sm),
+          )}
         />
       )}
       <TextInput
@@ -95,7 +136,8 @@ const Search = ({
         onLayout={e => setInputFrame(e.nativeEvent.layout)}
         placeholder={showPlaceholderOverlay ? undefined : placeholder}
         placeholderTextColor={placeholderColor}
-        style={[SearchStyles.searchInput, inputStyle, inputContainerStyle]}
+        // OLD: style={[SearchStyles.searchInput, inputStyle, inputContainerStyle]}
+        style={[SearchStyles.searchInput, textStyle, textContainerStyle]}
         onBlur={onBlur}
         returnKeyType="search"
         onSubmitEditing={onSubmitEditing}
@@ -105,7 +147,8 @@ const Search = ({
       {showPlaceholderOverlay && (
         <InputPlaceholder
           text={placeholder}
-          style={[SearchStyles.searchInput, inputStyle]}
+          // OLD: style={[SearchStyles.searchInput, inputStyle]}
+          style={[SearchStyles.searchInput, textStyle]}
           color={placeholderColor}
           frame={inputFrame}
         />

@@ -15,6 +15,7 @@ import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUt
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 import { EventRegister } from 'react-native-event-listeners';
+import { notifyAvatarChanged } from '../services/AvatarAttachmentService';
 import {
   applySocketLinkRelation,
   deleteLinkRelation,
@@ -517,6 +518,14 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   return committed;
 };
 
+const AVATAR_REFERENCE_TYPES = [notesTagsTypes.contact, notesTagsTypes.technician];
+
+const clearDeletedAvatar = (obj, attachId) => {
+  if (attachId == null || !AVATAR_REFERENCE_TYPES.includes(Number(obj?.reference_type))) return;
+  useWorkOrderListStore.getState().removeAttachmentById(attachId);
+  notifyAvatarChanged(obj.reference_type, obj?.reference_id);
+};
+
 export const SocketDataDeleteFunction = async (
   data,
   saveFlagForSocketRender,
@@ -550,6 +559,9 @@ export const SocketDataDeleteFunction = async (
         `DELETE FROM ${tableName} WHERE ${conditions}`,
         values,
         async (_, result) => {
+          if (tableName === 'attachment') {
+            clearDeletedAvatar(obj, obj?.id);
+          }
           if (result.rowsAffected > 0) {
             if (tableName === 'attachment' && obj?.id != null) {
               markAttachmentDeleted(obj.id);
@@ -613,6 +625,7 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
                       useEquipmentAttachmentStore.getState().triggerSync();
                     }
                   }
+                  clearDeletedAvatar(obj, attachId);
                   resolve();
                 },
                 (_, error) => reject(error),

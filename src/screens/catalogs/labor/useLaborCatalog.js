@@ -2,6 +2,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {getLaborCatalogAsync} from '../../../services/CatalogService';
 
 import {EMPTY_LABOR_FILTERS, toLaborCatalogItem} from './laborCatalogModel';
+import {renameText} from '../../../Hooks/usePageNames';
 
 const SEARCH_DEBOUNCE_MS = 500;
 
@@ -18,7 +19,7 @@ const includesText = (value, text) =>
  */
 const useLaborCatalog = catalog => {
   const catalogType = catalog.apiType;
-  const loadErrorText = catalog.errorText;
+  const loadErrorText = renameText(catalog.errorText);
   const [rows, setRows] = useState([]);
   const [filters, setFilters] = useState(EMPTY_LABOR_FILTERS);
   const [page, setPage] = useState(1);

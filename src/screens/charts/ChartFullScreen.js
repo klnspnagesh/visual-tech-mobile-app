@@ -16,7 +16,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {scale} from '../../utils/Responsive';
 import {useFontSize} from '../../components/FontSizeContext';
 import Colors, { SERIES_COLORS } from '../../utils/Colors';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 
 import LineUpIcon from '../../assets/Images/LineUp.svg';
 import ColumnChartIcon from '../../assets/Images/ColumnChart.svg';
@@ -55,6 +55,7 @@ const TOGGLE_ITEMS = [
 const ChartFullScreen = ({route, navigation}) => {
   const {equipmentId, initialChartType, recordLabel, equipmentObject} = route.params;
   const {fontSize} = useFontSize();
+  const themeColors = useThemeColors();
   const [chartType, setChartType] = useState(initialChartType ?? CHART_LINE);
   const [historyData, setHistoryData] = useState([]);
   const [allWorkOrders, setAllWorkOrders] = useState([]);
@@ -314,7 +315,9 @@ const ChartFullScreen = ({route, navigation}) => {
   }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
+    // SafeAreaView is not a body-colour wrapper: painted here, or a dark body
+    // leaves the back arrow and title white on white.
+    <SafeAreaView style={[styles.container, {backgroundColor: themeColors.body}]}>
       <View style={styles.header}>
         <Pressable
           testID={charts_test_ids.chart_fullscreen_back}

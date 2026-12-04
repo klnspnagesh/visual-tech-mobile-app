@@ -19,6 +19,7 @@ import {
   takeTableBlock,
   wrapDocument,
 } from './mappedFormShared';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const HEADER_H = 80; // compact header (continuation pages)
 const HEADER_FULL_H = 170; // + division lines, web, rule (first page)
@@ -150,7 +151,7 @@ const renderLineItemsTable = rows => `
     <thead>
       <tr>
         <th style="width:8%">Qty</th>
-        <th style="width:18%">Part No.</th>
+        <th style="width:18%">${esc(renameText('Part No.'))}</th>
         <th>Description</th>
         <th style="width:14%">Unit Price</th>
         <th style="width:14%">Extended</th>
@@ -217,7 +218,8 @@ const renderItems = (items, fields, equipmentColumns) => {
       out.push(renderTop3(fields));
       i++;
     } else if (item.type === 'sectionTitle') {
-      out.push(`<div class="ais-section-title">${esc(item.label)}:</div>`);
+      // Built-in section titles show the sponsor's page names ("Equipment", "Labor").
+      out.push(`<div class="ais-section-title">${esc(renameText(item.label))}:</div>`);
       i++;
     } else if (item.type === 'comment') {
       out.push(`<div class="ais-comments">${esc(item.text)}</div>`);

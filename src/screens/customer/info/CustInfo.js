@@ -8,7 +8,6 @@ import {
   Pressable,
   RefreshControl,
 } from 'react-native';
-import { WoDetailsStyles } from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {
@@ -21,12 +20,6 @@ import {
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import {theme} from '../../../theme';
-import {
-  FlexProps,
-  paddingValues,
-  JustifyContentProps,
-  alignProps,
-} from '../../../utils/Values';
 
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -52,7 +45,7 @@ import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import { getSponsorCountry } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import Icon from 'react-native-vector-icons/Ionicons';
+// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import ListIcon from '../../../assets/Images/list.svg';
@@ -63,25 +56,26 @@ import ChatIcon from '../../../assets/Images/chat.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
-import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
-import AddIcon from '../../../assets/Images/plus.svg';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../utils/phoneFormat';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
 import { customerContactDelete, customerContactDeleteInLocalDb, syncCustomerContactsFromServer, syncCustomerRecordFromServer, syncCustomerTagsNotesFromServer } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
-import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { isTablet } from 'react-native-device-info';
 import DynamicTagRow from '../../../components/DynamicTagRow';
-import { useLoginDetailsStore } from '../../../store/globalStore';
+import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../../store/globalStore';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import useCustInfoStore from './CustInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import {AddTagFace} from '../../../components/molecules/AddTagChip';
+import {useNodeText} from '../../../Hooks/usePageNames';
+import RecordLogsSection from '../../logs/RecordLogsSection';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -177,6 +171,8 @@ const CustInfo = ({ route, navigation }) => {
   const canCreateContact = getRolePermission('customers.details.contacts.create');
   const canEditContacts = getRolePermission('customers.details.contacts.edit');
   const canDeleteContacts = getRolePermission('customers.details.contacts.delete');
+  // Sponsor's name for the contacts node (e.g. "Cust Parichayalu"), else "Contacts".
+  const nt = useNodeText();
   const canViewNotes = getRolePermission('customers.details.notes.view');
   const canCreateNote = getRolePermission('customers.details.notes.create');
   const collapseStates = useCustInfoStore(state => state.collapseStates);
@@ -282,7 +278,7 @@ const CustInfo = ({ route, navigation }) => {
       setCustomerNotesData(prevNotes => [targetObj, ...prevNotes]);
     }
   };
-  const { subscribedPackages } = UseAppContext()
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const funExpand = item => {
     switch (item) {
       case Strings.WODETAILSDETAILS:
@@ -418,7 +414,7 @@ const fetchFormattedPhone = async (contactList) => {
 
         const formattedPhone =
           parsedNumber && isValidPhoneNumber(parsedNumber.number)
-            ? parsedNumber.formatNational()
+            ? toNationalDisplay(parsedNumber)
             : item?.telephone;
 
         return { ...item, telephone: formattedPhone };
@@ -551,6 +547,26 @@ const fetchFormattedPhone = async (contactList) => {
       if (touchesThisCustomer) {
         getCustomerInfo(false);
       }
+      // A memory board note added or removed for this customer on another device:
+      // re-check the header icon, and reload the row so the preview shows the new note.
+      // A DELETE may carry only recent_view_id, so any recent_view delete re-checks.
+      const memoryBoardRecords = socketRecords.filter(record => record?.tableName === 'recent_view');
+      const memoryBoardDeleted = memoryBoardRecords.some(record => record?.operation === 'DELETE');
+      const memoryBoardSaved = memoryBoardRecords.some(
+        record =>
+          record?.operation !== 'DELETE' &&
+          (record?.objects || []).some(
+            obj =>
+              Number(obj?.reference_type) === notesTagsTypes.customer &&
+              idVariants(obj?.reference_id)[0] === idVariants(custId)[0],
+          ),
+      );
+      if (memoryBoardSaved || memoryBoardDeleted) {
+        checkMemoryBoard();
+      }
+      if (memoryBoardSaved && !touchesThisCustomer) {
+        getCustomerInfo(false);
+      }
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
         if (
@@ -577,7 +593,7 @@ const fetchFormattedPhone = async (contactList) => {
         }
       }
     },
-    [handleCustomerSelectedNoteId, getCustomerInfo, route?.params?.custItem],
+    [handleCustomerSelectedNoteId, getCustomerInfo, checkMemoryBoard, route?.params?.custItem],
   );
 
   const setNewContact = item => {
@@ -861,14 +877,7 @@ const navigateToCommuncation = useCallback(() => {
         accessibilityLabel={customer_test_ids.customer_tag_add_button}
         onPress={handleTagPress}
       >
-        <View style={styles.addTagView}>
-          <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-          <Icon
-            name={Strings.ADDPLUS}
-            size={theme.iconSize.sm}
-            color={'black'}
-          />
-        </View>
+        <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
       </Pressable>
     );
 
@@ -883,7 +892,7 @@ const navigateToCommuncation = useCallback(() => {
 
     return parsed.country && parsed.country !== phoneRegion
       ? parsed.formatInternational()
-      : parsed.formatNational();
+      : toNationalDisplay(parsed);
   };
 
   const renderCustomerDetails = (item) => {
@@ -1089,7 +1098,7 @@ const navigateToCommuncation = useCallback(() => {
                     accessibilityLabel={customer_test_ids.customer_contact_header_navigate}
                     style={styles.leftHeader}>
                     <PersonsIcon width={iconSizeValue} height={iconSizeValue} />
-                    <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Contacts</Text>
+                    <Text style={styles.headerInfoCustomerStyle(fontSize,)}>{nt('customers.details.contacts', 'Contacts')}</Text>
                   </Pressable>
 
                       {createCnctenable && canCreateContact && (
@@ -1227,6 +1236,18 @@ const navigateToCommuncation = useCallback(() => {
                 ))}
           </View>
           )}
+
+          {/* ================= LOGS ================= */}
+          {/* This customer's latest 5 changes; the header arrow opens All Logs
+              when there are more. Opens / closes with Expand / Collapse all. */}
+          <RecordLogsSection
+            recordType="customer"
+            recordId={route?.params?.custItem}
+            maxItems={5}
+            variant="customer"
+            collapsed={collapseStates.logs}
+            onToggleCollapsed={() => setCollapseState('logs', !collapseStates.logs)}
+          />
           {/* ================= EXTRA SPACE ================= */}
 
             <DeleteTagModal

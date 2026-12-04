@@ -189,10 +189,18 @@ export const buildWarrantyViewForm = formValues => ({
 });
 
 // The portal's claim number on a finished job; a draft can finish with none yet.
+// Global Warranty returns it on its first entity (header seq no / RA number).
 export const getJobClaimNumber = job => {
   const result = job?.result;
   const resultData = result?.data ?? result;
-  return resultData?.claimNumber || resultData?.tempClaimNumber || '';
+  const gwEntity = resultData?.payLoad?.entities?.[0];
+  return String(
+    resultData?.claimNumber
+      || resultData?.tempClaimNumber
+      || gwEntity?.lHeaderSeqNo
+      || gwEntity?.ranumber
+      || '',
+  );
 };
 
 // A Records/Fetch row's warranty_details as an object - it can come back as
@@ -272,6 +280,7 @@ export const buildSavedClaimInfoParams = (claim, warrantyName) => {
     formValues: { ...customerValues, ...infoValues },
     selectedEquipment: viewData?.selectedEquipment || {},
     registryParts: Array.isArray(viewData?.parts) ? viewData.parts : [],
+    laborLines: Array.isArray(viewData?.labor) ? viewData.labor : [],
     custNo: viewData?.selectedCustomerId ?? null,
     customerName: customerValues.customerName,
     warrantyId: Number(claim?.warranty_id) || null,
@@ -279,78 +288,181 @@ export const buildSavedClaimInfoParams = (claim, warrantyName) => {
   };
 };
 
-const buildHatcoClaimPayload = ({ formValues, customerRaw, registryParts }) => ({
-  submit: formValues.submitToPortal === 'Yes',
-  details: {
-    serialNumber: formValues.serialNumber || '',
-    modelNumber: formValues.modelNumber || '',
-    serviceInvoiceNumber: formValues.serviceInvoice || '',
-    purchaseDate: formValues.purchaseDate || '',
-    serviceDate: formValues.serviceDate || '',
-  },
-  owner: {
-    company: customerRaw.name || formValues.customerName || '',
-    ownerEmail: customerRaw.email || formValues.customerEmail || '',
-    ownerPhone: customerRaw.phone || formValues.customerPhone || '',
-    address1: customerRaw.address1 || '',
-    city: customerRaw.city || '',
-    state: customerRaw.state || '',
-    zip: customerRaw.zip || '',
-    equipmentSameAsOwner: true,
-  },
-  lines: buildClaimLines(registryParts),
-});
+// POST /warranty/claims?vendor=Hatco body (matches VTWeb's Hatco "Create New
+// Claim"). Blank values are left out (undefined), as VTWeb sends them.
+const buildHatcoClaimPayload = ({ formValues, customerRaw, registryParts, primaryContact }) => {
+  const contactName = primaryContact?.name
+    || `${primaryContact?.first_name ?? ''} ${primaryContact?.last_name ?? ''}`.trim();
+  const [firstName, ...lastNameParts] = contactName.split(/\s+/).filter(Boolean);
 
-// GW's portal stores PartsOnly/LaborOnly as the strings "Yes"/"No" in some
-// responses and real booleans in others — normalize either shape to a bool.
-const toGwBool = value => value === true || value === 'Yes' || value === 'true';
+  return {
+    // OLD: submit: formValues.submitToPortal === 'Yes',
+    // Hatco has no Submit To Portal field (VTWeb hides it), so never submitted.
+    submit: false,
+    details: {
+      serialNumber: formValues.serialNumber || undefined,
+      modelNumber: formValues.modelNumber || undefined,
+      serviceInvoiceNumber: formValues.serviceInvoice || undefined,
+      purchaseDate: toStoredDate(formValues.purchaseDate) || undefined,
+      serviceDate: toStoredDate(formValues.serviceDate) || undefined,
+    },
+    owner: {
+      company: customerRaw.name || formValues.customerName || undefined,
+      firstName: firstName || undefined,
+      lastName: lastNameParts.join(' ') || undefined,
+      ownerEmail: primaryContact?.email || customerRaw.email || formValues.customerEmail || undefined,
+      ownerPhone: customerRaw.phone || formValues.customerPhone || undefined,
+      address1: customerRaw.address1 || '',
+      city: customerRaw.city || '',
+      state: customerRaw.state || '',
+      zip: customerRaw.zip || '',
+      equipmentSameAsOwner: true,
+    },
+    // VTWeb's claim lines: every part is causal, with the same fixed
+    // complaint / failure mode / corrective action.
+    lines: registryParts.map(part => ({
+      type: 'part',
+      partNumber: part.part_number ? String(part.part_number) : undefined,
+      causalPart: true,
+      complaint: 'No heat',
+      failureMode: 'SEIZED',
+      correctiveAction: 'REPLACED',
+      qty: Number(part.line_item_count ?? 1),
+      requestedRate: Number(part.net_price ?? part.unit_price ?? 0),
+    })),
+  };
+};
+
+const round2 = n => Math.round(n * 100) / 100;
 
 const buildGlobalWarrantyClaimPayload = ({
   formValues,
+  customerRaw,
   registryParts,
   laborLines,
+  primaryContact,
   interfacenumber,
   sono,
   selectedWarrantyType,
+  customerId,
 }) => {
-  const wty = selectedWarrantyType
-    ? encodeURIComponent(
-        JSON.stringify({
-          WarrantyCode: selectedWarrantyType.WarrantyCode,
-          WarrantyDesc: selectedWarrantyType.WarrantyDesc,
-          WarrantyCodeDesc: selectedWarrantyType.WarrantyCodeDesc,
-          PartsOnly: toGwBool(selectedWarrantyType.PartsOnly),
-          LaborOnly: toGwBool(selectedWarrantyType.LaborOnly),
-          ManufacturerCode: selectedWarrantyType.ManufacturerCode || formValues.manufactureCode || '',
-        }),
-      )
-    : undefined;
+  const accountNumber = formValues.AccountNumber || '';
+  const mfgCode = formValues.manufactureCode || '';
+  const modelNumber = formValues.modelNumber || '';
+  const customerName = customerRaw.name || formValues.customerName || '';
+  const contactName = primaryContact?.name
+    || `${primaryContact?.first_name ?? ''} ${primaryContact?.last_name ?? ''}`.trim();
+
+  const lstClaimLines = registryParts.map((part, i) => {
+    const quantity = Number(part?.line_item_count ?? 1);
+    const unitPrice = Number(part?.net_price ?? part?.unit_price ?? part?.price ?? 0);
+    const extendedPrice = round2(quantity * unitPrice);
+    const itemNumber = part?.part_number != null ? String(part.part_number) : '';
+    return {
+      LineNumber: i + 1,
+      ItemNumber: itemNumber,
+      PartNumber: itemNumber,
+      ItemDescription: part?.description || '',
+      Quantity: quantity,
+      UnitPrice: unitPrice,
+      ExtendedPrice: extendedPrice,
+      AppQuantity: quantity,
+      AppPrice: unitPrice,
+      AppExtendedPrice: extendedPrice,
+      AccountNumber: accountNumber,
+      MfgCode: mfgCode,
+      PriceRateId: 0,
+      ListPrice: Number(part?.list_price ?? unitPrice),
+      IsNewPart: true,
+      IsQuickAdd: true,
+      ReturnParts: false,
+    };
+  });
+
+  const lstClaimLabor = laborLines.map((line, i) => {
+    const hours = Number(line?.work_hours ?? 0);
+    const amount = Number(line?.charge_amount ?? 0);
+    // GW wants a rate; the timesheet stores a line total.
+    const chargeRate = Number(line?.charge_rate ?? (hours > 0 ? amount / hours : amount));
+    const chargeAmount = round2(line?.charge_amount != null ? amount : hours * chargeRate);
+    return {
+      LineNumber: i + 1,
+      TechnicianName: line?.technician_name || line?.interface_number || '',
+      Hours: hours,
+      AppHours: hours,
+      ChargeRate: chargeRate,
+      AppChargeRate: chargeRate,
+      ChargeAmount: chargeAmount,
+      AppChargeAmount: chargeAmount,
+    };
+  });
+
+  const partsTotal = round2(lstClaimLines.reduce((sum, l) => sum + l.ExtendedPrice, 0));
+  const laborTotal = round2(lstClaimLabor.reduce((sum, l) => sum + l.ChargeAmount, 0));
+  const grandTotal = round2(partsTotal + laborTotal);
 
   return {
-    mfg: formValues.manufactureCode || '',
-    serial: formValues.serialNumber || '',
-    acct: formValues.AccountNumber || '',
-    wty,
-    wo:"",
-    // wo: interfacenumber || (sono ? String(sono) : ''),
-    complaint: "",
-    // labor:[],
-    // parts:[],
-    labor: laborLines.map(line => {
-      const hours = Number(line?.work_hours ?? 0);
-      const amount = Number(line?.charge_amount ?? 0);
-      return {
-        TechnicianName: line?.technician_name || line?.interface_number || '',
-        Hours: hours,
-        ChargeRate: line?.charge_rate ?? (hours > 0 ? amount / hours : amount),
-      };
-    }),
-    parts: registryParts.map(part => ({
-      ItemNumber: part?.part_number || '',
-      ItemDescription: part?.description || '',
-      Quantity: Number(part?.line_item_count ?? 1),
-      UnitPrice: Number(part?.net_price ?? part?.unit_price ?? part?.price ?? 0),
-    })),
+    ManufacturerCode: mfgCode,
+    MfgCode1: mfgCode,
+    ReferenceNumber: '',
+    RANumber: '',
+    SerialNumber: formValues.serialNumber || '',
+    ModelNo: modelNumber,
+    ModelNumber: modelNumber,
+    WarrantyCode: selectedWarrantyType?.WarrantyCode || '',
+    WarrantyType: selectedWarrantyType?.WarrantyDesc || '',
+    DatePurchased: toStoredDate(formValues.purchaseDate),
+    InstalledDate: toStoredDate(formValues.installDate),
+    DateFailed: toStoredDate(formValues.failureDate),
+    DateRepaired: toStoredDate(formValues.repairCompleted),
+    DateClaimReported: toStoredDate(new Date().toISOString()),
+
+    AccountNumber: accountNumber,
+    ServiceAgentID: accountNumber,
+    AgentNumber: accountNumber,
+    ServiceAgentName: formValues.ServiceAgentName || '',
+    LaborRateCode: formValues.LaborRateCode || '',
+
+    NoCustomer: !customerName,
+    CustomerNumber: customerId != null ? String(customerId) : '',
+    CustomerName: customerName,
+    ContactName: contactName,
+    Address1: customerRaw.address1 || '',
+    Address2: '',
+    City: customerRaw.city || '',
+    State: customerRaw.state || '',
+    Zip: customerRaw.zip || '',
+    Country: 'USA',
+    PhoneNo: customerRaw.phone || formValues.customerPhone || '',
+    CustomerEmail: customerRaw.email || formValues.customerEmail || '',
+
+    ServiceWorkOrderNumber: interfacenumber || (sono ? String(sono) : ''),
+    InvoiceNumber: formValues.InvoiceNumber || '',
+    PONumber: '',
+    AuthorizationNumber: formValues.authorizationNumber || '',
+
+    ReportedComplaint: formValues.Complaint || '',
+    ProbableCause: '',
+    ActionTaken: formValues.Correction || '',
+    Complaint: '',
+    Component: '',
+    Cause: '',
+    Action: '',
+    FaultCode: '',
+
+    PartsCount: lstClaimLines.length,
+    LaborCount: lstClaimLabor.length,
+    PartsTotal: partsTotal,
+    LaborTotal: laborTotal,
+    TaxTotal: 0,
+    TripsTotal: 0,
+    GrandTotal: grandTotal,
+    AppPartsTotal: partsTotal,
+    AppLaborTotal: laborTotal,
+    AppGrandTotal: grandTotal,
+
+    lstClaimLines,
+    lstClaimLabor,
     submit: formValues.submitToPortal === 'Yes',
   };
 };

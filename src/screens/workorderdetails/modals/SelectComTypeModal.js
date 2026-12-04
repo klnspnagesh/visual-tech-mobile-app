@@ -1,6 +1,6 @@
+
 import {
   View,
-  Text,
   Modal,
   TouchableWithoutFeedback,
   StyleSheet,
@@ -13,18 +13,21 @@ import {
   FlexProps,
   JustifyContentProps,
   ModalPositions,
+  scaleIconBox,
 } from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import CustomButton from '../../../components/atoms/CustomButton';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {ADDTECHNICIAN} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
-  const {fontSize} = useFontSize();
+  // iconSize re-renders on the icon setting so the close image keeps up.
+  const {fontSize, iconSize} = useFontSize();
   const handleComMethod = type => {
     switch (type) {
       case Strings.CALL:
@@ -71,21 +74,25 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
           <View style={WorkFlowModalStyles.centeredView}>
             <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
-                <View style={styles.container}>
-                  <Text style={styles.taginfoTxt(fontSize)}>
-                    {Strings.SELECTCOMMETHOD}
-                  </Text>
-                  <Pressable onPress={handleComModal}
-                    testID={work_order_test_ids.work_order_com_type_close}
-                    accessible={true}
-                    accessibilityLabel={work_order_test_ids.work_order_com_type_close}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                {/* <View style={styles.container}> */}
+                <ModalHeader
+                  title={Strings.SELECTCOMMETHOD}
+                  // Long prompt: let it wrap instead of truncating.
+                  numberOfLines={2}
+                  centerTitle
+                  onClose={handleComModal}
+                  closeTestID={work_order_test_ids.work_order_com_type_close}
+                  closeIcon={
                     <Image
                       source={require('../../../assets/Images/Overlay_Close.png')}
-                      style={styles.closeicon}
+                      style={styles.headerCloseImg(iconSize)}
                     />
-                  </Pressable>
-                </View>
+                  }
+                  inset={0}
+                  radius={10}
+                  style={styles.modalHeaderBar}
+                />
+               
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
@@ -133,6 +140,29 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
+  // Red header bar. The card (WorkFlowModalStyles.DelTAGmodalView) has no
+  // padding, so the row already runs edge to edge.
+  header: {
+    alignItems: 'center',
+    paddingVertical: 6,
+    marginBottom: 4,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  // Keeps the old header's gap above the buttons.
+  modalHeaderBar: {
+    marginBottom: 4,
+  },
+  // Close image inside the shared ModalHeader (the bar handles the spacing).
+  // A PNG does not scale by itself: sized with scaleIconBox on each render.
+  headerCloseImg: iconSize => ({
+    height: scaleIconBox(20),
+    width: scaleIconBox(20),
+  }),
   taginfoTxt: fontSize => ({
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.bold,

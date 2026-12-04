@@ -17,7 +17,7 @@ import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlow
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import { useFontSize } from '../components/FontSizeContext';
-import {theme} from '../theme';
+import {theme, SvgTint, useThemeColors} from '../theme';
 
 // icons
 import FileIcon from '../assets/Images/File.svg';
@@ -29,6 +29,7 @@ import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
 import { getRolePermission } from '../utils/rolePermissions';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
+import { useRenamedText } from '../Hooks/usePageNames';
 import { EQUIPMENT_SYNCED_EVENT } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 // --------------------------------------------------
@@ -41,6 +42,10 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
 
   const translateX = useRef(new Animated.Value(0)).current;
   const tabWidth = width / navigationState.routes.length;
+  // Active tab: the tenant's tertiary colour, as on web (see TopTabsTabBar).
+  const themeColors = useThemeColors();
+  // Tab titles stay the built-in text for matching; renamed pages show here.
+  const rt = useRenamedText();
 
   useEffect(() => {
     Animated.spring(translateX, {
@@ -76,7 +81,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
           height: 2,
           width: tabWidth,
           bottom: 0,
-          backgroundColor: Colors.LibText,
+          backgroundColor: themeColors.tertiary,
           transform: [{ translateX }],
         }}
       />
@@ -96,7 +101,13 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
               },
             ]}
           >
-            {getIcon(route.key, focused)}
+            {focused ? (
+              <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+                {getIcon(route.key, focused)}
+              </SvgTint>
+            ) : (
+              getIcon(route.key, focused)
+            )}
             {/* Same treatment as TopTabsTabBar: one size across tabs, one
                 line, shrink-to-fit as the fallback. */}
             <Text
@@ -107,9 +118,11 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
               style={[
                 styles.detailsText(focused, fontSize),
                 { marginLeft: IS_LARGE_SCREEN ? 6 : 0 },
+                // The active label takes the active icon's colour.
+                focused && { color: themeColors.tertiary },
               ]}
             >
-              {route?.title}
+              {rt(route?.title)}
             </Text>
           </Pressable>
         );

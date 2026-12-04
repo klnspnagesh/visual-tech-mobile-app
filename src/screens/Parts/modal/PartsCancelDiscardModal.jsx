@@ -5,15 +5,15 @@ import {
     Text,
     StyleSheet,
     useWindowDimensions,
-    Pressable,
 } from 'react-native';
 import { scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import { parts_cancel_discard_modal_test_ids } from '../../../utils/AutomationTestId';
 import {theme} from '../../../theme';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const PartsCancelDiscardModal = ({
     visible,
@@ -36,21 +36,14 @@ const PartsCancelDiscardModal = ({
                 ]}>
 
                     {/* Header */}
-                    <View style={styles.header}>
-                        <Text style={styles.title}>
-                            Discard Changes
-                        </Text>
-                        <Pressable
-                            testID={parts_cancel_discard_modal_test_ids.close_button}
-                            accessible={true}
-                            accessibilityLabel={parts_cancel_discard_modal_test_ids.close_button}
-                            onPress={onCancel}
-                        >
-                            <CloseIcon width={btnSizeValue} height={btnSizeValue} />
-                        </Pressable>
-                       
-                    </View>
-
+                    <ModalHeader
+                        title="Discard Changes"
+                        onClose={onCancel}
+                        closeTestID={parts_cancel_discard_modal_test_ids.close_button}
+                        inset={scale(10)}
+                        radius={12}
+                    />
+                  
                     {/* Message */}
                     <View style={styles.messageContainer}>
                         <Text style={styles.message}>
@@ -60,7 +53,7 @@ const PartsCancelDiscardModal = ({
                     </View>
                 
                     {/* Footer Buttons */}
-                    <View style={styles.footer}>
+                    <DynamicButtonGroup>
                         <DynamicButton
                             testID={parts_cancel_discard_modal_test_ids.cancel_button}
                             title={'Cancel'}
@@ -76,7 +69,7 @@ const PartsCancelDiscardModal = ({
                             btnSizeValue={btnSizeValue}
                             onPress={onDiscard}
                         />
-                    </View>
+                    </DynamicButtonGroup>
 
                 </View>
             </View>
@@ -100,16 +93,11 @@ const styles = StyleSheet.create({
         padding: scale(10),
     },
 
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-
     title: {
         fontSize: theme.fontSize.base,
         fontWeight: '600',
         color: 'black',
+        // color: Colors.modalHeaderText,
         flex: 1,
     },
 
@@ -124,13 +112,5 @@ const styles = StyleSheet.create({
         marginBottom: scale(16),
         marginTop: scale(8),
         flexWrap: 'wrap',
-    },
-
-    footer: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-        gap: scale(10),
-        paddingBottom: scale(4),
     },
 });

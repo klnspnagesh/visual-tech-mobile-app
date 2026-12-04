@@ -9,6 +9,7 @@ import { scaleIconBox } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 import { styles } from '../../WarrantyStyles';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 // The 40 / 38 boxes at the default size, growing by as much as the 26px icons
 // inside them so a large icon setting doesn't clip them.
@@ -72,8 +73,8 @@ const MainHeader = React.memo(function MainHeader({
         {warrantyName
           ? /warranty/i.test(warrantyName)
             ? warrantyName
-            : `${warrantyName} warranty`
-          : 'Create Warranty'}
+            : `${warrantyName} ${renameText('warranty')}`
+          : renameText('Create Warranty')}
       </Text>
       {rightButton ?? (canSaveWarranty ? (
         <Pressable

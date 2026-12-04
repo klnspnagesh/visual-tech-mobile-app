@@ -21,11 +21,12 @@ import {
   alignProps,
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
-import { getContactList } from '../../../../services/CreateWoService';
+import { canPickAsWorkOrderContact, getContactList, saveLocalContactList, toContactIds } from '../../../../services/CreateWoService';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { getSponsorCountry} from '../../../../services/LocalStorage';
 import parsePhoneNumberFromString from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../../utils/phoneFormat';
 import { ContactDisplayFields, getCountryCodeFromName } from '../../../../utils/constants';
 import { getEquipmentsAndCustomersOnSearch, getExactContactItemFromSearch, updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -38,6 +39,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { useNodeText } from '../../../../Hooks/usePageNames';
 import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
@@ -56,6 +58,12 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const canEditContact = isCustomerContactsFlow
     ? getRolePermission('customers.details.contacts.edit')
     : getRolePermission('workOrders.details.contacts.edit');
+  // Title follows the sponsor's name for the same contacts node, else "Contact List".
+  const nt = useNodeText();
+  const contactListTitle = nt(
+    isCustomerContactsFlow ? 'customers.details.contacts' : 'workOrders.details.contacts',
+    'Contact List',
+  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
@@ -71,6 +79,8 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const isConnected = useIsConnected();
   const searchDebounceRef = useRef(null);
   const erpSearch = useLoginDetailsStore(state => state.erp_search);
+
+  const onlyWorkOrderContacts = !!route?.params?.onlyWorkOrderContacts;
 
   const filterContacts = (list, query) => {
     if (!query) {
@@ -122,7 +132,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
 
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
-    if (!text || !isConnected || !erpSearch) {
+    if (!text || !isConnected || !erpSearch || onlyWorkOrderContacts) {
       fetchFormattedPhone(filterContacts(customerAllContactsList, text));
       return;
     }
@@ -135,7 +145,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const searchSubmitFunction = () => {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
-    if (!searchQuery || !isConnected || !erpSearch) {
+    if (!searchQuery || !isConnected || !erpSearch || onlyWorkOrderContacts) {
       fetchFormattedPhone(filterContacts(customerAllContactsList, searchQuery));
       return;
     }
@@ -162,7 +172,7 @@ const fetchFormattedPhone = async (contactList) => {
         return {
           ...item,
           formattedPhone: parsedNumber?.isValid()
-            ? parsedNumber.formatNational()
+            ? toNationalDisplay(parsedNumber)
             : telephone,
         };
       }),
@@ -176,7 +186,10 @@ const fetchFormattedPhone = async (contactList) => {
 
   const getCustomerContactsList = React.useCallback(async () => {
     try {
-      const res = await getContactList(route?.params?.customerIdforContact);
+      const allContacts = await getContactList(route?.params?.customerIdforContact);
+      // OLD: flagged contacts only, so a contact created on the phone never showed:
+      // const res = onlyWorkOrderContacts ? allContacts.filter(isWorkOrderContact) : allContacts;
+      const res = onlyWorkOrderContacts ? allContacts.filter(canPickAsWorkOrderContact) : allContacts;
       const storeContactsById = useWorkOrderListStore.getState().contactsById;
       const merged = res.map(contact => {
         const storeContact = storeContactsById[contact.contact_id];
@@ -189,7 +202,7 @@ const fetchFormattedPhone = async (contactList) => {
       setcustomerAllContactsList(reversed);
       fetchFormattedPhone(filterContacts(reversed, ''));
     } catch (error) { }
-  }, [route?.params?.customerIdforContact]);
+  }, [route?.params?.customerIdforContact, onlyWorkOrderContacts]);
 
   useEffect(() => {
     getCustomerContactsList();
@@ -249,7 +262,14 @@ const fetchFormattedPhone = async (contactList) => {
       setCreateContactModal(false);
       // update contact for the work order from workorder details
       if (route?.params?.newPrimaryContact != null) {
-        const responseData = await updateWoPrimaryContact(route?.params?.woNo, selectedItem.contact_id, isConnected);
+        const woContactList = toContactIds([selectedItem]);
+        const responseData = await updateWoPrimaryContact(
+          route?.params?.woNo,
+          selectedItem.contact_id,
+          isConnected,
+          woContactList,
+        );
+        await saveLocalContactList(woContactList, null, MathTruncStringHandler(route?.params?.woNo));
         const dbResponse = await updateWorkOrderContactId(
           MathTruncStringHandler(route?.params?.woNo),
           MathTruncStringHandler(responseData?.data?.contact_id || selectedItem.contact_id)
@@ -337,7 +357,7 @@ const fetchFormattedPhone = async (contactList) => {
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.5}>
-            Contact List
+            {contactListTitle}
           </Text>
         </View>
 

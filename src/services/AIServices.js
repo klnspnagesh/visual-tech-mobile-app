@@ -2,6 +2,7 @@ import { ninePackApi, middlewareApi } from './ApiClient';
 import Environment from '../config/Environment';
 import { replaceBackendAliases } from '../sqlDatabase/LocalDbComponents/DbAiAlias';
 import { getRolePermission } from '../utils/rolePermissions';
+import { renameText } from '../Hooks/usePageNames';
 
 // Canonical field name used by the backend `alias` table <-> mobile parser key.
 const FIELD_BACKEND_TO_MOBILE = {
@@ -137,10 +138,18 @@ export const pushDataplateAliases = async (derivedEntries, deviceId, database) =
   }
 };
 
-export const getEquipmentManuals = async (manufacturer, model) => {
+// `manufacturerCode` must be the equipment's manufacturer code: the server saves
+// the manuals it finds under that value, and the Manuals list
+// (getEqptManualsAsync) looks them up by the same code. The readable name goes
+// in `manufacturerDescription`, which the server gives the AI alongside the code.
+export const getEquipmentManuals = async (manufacturerCode, model, manufacturerDescription) => {
   try {
+    const description =
+      manufacturerDescription && manufacturerDescription !== manufacturerCode
+        ? `&manufacturerDescription=${encodeURIComponent(manufacturerDescription)}`
+        : '';
     const response = await middlewareApi.get(
-      `/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturer)}`,
+      `/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturerCode ?? '')}${description}`,
     );
 
     if (response?.data?.success) {
@@ -262,7 +271,7 @@ export const diagnoseEquipmentProblem = async ({
     );
     return {
       success: false,
-      error: response?.data?.message || 'Failed to diagnose the equipment problem',
+      error: response?.data?.message || renameText('Failed to diagnose the equipment problem'),
     };
   } catch (err) {
     console.error(
@@ -388,7 +397,7 @@ export const createTroubleshootingWorkflow = async ({
     }
     return {
       success: false,
-      error: response?.data?.message || 'Failed to add the workflow to this work order',
+      error: response?.data?.message || renameText('Failed to add the workflow to this work order'),
     };
   } catch (err) {
     console.error(
@@ -532,7 +541,6 @@ export const sendTroubleshootToolResults = async ({ troubleshootSessionId, resul
 // Earlier conversations on a work order, or on a piece of equipment across all
 // its work orders, newest first.
 export const getTroubleshootSessions = async ({ workOrderId, equipmentId, customerId, limit = 10 }) => {
-  console.log({ workOrderId, equipmentId, customerId, limit }, 'dsrdydfgs');
   try {
     const response = await middlewareApi.get('/Equipment/ai/troubleshoot/sessions', {
       params: {
@@ -633,9 +641,9 @@ export const suggestConversationParts = async (troubleshootSessionId, { workOrde
     if (response?.data?.success) {
       return { success: true, data: response?.data?.data };
     }
-    return { success: false, error: response?.data?.message || 'Could not pick parts right now.' };
+    return { success: false, error: response?.data?.message || renameText('Could not pick parts right now.') };
   } catch (err) {
-    return { success: false, error: err?.response?.data?.message || err?.message || 'Could not pick parts right now.' };
+    return { success: false, error: err?.response?.data?.message || err?.message || renameText('Could not pick parts right now.') };
   }
 };
 

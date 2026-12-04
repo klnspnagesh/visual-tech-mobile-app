@@ -21,11 +21,13 @@ import { useRoute } from '@react-navigation/native';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { updateStepComplete } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import { itemValidation } from '../screens/workflow/components/utils/workflowStepUtils';
 import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
 import { getRolePermission } from '../utils/rolePermissions';
+import { useRenamedText } from '../Hooks/usePageNames';
 import { CATALOG_TYPE } from '../screens/catalogs/catalogTypes';
 import useIsConnected from './atoms/useIsConnected';
 import CommonSyncIcon from '../screens/workorder/workorder/createWo/CommonSyncIcon';
@@ -38,6 +40,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const iconSizeValue = theme.iconSize.px22;
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
+  const rt = useRenamedText();
 
   const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter, lineStatusByKey, setIsSavingCart } = usePartsStore();
   const { RegistrycartCounter, RegistryHandleBulkDataCartCounter } = useRegistryStore();
@@ -150,7 +153,8 @@ const handleSerialPartdata = (partNumber, item) => {
           quantity_on_hand: item.quantity_on_hand,
           cost_method: item.costMethod,
           WhsCode: item.whscode,
-          LineStatus: item.lineStatus,
+          // Status picked on the card / Current Cart lives in lineStatusByKey.
+          LineStatus: lineStatusByKey[compositeKey] ?? item.lineStatus,
           data,
         };
       });
@@ -230,7 +234,8 @@ const handleSerialPartdata = (partNumber, item) => {
               itemno: filteredData?.find(s => String(s?.line_item_id) === lineItemId)?.part_number || '',
               description: item.description,
               whscode: item?.whscode,
-              lineStatus: item?.lineStatus,
+              // Only a changed status (see Registry.handleSave for why).
+              ...(item?.lineStatus !== item?.originalLineStatus && { lineStatus: item.lineStatus }),
               serialnumbers: [],
               qtyshipped: item.count,
               ...apiCommonData,
@@ -294,6 +299,8 @@ const handleSerialPartdata = (partNumber, item) => {
     const { stepsById, updateStep } = useWorkflowDataStore.getState();
     const freshStep = stepsById[stepId] ?? stepsById[Number(stepId)];
     if (!freshStep || freshStep.step_complete == 1) return;
+
+    if (itemValidation(freshStep, true, true).length > 0) return;
 
     updateStep(freshStep.workorder_step_id, { step_complete: 1 });
     await updateStepComplete(freshStep.workorder_step_id, false);
@@ -392,7 +399,7 @@ const handleSerialPartdata = (partNumber, item) => {
           adjustsFontSizeToFit
           minimumFontScale={0.5}
         >
-          {headerTitle}
+          {rt(headerTitle)}
         </Text>
       </View>
 

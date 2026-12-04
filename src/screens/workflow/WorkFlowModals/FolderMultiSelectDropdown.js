@@ -14,7 +14,7 @@ import {
 import { FlashList } from '@shopify/flash-list';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
+import {theme, Surface, buttonPaint, useThemeColors} from '../../../theme';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import { getWorkFlowFoldersAsync } from '../../../services/WorkflowFolderServices';
 import WfWrenchIcon from '../../../assets/Images/WfWrench.svg';
@@ -24,10 +24,14 @@ import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
+import { getAllowedWorkflowIds } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { filterFolderItemsByAllowedIds } from '../workflowTeamFilter';
 import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
 import AiWorkflowMark, { aiWorkflowName } from '../../../components/AiTroubleshoot/AiWorkflowMark';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import Strings from '../../../utils/Strings';
+import { scaleIconBox } from '../../../utils/Values';
+import { useFontSize } from '../../../components/FontSizeContext';
 
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
@@ -75,6 +79,8 @@ const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder, workflo
     // style={[styles.folderRow, { paddingLeft: scale(6) + indent }]}
         style={[styles.folderRow, { paddingLeft: scale(6) }]}
   >
+    {/* A grey group header on the body: its own light surface, dark ink. */}
+    <Surface color={Colors.gray5}>
     {item.type === 'subfolder'
       ? <SubfolderFillIcon width={iconSize(16)} height={iconSize(16)} style={styles.rowIcon} />
       : <Icon name="folder-outline" size={iconSize(16)} color={Colors.black} style={styles.rowIcon} />
@@ -103,6 +109,7 @@ const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder, workflo
         style={styles.chevronIcon}
       />
     )}
+    </Surface>
   </Pressable>
 ));
 
@@ -112,8 +119,18 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
   // An AI-generated workflow: shown as on the Workflows tab, without "AI:"
   // and with the AI mark.
   const aiName = aiWorkflowName(item.name);
+  // The "+" buttons are painted like web's buttons (theme/themeColors
+  // buttonPaint): the tenant's button colour with its contrast text, tertiary
+  // while pressed. The quantity box is outlined in the button colour.
+  const themeColors = useThemeColors();
+  // Re-renders on the icon size setting so the round "+" box grows with its
+  // glyph instead of clipping it (overflow: hidden).
+  useFontSize();
+  const addBox = scaleIconBox(scale(26));
+  const addBoxSize = { width: addBox, height: addBox, borderRadius: addBox / 2 };
   return (
-    <View style={[styles.fileRow, { paddingLeft: scale(12) + indent }]}>
+    // A row is a card: the tenant's body colour, as web (styles.fileRow was white).
+    <View style={[styles.fileRow, { paddingLeft: scale(12) + indent, backgroundColor: themeColors.body }]}>
       <View style={styles.fileLeft}>
         <WfWrenchIcon width={theme.iconSize.base} height={theme.iconSize.base} style={styles.rowIcon} />
         <View style={styles.fileNameRow}>
@@ -126,16 +143,26 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
       </View>
       <View style={styles.counterWrapper}>
         {count === 0 ? (
-          <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}
+          <Pressable onPress={() => addItem(wfKey)} hitSlop={8}
+            style={({ pressed }) => [
+              styles.addButton,
+              addBoxSize,
+              { backgroundColor: buttonPaint(themeColors, pressed).fill },
+            ]}
             testID={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}
             accessible={true}
             accessibilityLabel={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}>
-            <Icon name="add" size={iconSize(16)} color={Colors.white}
-            />
+            {({ pressed }) => (
+              <Surface color={buttonPaint(themeColors, pressed).fill}>
+                <Icon name="add" size={iconSize(16)} color={buttonPaint(themeColors, pressed).text}
+                // color={Colors.white}
+                />
+              </Surface>
+            )}
           </Pressable>
         ) : (
           <View style={styles.counterRow}>
-            <View style={styles.qtyBox}>
+            <View style={[styles.qtyBox, { borderColor: themeColors.header }]}>
               <TextInput
                 testID={workflow_modal_test_ids.workflow_folder_file_qty_input(wfKey)}
                 accessible={true}
@@ -153,10 +180,21 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
                accessible={true}
                accessibilityLabel={workflow_modal_test_ids.workflow_folder_file_increment(wfKey)}
                 onPress={() => incrementItem(wfKey)}
-                style={[styles.qtyBtn, count >= MAX_WORKFLOW_COUNT && { opacity: 0.35 }]}
+                // Filled with the button colour, so its "+" reads whatever
+                // that colour is (a plain "+" on white vanishes on a light one).
+                style={({ pressed }) => [
+                  styles.qtyBtn,
+                  { backgroundColor: buttonPaint(themeColors, pressed).fill },
+                  count >= MAX_WORKFLOW_COUNT && { opacity: 0.35 },
+                ]}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               >
-                <Icon name="add" size={iconSize(20)} color={Colors.blue7} />
+                {({ pressed }) => (
+                  <Surface color={buttonPaint(themeColors, pressed).fill}>
+                    <Icon name="add" size={iconSize(20)} color={buttonPaint(themeColors, pressed).text} />
+                  </Surface>
+                )}
+                {/* <Icon name="add" size={iconSize(20)} color={Colors.blue7} /> */}
               </Pressable>
             </View>
           </View>
@@ -168,6 +206,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
 
 const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenChange, }, ref) => {
   const { height: windowHeight, width: windowWidth } = useWindowDimensions();
+  const themeColors = useThemeColors();
   const wrapperRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -215,37 +254,49 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     return () => { show.remove(); hide.remove(); };
   }, []);
 
+  // Online and offline lists alike are narrowed to the user's team workflows when the role asks for it.
+  const setTeamFilteredItems = useCallback(async items => {
+    const list = Array.isArray(items) ? items : [];
+    let allowedIds = null;
+    try {
+      allowedIds = await getAllowedWorkflowIds();
+    } catch (error) {
+      console.error('Team workflow filter failed:', error);
+    }
+    setAllItems(filterFolderItemsByAllowedIds(list, allowedIds));
+  }, []);
+
   const fetchFolders = useCallback(async () => {
     setIsLoading(true);
     setListContentH(0); // drop the previous list's measurement while reloading
     if(isConnected) {
       getWorkFlowFoldersAsync()
-        .then(data => setAllItems(Array.isArray(data) ? data : []))
+        .then(data => setTeamFilteredItems(data))
         .catch(() => setAllItems([]))
         .finally(() => setIsLoading(false));
     }else{
       const offlineData = await getWorkflowFolderData();
-      setAllItems(offlineData || []);
+      await setTeamFilteredItems(offlineData);
       setIsLoading(false)
     }
-  }, [isConnected]);
+  }, [isConnected, setTeamFilteredItems]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
       if (isConnected) {
         const data = await getWorkFlowFoldersAsync();
-        setAllItems(Array.isArray(data) ? data : []);
+        await setTeamFilteredItems(data);
       } else {
         const offlineData = await getWorkflowFolderData();
-        setAllItems(offlineData || []);
+        await setTeamFilteredItems(offlineData);
       }
     } catch {
       setAllItems([]);
     } finally {
       setRefreshing(false);
     }
-  }, [isConnected]);
+  }, [isConnected, setTeamFilteredItems]);
 
   // Space between the top of the dropdown and the keyboard (or screen bottom when hidden).
   // The floor is raw px, not scale() — scale() is width-based, so in landscape it would
@@ -541,7 +592,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       {/* Inline dropdown — always below the input, never affected by keyboard position */}
       {open && (
         <View
-          style={[styles.dropdown, { top: searchBarHeight + scale(4) }]}
+          // The list is a card on the tenant's body colour, as web (styles.dropdown was white).
+          style={[styles.dropdown, { top: searchBarHeight + scale(4), backgroundColor: themeColors.body }]}
         >
           <View style={{ height: listHeight }}>
             {isLoading ? (
@@ -741,7 +793,7 @@ const styles = StyleSheet.create({
     width: scale(26),
     height: scale(26),
     borderRadius: scale(13),
-    backgroundColor: Colors.blue7,
+    // backgroundColor: Colors.blue7, - FileRow paints the theme's button colour.
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -763,7 +815,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: Colors.blue7,
+    // borderColor: Colors.blue7, - FileRow outlines it in the theme's button colour.
     borderRadius: 8,
     backgroundColor: Colors.white,
     overflow: 'hidden'
@@ -771,8 +823,11 @@ const styles = StyleSheet.create({
   qtyBtn: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingRight: 5,
-    borderLeftColor: Colors.blue7
+    // Fills the box's height now that it is a filled segment.
+    alignSelf: 'stretch',
+    paddingHorizontal: 4,
+    // paddingRight: 5,
+    // borderLeftColor: Colors.blue7
   },
   qtyText: {
     fontFamily: theme.fontFamily.bold,

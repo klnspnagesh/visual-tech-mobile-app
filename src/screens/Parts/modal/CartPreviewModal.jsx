@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
   View,
@@ -8,13 +8,14 @@ import {
   FlatList,
   ActivityIndicator,
   KeyboardAvoidingView,
+  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useRoute } from '@react-navigation/native';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import { SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import { completedStatus, partsCostMethod } from '../../../utils/constants';
+import { completedStatus, LOCK_PARTS_WHEN_WO_LOCKED, partsCostMethod, PARTS_STATUS_OPTIONS } from '../../../utils/constants';
 import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
 import Strings from '../../../utils/Strings';
@@ -25,14 +26,53 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import SerialCatalogCard from '../SerialCatalogCard';
 import PartImage, { NO_PART_IMAGE } from '../PartImage';
 import { parts_test_ids } from '../../../utils/AutomationTestId';
-import { getRolePermission } from '../../../utils/rolePermissions';
+import { getRolePermission, useRolePermission, useRolePermissionsReady } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   const route = useRoute();
-  const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck, lineStatusByKey } = usePartsStore();
+  const themeColors = useThemeColors();
+  const isWoCompleted = LOCK_PARTS_WHEN_WO_LOCKED && completedStatus.includes(route?.params?.woObject?.status);
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck, lineStatusByKey, setLineStatus, isSavingCart } = usePartsStore();
   const canEditCart = getRolePermission('parts.cart.edit');
+  // Same store the catalog card's pill writes to; DynamicScreenHeader's Save
+  // reads lineStatusByKey for each non-serial line.
+  // Live permission read: until permissions load, don't show the pills as
+  // denied (handleStatusChange re-checks before writing).
+  const canEditCartLive = useRolePermission('parts.cart.edit');
+  const permissionsReady = useRolePermissionsReady();
+  const statusDisabled = (permissionsReady && !canEditCartLive) || isWoCompleted || !!saveLoading || isSavingCart;
+  const handleStatusChange = useCallback((compositeKey, option) => {
+    if (!getRolePermission('parts.cart.edit')) return;
+    setLineStatus(compositeKey, option);
+  }, [setLineStatus]);
+
+  // Status dropdown: same pill + anchored list as PartsCatalogCard, but one
+  // list for the whole sheet, drawn inside this Modal (not a second Modal on
+  // top of it). statusMenu = { item, x, width, pillTop, pillBottom, top, ready }.
+  const statusPillRefs = useRef({});
+  const [statusMenu, setStatusMenu] = useState(null);
+  const openStatusKey = statusMenu?.item?.compositeKey;
+
+  const openStatusMenu = useCallback((item) => {
+    if (statusDisabled) return;
+    statusPillRefs.current[item.compositeKey]?.measureInWindow((x, y, width, height) => {
+      setStatusMenu({ item, x, width, pillTop: y, pillBottom: y + height, top: y + height, ready: false });
+    });
+  }, [statusDisabled]);
+
+  const onStatusMenuLayout = (e) => {
+    const { height } = e.nativeEvent.layout;
+    setStatusMenu(prev => {
+      if (!prev) return prev;
+      const windowHeight = Dimensions.get('window').height;
+      const fitsBelow = prev.pillBottom + height <= windowHeight;
+      const top = fitsBelow ? prev.pillBottom : Math.max(0, prev.pillTop - height);
+      if (prev.ready && Math.abs(top - prev.top) < 0.5) return prev;
+      return { ...prev, top, ready: true };
+    });
+  };
   const canRemoveFromCart = canEditCart && getRolePermission('parts.cart.remove');
   const canSaveCart = getRolePermission('parts.cart.save');
   const [search, setSearch] = useState('');
@@ -42,6 +82,8 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   useEffect(() => {
     if (visible) {
       getCompanyLogoSource().then(setPartslogo);
+    } else {
+      setStatusMenu(null);
     }
   }, [visible]);
 
@@ -49,6 +91,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
     Object.entries(cartCounter)
       .map(([compositeKey, item]) => ({
         ...item,
+        compositeKey,
         lineStatus: lineStatusByKey[compositeKey] ?? item.lineStatus,
       }))
       .filter(item =>
@@ -161,7 +204,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           {/* Image */}
           <View style={styles.imageWrapper}>
             {partslogo ? (
-              <PartImage image={NO_PART_IMAGE} fallbackSource={partslogo} style={styles.partImage} />
+              <PartImage image={NO_PART_IMAGE} fallbackSource={partslogo} style={styles.partImage} logoSize={scale(theme.iconSize.xl)} />
             ) : (
               <View style={styles.imagePlaceholder} />
             )}
@@ -170,7 +213,9 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           <View style={styles.itemDetails}>
             <View style={styles.itemTopRow}>
               <Text numberOfLines={2} style={styles.partName}>{item.manufacturer_description || item.description || item.part_number}</Text>
-              {item.lineStatus ? (
+              {/* Serialized lines carry no status (not sent on save), so only they keep the badge;
+                  other lines edit it with the pill under the stock count. */}
+              {isSerialPart && item.lineStatus ? (
                 <View style={styles.lineStatusBadge}>
                   <Text style={styles.lineStatusText}>{item.lineStatus}</Text>
                 </View>
@@ -188,9 +233,41 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
               <Text style={styles.infoText}>Description : {item.description}</Text>
             ) : null}
             <View style={styles.stockCounterRow}>
-              {stock != null ? (
-                <Text style={styles.stockBadge}>{stock} in Stock</Text>
-              ) : <View />}
+              {/* Stock with the status pill under it, like PartsCatalogCard. */}
+              <View style={styles.stockStatusColumn}>
+                {stock != null ? (
+                  <Text style={styles.stockBadge}>{stock} in Stock</Text>
+                ) : null}
+                {!isSerialPart && (
+                  <Pressable
+                    ref={ref => { statusPillRefs.current[item.compositeKey] = ref; }}
+                    testID={parts_test_ids.cart_preview_status(item.part_number, item.whscode)}
+                    accessible={true}
+                    accessibilityLabel={parts_test_ids.cart_preview_status(item.part_number, item.whscode)}
+                    disabled={statusDisabled}
+                    style={[
+                      styles.statusPill,
+                      openStatusKey === item.compositeKey && styles.statusPillActive,
+                      statusDisabled && styles.statusPillDisabled,
+                    ]}
+                    onPress={() => openStatusMenu(item)}
+                  >
+                    <Text
+                      style={[styles.statusPillText, openStatusKey === item.compositeKey && styles.statusPillTextActive]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.5}
+                    >
+                      {item.lineStatus ?? 'Status'}
+                    </Text>
+                    <Icon
+                      name={openStatusKey === item.compositeKey ? 'chevron-up' : 'chevron-down'}
+                      size={theme.iconSize.xs}
+                      color={openStatusKey === item.compositeKey ? Colors.white : Colors.blue7}
+                    />
+                  </Pressable>
+                )}
+              </View>
               {!isSerialPart && (
                 <View style={styles.counterRow}>
                   <CartItemCounter
@@ -233,7 +310,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
         )}
       </View>
     );
-  }, [partslogo, partSerialChecksApiData, handleIncrement, handleDecrement, handleRemove, handleManualChange, editingPartNumber, setEditingPartNumber, handleSerialToggle, handleSerialCostEdit]);
+  }, [partslogo, partSerialChecksApiData, handleIncrement, handleDecrement, handleRemove, handleManualChange, editingPartNumber, setEditingPartNumber, handleSerialToggle, handleSerialCostEdit, openStatusMenu, openStatusKey, statusDisabled]);
 
   return (
     <Modal
@@ -257,34 +334,45 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
         <View style={styles.container}>
 
           {/* Drag handle */}
-          <View style={styles.dragHandle} />
+          {/* <View style={styles.dragHandle} /> */}
 
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Current Cart ({totalCount})</Text>
-            <View style={styles.headerActions}>
-              {canRemoveFromCart && (
+          {/* The bar is the sheet's top edge (same corners as the sheet); the
+              drag handle is drawn on it below. */}
+          <ModalHeader
+            title={`Current Cart (${totalCount})`}
+            inset={{top: 0, horizontal: scale(16)}}
+            radius={20}
+            style={styles.modalHeaderBar}
+            right={
+              canRemoveFromCart ? (
                 <Pressable
                   testID={parts_test_ids.cart_preview_modal_clear_all}
                   accessible={true}
                   accessibilityLabel={parts_test_ids.cart_preview_modal_clear_all}
                   onPress={handleClearAll}
-                  hitSlop={8}
-                  style={styles.headerIcon}>
-                  <Icon name="trash-outline" size={theme.iconSize.px22} color={Colors.black || '#000'} />
+                  hitSlop={8}>
+                  <Icon
+                    name="trash-outline"
+                    size={theme.iconSize.px22}
+                    color={Colors.modalHeaderText}
+                  />
                 </Pressable>
-              )}
-              <Pressable
-                testID={parts_test_ids.cart_preview_modal_close}
-                accessible={true}
-                accessibilityLabel={parts_test_ids.cart_preview_modal_close}
-                onPress={onClose}
-                hitSlop={8}
-                style={styles.headerIcon}>
-                <Icon name="close" size={theme.iconSize.base} color={Colors.black || '#000'} />
-              </Pressable>
-            </View>
-          </View>
+              ) : null
+            }
+            onClose={onClose}
+            closeTestID={parts_test_ids.cart_preview_modal_close}
+            closeIcon={
+              <Icon
+                name="close"
+                size={theme.iconSize.base}
+                color={Colors.modalHeaderText}
+              />
+            }
+          />
+          <View
+            pointerEvents="none"
+            style={[styles.dragHandle, {backgroundColor: themeColors.headerText}]}
+          />
 
           {/* Search */}
           <View>
@@ -347,6 +435,58 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
 
         </View>
       </View>
+
+      {/* Status dropdown list, anchored under (or above) the tapped pill. */}
+      {statusMenu && (
+        <Pressable
+          style={styles.statusMenuBackdrop}
+          onPress={() => setStatusMenu(null)}
+          testID={parts_test_ids.cart_preview_status_backdrop(statusMenu.item.part_number, statusMenu.item.whscode)}
+          // Not accessible: it wraps the menu's own controls, and an accessible
+          // container hides its children (and their testIDs) from iOS automation.
+          accessible={false}
+          accessibilityLabel={parts_test_ids.cart_preview_status_backdrop(statusMenu.item.part_number, statusMenu.item.whscode)}
+        >
+          <View
+            onLayout={onStatusMenuLayout}
+            style={[
+              styles.statusDropdownList,
+              {
+                top: statusMenu.top,
+                left: statusMenu.x,
+                minWidth: statusMenu.width,
+                opacity: statusMenu.ready ? 1 : 0,
+              },
+            ]}
+          >
+            {PARTS_STATUS_OPTIONS.map((option) => (
+              <Pressable
+                key={option}
+                testID={parts_test_ids.cart_preview_status_item(statusMenu.item.part_number, statusMenu.item.whscode, option)}
+                accessible={true}
+                accessibilityLabel={parts_test_ids.cart_preview_status_item(statusMenu.item.part_number, statusMenu.item.whscode, option)}
+                style={styles.statusDropdownItem}
+                onPress={() => {
+                  handleStatusChange(statusMenu.item.compositeKey, option);
+                  setStatusMenu(null);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.statusDropdownItemText,
+                    option === statusMenu.item.lineStatus && styles.statusDropdownItemTextSelected,
+                  ]}
+                >
+                  {option}
+                </Text>
+                {option === statusMenu.item.lineStatus && (
+                  <Icon name="checkmark" size={theme.iconSize.xs} color={Colors.blue7} />
+                )}
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      )}
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -379,13 +519,25 @@ const styles = StyleSheet.create({
     maxHeight: '85%',
   },
 
+  // dragHandle: {
+  //   width: 40,
+  //   height: 4,
+  //   borderRadius: 2,
+  //   backgroundColor: '#ccc',
+  //   alignSelf: 'center',
+  //   marginVertical: scale(4),
+  // },
+
+  // Sits on the header bar, in its text colour (set inline).
   dragHandle: {
+    position: 'absolute',
+    top: scale(6),
+    left: '50%',
+    marginLeft: -20,
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#ccc',
-    alignSelf: 'center',
-    marginVertical: scale(4),
+    opacity: 0.6,
   },
 
   header: {
@@ -393,6 +545,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: scale(4),
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the container padding so the red bar runs edge to edge
+    // (it stays below the drag handle).
+    marginHorizontal: -scale(16),
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(8),
   },
 
   title: {
@@ -400,7 +559,14 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontWeight: '600',
+  },
+
+  modalHeaderBar: {
+    marginBottom: scale(4),
+    // Room above the title for the drag handle.
+    paddingTop: scale(14),
   },
 
   headerActions: {
@@ -506,6 +672,77 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     marginTop: scale(2),
+  },
+
+  stockStatusColumn: {
+    flexShrink: 1,
+  },
+
+  // Status pill under the stock count. Pill/list styles mirror PartsCatalogCard's.
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    alignSelf: 'flex-start',
+    marginTop: 2,
+    minWidth: 110,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    gap: 4,
+    backgroundColor: Colors.white,
+  },
+  statusPillActive: {
+    backgroundColor: Colors.blue7,
+  },
+  statusPillDisabled: {
+    opacity: 0.5,
+  },
+  statusPillText: {
+    flexShrink: 1,
+    color: Colors.blue7,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
+  },
+  statusPillTextActive: {
+    color: Colors.white,
+  },
+  statusMenuBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: Colors.modalbgColor,
+  },
+  statusDropdownList: {
+    position: 'absolute',
+    marginTop: 2,
+    minWidth: 110,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    elevation: 5,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  statusDropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    gap: 6,
+  },
+  statusDropdownItemText: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
+    color: Colors.black,
+  },
+  statusDropdownItemTextSelected: {
+    color: Colors.blue7,
+    fontFamily: theme.fontFamily.bold,
   },
 
   stockCounterRow: {

@@ -34,7 +34,7 @@ import { postTagsAsync } from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
 import { HandleModeChange } from '../../utils/OrientationChange';
 
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -42,6 +42,8 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { modal_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
+import ModalHeader from '../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -317,24 +319,14 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
           <View style={styles.modalBackground}>
        <View style={styles.centeredView(orientation, keyboardVisible)}>
             <View style={styles.modalContent(orientation)}>
-              <View style={styles.headerContainer}>
-                <View style={{ flexDirection: 'row' }}>
-                  <CustomText
-                    txtStyle={styles.headerText(fontSize)}
-                    text={'Add Tag'}
-                  />
-                </View>
-                <Pressable
-                hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}}
-                testID={modal_test_ids.tag_modal_close_icon}
-                accessible={true}
-                accessibilityLabel={modal_test_ids.tag_modal_close_icon}
-                onPress={handleCancelColor} style={styles.touchWrapper}>
-                  <View>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </View>
-                </Pressable>
-              </View>
+              <ModalHeader
+                title={'Add Tag'}
+                onClose={handleCancelColor}
+                closeTestID={modal_test_ids.tag_modal_close_icon}
+                inset={10}
+                radius={10}
+              />
+              
 
               <View>
                 {isValid && !title && (
@@ -427,7 +419,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                   ))}
                 </View>
 
-                <View style={styles.buttons}>
+                <DynamicButtonGroup style={styles.buttons}>
                     <DynamicButton
                       testID={modal_test_ids.tag_cancel}
                       accessible={true}
@@ -438,10 +430,11 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                       disabled={isTagSaving}
                       onPress={!isTagSaving ? handleCancelColor : undefined}
                     activeOpacity={0.7}
-                      style={{
-                        container: styles.btn,
-                        text: styles.btnText,
-                      }}
+                      // DynamicButton takes a plain style, not {container, text}; styles.btn is undefined.
+                      // style={{
+                      //   container: styles.btn,
+                      //   text: styles.btnText,
+                      // }}
                     />
 
                     <DynamicButton
@@ -454,12 +447,12 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                       onPress={handleSaveColor}
                       disabled={isTagSaving}
                       loading={isTagSaving}
-                      style={{
-                        container: styles.btn,
-                        text: styles.btnText,
-                      }}
+                      // style={{
+                      //   container: styles.btn,
+                      //   text: styles.btnText,
+                      // }}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </View>
@@ -517,12 +510,20 @@ const styles = StyleSheet.create({
   headerContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: -10,
+    marginHorizontal: -10,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
   },
   headerText: fontSize => ({
     fontSize: theme.fontSize.base,
     letterSpacing: theme.letterSpacing.wide,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   }),
   textInput: (fontSize, _orientation) => ({
     height: 'auto',
@@ -553,8 +554,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.regular,
   }),
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
     marginTop: 10,
   },
   saveButton: {

@@ -319,7 +319,14 @@ const AiWorkflowEditor = ({ workflow, onCancel, onSave }) => {
             <Text style={styles.chipText}>{TYPE_LABELS[type]}</Text>
           </Pressable>
         ))}
-        <Pressable onPress={() => setAddingAt(null)} style={styles.chip} hitSlop={6}>
+        <Pressable
+          testID={ids.workflow_edit_add_cancel(idParent, answer)}
+          accessible={true}
+          accessibilityLabel={ids.workflow_edit_add_cancel(idParent, answer)}
+          onPress={() => setAddingAt(null)}
+          style={styles.chip}
+          hitSlop={6}
+        >
           <Text style={styles.chipText}>Cancel</Text>
         </Pressable>
       </View>
@@ -331,6 +338,7 @@ const AiWorkflowEditor = ({ workflow, onCancel, onSave }) => {
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
         testID={testID}
+        accessible={true}
         accessibilityLabel={testID}
         value={node[key]}
         onChangeText={value => update(node.key, { [key]: value })}
@@ -427,6 +435,7 @@ const AiWorkflowEditor = ({ workflow, onCancel, onSave }) => {
                   <View key={`${node.key}-opt-${i}`} style={styles.optionEditRow}>
                     <TextInput
                       testID={ids.workflow_edit_option(node.key, i)}
+                      accessible={true}
                       accessibilityLabel={ids.workflow_edit_option(node.key, i)}
                       value={option}
                       onChangeText={value => setOption(node, i, value)}
@@ -569,7 +578,7 @@ const AiWorkflowEditor = ({ workflow, onCancel, onSave }) => {
         >
           <Text style={styles.headerAction}>Cancel</Text>
         </Pressable>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           Edit workflow
         </Text>
         {saving ? (
@@ -603,6 +612,7 @@ const AiWorkflowEditor = ({ workflow, onCancel, onSave }) => {
             <Text style={styles.namePrefix}>AI:</Text>
             <TextInput
               testID={ids.workflow_edit_name}
+              accessible={true}
               accessibilityLabel={ids.workflow_edit_name}
               value={name}
               onChangeText={value => {
@@ -642,7 +652,10 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.TXTINPT,
   },
   title: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     textAlign: 'center',
     fontSize: theme.fontSize.lg,
     color: Colors.black,
@@ -706,7 +719,10 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
   },
   nameInput: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   step: {
     borderWidth: 1,
@@ -737,13 +753,17 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.black,
   },
   stepType: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontSize: theme.fontSize.xs,
     color: Colors.gray3,
     fontFamily: theme.fontFamily.medium,
   },
   iconButton: {
     padding: 4,
+    flexShrink: 0,
   },
   iconText: {
     fontSize: theme.fontSize.sm,
@@ -784,7 +804,10 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   optionInput: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   typeList: {
     flexDirection: 'row',
@@ -827,9 +850,11 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 10,
   },
+  // min, not fixed: the tick is a Text glyph and grows with the text size.
   checkBox: {
-    width: 20,
-    height: 20,
+    minWidth: 20,
+    minHeight: 20,
+    flexShrink: 0,
     borderRadius: 4,
     borderWidth: 1,
     borderColor: Colors.gray4,
@@ -847,6 +872,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
   },
   checkLabel: {
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     color: Colors.black,
     fontFamily: theme.fontFamily.regular,

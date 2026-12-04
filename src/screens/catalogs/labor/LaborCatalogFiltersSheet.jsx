@@ -3,16 +3,15 @@ import {Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {FormTextInput, formColors, formTextStyles} from '../../../components/form';
 import {CatalogTypeChips} from '../../../components/catalog';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import {theme} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import {moderateScale, scale} from '../../../utils/Responsive';
 import {labor_catalog_test_ids} from '../../../utils/AutomationTestId';
 import {useRolePermission} from '../../../utils/rolePermissions';
 import {CATALOG_TYPE, CATALOG_TYPES} from '../catalogTypes';
-import CloseIcon from '../../../assets/Images/HeaderClose.svg';
 import SearchIcon from '../../../assets/Images/SearchMain.svg';
-
-const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
+import {renameText} from '../../../Hooks/usePageNames';
 
 
 
@@ -21,7 +20,7 @@ const fieldsOf = typeFilterLabel => [
   {key: 'search', label: 'Search'},
   {key: 'name', label: 'Name'},
   {key: 'description', label: 'Description'},
-  {key: 'laborType', label: typeFilterLabel},
+  {key: 'laborType', label: renameText(typeFilterLabel)},
 ];
 
 /**
@@ -65,25 +64,27 @@ const LaborCatalogFiltersSheet = ({
         accessibilityLabel={labor_catalog_test_ids.filters_backdrop}
       />
       <SafeAreaView edges={['bottom']} style={styles.sheet}>
+        {/* Grabber stays above the shared header bar (the bar starts below it). */}
         <View style={styles.grabber} />
-        <View style={styles.titleRow}>
-          <Text
-            style={[formTextStyles.headerBold, styles.title]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.5}>
-            Catalog filters
-          </Text>
-          <Pressable
-            testID={labor_catalog_test_ids.filters_close}
-            accessible={true}
-            accessibilityLabel={labor_catalog_test_ids.filters_close}
-            accessibilityRole="button"
-            hitSlop={HIT_SLOP}
-            onPress={onClose}>
-            <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-          </Pressable>
-        </View>
+        <ModalHeader
+          title={
+            <Text
+              style={[formTextStyles.headerBold, styles.title, styles.modalHeaderTitle]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}>
+              Catalog filters
+            </Text>
+          }
+          onClose={onClose}
+          closeTestID={labor_catalog_test_ids.filters_close}
+          // Dark HeaderClose.svg is hard to see on the header bar; use the default close icon.
+          // closeIcon={<CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
+          inset={{top: 0, horizontal: 0}}
+          radius={0}
+          style={styles.modalHeaderBar}
+        />
+        
 
         <ScrollView keyboardShouldPersistTaps="handled">
           <View style={styles.sortBy}>
@@ -158,6 +159,27 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
+  },
+  // Red header bar (grabber + title row); the sheet has no padding, so it
+  // already runs edge to edge. Matches the sheet's top corner radius.
+  header: {
+    marginBottom: scale(theme.spacing.xs),
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: moderateScale(theme.radius.lg),
+    borderTopRightRadius: moderateScale(theme.radius.lg),
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  // Shared ModalHeader below the grabber: small gap above, old spacing below.
+  modalHeaderBar: {
+    marginTop: scale(theme.spacing.xs),
+    marginBottom: scale(theme.spacing.xs),
+  },
+  // The title is passed as a node (keeps adjustsFontSizeToFit), so it needs the
+  // header text colour itself.
+  modalHeaderTitle: {
+    color: Colors.modalHeaderText,
   },
   sortBy: {
     gap: scale(theme.spacing.xs),

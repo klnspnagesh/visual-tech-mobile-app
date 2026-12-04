@@ -242,6 +242,30 @@ export const reconcileCachedAttachments = async () => {
         } catch (e) {}
       }
     }
+
+    if (isLocal(row.thumbnail_url)) {
+      const current = row.thumbnail_url.replace(/^file:\/\//, '');
+      const baseName = current.slice(current.lastIndexOf('/') + 1);
+      if (current.includes('/ninepack/') && baseName.includes('_thumb_') && !IMAGE_FILE_EXT_RE.test(baseName)) {
+        const target = `${current}.jpg`;
+        try {
+          const hasTarget = await RNFS.exists(target).catch(() => false);
+          const hasCurrent = await RNFS.exists(current).catch(() => false);
+          if (!hasTarget && hasCurrent) {
+            await RNFS.moveFile(current, target);
+          } else if (hasTarget && hasCurrent) {
+            await RNFS.unlink(current).catch(() => {});
+          }
+          if (hasTarget || hasCurrent) {
+            await updateAttachmentThumbnailPath(
+              row.id,
+              row.thumbnail_url.startsWith('file://') ? `file://${target}` : target,
+            );
+            thumbnailsRecorded++;
+          }
+        } catch (e) {}
+      }
+    }
   }
 
 
@@ -420,6 +444,11 @@ const IMAGE_FILE_EXT_RE = /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i;
 
 export const thumbnailFileName = (name, originalName = name) =>
   IMAGE_FILE_EXT_RE.test(String(originalName)) ? name : `${name}.jpg`;
+
+export const ninepackThumbName = (attachmentId, fileName) => {
+  const safe = ninepackSafeName(fileName, `attachment_${attachmentId}`);
+  return `${attachmentId}_thumb_${thumbnailFileName(safe)}`;
+};
 
 const createLocalVideoThumbnail = async (videoPath, attachmentId, fileName) => {
   try {
@@ -664,6 +693,68 @@ export const getWoAttachmentsWithLinks = async (referenceId, referenceType, spon
   }
 };
 
+export const WO_SIGNATURE_SYNC_TYPES = [
+  notesTagsTypes.work_order_pre_signature,
+  notesTagsTypes.work_order_post_signature,
+];
+
+export const WO_ATTACHMENT_SYNC_TYPES = [...WO_SIGNATURE_SYNC_TYPES, notesTagsTypes.work_order];
+
+const syncWoAttachmentTypeFromServer = async (workOrderId, referenceType, forceRefresh) => {
+  const result = await getWoAttachmentsWithLinks(workOrderId, referenceType);
+  const resultArr = Array.isArray(result) ? result : [];
+  const attachments = (resultArr.find(t => t?.tableName === 'attachment')?.objects ?? [])
+    .map(attachment => ({ ...attachment, work_order_id: workOrderId }));
+  const links = resultArr.find(t => t?.tableName === 'attachment_link')?.objects ?? [];
+
+  const removedIds = await deleteAttachmentsMissingFromServer(workOrderId, referenceType, resultArr)
+    .catch(error => {
+      console.warn('[AttachmentServices] remove deleted attachments failed', referenceType, error?.message);
+      return [];
+    });
+  const { removeAttachmentById, setAttachmentsFromApi } = useWorkOrderListStore.getState();
+  (removedIds ?? []).forEach(id => removeAttachmentById(id));
+
+  let rows = [];
+  if (attachments.length) {
+    await insertAttachmentLinks(links);
+    rows = await originalWoDownLoadAttachments(attachments, workOrderId, undefined, { forceRefresh });
+  }
+
+  if (referenceType === notesTagsTypes.work_order) {
+    if (rows.length) setAttachmentsFromApi(rows);
+  } else if (rows.length || removedIds?.length) {
+    EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: workOrderId });
+  }
+  return { rows, changed: rows.length > 0 || removedIds?.length > 0 };
+};
+
+export const syncWoAttachmentsFromServer = async (
+  woId,
+  referenceTypes = WO_ATTACHMENT_SYNC_TYPES,
+  { forceRefresh = false } = {},
+) => {
+  const workOrderId = MathTruncStringHandler(woId);
+  if (!workOrderId || !/^\d+$/.test(String(workOrderId))) return [];
+  const results = await Promise.allSettled(
+    referenceTypes.map(referenceType => syncWoAttachmentTypeFromServer(workOrderId, referenceType, forceRefresh)),
+  );
+  const saved = [];
+  let changed = false;
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      saved.push(...result.value.rows);
+      changed = changed || result.value.changed;
+    } else {
+      console.warn('[AttachmentServices] syncWoAttachmentsFromServer failed', referenceTypes[index], result.reason?.message);
+    }
+  });
+  if (changed) {
+    useWorkOrderListStore.getState().getWoStatsBasedOnId(workOrderId, { attachment: true });
+  }
+  return saved;
+};
+
 /**
  * Unified API: Fetch all attachments for a sponsor
  */
@@ -883,7 +974,7 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
 
       // Queue THUMBNAIL download if available (all files - images & videos)
       if (thumbnailUrl) {
-        const thumbnailFilename = `${cacheId}_thumb_${sanitized}`;
+        const thumbnailFilename = ninepackThumbName(cacheId, filename);
         const thumbnailLocalPath = `${ninepackDir}/${thumbnailFilename}`;
 
         const thumbExists = !forceRefresh && await RNFS.exists(thumbnailLocalPath).catch(() => false);
@@ -2508,7 +2599,11 @@ const removeStaleCachedCopies = async (attachmentId, fileName) => {
     legacyThumbnailPath(attachmentId, fileName),
   ];
   new Set([fileName, sanitizeDisplayName(fileName), ninepackSafeName(fileName)]).forEach(name => {
-    paths.push(`${ninepackDir}/${attachmentId}_${name}`, `${ninepackDir}/${attachmentId}_thumb_${name}`);
+    paths.push(
+      `${ninepackDir}/${attachmentId}_${name}`,
+      `${ninepackDir}/${attachmentId}_thumb_${name}`,
+      `${ninepackDir}/${attachmentId}_thumb_${thumbnailFileName(name)}`,
+    );
   });
   await Promise.all(paths.map(path => RNFS.unlink(path).catch(() => {})));
 };
@@ -2605,7 +2700,8 @@ export const moveRenamedCacheFiles = async (attachmentId, oldFileName, newFileNa
   const oldNames = [...new Set([ninepackSafeName(oldFileName), oldFileName, sanitizeDisplayName(oldFileName)])];
   const candidates = [
     ...oldNames.map(name => [ninepackDir, `${attachmentId}_${name}`, `${attachmentId}_${newSafeName}`]),
-    ...oldNames.map(name => [ninepackDir, `${attachmentId}_thumb_${name}`, `${attachmentId}_thumb_${newSafeName}`]),
+    ...oldNames.map(name => [ninepackDir, `${attachmentId}_thumb_${thumbnailFileName(name)}`, ninepackThumbName(attachmentId, newFileName)]),
+    ...oldNames.map(name => [ninepackDir, `${attachmentId}_thumb_${name}`, ninepackThumbName(attachmentId, newFileName)]),
     [documentsDir, documentsName(localAttachmentPath(attachmentId, oldFileName)), documentsName(localAttachmentPath(attachmentId, newFileName))],
     [documentsDir, documentsName(localThumbnailPath(attachmentId, oldFileName)), documentsName(localThumbnailPath(attachmentId, newFileName))],
     [documentsDir, documentsName(legacyThumbnailPath(attachmentId, oldFileName)), documentsName(localThumbnailPath(attachmentId, newFileName))],
@@ -3300,6 +3396,15 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       Number(meta.reference_type) === notesTagsTypes.technician
     ) {
       notifyAvatarChanged(meta.reference_type, result.attachmentRecord?.reference_id ?? meta.reference_id);
+    }
+
+    if (
+      Number(meta.reference_type) === notesTagsTypes.work_order_pre_signature ||
+      Number(meta.reference_type) === notesTagsTypes.work_order_post_signature
+    ) {
+      EventRegister.emit('WO_SIGNATURE_UPDATED', {
+        sono: result.attachmentRecord?.reference_id ?? meta.reference_id,
+      });
     }
 
     // Clean up the file we copied to DocumentDirectoryPath in _buildPendingRecord.

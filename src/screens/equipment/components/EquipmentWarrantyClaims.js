@@ -13,6 +13,7 @@ import {
 import WarrantyIcon from '../../../assets/Images/ShieldCheckBlack.svg';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import Strings from '../../../utils/Strings';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
 import {parseWarrantyDetails} from '../../warranty/utils/WarrantyPayloads';
 
@@ -74,13 +75,16 @@ const EquipmentWarrantyClaims = ({
   onPressClaim,
 }) => {
   const claims = claimsList ?? [];
+  const rt = useRenamedText();
 
   if (!isLoading && !claims.length && !claimsNotFound) return null;
 
   const isCollapsed = !hideHeader && collapseStates?.warranty;
 
   return (
-    <View style={{marginTop: 8}}>
+    // OLD: <View style={{marginTop: 8}}> - with the header's own gap that doubled
+    // the space above Warranty; kept for the header-less (workflow step) use.
+    <View style={{marginTop: hideHeader ? 8 : 0}}>
       {!hideHeader && (
         <View
           style={{
@@ -99,7 +103,7 @@ const EquipmentWarrantyClaims = ({
             <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
             <Text style={styles.addTextStyles(fontSize)}>
               {/* {`Warranty (${claimsList.length})`} */}
-              {`Warranty`}
+              {rt('Warranty')}
             </Text>
           </Pressable>
           {canAddClaim ? (
@@ -113,7 +117,7 @@ const EquipmentWarrantyClaims = ({
               <Icon name={Strings.ADDPLUS} size={iconSizeValue} color={Colors.black} />
             </Pressable>
           ) : (
-            <View style={{width: scaleIconBox(iconSizeValue), marginRight: 10, marginTop: 10}} />
+            <View style={{width: scaleIconBox(iconSizeValue), marginRight: 10, marginTop: 6}} />
           )}
         </View>
       )}
@@ -127,7 +131,7 @@ const EquipmentWarrantyClaims = ({
               />
 
               <Text style={styles.emptyText(fontSize)}>
-                Fetching warranty claims, this may take a moment...
+                {rt('Fetching warranty claims, this may take a moment...')}
               </Text>
 
             </View>
@@ -201,7 +205,8 @@ const styles = StyleSheet.create({
   }),
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 8,
+    // OLD: marginTop: 8
+    marginTop: 4,
     flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,

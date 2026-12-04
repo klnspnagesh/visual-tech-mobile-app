@@ -3,18 +3,21 @@ import {View, Text,Image, StyleSheet, Pressable} from 'react-native';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {theme} from '../../../../theme';
 import {
-  FlexProps,
+  FlexProps,
   SearchDimensions,
-  alignProps,
+  alignProps,
   scaleIconBox,
 } from '../../../../utils/Values';
 import Search from '../../../workorder/search/Search';
 import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../../utils/Colors';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import {useRenamedText} from '../../../../Hooks/usePageNames';
 
 const CurrentMembers = ({navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
 
   const handleSearchChange = text => {};
 
@@ -71,7 +74,7 @@ const CurrentMembers = ({navigation}) => {
 
       <View style={{paddingVertical: 4, paddingHorizontal: 10}}>
         <Text style={styles.currentMemText(fontSize)}>
-          Current members in work order:
+          {rt('Current members in work order:')}
         </Text>
 
         <Text style={styles.noneCurrentText(fontSize)}>None Currently</Text>

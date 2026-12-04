@@ -3,6 +3,7 @@ import React, { forwardRef, useState } from 'react'
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
 import InputPlaceholder, { showsPlaceholderOverlay } from './atoms/InputPlaceholder';
+import { useRenamedText } from '../Hooks/usePageNames';
 const CustomTextInputField = forwardRef((
     {
         placeholder,
@@ -29,17 +30,24 @@ const CustomTextInputField = forwardRef((
         valueLength,
         showCounter = false,
         WorkFlowCustomTextInput = false,
+        // The label and placeholder show the sponsor's page names ("Work Order"
+        // -> "Job"). Pass false when they are server field names, shown as stored.
+        renameLabel = true,
+        showLimitWarning = true,
     }, ref) => {
 
     const [hasTyped, setHasTyped] = useState(false);
     const [typedEmpty, setTypedEmpty] = useState(true);
+    const rt = useRenamedText();
+    const shown = text => (renameLabel && typeof text === 'string' ? rt(text) : text);
 
     if (!preferancesVisibilty) return null;
 
     // See atoms/InputPlaceholder: Android wraps and clips a long single-line
     // placeholder at a large text size.
     const isEmpty = value === undefined || value === null ? typedEmpty : value === '';
-    const showPlaceholderOverlay = showsPlaceholderOverlay({ placeholder, isEmpty, multiline });
+    const shownPlaceholder = shown(placeholder);
+    const showPlaceholderOverlay = showsPlaceholderOverlay({ placeholder: shownPlaceholder, isEmpty, multiline });
     const placeholderColor = WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black;
     const inputStyle = [styles.inputText, WorkFlowCustomTextInput && styles.workflowInputText];
 
@@ -60,7 +68,7 @@ const counterText =
             pointerEvents={isDisabled ? 'none' : 'auto'}
         >
            {label &&  <Text style={styles.labelText}>
-                {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
+                {shown(label)}: {required && <Text style={styles.requiredIconColor}>*</Text>}
             </Text>
             }
             <View
@@ -75,7 +83,7 @@ const counterText =
                         ref={ref}
                         multiline={multiline}
                         value={value}
-                        placeholder={showPlaceholderOverlay ? undefined : placeholder}
+                        placeholder={showPlaceholderOverlay ? undefined : shownPlaceholder}
                         onChangeText={(text) => { setHasTyped(true); setTypedEmpty(!text); onChangeText(text); }}
                         style={inputStyle}
                         editable={editable}
@@ -91,7 +99,7 @@ const counterText =
                     />
                     {showPlaceholderOverlay && (
                         <InputPlaceholder
-                            text={placeholder}
+                            text={shownPlaceholder}
                             style={inputStyle}
                             color={placeholderColor}
                         />
@@ -108,7 +116,7 @@ const counterText =
                     </Text>
                 )}
             </View>
-            {hasTyped && maxLength && (value?.length ?? 0) >= maxLength && (
+            {showLimitWarning && hasTyped && maxLength && (value?.length ?? 0) >= maxLength && (
                 <Text style={styles.charLimitWarning}>
                     Character limit reached ({maxLength} characters max)
                 </Text>

@@ -6,6 +6,7 @@ import {theme} from '../../theme';
 
 import {SERIES_COLORS} from './Charts';
 import {charts_test_ids} from '../../utils/AutomationTestId';
+import {renameText} from '../../Hooks/usePageNames';
 
 const WO_COL_W = 90;
 const DATE_COL_W = 90;
@@ -35,7 +36,7 @@ const DataTable = React.memo(
               onPress={() => onWoHeaderPress?.(activeSeries) } disabled={false}>
              
               <View style={[styles.tableStaticHeaderCell, {width: WO_COL_W}]}>
-                <Text style={styles.tableStaticHeaderText(fontSize)}>Work Order</Text>
+                <Text style={styles.tableStaticHeaderText(fontSize)}>{renameText('Work Order')}</Text>
                 <MaterialIcons name="arrow-drop-down" size={theme.iconSize.xs} color={Colors.black} />
               </View>
             </Pressable>

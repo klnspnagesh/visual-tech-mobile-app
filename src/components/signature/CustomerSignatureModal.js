@@ -1,18 +1,22 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Modal, View, Text, StyleSheet, Alert, Image } from 'react-native';
+import { Modal, View, Text, TextInput, StyleSheet, Alert, Image, KeyboardAvoidingView, Platform } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import CloseXIcon from '../../assets/Images/CloseX.svg';
 import CloseOverlayIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveXIcon from '../../assets/Images/SaveX.svg';
+import ClearIcon from '../../assets/Images/Refresh.svg';
 import DynamicButton from '../DynamicButton';
 import Colors from '../../utils/Colors';
-import { theme } from '../../theme';
+import { theme, SvgTint } from '../../theme';
 import { scale } from '../../utils/Responsive';
 import { WINDOWWIDTH } from '../../utils/constants';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import { signatureWebStyle } from './signature';
 import Strings from '../../utils/Strings';
+import ModalHeader from '../molecules/ModalHeader';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
+import { sanitizeDisplayName } from '../../services/AttachmentServices';
 
 const CustomerSignatureModal = ({
   isVisible,
@@ -23,6 +27,8 @@ const CustomerSignatureModal = ({
   signedByName,
   existingSignatureUri,
   viewOnly = false,
+  nameError = '',
+  onNameChange,
 }) => {
   const ref = useRef();
   // Same defer-until-Modal-shows fix as SignatureScreen: mounting the canvas
@@ -35,13 +41,17 @@ const CustomerSignatureModal = ({
   // the caller's onSave promise) alone would leave a beat where nothing looks disabled.
   const [isSaving, setIsSaving] = useState(false);
   const [signedBy, setSignedBy] = useState(signedByName || '');
+  const [requiredError, setRequiredError] = useState('');
+  const [signedBySelection, setSignedBySelection] = useState(undefined);
   const saving = isLoading || isSaving;
+  const signedByError = requiredError || nameError;
 
   useEffect(() => {
     if (isVisible) {
       // Fresh default each time the modal opens — e.g. switching from the
       // pre-work to the post-work stage may carry a different default name.
       setSignedBy(signedByName || '');
+      setRequiredError('');
       setMode(existingSignatureUri ? 'view' : 'draw');
     } else {
       setCanvasReady(false);
@@ -57,7 +67,7 @@ const CustomerSignatureModal = ({
       return;
     }
     try {
-      await onSave(signature, signedBy);
+      await onSave(signature, sanitizeDisplayName(signedBy));
     } catch (e) {
       console.error('Save failed', e);
     } finally {
@@ -71,8 +81,24 @@ const CustomerSignatureModal = ({
   };
 
   const handleSave = () => {
+    if (!sanitizeDisplayName(signedBy)) {
+      setRequiredError(Strings.SIGNED_BY_REQUIRED);
+      return;
+    }
     setIsSaving(true);
     ref.current?.readSignature();
+  };
+
+  const handleSignedByFocus = () => {
+    const end = signedBy.length;
+    setSignedBySelection({ start: end, end });
+    setTimeout(() => setSignedBySelection(undefined), 0);
+  };
+
+  const handleSignedByChange = text => {
+    setSignedBy(text);
+    if (requiredError) setRequiredError('');
+    if (nameError) onNameChange?.();
   };
 
   const handleClear = () => {
@@ -94,27 +120,36 @@ const CustomerSignatureModal = ({
       visible={isVisible}
       onShow={() => setCanvasReady(true)}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.headerText}>Signatures</Text>
-            <DynamicButton
-              testID={reusable_component_test_ids.customer_signature_close_button}
-              accessible={true}
-              accessibilityLabel={reusable_component_test_ids.customer_signature_close_button}
-              Icon={CloseOverlayIcon}
-              btnSizeValue={22}
-              onPress={onClose}
-              disabled={saving}
-              hitSlop={10}
-              style={styles.headerCloseButton}
-              textStyle={styles.iconOnlyText}
-            />
-          </View>
+        
+          <ModalHeader
+            title="Signatures"
+            radius={theme.radius.lg}
+            right={
+              <SvgTint color={null}>
+                <DynamicButton
+                  testID={reusable_component_test_ids.customer_signature_close_button}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.customer_signature_close_button}
+                  Icon={CloseOverlayIcon}
+                  btnSizeValue={22}
+                  onPress={onClose}
+                  disabled={saving}
+                  hitSlop={10}
+                  style={styles.headerCloseButton}
+                  textStyle={styles.iconOnlyText}
+                />
+              </SvgTint>
+            }
+          />
 
           <View style={styles.body}>
             <View style={styles.labelRow}>
-              <Text style={styles.fieldLabel}>
+              <Text style={styles.fieldLabel} testID={reusable_component_test_ids.customer_signature_field_label}>
                 {fieldLabel} <Text style={styles.required}>*</Text>
               </Text>
               {hasSignature && (
@@ -166,20 +201,53 @@ const CustomerSignatureModal = ({
               )}
             </View>
 
-            <View style={styles.signedByRow}>
-              <Text style={styles.signedByLabel}>Signed By:</Text>
-              <Text style={styles.signedByLabel}>{signedByName || 'N/A'}</Text>
+            {!!signedByError && (
+              <Text
+                style={styles.signedByError}
+                testID={reusable_component_test_ids.customer_signature_signed_by_error}
+              >
+                {signedByError}
+              </Text>
+            )}
+            <View style={[styles.signedByRow, !!signedByError && styles.signedByRowWithError]}>
+              <Text style={styles.signedByLabel}>{Strings.SIGNED_BY}</Text>
+              <TextInput
+                testID={reusable_component_test_ids.customer_signature_signed_by_input}
+                accessible={true}
+                accessibilityLabel={reusable_component_test_ids.customer_signature_signed_by_input}
+                style={[styles.signedByInput, !!signedByError && styles.signedByInputError]}
+                value={signedBy}
+                onChangeText={handleSignedByChange}
+                onFocus={handleSignedByFocus}
+                selection={signedBySelection}
+                multiline
+                submitBehavior="blurAndSubmit"
+                editable={!isViewMode && !saving}
+                placeholder={Strings.SIGNED_BY_PLACEHOLDER}
+                placeholderTextColor={Colors.gray4}
+                maxLength={60}
+                autoCapitalize="words"
+                autoCorrect={false}
+                returnKeyType="done"
+              />
             </View>
           </View>
 
-          <View style={[styles.footer, isViewMode && viewOnly && styles.footerSingle]}>
+          <DynamicButtonGroup
+            style={styles.footer}
+            // A lone Close button fills the row inside DynamicButtonGroup, so centring has no effect.
+            // style={[styles.footer, isViewMode && viewOnly && styles.footerSingle]}
+          >
             {!(isViewMode && viewOnly) && (
               <DynamicButton
                 testID={reusable_component_test_ids.customer_signature_clear_button}
                 accessible={true}
                 accessibilityLabel={reusable_component_test_ids.customer_signature_clear_button}
                 title="Clear"
-                Icon={CloseXIcon}
+                // Reset arrow, as on the app's other Reset/Discard buttons, so Clear
+                // doesn't share Close's X.
+                // Icon={CloseXIcon}
+                Icon={ClearIcon}
                 btnSizeValue={20}
                 disabled={saving}
                 onPress={!saving ? handleClear : undefined}
@@ -192,7 +260,10 @@ const CustomerSignatureModal = ({
                 accessible={true}
                 accessibilityLabel={reusable_component_test_ids.customer_signature_footer_close_button}
                 title={Strings.CLOSE}
-                Icon={CloseOverlayIcon}
+                // CloseOverlay is the header's grey-circle X with a fixed thin stroke; in a
+                // filled footer button it renders small and faint next to Clear's CloseX.
+                // Icon={CloseOverlayIcon}
+                Icon={CloseXIcon}
                 btnSizeValue={20}
                 onPress={onClose}
                 iconStyle={styles.footerButtonIcon}
@@ -211,9 +282,9 @@ const CustomerSignatureModal = ({
                 iconStyle={styles.footerButtonIcon}
               />
             )}
-          </View>
+          </DynamicButtonGroup>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
@@ -239,6 +310,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     // backgroundColor: Colors.blue_6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: theme.radius.lg,
+    borderTopRightRadius: theme.radius.lg,
     paddingHorizontal: scale(16),
     paddingTop: scale(12),
     paddingBottom: scale(6),
@@ -246,6 +320,7 @@ const styles = StyleSheet.create({
   headerText: {
     flexShrink: 1,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
   },
@@ -321,31 +396,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: scale(12),
   },
+  signedByRowWithError: {
+    marginTop: scale(4),
+  },
   signedByLabel: {
+    flexShrink: 0,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     fontSize: theme.fontSize.sm,
     marginRight: scale(8),
   },
   signedByInput: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: scale(120),
+    minHeight: scale(32),
     fontFamily: theme.fontFamily.regular,
     color: Colors.black3,
     fontSize: theme.fontSize.sm,
     borderBottomWidth: 1,
     borderBottomColor: Colors.gray4,
     paddingVertical: scale(2),
+    paddingHorizontal: 0,
+    textAlignVertical: 'center',
   },
+  signedByInputError: {
+    borderBottomColor: Colors.requiredRed,
+  },
+  signedByError: {
+    marginTop: scale(10),
+    fontFamily: theme.fontFamily.regular,
+    color: Colors.requiredRed,
+    fontSize: theme.fontSize.xs,
+  },
+  // The card has no padding of its own; body's bottom padding is the gap above.
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: scale(16),
-    paddingBottom: scale(16),
-    paddingTop: scale(4),
+    paddingHorizontal: 10,
+    paddingBottom: 10,
   },
-  footerSingle: {
-    justifyContent: 'center',
-  },
+  // footerSingle: {
+  //   justifyContent: 'center',
+  // },
   footerButtonIcon: {
     // CloseX/SaveX are currentColor-based SVGs, not react-native-vector-icons —
     // color has to come through style to match DynamicButton's default text color.

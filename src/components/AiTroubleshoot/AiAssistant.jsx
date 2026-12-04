@@ -19,26 +19,23 @@ import PlusIcon from '../../assets/Images/plus.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
-import { useGlobalSessionStore } from '../../store/globalStore';
+import { useGlobalSessionStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import { useCurrentAiContext } from '../../store/AiAssistantStore';
 import useIsConnected from '../atoms/useIsConnected';
-import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 import useAiTroubleshoot, { AiStages } from './useAiTroubleshoot';
 import AiTroubleshootSection from './AiTroubleshootSection';
 import { toPlainText } from './AiTroubleshootChatModal';
 import openAiRecord from './openAiRecord';
 import AiWorkOrderPicker from './AiWorkOrderPicker';
+import AiAssistantFab from './AiAssistantFab';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 // Off any record: history only, nothing to diagnose.
 const NO_RECORD = { key: 'no_record', scope: 'none', equipmentList: [] };
 
-const FAB_SIZE = 56;
-// Just above the bottom tab bar (49 high), in the corner.
-const FAB_BOTTOM = 60;
 // Content width on tablets: readable lines instead of edge to edge.
 export const AI_CONTENT_MAX_WIDTH = 760;
-const ICON_SIZE = 26;
 
 // What the assistant shows. The panel views (history, the work order picker,
 // a record's intro) and the conversation share one window (the chat modal).
@@ -83,6 +80,8 @@ const AiAssistantSession = ({
   const viewRef = React.useRef(initialView);
   const backStack = React.useRef(initialBackStack);
   const canChat = useRolePermission('aiAssistant.chat');
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const show = React.useCallback(next => {
     const target = next === AiView.CHAT && !canChat ? AiView.HISTORY : next;
     viewRef.current = target;
@@ -272,7 +271,7 @@ const AiAssistantSession = ({
             <Text style={styles.historyMeta}>
               {new Date(session.created_date).toLocaleDateString()}
               {session.equipment_type ? ` · ${session.equipment_type}` : ''}
-              {session.work_order_id ? ` · Work order ${session.work_order_id}` : ''}
+              {session.work_order_id ? ` · ${rt('Work order')} ${session.work_order_id}` : ''}
               {` · ${session.message_count} message${session.message_count === 1 ? '' : 's'}`}
             </Text>
             {session.last_reply ? (
@@ -369,16 +368,7 @@ const AiAssistantSession = ({
 
   return (
     <>
-      <Pressable
-        testID={ai_troubleshoot_test_ids.fab}
-        accessible={true}
-        accessibilityLabel={ai_troubleshoot_test_ids.fab}
-        onPress={open}
-        style={styles.fab}
-        hitSlop={6}
-      >
-        <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
-      </Pressable>
+      <AiAssistantFab onPress={open} />
 
       <AiTroubleshootSection
         {...sectionProps}
@@ -410,7 +400,7 @@ const AiAssistant = ({ navigation }) => {
   const registered = useCurrentAiContext();
   const isPasscodeVerified = useGlobalSessionStore(state => state.isPasscodeVerified);
   const isConnected = useIsConnected();
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   // A work order picked from the assistant's own list, until the assistant is
   // closed. A screen's own record still wins.
   const [picked, setPicked] = React.useState(null);
@@ -451,25 +441,6 @@ const AiAssistant = ({ navigation }) => {
 export default AiAssistant;
 
 const styles = StyleSheet.create({
-  fab: {
-    position: 'absolute',
-    right: 12,
-    bottom: FAB_BOTTOM,
-    width: FAB_SIZE,
-    height: FAB_SIZE,
-    borderRadius: FAB_SIZE / 2,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.TXTINPT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 6,
-    shadowColor: Colors.black,
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    zIndex: 10,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

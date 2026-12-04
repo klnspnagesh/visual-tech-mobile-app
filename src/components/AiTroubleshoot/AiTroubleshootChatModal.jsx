@@ -1,9 +1,4 @@
-// The AI troubleshooting conversation, full screen. It lives in a modal rather
-// than inline in the section because the section sits inside the detail page's
-// ScrollView, where the keyboard covers the input and the page will not scroll
-// it into view. Here the input is pinned to the bottom and rides the keyboard.
-//
-// Presentation only - the messages and sendChat come from useAiTroubleshoot.
+
 
 import React from 'react';
 import {
@@ -30,16 +25,16 @@ import WrenchIcon from '../../assets/Images/WrenchOutline.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import Strings from '../../utils/Strings';
+import { renameText, useRenamedText } from '../../Hooks/usePageNames';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import AiActionCard from './AiActionCard';
 import AiPartsCard from './AiPartsCard';
 import AiAddedPartsCard from './AiAddedPartsCard';
 import { aiWorkflowName } from './AiWorkflowMark';
+import ModalHeader from '../molecules/ModalHeader';
 
 const ICON_SIZE = 24;
 
-// The AI is asked for plain text, but a stray markdown reply should still read
-// cleanly rather than show asterisks.
 export const toPlainText = text =>
   String(text ?? '')
     .replace(/\*\*(.+?)\*\*/g, '$1')
@@ -61,7 +56,7 @@ const workOrderChoiceLabel = candidate => {
     : '';
   const date = candidate.date ? new Date(candidate.date) : null;
   return [
-    `Work order ${candidate.interfaceNumber}`,
+    `${renameText('Work order')} ${candidate.interfaceNumber}`,
     unit || candidate.name,
     candidate.customerName,
     candidate.status,
@@ -197,6 +192,8 @@ const AiTroubleshootChatModal = ({
   // The photo picker, rendered inside this modal so it opens on top of it.
   children,
 }) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [draft, setDraft] = React.useState('');
   const scrollRef = React.useRef(null);
 
@@ -274,45 +271,49 @@ const AiTroubleshootChatModal = ({
         <View style={styles.screen}>{panelView}</View>
       ) : (
       <ChatKeyboardAvoidingView style={styles.screen}>
-        <View style={styles.header}>
-          <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
-          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-            {title || 'AI Troubleshooting'}
-          </Text>
-          {onShowHistory ? (
-            <Pressable
-              testID={ai_troubleshoot_test_ids.chat_history}
-              accessible={true}
-              accessibilityLabel={ai_troubleshoot_test_ids.chat_history}
-              onPress={onShowHistory}
-              disabled={busy}
-              hitSlop={10}
-            >
-              <HistoryIcon width={ICON_SIZE} height={ICON_SIZE} />
-            </Pressable>
-          ) : null}
-          {onNewChat ? (
-            <Pressable
-              testID={ai_troubleshoot_test_ids.chat_new}
-              accessible={true}
-              accessibilityLabel={ai_troubleshoot_test_ids.chat_new}
-              onPress={onNewChat}
-              disabled={busy}
-              hitSlop={10}
-            >
-              <PlusIcon width={ICON_SIZE} height={ICON_SIZE} />
-            </Pressable>
-          ) : null}
-          <Pressable
-            testID={ai_troubleshoot_test_ids.chat_close}
-            accessible={true}
-            accessibilityLabel={ai_troubleshoot_test_ids.chat_close}
-            onPress={onClose}
-            hitSlop={10}
-          >
-            <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} />
-          </Pressable>
-        </View>
+        <ModalHeader
+          left={<MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />}
+          title={
+            <Text style={[styles.title, styles.headerTitleText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+              {title || 'AI Troubleshooting'}
+            </Text>
+          }
+          right={
+            onShowHistory || onNewChat ? (
+              <View style={styles.headerActions}>
+                {onShowHistory ? (
+                  <Pressable
+                    testID={ai_troubleshoot_test_ids.chat_history}
+                    accessible={true}
+                    accessibilityLabel={ai_troubleshoot_test_ids.chat_history}
+                    onPress={onShowHistory}
+                    disabled={busy}
+                    hitSlop={10}
+                  >
+                    <HistoryIcon width={ICON_SIZE} height={ICON_SIZE} />
+                  </Pressable>
+                ) : null}
+                {onNewChat ? (
+                  <Pressable
+                    testID={ai_troubleshoot_test_ids.chat_new}
+                    accessible={true}
+                    accessibilityLabel={ai_troubleshoot_test_ids.chat_new}
+                    onPress={onNewChat}
+                    disabled={busy}
+                    hitSlop={10}
+                  >
+                    <PlusIcon width={ICON_SIZE} height={ICON_SIZE} />
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null
+          }
+          onClose={onClose}
+          closeTestID={ai_troubleshoot_test_ids.chat_close}
+          closeIcon={<CloseXIcon width={ICON_SIZE} height={ICON_SIZE} color={Colors.modalHeaderText} />}
+          style={styles.headerBar}
+        />
+       
 
         {onOpenLink && (recordLinks.length > 0 || workflowChip) ? (
           <ScrollView
@@ -349,7 +350,7 @@ const AiTroubleshootChatModal = ({
                 style={styles.linkBtn}
               >
                 <Text style={styles.linkText} numberOfLines={1}>
-                  {link.type === 'customer' ? 'Customer: ' : ''}
+                  {link.type === 'customer' ? rt('Customer: ') : ''}
                   {link.label}
                 </Text>
               </Pressable>
@@ -368,9 +369,9 @@ const AiTroubleshootChatModal = ({
           {starting && messages.length === 0 && !busy ? (
             <Text style={styles.hint}>
               {startingHint ||
-                'The work order, the equipment record and its history are read automatically. ' +
+                rt('The work order, the equipment record and its history are read automatically. ' +
                   'Describe what you are seeing or hearing on site, or send without a message to ' +
-                  'diagnose from the record alone.'}
+                  'diagnose from the record alone.')}
             </Text>
           ) : null}
           {loading && messages.length === 0 ? (
@@ -410,7 +411,7 @@ const AiTroubleshootChatModal = ({
                   accessibilityLabel={ai_troubleshoot_test_ids.chat_workflow_deleted(message.message_id)}
                   style={styles.deletedText}
                 >
-                  {Strings.AI_WORKFLOW_DELETED}
+                  {rt(Strings.AI_WORKFLOW_DELETED)}
                 </Text>
               ) : null}
               {onOpenLink && visibleLinks(message, !!onViewWorkflow).length >= SEARCH_RESULT_MIN ? (
@@ -483,9 +484,9 @@ const AiTroubleshootChatModal = ({
           {workOrderChoice && onPickWorkOrder ? (
             <View style={styles.choiceCard}>
               <Text style={styles.choiceTitle}>
-                {workOrderChoice.candidates?.length
+                {rt(workOrderChoice.candidates?.length
                   ? 'This conversation is not tied to a work order. Build the workflow on:'
-                  : 'This conversation is not tied to a work order.'}
+                  : 'This conversation is not tied to a work order.')}
               </Text>
               {(workOrderChoice.candidates || []).map(candidate => (
                 <Pressable
@@ -519,7 +520,7 @@ const AiTroubleshootChatModal = ({
                   disabled={busy}
                   hitSlop={8}
                 >
-                  <Text style={styles.linkText}>Not listed? Search all work orders</Text>
+                  <Text style={styles.linkText}>{rt('Not listed? Search all work orders')}</Text>
                 </Pressable>
               ) : null}
               <Pressable
@@ -662,6 +663,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: Colors.TXTINPT,
+    // backgroundColor: Colors.modalHeaderBg,
   },
   title: {
     flexGrow: 1,
@@ -670,7 +672,22 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.black,
+  },
+  // ModalHeader overrides: keep the old header's padding, no gap below.
+  headerBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 0,
+  },
+  headerTitleText: {
+    color: Colors.modalHeaderText,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   list: {
     flex: 1,

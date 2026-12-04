@@ -74,7 +74,10 @@ export const getWorkorderAttachments = async (
   }
 };
 
-export const shareFun = async (item, custId, equipObj = null) => {
+// The web link that opens this work order (or, with `equipObj`, this piece
+// of equipment) signed in as the current user. Null when it cannot be built
+// yet (the share key is still loading); the user has been told.
+export const buildShareUrl = async (item, custId, equipObj = null) => {
   const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
@@ -89,7 +92,7 @@ export const shareFun = async (item, custId, equipObj = null) => {
   if (!secretKeyforPin) {
     console.error('Secret key missing');
     Alert.alert('Unable to Share', 'Please try again in a moment.');
-    return;
+    return null;
   }
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
   const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
@@ -102,14 +105,10 @@ export const shareFun = async (item, custId, equipObj = null) => {
 
   if (equipObj) {
     const equipmentId = item?.equipmentId ?? item?.params?.equipmentId;
-    const message =
+    return (
       Environment.shareUrl +
-      `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`;
-    Share.share({ message }).catch((error) => {
-      console.error('[WorkOrderService] shareFun Share.share failed:', error);
-      Alert.alert('Unable to Share', 'Please try again.');
-    });
-    return;
+      `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`
+    );
   }
 
   const assignIdValue =
@@ -122,10 +121,16 @@ export const shareFun = async (item, custId, equipObj = null) => {
   );
 
   const customerId = item?.Customer?.id ? item.Customer.id : custId;
-  const message =
+  return (
     Environment.shareUrl +
-    `#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
+    `#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`
+  );
+};
 
+// The system share sheet with that link (Quick Share).
+export const shareFun = async (item, custId, equipObj = null) => {
+  const message = await buildShareUrl(item, custId, equipObj);
+  if (!message) return;
   Share.share({ message }).catch((error) => {
     console.error('[WorkOrderService] shareFun Share.share failed:', error);
     Alert.alert('Unable to Share', 'Please try again.');
@@ -384,6 +389,8 @@ export const downloadPreferences = async () => {
 
     const obj = insert_body?.objects?.[0];
     if (!obj) return;
+    // console.log('work_order_preferences raw:', obj.work_order_preferences);
+    // console.log('work_order_preferences parsed:', JSON.stringify(safeParse(obj.work_order_preferences), null, 2));
     setPrefrences({
       work_order: safeParse(obj.work_order_preferences),
       equipment: safeParse(obj.equipment_preferences),
@@ -637,7 +644,7 @@ export const fetchLocalWorkOrderAndAssignment = async (workOrderId, assignments)
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM assignment WHERE work_order_id = ? AND interface_number = ? LIMIT 1',
-            [Number(woRow?.work_order_id), Number(woRow?.interface_number)],
+            [Number(woRow?.work_order_id), woRow?.interface_number],
             (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
             () => resolve(null),
           );
@@ -683,7 +690,7 @@ export const getLocalAssignmentDetails = async (referenceId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT a.work_order_id, a.interface_number, wo.customer_id
+        `SELECT a.assignment_id, a.work_order_id, a.interface_number, wo.customer_id
          FROM assignment a
          LEFT JOIN work_order wo ON wo.work_order_id = a.work_order_id
          WHERE a.reference_id IN (${attachmentIdPlaceholders(variants)})

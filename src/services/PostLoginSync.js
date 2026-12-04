@@ -1,15 +1,18 @@
 import { InteractionManager } from 'react-native';
-import { loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync } from './AuthService';
+import { loginUserDataAsync, workorderListAsync, fetchRolePermissionBundleAsync } from './AuthService';
 import { syncAllAttachmentsAfterLogin } from './AttachmentServices';
 import { syncDataplateAliases } from './AIServices';
 import { saveUserInLocalStorageAsync } from './LocalStorage';
-import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
+import { downloadAttachmentToCache, storeLocalDeviceAttachments } from './LocalDeviceStorage';
+import { sniffImageMime } from '../utils/MediaUri';
 import { getNotesTypes } from './NotesService';
 import { downloadFormAttributeByWorkOrder } from './WorkFlowService';
 import { downloadMasterFields, downloadPreferences, initialBrowseData } from './WorkOrderService';
 import { generateUuiduuidv4 } from './Uuid';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
-import { useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../store/globalStore';
+import { useLoginDetailsStore, useNoteTypeList, setRolePermissionBundle } from '../store/globalStore';
+import { setThemeColorsFromLogin } from '../store/themeColorStore';
+import { DIVISION_QR_KEY, qrDesignFromLogin } from './QrSettingsService';
 import { withStep } from '../store/ApiLogStore';
 import Strings from '../utils/Strings';
 import { equipmentAssignArr, FALLBACK_TYPE_OPTIONS, manufactureAssignArr } from '../utils/constants';
@@ -30,6 +33,7 @@ import { LoginValidation } from '../screens/login/ValidateLogin';
 import { applyFreshSchema } from '../sqlDatabase/LocalDbComponents/DbSchema';
 import { initComPDF } from '../utils/ComPDFService';
 import { syncEstimatesFromServer } from '../screens/estimate/data/estimateLocalData';
+import { syncTaskDropdowns } from './TaskService';
 
 const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
@@ -71,17 +75,49 @@ const syncPartsData = async () => {
   }
 };
 
+// The login response's logo comes as a data URI, bare base64 or a URL; all
+// three are saved to the same CompanyLogo.jpg (LocalDeviceStorage.getCompanyLogoPath).
+// Anything else used to be dropped silently, leaving the VT logo on the passcode screens.
 const storeLogo = async (logo) => {
-  const ClogoBase64 = logo?.length > 0 ? logo?.split(',')[1] : null;
-  if (ClogoBase64) {
-    const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+  const value = typeof logo === 'string' ? logo.trim() : '';
+  if (!value) return;
+  let verdorImage = null;
+  if (/^https?:\/\//i.test(value)) {
+    // A failed download throws (offline, expired link, non-2xx); the caller
+    // doesn't await this step, so catch it here rather than leave it unhandled.
+    try {
+      verdorImage = await downloadAttachmentToCache(value, 'CompanyLogo.jpg', null, true);
+    } catch (error) {
+      console.warn('storeLogo: logo download failed:', error);
+      return;
+    }
+  } else {
+    const ClogoBase64 = (value.startsWith('data:') ? value.split(',')[1] : value)?.replace(/\s/g, '');
+    // Only write a recognised image: a stray string ("null", a file name, a
+    // relative path) is invalid base64, and writing it throws or leaves a junk logo.
+    if (ClogoBase64 && sniffImageMime(ClogoBase64)) {
+      try {
+        verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+      } catch (error) {
+        console.warn('storeLogo: logo write failed:', error);
+        return;
+      }
+    }
+  }
+  if (verdorImage) {
     await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
+  } else {
+    console.warn('storeLogo: unrecognised logo in login response:', value.slice(0, 60));
   }
 };
 
 export const applyLoginResponse = async (responseData, password) => {
-  const rolePerms = await fetchRolePermissionsAsync(responseData?.user_id);
-  setRolePermissions(rolePerms);
+  // Before the awaits below, so the app is in the tenant's colours from the
+  // first screen after login.
+  setThemeColorsFromLogin(responseData);
+
+  const permissionBundle = await fetchRolePermissionBundleAsync(responseData?.user_id);
+  setRolePermissionBundle(permissionBundle);
 
   useLoginDetailsStore.getState().setLoginDetails({
     create_work_order: responseData?.create_work_order === '1',
@@ -105,6 +141,9 @@ export const applyLoginResponse = async (responseData, password) => {
     [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
     [Strings.PHONENBR]: responseData?.contact_number,
     erp_search: responseData?.ERP_search,
+    activity_visibility: ['1', 'true'].includes(String(responseData?.activity_visibility).toLowerCase()),
+    // The division's QR code design (division_preferences.qr_logo_mode / qr_style).
+    [DIVISION_QR_KEY]: qrDesignFromLogin(responseData),
   });
 
   withStep('Store company logo', () => storeLogo(responseData?.logo));
@@ -139,6 +178,8 @@ const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
     withStep('Sync estimates', () => syncEstimatesFromServer()),
     withStep('Sync countries/states/cities', () => localdbAllCountries()),
     withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
+    // Create Task's schedule types and landmark addresses, for offline use.
+    withStep('Sync task dropdowns', () => syncTaskDropdowns()),
     withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs()),
   ]);
 

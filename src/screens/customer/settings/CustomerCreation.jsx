@@ -17,16 +17,19 @@ import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 
 import DynamicButton from '../../../components/DynamicButton';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../assets/Images/save.svg';
-import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
 import LocationSVGIcon from '../../../assets/Images/location.svg';
 import { scale } from '../../../utils/Responsive';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import MapModal from '../../../components/molecules/MapModal';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import {
   parsePhoneNumberFromString,
@@ -40,6 +43,8 @@ const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
 const EMPTY_ERRORS = { customerName: false, email: false, telephone: false, address: false };
 
 const CustomerCreation = ({ visible, onClose, onSave }) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
 
   const [customerName, setCustomerName] = useState('');
   const [email, setEmail] = useState('');
@@ -66,9 +71,9 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const isLandscape = width > height;
 
   const iconSizeValue = 22;
-  const headerFontSize = theme.fontSize.lg;
+  // const headerFontSize = theme.fontSize.lg;
   const locationIconSize = 20;
-  const closeIconSize = 22;
+  // const closeIconSize = 22;
 
   const addressDisplay = useMemo(
     () => [address, city, addrState, zipCode, country].filter(Boolean).join(', '),
@@ -321,18 +326,14 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
           <View style={[styles.centerWrapper, isLandscape && styles.centerWrapperLandscape]}>
             <View style={styles.modalCard}>
 
-              <View style={[styles.header, isLandscape && styles.headerLandscape]}>
-                <Text style={styles.headerText(headerFontSize)}>
-                  Create Customer
-                </Text>
-                <Pressable
-                testID={customer_test_ids.customer_creation_close}
-                accessible={true}
-                accessibilityLabel={customer_test_ids.customer_creation_close}
-                onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <CloseMainIcon width={closeIconSize} height={closeIconSize}  />
-                </Pressable>
-              </View>
+              <ModalHeader
+                title="Create Customer"
+                onClose={handleClose}
+                closeTestID={customer_test_ids.customer_creation_close}
+                inset={0}
+                radius={10}
+              />
+            
 
               <ScrollView
                 style={isLandscape && { maxHeight: height * (Platform.OS === 'ios' ? 0.45 : 0.55) }}
@@ -350,7 +351,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                   onChangeText={handleCustomerNameChange}
                   placeholder="Please enter customer name"
                 />
-                {errors.customerName && <Text style={styles.errorMsg}>Customer name is required</Text>}
+                {errors.customerName && <Text style={styles.errorMsg}>{rt('Customer name is required')}</Text>}
 
                 <CustomTextInputField
                   label="Email"
@@ -377,6 +378,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                   keyboardType="phone-pad"
                   multiline={false}
                   maxLength={14}
+                  showLimitWarning={false}
                 />
                 {errors.telephone && <Text style={styles.errorMsg}>{telephone.trim() === '' ? 'Telephone is required' : 'Enter a valid phone number'}</Text>}
 
@@ -396,7 +398,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
               </View>
               </ScrollView>
 
-              <View style={styles.footer}>
+              <DynamicButtonGroup style={styles.footer}>
                 <DynamicButton
                   testID={customer_test_ids.customer_creation_cancel}
                   title="Cancel"
@@ -411,7 +413,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                   btnSizeValue={iconSizeValue}
                   onPress={handleSave}
                 />
-              </View>
+              </DynamicButtonGroup>
             </View>
           </View>
         </SafeAreaView>
@@ -465,12 +467,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: scale(10),
     paddingVertical: scale(3),
+    // backgroundColor: Colors.modalHeaderBg,
   },
   headerLandscape: {
     paddingVertical: scale(3),
   },
   headerText: (fontSize) => ({
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.medium,
     fontSize,
     flexShrink: 1,
@@ -489,13 +493,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   footer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: 8,
-    justifyContent: 'space-between',
-    paddingHorizontal: scale(12),
-    paddingTop: scale(6),
-    paddingBottom: scale(10),
+    padding: 10,
     backgroundColor: Colors.white,
   },
 });

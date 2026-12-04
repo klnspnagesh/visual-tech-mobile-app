@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import {theme} from '../../theme';
 import { scaleIconBox } from '../../utils/Values';
 import { useFontSize } from '../FontSizeContext';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 // The icon box clips (overflow hidden), so its numeric size - the default or a
 // caller's iconWrapStyle - grows with the icon inside it.
@@ -30,6 +31,9 @@ const AttachmentSectionHeader = ({
 }) => {
   // Re-renders on the icon setting, so the box keeps up with its icon.
   useFontSize();
+  // The title shows the sponsor's page names ("Equipment" -> "Assets").
+  const rt = useRenamedText();
+  const shownTitle = typeof title === 'string' ? rt(title) : title;
   return (
   <Pressable
     testID={testID}
@@ -41,7 +45,7 @@ const AttachmentSectionHeader = ({
           {renderIcon?.()}
         </View>
         <Text style={[styles.title, titleStyle]}>
-          {count !== undefined ? `${title} (${count})` : title}
+          {count !== undefined ? `${shownTitle} (${count})` : shownTitle}
         </Text>
       </View>
       {rightContent}

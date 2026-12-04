@@ -13,6 +13,7 @@ import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION, WORK_FLOW }
 import moment from 'moment';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 
 export const RenderModalHeaderFooter = React.memo(
   ({ onBack, onDelete, onDownload, onEdit, onRename, workOrderAttachments, screenName, fileName }) => (
@@ -62,7 +63,7 @@ export const RenderModalHeaderFooter = React.memo(
                 <EditPencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
             )}
-            {screenName !== 'FileRoom' && screenName !== 'PartsCatalog' && (
+            {screenName !== 'FileRoom' && screenName !== 'PartsCatalog' && screenName !== 'UserProfileImage' && (
               <Pressable
                 testID={wo_list_image_test_ids.wo_image_header_delete}
                 accessible={true}
@@ -90,6 +91,9 @@ export const RenderModalHeaderFooter = React.memo(
 );
 
 export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeName, referenceTypeObj, navigation, onClose,screenName, originalRefType, originalRefId,props }) => {
+// The reference type label shows the sponsor's page names; the checks below
+// keep the built-in label.
+const rt = useRenamedText();
 
 const handleNavigation = (object) => {
     
@@ -188,7 +192,7 @@ const handleNavigation = (object) => {
   }
 };
 return (
-  screenName !== 'ReportBugPreview' && screenName !== 'PartsCatalog' && (
+  screenName !== 'ReportBugPreview' && screenName !== 'PartsCatalog' && screenName !== 'UserProfileImage' && (
     <View style={styles.footer}>
       {/* No reference yet (e.g. dataplate scan on equipment that isn't saved) — hide instead of showing ": 0". */}
       {!!originalRefId && (
@@ -200,7 +204,7 @@ return (
          onPress={() => handleNavigation(referenceTypeObj)}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={[styles.footerText, { flexShrink: 1 }]} numberOfLines={2}>
-            {referenceTypeLabels[originalRefType]} : {MathTruncStringHandler(originalRefId)}
+            {rt(referenceTypeLabels[originalRefType])} : {MathTruncStringHandler(originalRefId)}
           </Text>
           <View style={{ marginLeft: 5, flexDirection: 'row', flexShrink: 0 }}>
             <WoIcon width={theme.iconSize.px18} height={theme.iconSize.px18} style={{marginLeft:4}}/></View>

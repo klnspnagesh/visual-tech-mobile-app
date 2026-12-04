@@ -290,6 +290,9 @@ export const Status = {
   AUTO: 'auto',
 };
 export const completedStatus = ['Completed','COMPL'];
+// When false, Registry and the Parts screens stay editable whatever the WO
+// status (COMPL, DONE, labour halt, ...). Set to true to bring the lock back.
+export const LOCK_PARTS_WHEN_WO_LOCKED = false;
 export const BASE64 = 'base64';
 export const PickerTypes = {
   PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',
@@ -321,7 +324,8 @@ export const ContentTypes = {
   SIGNATURE:"Signature",
   COLLECTPAYMENT:'Collect Payment',
   ADDWARRENTY:'Add Warranty',
-  ADDPARTS:'Add Part(s)'
+  ADDPARTS:'Add Part(s)',
+  CREATECONTACT:'Create Contact'
 };
 
 export const DocumentPickerTabs = {
@@ -403,6 +407,7 @@ export const FILEPREVIEW = 'FilePreviewScreen';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const CREATEWARRANTY = 'CreateWarranty';
 export const WARRANTYINFO = 'WarrantyInfo';
+export const WORKFLOWADDCONTACT = 'WorkflowAddContact';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';
@@ -416,13 +421,39 @@ export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
 export const NETWORKLOGS = 'NetworkLogs';
+export const ALL_LOGS = 'AllLogs';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
 export const PARTSSCREEN = 'Parts Screen';
 export const LABORSCREEN = 'Labor Screen';
+export const USERSCREEN = 'User Screen';
 export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
 export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
+export const CUSTOMER_SURVEY_LIST = 'Customer Surveys';
+export const CUSTOMER_SURVEY_KIOSK = 'Customer Survey';
+export const SURVEY_FORMS = 'Survey Forms';
+
+const SURVEY_BLACK_TEXT = '#000000';
+export const surveyThemeVars = palette => ({
+  '--bodycolor': palette.body,
+  '--bodycolortxt': palette.bodyText,
+  '--bodyimg': palette.bodyText === SURVEY_BLACK_TEXT ? 'invert(0)' : 'invert(1)',
+  '--errorcolor': palette.error,
+  '--placeholdercolor': palette.placeholder,
+  '--headercolor': palette.header,
+  '--headercolortxt': palette.headerText,
+  '--headerimg': palette.headerText === SURVEY_BLACK_TEXT ? 'invert(1)' : 'invert(0)',
+  '--tertiarycolor': palette.tertiary,
+  '--tertiarycolortxt': palette.tertiaryText,
+  '--tertiarycolor15': palette.tertiary15,
+  '--tertiarycolor50': palette.tertiary50,
+  '--tertiarycolor50txt': palette.tertiary50Text,
+  '--tertiaryimg': palette.tertiaryText === SURVEY_BLACK_TEXT ? 'invert(1)' : 'invert(0)',
+});
+// Role permission leaf for the work order "Customer survey" action (kiosk).
+export const CUSTOMER_SURVEY_PERMISSION = 'workOrders.details.customerSurvey';
+export const TIME_LOG_EDIT_PERMISSION = 'workOrders.details.timeLog.edit';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
@@ -743,6 +774,8 @@ export const EquipmentWorkFlows_Values = {
   Value_Required: 'Value Required',
   Create_Equipment: 'Create Equipment',
   Equipment_Required: 'Equipment Required',
+  Create_Contact: 'Create Contact',
+  Contact_Required: 'Contact Required',
   Create_Drop_Down: 'Create Drop Down',
   Choice_Required: 'Choice Required',
   YesNo_Selection: 'Yes/No Selection',
@@ -916,6 +949,8 @@ export const notesTagsTypes = {
   company: 1,
   technician: 2,
   contact: 3,
+  // User image & signature (reference_id = user_id) - same value the web uses.
+  user: 41,
   customer: 10,
   equipment: 11,
   vendor: 20,
@@ -1070,6 +1105,7 @@ export const transactionType = {
   TYPE_EDIT_CONTACT: 'Edit Contact',
   UPDATE_WO_PRIMARY_CONTACT :'update work order primary contact',
   UPDATE_CUSTOMER_PRIMARY_CONTACT :'update customer primary contact',
+  TYPE_EDIT_CUSTOMER: 'Edit Customer',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
   TYPE_ADD_AUTOMATION_STEP_COMPLETE: 'Add automation step complete',
@@ -1083,6 +1119,7 @@ export const transactionType = {
   TYPE_UPDATE_EQUIPMENT_WORKLFLOW:'Upadte WorkFlow Equipment',
   TRANSACTION_UNKNOWN: 'Unknown Action',
   TYPE_UPDATE_WORKORDER_WORKFLOW: 'updateWoWfEquipment',
+  TYPE_UPDATE_WORKFLOW_STEP_CONTACT: 'Update Workflow Step Contact',
   TYPE_WORKFLOW_ORDER: 'workflow_order',
   TYPE_ADD_PARTS_CART: 'Add Parts Cart',
   TYPE_DELETE_PARTS_CART: 'Parts Cart Delete',
@@ -1094,6 +1131,7 @@ export const transactionType = {
   TYPE_DELETE: 'Delete',
   TYPE_PUT: 'Put',
   TYPE_ADD_LABOR_STATUS_CHANGE: 'Add Labor Status Change',
+  TYPE_ADD_TASK: 'Add Task',
 };
 
 export const transactionTypePriority = {
@@ -1130,6 +1168,7 @@ export const tableName = {
   workflow_order: 'workflow_order',
   tags: 'tags',
   contact: 'contact',
+  customer: 'customer',
   work_order_workflow: 'work_order_workflow',
   work_order_workflow_note: 'work_order_workflow_note',
   work_order_workflow_steps: 'work_order_workflow_steps',
@@ -1148,11 +1187,13 @@ export const tableName = {
   link_relation: 'link_relation',
   update_workorder_status: 'update_workorder_status',
   update_workorder_workflow_equipment: 'updateWoWfEquipment',
+  update_workflow_step_contact: 'update_workflow_step_contact',
   update_workorder_primary_contact: 'update_workorder_primary_contact',
   update_customer_primary_contact: 'update_customer_primary_contact',
   labor_status_change: 'labor_status_change',
   parts_cart: 'parts_cart',
   parts_cart_delete: 'parts_cart_delete',
+  task: 'task',
 };
 
 export const inputErrors = {
@@ -1440,7 +1481,7 @@ export const getRoundedDDHHMM = () => {
 
  export const getRoundedDate = () => moment().format("MM/DD/YYYY");
 
- export const getRoundedHHMM = () => moment.utc().format("YYYY-MM-DDTHH:mm:ssZ");
+ export const getRoundedHHMM = () => moment().format("YYYY-MM-DD HH:mm:ss") + "+0000";
  
  
 

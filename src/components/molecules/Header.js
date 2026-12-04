@@ -16,7 +16,6 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-// import SettingsModal from '../organisms/SettingsModal';
 import {DrawerActions} from '@react-navigation/native';
 import {
   TAGSEARCH,
@@ -27,7 +26,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import DataSyncModal from '../organisms/DataSyncModal';
 import {EventRegister} from 'react-native-event-listeners';
-import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import useIsConnected from '../atoms/useIsConnected';
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 
@@ -40,14 +38,16 @@ import PersonIcon from '../../assets/Images/PersonButton.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { useTechnicianAvatar } from '../../Hooks/useTechnicianAvatar';
+import { useUserProfileImage } from '../../Hooks/useUserProfileImage';
 import Avatar from '../atoms/Avatar';
 import { reusable_component_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
-import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { usePageTitle } from '../../Hooks/usePageNames';
 import { hasAnyAssignmentsForTech } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const Header = ({
@@ -61,8 +61,14 @@ const Header = ({
   isSearch,
   getAssaignmentViaOpen,
   onTitlePress,
+  showActions = true,
+  // Permission-tree key of the page ('workOrders', 'fileRoom', ...): the
+  // title shows the sponsor's page name. headerText stays the built-in text
+  // the checks below compare against.
+  pageKey,
 }) => {
   const isFocused = useIsFocused();
+  const displayHeaderText = usePageTitle(pageKey, headerText);
   // const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
@@ -71,18 +77,22 @@ const Header = ({
   const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
   const filterOpen = assignmentFilterMode === 'open';
   const IsConnected = useIsConnected();
-  const { subscribedPackages} = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const getIsWriting = useSyncLoader();
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing)
   const techAvatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
   const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
+  // The photo set in Profile > Details comes first, then the technician's photo.
+  const userImageUri = useUserProfileImage();
+  const headerPhotoUri = userImageUri || techPhoto?.uri;
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
+
 
   useEffect(() => {
     setAvatarImageFailed(false);
-  }, [techPhoto?.uri]);
+  }, [headerPhotoUri]);
 
   useEffect(() => {
     if (isFocused){
@@ -115,9 +125,6 @@ const Header = ({
   }
 };
 
-  // const closeSettingsModal = () => {
-  //   setSettingsModalVisible(false);
-  // };
 
   const avatariconSizeValue = 26;
 
@@ -169,6 +176,7 @@ const Header = ({
             >
               {isFilterLoading ? (
                 <ActivityIndicator size={SMALL} color={Colors.blue7} />
+                // <ActivityIndicator size={SMALL} color={themeColors.headerText} />
               ) : filterOpen ? (
                 <AllWoIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
               ) : (
@@ -234,10 +242,8 @@ const closeSyncErrorModal = () => {
 
   return (
     <View>
-      {/* Chrome, not content: the bar grows a little with the text and icon
-          settings and then stops, so its title and every action keep their
-          place at any size (theme/ScaleLimit). */}
       <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
+      {/* <SvgTint color={themeColors.headerText} surface={themeColors.header}> */}
       <View style={headerStyle}>
         <View style={styles.backbtnIconStyle}>
             <View style={styles.mainView}>
@@ -247,13 +253,16 @@ const closeSyncErrorModal = () => {
                accessible={true}
                accessibilityLabel={reusable_component_test_ids.home_technician_icon}
                 onPress={handleOpenSettingsModal}>
-                {techPhoto?.uri && !avatarImageFailed ? (
+                {headerPhotoUri && !avatarImageFailed ? (
+                  // Ring keeps the circle visible when the photo's edges match the header.
+                  <View style={styles.avatarRing}>
                     <Avatar.Image
                       size={30}
-                      source={{ uri: techPhoto.uri }}
+                      source={{ uri: headerPhotoUri }}
                       style={styles.avatarImage}
                       onError={() => setAvatarImageFailed(true)}
                     />
+                  </View>
                 ) : techAvatar ? (
                     <Avatar.Text
                       size={25}
@@ -279,11 +288,13 @@ const closeSyncErrorModal = () => {
                 >
                     <CommonSyncIcon
                       SyncErrorMsgModal={handleSyncPress}
-                    />  
+                      // tintColor={themeColors.headerText}
+                    />
                 </Pressable>
                   ) : (isOfflineSyncing || getIsWriting) && (
                     <View style={{marginLeft: 2}}>
                       <ActivityIndicator size={SMALL} color={Colors.blue7} />
+                      {/* <ActivityIndicator size={SMALL} color={themeColors.headerText} /> */}
                     </View>
                   )
               }
@@ -297,27 +308,20 @@ const closeSyncErrorModal = () => {
            accessible={true}
            accessibilityLabel={molecules_common_test_ids.header_title_toggle}
            onPress={() => (onTitlePress ? onTitlePress() : expandAllWorkOrdersHandle())}     style={styles.touchWrapper}>
-            {/* Chrome, not content: a large device font size shrinks the
-                title to fit one line instead of wrapping the header. */}
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize)}
-              text={headerText}
+              text={displayHeaderText}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.5}
             />
           </Pressable>
         </View>
-        <View style={styles.iconStyle}>{renderSearchIcon()}</View>
+        <View style={styles.iconStyle}>{showActions ? renderSearchIcon() : null}</View>
       </View>
+      {/* </SvgTint> */}
       </ScaleLimit>
       <View style={styles.borderLine} />
-
-      {/* {SettingsModalVisible && <SettingsModal
-        handleModal={closeSettingsModal}
-        ModalVisible={SettingsModalVisible}
-        navigation={navigation}
-      />} */}
       {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
@@ -346,9 +350,6 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
   },
-// The side columns are at least a quarter each (the 1x layout) and widen when
-// the icons grow with the device font size; the title takes what is left
-// instead of a fixed half, so the icons never sit on top of it.
 iconStyle:{
   justifyContent: 'center',       
   minWidth: '25%',
@@ -382,6 +383,23 @@ backbtnIconStyle: {
     },
   avatarImage: {
     backgroundColor: Colors.tochableColor,
+    // Clips the photo to the circle - Android doesn't always round the Image itself.
+    borderRadius: 15,
+    overflow: 'hidden',
+  },
+  avatarRing: {
+    // 999: stays a circle at any icon-size setting.
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.gray4,
+    padding: 1,
+    // Raised look: thin white rim with a drop shadow (Android needs the background for elevation).
+    backgroundColor: Colors.white,
+    elevation: 8,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
   },
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {

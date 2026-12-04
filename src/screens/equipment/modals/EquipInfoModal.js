@@ -10,9 +10,10 @@ import {
 } from 'react-native';
 import {theme} from '../../../theme';
 import { alignProps, JustifyContentProps } from '../../../utils/Values';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import EqptIcon from '../../../assets/Images/equipment.svg';
@@ -20,6 +21,7 @@ import { scale,moderateScale,isTablet,responsiveFont } from '../../../utils/Resp
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 const InfoRow = React.memo(({ label, value }) => {
   return (
     <View style={styles.row}>
@@ -36,6 +38,7 @@ const EquipInfoModal = ({
   hideOpenButton = false,
 }) => {
   const { width, height } = useWindowDimensions();
+  const rt = useRenamedText();
   const isLandscape = width > height;
   const btnSizeValue = 20;
   const [user, setUser] = useState('');
@@ -151,20 +154,15 @@ const modalHeight = useMemo(() => {
             ]}
           >
             {/* HEADER */}
-            <View style={styles.headerRow}>
-              <Text numberOfLines={1} style={styles.headerText}>
-                {equipmentData?.equipment_type} / {equipmentData?.manufacturer_code}
-              </Text>
-
-              <Pressable
-                testID={equipment_test_ids.equipment_info_modal_close_icon}
-                accessible={true}
-                accessibilityLabel={equipment_test_ids.equipment_info_modal_close_icon}
-                onPress={handlecloseModal}
-                hitSlop={20}>
-                <CloseIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
-              </Pressable>
-            </View>
+            <ModalHeader
+              title={`${equipmentData?.equipment_type ?? ''} / ${equipmentData?.manufacturer_code ?? ''}`}
+              renameTitle={false}
+              onClose={handlecloseModal}
+              closeTestID={equipment_test_ids.equipment_info_modal_close_icon}
+              inset={0}
+              radius={moderateScale(12)}
+            />
+           
 
             {/* SCROLLABLE BODY */}
             <View style={{ flex: 1 }}>
@@ -172,7 +170,7 @@ const modalHeight = useMemo(() => {
                 data={rows}
                 keyExtractor={(_, i) => i.toString()}
                 renderItem={({ item }) => (
-                  <InfoRow label={item.label} value={item.value} />
+                  <InfoRow label={rt(item.label)} value={item.value} />
                 )}
                 contentContainerStyle={{
                   paddingHorizontal: scale(10),
@@ -192,14 +190,13 @@ const modalHeight = useMemo(() => {
             </View>
 
             {/* FOOTER */}
-            <View style={styles.footer}>
+            <DynamicButtonGroup style={styles.footer}>
               <DynamicButton
                 testID={equipment_test_ids.equipment_info_modal_close}
                 title={'Close'}
                 Icon={CloseMainIcon}
                 btnSizeValue={btnSizeValue}
                 onPress={handlecloseModal}
-                style={{ container: styles.btn, text: styles.btnText }}
               />
 
               {!hideOpenButton && (
@@ -209,10 +206,9 @@ const modalHeight = useMemo(() => {
                   Icon={EqptIcon}
                   btnSizeValue={btnSizeValue}
                   onPress={handleEquipNav}
-                  style={{ container: styles.btn, text: styles.btnText }}
                 />
               )}
-            </View>
+            </DynamicButtonGroup>
 
           </View>
         </View>
@@ -247,6 +243,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     padding: 10,
+    // backgroundColor: Colors.modalHeaderBg,
   },
 
   headerText: {
@@ -254,6 +251,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.base,
     flexShrink: 1,
     color: '#000',
+    // color: Colors.modalHeaderText,
   },
   row: {
     flexDirection: 'row',
@@ -283,10 +281,9 @@ const styles = StyleSheet.create({
   },
 
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: scale(10),
-    paddingBottom: scale(15),
+    paddingHorizontal: 10,
+    paddingTop: 5,
+    paddingBottom: 10,
   },
 
   btn: {

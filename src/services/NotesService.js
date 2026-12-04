@@ -21,6 +21,7 @@ import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
 import { ninePackApi, middlewareApi } from './ApiClient';
+import { PARENT_NOT_SYNCED } from './OfflineIdResolver';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
 import {
@@ -85,10 +86,21 @@ export const addWorkFlowNotesAsync = async (
       reference_type: ReferenceType,
       data: inpObj,
     };
+    let resJson;
     if (network) {
-      const response = await ninePackApi.post(requestPath, obj);
-      const resJson = response.data;
-      if (resJson.success) {
+      try {
+        const response = await ninePackApi.post(requestPath, obj);
+        resJson = response.data;
+      } catch (error) {
+        if (error?.code !== PARENT_NOT_SYNCED) {
+          throw error;
+        }
+      }
+    }
+    const savedNote = resJson?.data?.notesResponse;
+    const isRealNote = savedNote !== null && typeof savedNote === 'object';
+    if (network && resJson && (resJson.success === false || isRealNote)) {
+      if (resJson.success && isRealNote) {
         // Execute other methods in background
         const transactionId = await insertTransactionFromObject({
           ...transaction_object,
@@ -142,7 +154,8 @@ export const addWorkFlowNotesAsync = async (
         MathTruncHandler(id),
         ReferenceType,
         MathTruncHandler(referenceId),
-        user_details
+        user_details ?? useLoginDetailsStore.getState()?.userDetails,
+        
       );
 
         const woId = res?.data?.notesResponse?.workorder_id
@@ -218,7 +231,8 @@ export const offlinenote = async (
             reference_id: res[0]?.reference_id,
             transaction_id: res[0]?.transaction_id,
             id: res[0]?.id,
-            userDetails: res[0]?.userDetails ? JSON.parse(res[0]?.userDetails) : {}
+            userDetails: res[0]?.userDetails ? JSON.parse(res[0]?.userDetails) : {},
+            sub_reference_id: res[0]?.sub_reference_id ?? InputNoteitem[0]?.sub_reference_id,
           },
         },
       };

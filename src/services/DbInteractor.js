@@ -1,14 +1,14 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
 import {getAssignmentById, updateAssignments, updateAssignmentWorkorderIdOfflineDbInteractor} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {remapContactAttachmentReference, updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {remapAttachmentWorkOrderIds, remapContactAttachmentReference, updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {notifyAvatarChanged} from './AvatarAttachmentService';
 import {
   createandUpdateWoFn,
   updateWorkOrderDb,
   getAssignIdsViaOnWoId,
 } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
-import {customerContactDetail, fetchDetails, insertSingleAssignmentWithDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {customerContactDetail, fetchDetails, insertSingleAssignmentWithDetails, updateWoColumnsBasedOnNoteAddEdit,} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {useWorkOrderListStore} from '../screens/workorder/Store/WorkOrderListStore';
 import usePartsStore from '../store/PartsStore';
 import { clearRegistryCartByClientId } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
@@ -25,7 +25,7 @@ import {
   upDateNotesAfterAsyn,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
-import {editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {WORKFLOW_SYNCED_EVENT, editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {bulkUpdateUsers} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import db from '../sqlDatabase/SqliteMainDb';
 import {deleteLinkRelation, saveLinkRelation, updateLinkRelationEquipmentId} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
@@ -44,6 +44,7 @@ import { insertWorkflowData } from './WorkFlowService';
 import { insertNestedWOSteps } from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 // Background sync only ever writes work order workflow rows (see WorkflowParent.js)
 import { WORK_ORDER_PARENT } from '../screens/workflow/WorkflowParent';
+import { findServerTask, replaceOfflineTask } from '../screens/task/utils/taskLocalData';
 
 const reconcileOfflinePlaceholderAssignment = async (placeholderId, realAssignment) => {
   const placeholder = await getAssignmentById(placeholderId);
@@ -130,6 +131,54 @@ const repointOfflineLaborId = (oldId, newId, { jsonKeys, column, quoteNew = fals
         );
       },
       error => reject(error),
+      () => resolve(),
+    );
+  });
+};
+
+// "Multi Workflow" copies added offline reference uuids: a queued copy's linked_wo_step_id
+// (the step it was added from, when that step was made offline too) and the root step's
+// associated_workflow entry for the copy. Swap the real ids in once those sync. Failures are
+// only logged, so the workflow's own sync never fails on them.
+const repointLinkedWoStepIds = steps => {
+  const offlineSteps = steps.filter(({ uuid, serverId }) => uuid && serverId != null && String(uuid) !== String(serverId));
+  if (!offlineSteps.length) return Promise.resolve();
+  return new Promise(resolve => {
+    db.transaction(
+      tx => {
+        offlineSteps.forEach(({ uuid, serverId }) => {
+          tx.executeSql(
+            'UPDATE Transactions SET transaction_data = REPLACE(transaction_data, ?, ?) WHERE server_sync = 0 AND table_name = ?',
+            [`"linked_wo_step_id":"${uuid}"`, `"linked_wo_step_id":${Number(serverId)}`, tableName.work_order_workflow],
+          );
+        });
+      },
+      error => {
+        console.error('Repointing linked_wo_step_id failed:', error);
+        resolve();
+      },
+      () => resolve(),
+    );
+  });
+};
+
+const repointAssociatedWorkflowId = (clientWfId, serverWfId) => {
+  if (!clientWfId || serverWfId == null || String(clientWfId) === String(serverWfId)) {
+    return Promise.resolve();
+  }
+  const offlineEntry = `"work_order_workflow_id":"${clientWfId}"`;
+  return new Promise(resolve => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE work_order_workflow_step SET attribute = REPLACE(attribute, ?, ?) WHERE attribute LIKE ?',
+          [offlineEntry, `"work_order_workflow_id":${Number(serverWfId)}`, `%${offlineEntry}%`],
+        );
+      },
+      error => {
+        console.error('Repointing associated_workflow failed:', error);
+        resolve();
+      },
       () => resolve(),
     );
   });
@@ -336,6 +385,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       await updateReferenceIdWithServerIdInAttachmentLink(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+      await remapAttachmentWorkOrderIds(
         clientId,
         data?.workOrderResponse?.data?.work_order_id,
       );
@@ -563,26 +616,62 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
-    case transactionType.TYPE_ADD_NOTES:
-      await UpdateTransactionFun(
-        transID,
-        JSON.stringify(data),
-        data?.notesResponse?.note_id,
-        data?.mobileTranslog?.transaction_id
+   case transactionType.TYPE_ADD_NOTES: {
+  const syncedNote = data?.notesResponse;
+
+  await UpdateTransactionFun(
+    transID,
+    JSON.stringify(data),
+    syncedNote?.note_id,
+    data?.mobileTranslog?.transaction_id,
+  );
+
+  await UpdateTransactionInUUID(data, transID, clientId);
+
+  await upDateNotesAfterAsyn(
+    transID,
+    syncedNote,
+    clientId,
+    type,
+  );
+
+  await EditTransactionFun(
+    clientId,
+    tableName,
+    syncedNote?.note_id,
+  );
+
+  if (
+    syncedNote?.reference_type === notesTagsTypes.work_order ||
+    syncedNote?.reference_type === notesTagsTypes.work_order_workflow_step
+  ) {
+    // Offline the WO description/comment entry was keyed by the note's UUID
+    // (clientId); the server assigns a new numeric sub_reference_id. Rename
+    // that entry instead of adding a second one.
+    try {
+      await updateWoColumnsBasedOnNoteAddEdit(
+        syncedNote,
+        syncedNote?.work_order_id,
+        clientId ?? syncedNote?.uuid_id,
       );
-      await UpdateTransactionInUUID(data, transID, clientId);
-      await upDateNotesAfterAsyn(transID, data?.notesResponse, clientId, type);
-      await EditTransactionFun(
-        clientId,
-        tableName,
-        data?.notesResponse?.note_id,
-      );
-      // zustand call
-      if (data?.notesResponse?.reference_type === notesTagsTypes.work_order) {
-        const { upsertNotesById } = useWorkOrderListStore.getState();
-        upsertNotesById([data?.notesResponse], data?.notesResponse?.work_order_id);
-      }
-      break;
+    } catch {
+      // A missing local WO row must not fail the note sync.
+    }
+  }
+
+  if (
+    syncedNote?.reference_type === notesTagsTypes.work_order
+  ) {
+    const { upsertNotesById } = useWorkOrderListStore.getState();
+
+    upsertNotesById(
+      [syncedNote],
+      syncedNote?.work_order_id,
+    );
+  }
+
+  break;
+}
 
     case transactionType.TYPE_EDIT_NOTES:
       await UpdateTransactionFun(
@@ -647,7 +736,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       // zustand call
       if (data?.tag?.tagsResponse?.reference_type === notesTagsTypes.work_order) {
         const { upsertTagById } = useWorkOrderListStore.getState();
-        upsertTagById(data?.tag?.tagsResponse, data?.tag?.tagsResponse?.work_order_id)
+        // tagsResponse comes back with uuid_id null; the store still holds the
+        // offline tag under clientId, so pass it for upsertTagById to drop.
+        upsertTagById(
+          { ...data?.tag?.tagsResponse, uuid_id: data?.tag?.tagsResponse?.uuid_id ?? clientId },
+          data?.tag?.tagsResponse?.work_order_id,
+        );
       } 
       await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
     }catch(err){
@@ -673,6 +767,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateTransactionInUUID(data, transID, clientId);
       await UpdateWorkFlowAfterServerDataSync(workflowData);
       await UpdateWorkFlowStepsAfterServerDataSync(workflowData);
+      await repointAssociatedWorkflowId(clientId, serverWfId);
       await UpdateWork_Order_WorkflowDependency(clientId, workflowData);
       await updateDependcyEndPointsMemoryBoard(clientId, serverWfId);
       await updateDependcyEndPointsWorkFlowEquipment(clientId, serverWfId);
@@ -684,6 +779,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateWorkorderWorkflowCompleteInOffline(clientId, serverWfId);
       const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
       getWoStatsBasedOnId(MathTruncStringHandler(workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
+      if (workflowData[0]?.WoWorkflow?.work_order_id != null) {
+        EventRegister.emit(WORKFLOW_SYNCED_EVENT, {
+          workOrderId: workflowData[0].WoWorkflow.work_order_id,
+        });
+      }
       break;
     }
 
@@ -814,6 +914,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       upsertContactAfterOfflineSync(contact, data?.work_order_id);
       break;
 
+    case transactionType.TYPE_EDIT_CUSTOMER:
+      // The local customer row already holds the edit (saved when it was made offline).
+      await UpdateTransactionFun(
+        transID,
+        JSON.stringify(data),
+        JSON.parse(transactionData)?.data?.customer_id,
+      );
+      break;
+
     case transactionType.UPDATE_CUSTOMER_PRIMARY_CONTACT:
       const parsed_transaction_data = JSON.parse(transactionData);
       await UpdateTransactionFun(
@@ -899,6 +1008,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       }
       break;
 
+    case transactionType.TYPE_UPDATE_WORKFLOW_STEP_CONTACT:
+      // The step row already holds the contact (saved when it was tied offline).
+      await UpdateTransactionFun(
+        transID,
+        JSON.stringify(data),
+        JSON.parse(transactionData)?.StepId,
+      );
+      break;
+
     case transactionType.TYPE_ADD_LINK_RELATION: {
       // clientId is the temporary link_relation_id given to the link offline.
       await UpdateTransactionFun(transID, JSON.stringify(data), data?.link_relation_id);
@@ -925,6 +1043,25 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         unlinkPayload = JSON.parse(transactionData);
       } catch (_) {}
       await UpdateTransactionFun(transID, JSON.stringify(data), unlinkPayload?.link_relation_id);
+      break;
+    }
+
+    case transactionType.TYPE_ADD_TASK: {
+      // A task created offline reached the server: mark the call synced (with the
+      // server's task_id) and put the server's task in place of the offline row.
+      const serverTask = findServerTask(data);
+      await UpdateTransactionFun(
+        transID,
+        JSON.stringify(data),
+        serverTask?.task_id ?? null,
+        data?.mobileTranslog?.transaction_id,
+      );
+      await UpdateTransactionInUUID(data, transID, clientId);
+      let sentTask = null;
+      try {
+        sentTask = JSON.parse(transactionData);
+      } catch (_) {}
+      await replaceOfflineTask(clientId, sentTask, data);
       break;
     }
 
@@ -1099,7 +1236,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
     if (!realWfId || !workflowId || !workOrderId) continue;
 
     const uuidWfRows = await dbQuery(
-      'SELECT work_order_workflow_id FROM work_order_workflow WHERE CAST(work_order_id AS TEXT) = CAST(? AS TEXT) AND CAST(workflow_id AS TEXT) = CAST(? AS TEXT) AND exchangeId = 0 ORDER BY rowid ASC LIMIT 1',
+      'SELECT work_order_workflow_id FROM work_order_workflow WHERE work_order_id = ? AND workflow_id = ? AND exchangeId = 0 AND work_order_workflow_id = uuid_id ORDER BY rowid ASC LIMIT 1',
       [workOrderId, workflowId],
     );
     const uuidWfId = String(uuidWfRows[0]?.work_order_workflow_id ?? '');
@@ -1154,7 +1291,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
   // value happens to contain an old ID as a substring.
   for (const {uuidWfId, realWfId, stepUuidMap} of replacements) {
     const pending = await dbQuery(
-      "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
+      "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete', 'workflow_complete')",
       [],
     );
     for (const row of pending) {
@@ -1261,7 +1398,7 @@ const reconcileOfflineNestedSteps = async (serverSteps, workOrderId) => {
 
     const localRows = await dbQuery(
       `SELECT work_order_workflow_step_id, uuid_id FROM work_order_workflow_step
-       WHERE work_order_workflow_id = 0 AND exchangeId = 0 AND workflow_step_id = ? AND work_order_id = ?`,
+       WHERE work_order_workflow_id IN ('0', '0.0') AND work_order_workflow_step_id = uuid_id AND exchangeId = 0 AND workflow_step_id = ? AND work_order_id = ?`,
       [realStep.workflow_step_id, workOrderId],
     );
     const localRow = localRows[0];
@@ -1385,22 +1522,24 @@ export const getTransactions = async (excludeTransactionIds = []) => {
          ${excludeClause}
          ORDER BY
           CASE
-            WHEN table_name = 'contact' THEN 1
-            WHEN table_name = 'work_order' THEN 2
-            WHEN table_name = 'work_order_workflow' THEN 3
-            WHEN table_name = 'work_order_equipment' THEN 4
-            WHEN table_name = 'work_order_workflow_steps' THEN 5
-            WHEN table_name = 'automation step complete'THEN 6
-            WHEN table_name = 'equipment' THEN 7
-            WHEN table_name = 'updateWoWfEquipment' THEN 8
-            WHEN table_name = 'Notes' THEN 9
-            WHEN table_name = 'tags' THEN 10
-            WHEN table_name = 'attachment' THEN 11
-            WHEN table_name = 'step complete' THEN 12
-            WHEN table_name = 'workflow_complete' THEN 13
-            WHEN table_name = 'update_customer_primary_contact' THEN 14
-            WHEN table_name = 'update_workorder_primary_contact' THEN 15
-            ELSE 16
+            WHEN table_name = 'customer' THEN 1
+            WHEN table_name = 'contact' THEN 2
+            WHEN table_name = 'work_order' THEN 3
+            WHEN table_name = 'work_order_workflow' THEN 4
+            WHEN table_name = 'work_order_equipment' THEN 5
+            WHEN table_name = 'work_order_workflow_steps' THEN 6
+            WHEN table_name = 'automation step complete'THEN 7
+            WHEN table_name = 'equipment' THEN 8
+            WHEN table_name = 'updateWoWfEquipment' THEN 9
+            WHEN table_name = 'update_workflow_step_contact' THEN 10
+            WHEN table_name = 'Notes' THEN 11
+            WHEN table_name = 'tags' THEN 12
+            WHEN table_name = 'attachment' THEN 13
+            WHEN table_name = 'step complete' THEN 14
+            WHEN table_name = 'workflow_complete' THEN 15
+            WHEN table_name = 'update_customer_primary_contact' THEN 16
+            WHEN table_name = 'update_workorder_primary_contact' THEN 17
+            ELSE 18
           END,
           priority ASC,
           transaction_id ASC
@@ -1615,6 +1754,21 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 transaction_data = JSON.stringify(parsedData);
               }else if (transData?.table_name === tableName.update_workorder_primary_contact) {
                 requestUrl = requestUrl?.replace(clientUuid, serverId);
+                // OLD: left transaction_data undefined here, so the save below wiped
+                // the body ({ contact_list }). Keep it, with the offline uuid swapped.
+                let parsedData = {};
+                try {
+                  parsedData = JSON.parse(transData?.transaction_data || '{}') || {};
+                } catch (e) {
+                  parsedData = {};
+                }
+                if (Array.isArray(parsedData?.contact_list)) {
+                  parsedData = {
+                    ...parsedData,
+                    contact_list: parsedData.contact_list.map(id => (String(id) === String(clientUuid) ? serverId : id)),
+                  };
+                }
+                transaction_data = JSON.stringify(parsedData);
               } else if (transData?.table_name === tableName.update_customer_primary_contact) {
                 const parsedData = JSON.parse(transData?.transaction_data);
                 if(parsedData?.contact_id == clientUuid){
@@ -1738,14 +1892,26 @@ const updateWorkorderTransactions = async (clientUuid, serverId) => {
 
             try {
                 const parsedData = JSON.parse(transData?.transaction_data);
-                if(parsedData?.contact_id == clientUuid){
-                  transaction_data = JSON.stringify({
-                  ...parsedData,
-                  contact_id: serverId,
-                })
-                }else{
-                 continue;
+                // OLD: only swapped the primary contact_id; a contact_list entry kept
+                // the offline uuid, which the server doesn't know.
+                // if(parsedData?.contact_id == clientUuid){
+                //   transaction_data = JSON.stringify({ ...parsedData, contact_id: serverId })
+                // }else{
+                //  continue;
+                // }
+                const primaryMatches = parsedData?.contact_id == clientUuid;
+                const listMatches = Array.isArray(parsedData?.contact_list)
+                  && parsedData.contact_list.some(id => String(id) === String(clientUuid));
+                if (!primaryMatches && !listMatches) {
+                  continue;
                 }
+                transaction_data = JSON.stringify({
+                  ...parsedData,
+                  ...(primaryMatches ? { contact_id: serverId } : {}),
+                  ...(listMatches
+                    ? { contact_list: parsedData.contact_list.map(id => (String(id) === String(clientUuid) ? serverId : id)) }
+                    : {}),
+                });
               if (requestUrl) {
                 updatePromises.push(
                   updateRemaningTransactionsWithWorkOrderId(
@@ -2688,6 +2854,7 @@ const UpdateWorkFlowAfterServerDataSync = async workflowData => {
   for (const workflow of workflowData) {
     const unsyncedData = await getWorkFlowUnsyncData(
       workflow?.WoWorkflow?.workflow_id,
+      workflow?.WoWorkflow?.work_order_id,
     );
 
     for (const item of unsyncedData) {
@@ -2721,7 +2888,7 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
 
   for (const data of workflowData) {
     for (const stepData of data?.Steps || []) {
-      const [localRow] = await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id);
+      const [localRow] = await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id, stepData?.work_order_id);
       if (!localRow || uniqueIds.has(localRow.work_order_workflow_step_id)) continue;
       uniqueIds.add(localRow.work_order_workflow_step_id);
 
@@ -2753,14 +2920,17 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
   }
 
   await UpdateWorkFlowStepsFunction(updates);
+  await repointLinkedWoStepIds(
+    updates.map(update => ({ uuid: update?.uuid_id, serverId: update?.work_order_workflow_step_id })),
+  );
 };
 
-const getWorkFlowUnsyncData = workflowId => {
+const getWorkFlowUnsyncData = (workflowId, workOrderId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ?',
-        [workflowId],
+        'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ? AND work_order_id = ? AND work_order_workflow_id = uuid_id',
+        [workflowId, workOrderId],
         (_, {rows}) => {
           const data = rows._array || rows.raw();
           resolve(data);
@@ -2773,13 +2943,13 @@ const getWorkFlowUnsyncData = workflowId => {
   });
 };
 
-const getWorkFlowStepsUnsyncData = workflowStepsId => {
+const getWorkFlowStepsUnsyncData = (workflowStepsId, workOrderId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
 
       tx.executeSql(
-        `SELECT * FROM work_order_workflow_step WHERE exchangeId = 0 AND workflow_step_id = ? AND CAST(work_order_workflow_id AS TEXT) != '0' LIMIT 1`,
-        [workflowStepsId],
+        `SELECT * FROM work_order_workflow_step WHERE exchangeId = 0 AND workflow_step_id = ? AND CAST(work_order_workflow_id AS TEXT) != '0' AND work_order_id = ? AND work_order_workflow_step_id = uuid_id LIMIT 1`,
+        [workflowStepsId, workOrderId],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);
@@ -2807,9 +2977,24 @@ const UpdateWorkFlowFunction = data => {
 
         const result = await new Promise((res, rej) => {
           db.transaction(tx => {
+            if (workflowData?.work_order_workflow_id != null) {
+              tx.executeSql(
+                `DELETE FROM work_order_workflow
+                 WHERE work_order_workflow_id = ?
+                   AND EXISTS (
+                     SELECT 1 FROM work_order_workflow
+                     WHERE exchangeId = 0 AND uuid_id = ? AND work_order_workflow_id != ?
+                   )`,
+                [
+                  workflowData.work_order_workflow_id,
+                  workflowData?.uuid_id,
+                  workflowData.work_order_workflow_id,
+                ],
+              );
+            }
             tx.executeSql(
-              `UPDATE work_order_workflow 
-               SET work_order_workflow_id = ?, 
+              `UPDATE work_order_workflow
+               SET work_order_workflow_id = ?,
                    created_by = ?, 
                    created_date = ?, 
                    exchangeId = ?, 
@@ -2865,9 +3050,24 @@ const UpdateWorkFlowStepsFunction = data => {
       tx => {
         // Process each item in a single transaction
         flattenedData.forEach(workflowData => {
+          if (workflowData?.work_order_workflow_step_id != null) {
+            tx.executeSql(
+              `DELETE FROM work_order_workflow_step
+               WHERE work_order_workflow_step_id = ?
+                 AND EXISTS (
+                   SELECT 1 FROM work_order_workflow_step
+                   WHERE exchangeId = 0 AND uuid_id = ? AND work_order_workflow_step_id != ?
+                 )`,
+              [
+                workflowData.work_order_workflow_step_id,
+                workflowData?.uuid_id,
+                workflowData.work_order_workflow_step_id,
+              ],
+            );
+          }
           tx.executeSql(
-            `UPDATE work_order_workflow_step 
-               SET work_order_workflow_step_id = ?, 
+            `UPDATE work_order_workflow_step
+               SET work_order_workflow_step_id = ?,
                    sponsor_id = ?, 
                    work_order_id = ?, 
                    workflow_step_id = ?, 

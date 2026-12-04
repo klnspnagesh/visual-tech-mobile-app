@@ -58,8 +58,46 @@ export const DbContactUpdate = async (custContact, contact_id) => {
             'DELETE FROM contact WHERE contact_id = ? AND contact_id != ?',
             [String(custContact?.contact_id), String(contact_id)],
           );
+          // A Create Contact step tied to this contact offline still holds its uuid.
+          // Its failure must not roll back the contact update below.
+          if (custContact?.contact_id != null) {
+            tx.executeSql(
+              'UPDATE work_order_workflow_step SET contact_id = ? WHERE contact_id = ?',
+              [custContact.contact_id, contact_id],
+              () => {},
+              () => false,
+            );
+            // A work order saved offline lists this contact by its uuid in
+            // contact_list; swap in the server id so getWorkOrderContacts still
+            // finds it. Like the step update, a failure here stays local.
+            if (String(custContact.contact_id) !== String(contact_id)) {
+              tx.executeSql(
+                'SELECT rowid AS row_id, contact_list FROM work_order WHERE contact_list LIKE ?',
+                [`%${contact_id}%`],
+                (_, { rows }) => {
+                  rows.raw().forEach(row => {
+                    let list;
+                    try {
+                      list = JSON.parse(row.contact_list);
+                    } catch (e) {
+                      return;
+                    }
+                    if (!Array.isArray(list)) return;
+                    const swapped = list.map(id => (String(id) === String(contact_id) ? custContact.contact_id : id));
+                    tx.executeSql(
+                      'UPDATE work_order SET contact_list = ? WHERE rowid = ?',
+                      [JSON.stringify(swapped), row.row_id],
+                      () => {},
+                      () => false,
+                    );
+                  });
+                },
+                () => false,
+              );
+            }
+          }
           tx.executeSql(
-            `UPDATE contact SET 
+            `UPDATE contact SET
               sponsor_id = ?,
               name = ?,
               created_date = ?,

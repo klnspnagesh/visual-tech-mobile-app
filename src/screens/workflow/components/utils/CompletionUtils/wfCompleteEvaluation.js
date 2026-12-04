@@ -4,6 +4,7 @@ import { MathTruncStringHandler } from "../../../../../components/MathTruncHandl
 import { generateUuiduuidv4 } from "../../../../../services/Uuid";
 import { workflowCompelteUpdate } from "../../../../../services/WorkFlowService";
 import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
+import { excludeViewOnlyWorkflows } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkFlows";
 import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { getFeatureFlags } from "../../../../login/pinStore";
 import { checkStepRules } from "../../../CheckStepRules";
@@ -23,6 +24,9 @@ const isIncomplete = (v) => !isComplete(v);
 const sameId = (a, b) => a != null && b != null && String(a) === String(b);
 
 // Scan stepsById for the step that owns stepId in its wostepsids
+const isValidWorkflowId = id =>
+  id !== null && id !== undefined && String(id).trim() !== '' && String(id) !== '0';
+
 const findParentStepOf = (stepId, stepsById) => {
   return Object.values(stepsById).find(s =>
     (s.wostepsids || []).some(id => sameId(id, stepId))
@@ -207,7 +211,11 @@ export const processWorkflowCompletion = async ({
   sono,
   assignmentId,
 }) => {
-  const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
+  const workflowId = MathTruncStringHandler(
+    String(specificStep.work_order_workflow_id) === '0'
+      ? specificStep.parent_work_order_workflow_id
+      : specificStep.work_order_workflow_id,
+  );
   const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
 
 
@@ -244,6 +252,10 @@ export const processWorkflowCompletion = async ({
     return;
   }
   // ───────────────────────────────────────────────────────────────────────
+
+  if (!isValidWorkflowId(workflowId)) {
+    return;
+  }
 
   // Load full workflow steps (parents + children attached under each parent)
   let WFStepData = await getWoFlowStepAndType(sono, workflowId);
@@ -413,6 +425,12 @@ if (isIncomplete(specificStep.step_complete)) {
 
 const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
     const { stepsById: freshStepsById, workflowsById } = useWorkflowDataStore.getState();
+
+    // A child workflow finishing only advances its parent automation step; the
+    // top-level workflow is still the one in progress, so don't start another.
+    if (workflowsById[workflowId]?.is_child_workflow) {
+      return;
+    }
     // const autoParentStepForWf = findParentStepOfWorkflow(workflowId, freshStepsById);
 
     // if (autoParentStepForWf) {
@@ -437,7 +455,8 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
     // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
     const isManual = getIsManualWorkflow();
     if (isManual === false) {
-      const workflows = Object.values(workflowsById).filter(wf => !wf?.is_child_workflow);
+      // View-only workflows (outside the user's teams) are never auto-started.
+      const workflows = await excludeViewOnlyWorkflows(Object.values(workflowsById).filter(wf => !wf?.is_child_workflow));
       const sortedWorkflows = workflows.sort((a, b) => {
         const aLine = (a.line_number !== null && a.line_number !== undefined && a.line_number !== 0) ? Number(a.line_number) : Infinity;
         const bLine = (b.line_number !== null && b.line_number !== undefined && b.line_number !== 0) ? Number(b.line_number) : Infinity;
@@ -462,7 +481,13 @@ export const completeworkflowLevel = async (WoWfId, type, sono = null, assignmen
 
   const updateData = { workflow_complete: type };
 
-  if (type === 1) {
+  // Nested/automation child workflows never own a timer: their work is labour on
+  // the top-level workflow that contains them. Completing one must not clear the
+  // parent's started flag, or the next step action on the parent re-fires the
+  // 'link' Addlabourlines call as if the parent were being started again.
+  const isChildWorkflow = !!useWorkflowDataStore.getState().workflowsById[WoWfId]?.is_child_workflow;
+
+  if (type === 1 && !isChildWorkflow) {
     updateData.is_started_workflow = 0;
 
     const { workflowsById, updateWorkflow: updateWf } = useWorkflowDataStore.getState();

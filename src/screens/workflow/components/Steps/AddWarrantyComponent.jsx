@@ -1,4 +1,5 @@
-import { View, Text, Pressable, StyleSheet, Alert } from 'react-native'
+// import { View, Text, Pressable, StyleSheet, Alert } from 'react-native'
+import { View, StyleSheet, Alert } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native';
 import { ContentTypes, CREATEWARRANTY, WARRANTYINFO, PDFCOMVIEW, notesTagsTypes } from '../../../../utils/constants';
@@ -23,6 +24,7 @@ import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import {theme} from '../../../../theme';
+import ThemedPressable, {ButtonFace, ButtonLabel} from '../../../../components/atoms/ThemedPressable';
 import Colors from '../../../../utils/Colors';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { getEquipmentClaimsBySerialNumber } from '../../../../services/EquipmentServices';
@@ -36,12 +38,15 @@ import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import ClaimNotAllowedModal from '../../../warranty/modals/ClaimNotAllowedModal';
 import { POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES } from '../../../warranty/utils/WarrantyFields';
 import { buildSavedClaimInfoParams } from '../../../warranty/utils/WarrantyPayloads';
+import { renameText, useRenamedText } from '../../../../Hooks/usePageNames';
 
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) => {
   console.log('AddWarrantyComponent item:', item);
   const { fontSize } = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
   // Automation steps have work_order_workflow_id = 0; fall back to parent ID
@@ -209,7 +214,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
       });
     } catch (error) {
       console.log('[AddWarrantyComponent] generateAoSmithWarrantyPdf error:', error);
-      Alert.alert('Error', 'Failed to generate warranty PDF.');
+      Alert.alert('Error', renameText('Failed to generate warranty PDF.'));
     } finally {
       setGeneratingAoSmithPdf(false);
     }
@@ -269,7 +274,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     //   return;
     // }
     if (!isConnected) {
-      Alert.alert('Network unavailable', 'Please check your internet connection to add a warranty claim.');
+      Alert.alert('Network unavailable', renameText('Please check your internet connection to add a warranty claim.'));
       return;
     }
     SubNavigation({
@@ -365,24 +370,29 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
       {canViewWarranty && !hasWarrantyClaim && !isWarrantyBusy && (
         <View style={WorkFlowStyles.reconizeFromCamView}>
-          <Pressable
+          {/* Painted like web's buttons (ThemedPressable; the face is the box). */}
+          <ThemedPressable
+            paintFace
             testID={workflows_test_ids.workflow_step_add_warranty(item?.workorder_step_id)}
             accessible={true}
             accessibilityLabel={workflows_test_ids.workflow_step_add_warranty(item?.workorder_step_id)}
             onPress={handleAddWarranty}
             disabled={statusData?.complete_status == 1}
             style={styles.mb1}>
-            <View style={WorkFlowStyles.galleryView}>
-              <Text style={styles.warrantyTxt}>
-                Add Warranty
-              </Text>
+            {/* <View style={WorkFlowStyles.galleryView}> */}
+            <ButtonFace style={WorkFlowStyles.galleryView}>
+              {/* <Text style={styles.warrantyTxt}> */}
+              <ButtonLabel style={styles.warrantyTxt}>
+                {rt('Add Warranty')}
+              </ButtonLabel>
               <AddWarrantyActionIcon
                 width={theme.iconSize.sm}
                 height={theme.iconSize.sm}
                 style={styles.ml3}
               />
-            </View>
-          </Pressable>
+            </ButtonFace>
+            {/* </View> */}
+          </ThemedPressable>
         </View>
       )}
 

@@ -3,15 +3,17 @@ import { Platform } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import CustomerSignatureModal from './CustomerSignatureModal';
 import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
+import StatusUpdateFailedModal from '../../screens/workflow/WorkFlowModals/StatusUpdateFailedModal';
 import SignatureIcon from '../../assets/Images/signature.svg';
 import Strings from '../../utils/Strings';
 import { MODAL_HANDOFF_DELAY, REQUEST_STATUS_SIGNATURE } from '../../services/StatusSignatureGate';
-import { canSignStage, getSignatureStage, saveWoSignature, toWoId } from '../../services/WoSignatureService';
+import { canSignStage, getSignatureSignerName, getSignatureStage, saveWoSignature, toWoId } from '../../services/WoSignatureService';
 import { selectCompletionSignatureMissing, selectSignatureMissing, useWoSignatureStore } from '../../store/WoSignatureStore';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 const IOS_MODAL_HANDOFF_DELAY = 650;
 // Store actions never change identity.
-const { loadWoSignatures, openWoSignature, closeWoSignature } = useWoSignatureStore.getState();
+const { loadWoSignatures, openWoSignature, closeWoSignature, clearStatusRejection } = useWoSignatureStore.getState();
 
 // Pre-work / post-work signature flow for one open work order: keeps its
 // signatures loaded for the current status, auto-prompts when the required one
@@ -21,7 +23,14 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
   const woId = toWoId(sono);
   const entry = useWoSignatureStore(state => state.byWoId[woId]);
   const request = useWoSignatureStore(state => (state.request?.woId === woId ? state.request : null));
+  const statusRejection = useWoSignatureStore(state => (state.statusRejection?.woId === woId ? state.statusRejection : null));
   const [isSaving, setIsSaving] = useState(false);
+  const [nameError, setNameError] = useState('');
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
+  const requestStage = request?.stage;
+  const requestOpen = !!request;
+  useEffect(() => setNameError(''), [requestStage, requestOpen]);
 
   // A preview has no work_order_id yet; this runs again once the downloaded ids are in.
   useEffect(() => {
@@ -74,6 +83,7 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
 
   const handleSave = useCallback(async (signatureData, signedByName) => {
     let saved = false;
+    let keepOpen = false;
     try {
       setIsSaving(true);
       await saveWoSignature({
@@ -85,10 +95,15 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
       await loadWoSignatures(woId);
       saved = true;
     } catch (error) {
-      console.error('Error saving customer signature:', error);
+      if (error?.code === 'FILENAME_EXISTS') {
+        keepOpen = true;
+        setNameError(Strings.SIGNED_BY_EXISTS);
+      } else {
+        console.error('Error saving customer signature:', error);
+      }
     } finally {
       setIsSaving(false);
-      closeWoSignature(saved);
+      if (!keepOpen) closeWoSignature(saved);
     }
   }, [woId, request?.stage, customerName]);
 
@@ -101,14 +116,24 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
     setTimeout(() => openWoSignature(woId, stage), MODAL_HANDOFF_DELAY);
   }, [woId, request?.stage]);
 
+  if (statusRejection) {
+    return (
+      <StatusUpdateFailedModal
+        rejection={statusRejection.rejection}
+        onClose={clearStatusRejection}
+      />
+    );
+  }
+
   if (!request) return null;
   const stage = getSignatureStage(request.stage);
+  const savedSignerName = getSignatureSignerName(entry?.signatures?.[request.stage]?.attachment);
 
   if (request.mode === 'notice') {
     return (
       <ShowMessageModal
         messageModalVisible
-        showMessage={`This work order does not have a ${stage?.noticeLabel} signature. Please add it first.`}
+        showMessage={rt(`This work order does not have a ${stage?.noticeLabel} signature. Please add it first.`)}
         multipleActions={true}
         primaryResponseButton="Sign"
         primaryButtonIcon={SignatureIcon}
@@ -126,9 +151,11 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
       onSave={handleSave}
       isLoading={isSaving}
       fieldLabel={stage?.label}
-      signedByName={customerName || ''}
+      signedByName={savedSignerName || customerName || ''}
       existingSignatureUri={request.existingUri}
       viewOnly={!(request.editable || canSignStage(entry, request.stage, isWoCompleted))}
+      nameError={nameError}
+      onNameChange={() => setNameError('')}
     />
   );
 };

@@ -273,17 +273,21 @@ const handleWorkflowSocket = async (
       });
     });
 
+    const existingUpdates = [];
     updatedWorkflows = updatedWorkflows.map(wf => {
       const id = normalizeId(wf.work_order_workflow_id);
       const upd = latestMap.get(id);
       if (!upd) return wf;
 
-      return {
-        ...wf,
-        line_number: upd?.line_number ?? wf.line_number,
+      const fields = {
+        line_number: upd?.line_number != null ? Number(upd.line_number) : wf.line_number,
         workflow_note: upd?.note ?? wf.workflow_note,
-        workflow_complete: upd?.workflow_complete ?? wf.workflow_complete,
+        workflow_complete: upd?.workflow_complete != null ? Number(upd.workflow_complete) || 0 : wf.workflow_complete,
       };
+      if (workflows?.some(w => normalizeId(w?.work_order_workflow_id) === id)) {
+        existingUpdates.push({ work_order_workflow_id: wf.work_order_workflow_id, ...fields });
+      }
+      return { ...wf, ...fields };
     });
 
 
@@ -301,6 +305,9 @@ const handleWorkflowSocket = async (
         {}
       ),
     });
+    if (existingUpdates.length > 0) {
+      useWorkflowDataStore.getState().addOrUpdateWorkflows(existingUpdates);
+    }
     getWoStatsBasedOnId(Number(sono), { workflow: true });
   } catch (err) {
     console.error("Error processing workflow socket:", err);
@@ -438,7 +445,13 @@ async function handleWorkOrderOperation(
       step.automation_work_flow_ids = parsed?.work_order_workflow_ids ?? [];
       step.automation_workflows_name = parsed?.workflows_name ?? [];
       step.wostepsids = nestedStepIds;
-      step.step_complete = Number(obj?.step_complete ?? 0);
+      // The server writes an explicit '0'/'1' whenever a step is completed or
+      // uncompleted; null means it has no value yet. A null echo (e.g. of a step's
+      // contact update, arriving before this device's own upDateStep reaches the
+      // server) must not reset a step just completed here.
+      if (obj?.step_complete !== null && obj?.step_complete !== undefined) {
+        step.step_complete = Number(obj.step_complete);
+      }
     });
 
 

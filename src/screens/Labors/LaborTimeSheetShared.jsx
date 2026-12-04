@@ -41,7 +41,7 @@ export const calcDuration = (start, end) => {
     TIME ENTRY ROW — one status line inside an expanded workflow
     (shared by LaborTypeWO and LaborTypeActivity)
 ======================================================= */
-export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEnd }) => {
+export const TimeEntryRow = memo(({ item, rowId, onEdit, canEdit = true, flaggedStart, flaggedEnd }) => {
   const { fontSize, iconSize } = useFontSize();
   const entryId = rowId ?? item?.workflow_activity_id;
   const styles = getStyles(fontSize, iconSize);
@@ -62,8 +62,8 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEn
   const startTime = item.start_time ? formatTo12Hour(item.start_time) : null;
   const endTime = item.end_time ? formatTo12Hour(item.end_time) : null;
 
-  const canEditStart = status === "Started" || status === "Completed";
-  const canEditEnd = status === "Completed";
+  const canEditStart = canEdit && (status === "Started" || status === "Completed");
+  const canEditEnd = canEdit && status === "Completed";
 
   return (
     <View style={styles.timeEntryRow}>

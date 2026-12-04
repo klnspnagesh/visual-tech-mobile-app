@@ -25,6 +25,7 @@ import {
   markPayPalOrderRecorded,
   markPayraCheckoutRecorded,
 } from '../../../../services/PaymentGatewayService';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const COLLECTABLE_CATEGORIES = ['card', 'cash', 'check'];
 
@@ -136,7 +137,7 @@ const PaymentMethodsCard = ({
   useEffect(() => {
     if (!workOrderId) {
       setPaymentContext(null);
-      setContextError('No work order reference — cannot load payment details.');
+      setContextError(renameText('No work order reference — cannot load payment details.'));
       return;
     }
     let cancelled = false;
@@ -445,7 +446,7 @@ const PaymentMethodsCard = ({
   const renderSavedCards = () => (
     <View style={styles.savedCardsBox}>
       {savedMethods.length === 0 ? (
-        <Text style={styles.noteText}>No saved cards for this customer yet.</Text>
+        <Text style={styles.noteText}>{renameText('No saved cards for this customer yet.')}</Text>
       ) : (
         savedMethods.map(method => (
           <Pressable
@@ -643,7 +644,7 @@ const PaymentMethodsCard = ({
               )}
               {selectedMethodType === 'check' && renderCheckSection()}
               {!selectedMethodType && (
-                <Text style={styles.noteText}>No payment methods are configured for this work order.</Text>
+                <Text style={styles.noteText}>{renameText('No payment methods are configured for this work order.')}</Text>
               )}
             </>
           )}

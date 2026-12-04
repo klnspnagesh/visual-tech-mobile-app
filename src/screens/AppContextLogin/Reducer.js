@@ -7,10 +7,6 @@ const Reducer = (state,action) =>{
         case 'SET_INITIAL_LOGIN':
       return { ...state, isInitialLogin: action.payload };
 
-    case 'SUBSCRIBED_PACKAGES':
-      return {
-        ...state, subscribedPackages: action.payload
-      }
     case 'RESET_APP_CONTEXT_STATE':
       return initialState
         default:

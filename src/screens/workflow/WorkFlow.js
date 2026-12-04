@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
+import { useThemeColors } from '../../theme';
 import Strings from '../../utils/Strings';
 import {
   Status,
@@ -50,10 +51,19 @@ import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { WORK_ORDER_PARENT } from './WorkflowParent';
 import useWorkflowParentClaim from './useWorkflowParentClaim';
+import useAddPartsStepSync from './useAddPartsStepSync';
 import { localdbEstimates } from '../../sqlDatabase/LocalDbComponents/DbEstimate';
 import {refreshEstimateChildren} from '../estimate/data/estimateChildren';
 import { EventRegister } from 'react-native-event-listeners';
 import { AI_WORKFLOW_ADDED_EVENT } from '../../components/AiTroubleshoot/useAiTroubleshoot';
+import { WORKFLOW_SYNCED_EVENT } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import useViewOnlyWorkflowStore from './WorkflowStore/stores/ViewOnlyWorkflowStore';
+import { isViewOnlyWorkflow } from './workflowTeamFilter';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
+
+// Tap on a view-only workflow (outside the user's teams).
+const showViewOnlyMessage = () =>
+  useLabourStore.getState().setToastMessage(Strings.WORKFLOW_NOT_IN_TEAM);
 
 // Which work order / estimate the shared workflow store currently holds (kind:id),
 // so returning to a different one reloads instead of showing the other's workflows.
@@ -99,6 +109,15 @@ const assignmentId =
 
   // This screen owns the active parent while it is the focused one (WorkflowParent.js)
   useWorkflowParentClaim(workflowParent);
+
+  // Add Parts steps check/uncheck here, not in the step, so a collapsed
+  // workflow's step still follows the cart (estimates have no parts).
+  useAddPartsStepSync({
+    sono,
+    interfaceNumber: params.interfacenumber ?? woObject.interface_number,
+    assignmentId,
+    enabled: workflowParent.features.parts,
+  });
   useEffect(
     () => () => {
       if (loadedWorkflowKey === workflowKey) {
@@ -112,7 +131,14 @@ const assignmentId =
 const workflows = useWorkflowDataStore(state => state.workflows);
 const initialLoading = useWorkflowUIStore(state => state.initialLoading);
 const setInitialLoading = useWorkflowUIStore(state => state.setInitialLoading);
-// actions  
+// Which workflows are view-only (outside the user's teams). Keyed on the workflow ids, so a
+// step update doesn't re-run the lookup.
+const workflowIdsKey = (Array.isArray(workflows) ? workflows : []).map(wf => wf?.workflow_id).join(',');
+useEffect(() => {
+  if (!isFocused) return;
+  useViewOnlyWorkflowStore.getState().refreshViewOnlyIds(workflowParent);
+}, [isFocused, workflowIdsKey, workflowParent]);
+// actions
 const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -159,6 +185,19 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
       fetchWorkflows(sono, assignmentId);
     });
     return () => EventRegister.removeEventListener(listener);
+  }, [sono, assignmentId, fetchWorkflows]);
+
+  useEffect(() => {
+    let reloadTimer = null;
+    const listener = EventRegister.addEventListener(WORKFLOW_SYNCED_EVENT, event => {
+      if (String(MathTruncStringHandler(event?.workOrderId)) !== String(MathTruncStringHandler(sono))) return;
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => fetchWorkflows(sono, assignmentId), 500);
+    });
+    return () => {
+      clearTimeout(reloadTimer);
+      EventRegister.removeEventListener(listener);
+    };
   }, [sono, assignmentId, fetchWorkflows]);
 
   useEffect(() => {
@@ -352,6 +391,9 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     showStatusFooter = true,
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    const viewOnlyIds = useViewOnlyWorkflowStore(state => state.viewOnlyIds);
+    // The list and its pinned header are the tenant's body colour, as web.
+    const themeColors = useThemeColors();
     const remainingByWorkflowId = useWorkflowUIStore(state => state.remainingByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
     const { sectionListRef, focusedStepViewRef } = useWorkflowContext();
@@ -869,7 +911,11 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
 
 
-    const renderSectionItem = useCallback(({ item }) => (
+    // Steps of a view-only workflow (outside the user's teams) are locked like a read-only
+    // work order, with their own message; other workflows keep the work order's lock as is.
+    const renderSectionItem = useCallback(({ item, section }) => {
+      const isViewOnly = !isReadOnly && isViewOnlyWorkflow(section?.wf, viewOnlyIds);
+      return (
       <SectionRenderItems
         item={item}
         navigation={navigation}
@@ -877,10 +923,11 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
         sono={sono}
         assignmentId={assignmentId}
         jobStatus={jobStatus}
-        isReadOnly={isReadOnly}
-        onReadOnlyPress={onReadOnlyPress}
+        isReadOnly={isReadOnly || isViewOnly}
+        onReadOnlyPress={isViewOnly ? showViewOnlyMessage : onReadOnlyPress}
       />
-    ), [
+      );
+    }, [
       assignmentId,
       isReadOnly,
       jobStatus,
@@ -888,6 +935,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       onReadOnlyPress,
       route,
       sono,
+      viewOnlyIds,
     ]);
 
     // When a section is pinned, its tall full header (F) is replaced in-list by
@@ -928,7 +976,8 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
         shadowRadius: 6,
         shadowOffset: { width: 0, height: 2 },
         elevation: 4,
-        backgroundColor: '#fff',
+        backgroundColor: themeColors.body,
+        // backgroundColor: '#fff',
       },
       stickyOverlayAnimatedStyle,
     ]}>
@@ -986,7 +1035,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={viewabilityConfig}
             keyboardShouldPersistTaps='handled'
-            style={WorkFlowStyles.mainView}
+            style={[WorkFlowStyles.mainView, { backgroundColor: themeColors.body }]}
             contentContainerStyle={sectionListContentStyle}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}

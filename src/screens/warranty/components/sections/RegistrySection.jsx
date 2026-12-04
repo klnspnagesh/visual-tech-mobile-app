@@ -8,6 +8,7 @@ import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../../../utils/constants';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const RegistryRowSection = React.memo(function RegistryRowSection({
   part,
@@ -81,9 +82,9 @@ const RegistrySection = React.memo(function RegistrySection({
         registryParts.length === 0 ? (
           <View style={styles.equipmentEmptyCard}>
             <LockIcon width={theme.iconSize.huge} height={theme.iconSize.huge} />
-            <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
+            <Text style={styles.equipmentEmptyTitle}>{renameText('No parts in registry')}</Text>
             <Text style={styles.equipmentEmptySubtitle}>
-              Parts added to the registry will appear here.
+              {renameText('Parts added to the registry will appear here.')}
             </Text>
           </View>
         ) : (

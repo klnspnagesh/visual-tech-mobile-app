@@ -1,17 +1,18 @@
 import React from 'react';
-import {theme} from '../../../theme';
 import {
   View,
   Text,
   Modal,
   TouchableWithoutFeedback,
-  Pressable
+  Pressable,
+  StyleSheet,
 } from 'react-native';
 
 import {
   ModalPositions,
 } from '../../../utils/Values';
-import CustomText from '../../../components/atoms/CustomText';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
 
@@ -19,9 +20,8 @@ import DeleteIcon from '../../../assets/Images/Delete.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton.jsx';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId.js';
-import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles.js';
 import Strings from '../../../utils/Strings.js';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+
 
 const WorningCancelDeleteModal = ({
   isVisible,
@@ -48,24 +48,14 @@ const WorningCancelDeleteModal = ({
           <View>
             <TouchableWithoutFeedback>
               <View style={WorningCancelDeleteModalStyles.modalView}>
-                <View style={WorningCancelDeleteModalStyles.ImageGalleryView}>
-                  <View style={WorkflowIsOnWorkOrderModalStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={WorningCancelDeleteModalStyles.ImageGallerytxt(
-                        fontSize,
-                      )}
-                      text={'Warning!!!'}
-                    />
-
-                    <Pressable
-                      testID={workflow_modal_test_ids.workflow_cancel_delete_close}
-                      accessible={true}
-                      accessibilityLabel={workflow_modal_test_ids.workflow_cancel_delete_close}
-                      onPress={onClose}>
-                      <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-                    </Pressable>
-                  </View>
-                </View>
+                <ModalHeader
+                  title={'Warning!!!'}
+                  onClose={onClose}
+                  closeTestID={workflow_modal_test_ids.workflow_cancel_delete_close}
+                  inset={10}
+                  radius={8}
+                  style={styles.modalHeaderBar}
+                />
 
                 <View>
                   <Text
@@ -83,7 +73,7 @@ const WorningCancelDeleteModal = ({
                   </Text>
                 </View>
                 <View>
-                  <View style={WorkflowIsOnWorkOrderModalStyles.iconTop}>
+                  <DynamicButtonGroup style={styles.buttons}>
                       <DynamicButton
                       testID={workflows_test_ids.workflow_ison_workorder_cancel}
                       accessible={true}
@@ -92,10 +82,6 @@ const WorningCancelDeleteModal = ({
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}
                      onPress={onClose}
-                      style={{
-                        container: WorkflowIsOnWorkOrderModalStyles.btn,
-                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
-                      }}
                     />
 
                     <DynamicButton
@@ -106,12 +92,8 @@ const WorningCancelDeleteModal = ({
                       Icon={DeleteIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={() => takeAction('DELETE')}
-                      style={{
-                        container: WorkflowIsOnWorkOrderModalStyles.btn,
-                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
-                      }}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -123,3 +105,12 @@ const WorningCancelDeleteModal = ({
 };
 
 export default WorningCancelDeleteModal;
+
+const styles = StyleSheet.create({
+  modalHeaderBar: {
+    marginBottom: 6,
+  },
+  buttons: {
+    marginTop: 10,
+  },
+});

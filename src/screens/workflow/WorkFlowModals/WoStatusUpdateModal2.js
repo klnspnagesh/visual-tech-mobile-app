@@ -6,7 +6,7 @@ import {
   StyleSheet,
   Text,
   ActivityIndicator,
-  Animated,
+  // Animated,
   FlatList,
   useWindowDimensions,
   Pressable,
@@ -22,7 +22,6 @@ import {
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import { wostatusasync } from '../../../services/WorkOrderService';
 import { EventRegister } from 'react-native-event-listeners';
@@ -36,6 +35,7 @@ import {
 } from '../../../services/LocalStorage';
 import { Varaitions} from '../../../utils/constants';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
+import { reportStatusRejection } from '../../../store/WoSignatureStore';
 import { useFontSize } from '../../../components/FontSizeContext';
 
 import { loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -45,15 +45,17 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import Search from '../../workorder/search/Search';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { moderateScale, scale } from '../../../utils/Responsive';
+import { moderateScale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import StatusUpdateFailedModal from './StatusUpdateFailedModal';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { useRolePermission } from '../../../utils/rolePermissions';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -71,6 +73,8 @@ const WoStatusUpdateModal2 = ({
       shallow
     );
   const { fontSize } = useFontSize();
+  const { handleWorkFlowModalOpen } = WorkOrderUseContext();
+  const canChangeWoStatus = useRolePermission('workOrders.details.statusChange');
   const insets = useSafeAreaInsets();
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = useState(true);
@@ -141,6 +145,7 @@ const WoStatusUpdateModal2 = ({
   });
 
   const handleStatusChange = async (newstatus, action) => {
+    if (!canChangeWoStatus) return;
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     try {
       const updatedStatus = allStatus.find(it => it.status === newstatus);
@@ -160,12 +165,13 @@ const WoStatusUpdateModal2 = ({
             'EventListener for work order status change',
             newstatus,
           );
+          handleWorkFlowModalOpen({ status: newstatus, sono });
         } else {
-          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
-          if (!canProceed) return;
+          const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
+          if (!gate.proceed) return;
           const onlineResp = await wostatusasync(sono, newstatus);
           if (onlineResp?.rejected) {
-            setStatusRejection(onlineResp);
+            reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
             return;
           }
           const offlineResp = await updateOfflineStatus(sono, newstatus);
@@ -290,34 +296,25 @@ const WoStatusUpdateModal2 = ({
 
   const WoStatusModalHeader = ({ fontSize, iconSizeValue, onClose }) => {
     return (
-      <View style={styles.settingstxtView}>
-        <View style={styles.filterIconView}>
-          {/* Title */}
-          <View style={styles.headerTextView}>
-            <CustomText
-              txtStyle={styles.headertext(fontSize)}
-              text={Strings.WORKORDERSTATUS}
-            />
-          </View>
-
-          {/* Close Button */}
-          <View>
-            <Pressable testID={modal_test_ids.update_work_order_2_status_modal_close}
-              accessible={true}
-              accessibilityLabel={modal_test_ids.update_work_order_2_status_modal_close}
-              hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
-             onPress={onClose}>
-              <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          </View>
-        </View>
-      </View>
+      <>
+    
+      <ModalHeader
+        title={Strings.WORKORDERSTATUS}
+        numberOfLines={2}
+        onClose={onClose}
+        closeTestID={modal_test_ids.update_work_order_2_status_modal_close}
+        closeIcon={<CloseIcon width={iconSizeValue} height={iconSizeValue} />}
+        inset={{top: 5, horizontal: 0}}
+        radius={5}
+        style={styles.modalHeaderBar}
+      />
+      </>
     );
   };
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
-      <Animated.View style={styles.fixedBottomButtons}>
+      <DynamicButtonGroup style={styles.fixedBottomButtons}>
      <DynamicButton
           testID={modal_test_ids.update_work_order_2_status_modal_cancel}
           accessible={true}
@@ -341,14 +338,11 @@ const WoStatusUpdateModal2 = ({
           disabled={disabled}
         />
 
-      </Animated.View>
+      </DynamicButtonGroup>
     );
   };
 
-  // Portrait keeps the original behavior unchanged: stay centered, shrink the available
-  // space via marginBottom so the modal re-centers higher up.
-  // Landscape (any platform) un-centers instead, so the modal top-aligns and moves up —
-  // previously this only happened on iOS, leaving Android landscape stuck behind the keyboard.
+
   const isLandscapeKeyboardVisible = !isPortrait && keyboardHeight > 50;
   const modalBottomOffset = isPortrait ? keyboardHeight : 0;
 
@@ -391,7 +385,7 @@ const WoStatusUpdateModal2 = ({
                 </View>
                 <View style={{flex: 1, minHeight: 0}}>
                   {allStatus?.length > 10 &&
-                    <View onLayout={e => setSearchBarH(e.nativeEvent.layout.height)}>
+                    <View onLayout={e => setSearchBarH(e.nativeEvent.layout.height)} style={styles.searchBarWrap}>
                       <Search
                         onChangeText={text => searchFilterFunction(text)}
                         placeholder={Strings.SEARCH}
@@ -470,11 +464,27 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     paddingHorizontal: 5,
   }),
   settingstxtView: {
     padding: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    // Cancel the card's paddingVertical so the red bar sits flush at the top.
+    marginTop: -5,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  // The status list's height is computed from the measured header, so no
+  // extra gap under the bar.
+  modalHeaderBar: {
+    marginBottom: 0,
+  },
+  // Gap between the modal header and the search bar (the header's own
+  // marginBottom is 0 here).
+  searchBarWrap: {
+    paddingTop: 8,
   },
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
@@ -499,13 +509,12 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
+  // The card has no side padding and only 5 at the bottom, so the row pads
+  // itself to a 10 gap on all four sides.
   fixedBottomButtons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    flexWrap: 'wrap',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    gap: scale(10),
-    paddingVertical: 8,
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    paddingBottom: 5,
   },
   actionButton: {
     width: 145,

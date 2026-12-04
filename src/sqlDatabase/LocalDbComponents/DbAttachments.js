@@ -449,6 +449,28 @@ export const updateAttachment = async (
   }
 };
 
+export const remapAttachmentWorkOrderIds = (uuid_id, server_id) =>
+  new Promise((resolve, reject) => {
+    if (uuid_id == null || server_id == null || String(uuid_id) === String(server_id)) {
+      resolve();
+      return;
+    }
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE attachment SET reference_id = ? WHERE reference_id = ?',
+          [server_id, uuid_id],
+        );
+        tx.executeSql(
+          'UPDATE attachment SET work_order_id = ? WHERE work_order_id = ?',
+          [server_id, uuid_id],
+        );
+      },
+      error => reject(error),
+      () => resolve(),
+    );
+  });
+
 export const updateReferenceIdWithServerIdInAttachmentLink = async (
   uuid_id,
   server_id
@@ -918,7 +940,12 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
-                if (isVideoFile) {
+                if (isVideoFile && isLocalPath) {
+                  // Recorded offline and not uploaded yet: the server has no blob to
+                  // sign, so asking it returned nothing and the video was dropped from
+                  // the list until its upload finished. Play the phone's copy instead.
+                  sasUrl = attachment.original_path_url || path_url;
+                } else if (isVideoFile) {
                   sasUrl = (!isConnected || hasSasToken(attachment.original_path_url))
                     ? attachment.original_path_url
                     : await getAttachmentSasUrlByPathUrl(path_url, id);
@@ -994,7 +1021,10 @@ export const getStepAttachmentsForWorkOrder = async (work_order_id) => {
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
-                if (isVideoFile) {
+                if (isVideoFile && isLocalPath) {
+                  // Not uploaded yet — see getWorkOrderAttachments: play the phone's copy.
+                  sasUrl = attachment.original_path_url || path_url;
+                } else if (isVideoFile) {
                   sasUrl = (!isConnected || hasSasToken(attachment.original_path_url))
                     ? attachment.original_path_url
                     : await getAttachmentSasUrlByPathUrl(path_url, id);

@@ -2,12 +2,13 @@ import {Platform, Alert} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {v4 as uuidv4} from 'uuid';
 import db from '../sqlDatabase/SqliteMainDb';
-import { tableName, transactionType } from '../utils/constants';
+import { ContentTypes, tableName, transactionType } from '../utils/constants';
 import { generateUuidV32 } from './Uuid';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../config/Environment';
-import { MathTruncStringHandler } from '../components/MathTruncHandler';
+import { MathTruncStringHandler, idVariants } from '../components/MathTruncHandler';
 import { updateWorkflowNote } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { isMultiFlag, parseList, renumberFormField, sameId } from './WorkFlowService';
 
 export const addWorkflowSummaryFromUuid = async (
   body,
@@ -77,6 +78,7 @@ async function addWorkflow(data, token, uuid, sono) {
   const workflowData = [];
   const uuidSet = new Set();
   const failures = [];
+  const multiWorkflowForms = await getMultiWorkflowForms();
 
   for (const workflow of data) {
     try {
@@ -84,6 +86,15 @@ async function addWorkflow(data, token, uuid, sono) {
       attributesWorkFlow = await getAttributeWorkFlowWithWfId(
         workflow?.workflow_id,
       );
+      // Added from a step's "Multi Workflow" button: counted before this copy is inserted
+      const copyNumber = isMultiFlag(workflow?.multi_workflow)
+        ? Math.max(await countWorkOrderWorkflows(sono, workflow?.workflow_id), 1)
+        : 0;
+      // A "Multi Workflow" copy has no line number: last on the work order, like the API
+      const lineNumber =
+        copyNumber && workflow?.line_number == null
+          ? (await getMaxWorkflowLineNumber(sono)) + 1
+          : workflow?.line_number;
       const workflowEntry = await insertWorkflow(
         workflow?.workflow_id,
         sono,
@@ -95,7 +106,7 @@ async function addWorkflow(data, token, uuid, sono) {
         today,
         workflow?.uuid_id,
         attributesWorkFlow,
-        workflow?.line_number
+        lineNumber
       );
 
       // if note added for the newly added workflows in offline
@@ -125,10 +136,12 @@ async function addWorkflow(data, token, uuid, sono) {
 
       const stepEntries = await Promise.all(
         steps.map(async step => {
-          const attributeSteps = await getAttributeWorkFlowStepWithWfId(
-            step?.workflow_id,
-            step.workflow_step_id,
-          );
+          const attributeSteps = (
+            await getAttributeWorkFlowStepWithWfId(
+              step?.workflow_id,
+              step.workflow_step_id,
+            )
+          ).map(stepAttr => withMultiWorkflowForms(stepAttr, multiWorkflowForms, copyNumber));
           const attributeStepsChoice =
             await getAttributeWorkFlowStepChoiceWithWfId(
               step?.workflow_id,
@@ -174,6 +187,77 @@ async function addWorkflow(data, token, uuid, sono) {
 
   return workflowData;
 }
+
+// master_form rows with their multi_workflow / associated_workflow. Empty when the
+// device's master_form table doesn't have those columns yet; steps then stay as they are.
+const getMultiWorkflowForms = () =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT master_form_id, multi_workflow, associated_workflow FROM master_form',
+        [],
+        (_, {rows}) => resolve(rows.raw()),
+        () => {
+          resolve([]);
+          return false;
+        },
+      );
+    });
+  });
+
+// Like the API's add workflow: each master_form entry gets its master form's
+// multi_workflow / associated_workflow (the step's "Multi Workflow" dropdown), and a
+// "Multi Workflow" copy's non Complete Form steps fill the next set of form fields.
+const withMultiWorkflowForms = (stepAttr, multiWorkflowForms, copyNumber) => {
+  let result = stepAttr;
+  const masterForms = parseList(stepAttr?.master_form);
+  const formRows = masterForms.map(form =>
+    multiWorkflowForms.find(row => sameId(row?.master_form_id, form?.master_form_id)),
+  );
+  if (formRows.some(Boolean)) {
+    result = {
+      ...result,
+      master_form: masterForms.map((form, index) =>
+        formRows[index]
+          ? {
+              ...form,
+              multi_workflow: isMultiFlag(formRows[index].multi_workflow) ? '1' : '0',
+              associated_workflow: parseList(formRows[index].associated_workflow),
+            }
+          : form,
+      ),
+    };
+  }
+  if (copyNumber && result?.step_type !== ContentTypes.COMPLETEFORM && result?.master_form_field) {
+    result = {...result, master_form_field: renumberFormField(result.master_form_field, copyNumber)};
+  }
+  return result;
+};
+
+// Workflows of this template already on the work order
+const countWorkOrderWorkflows = (sono, workflowId) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT COUNT(*) AS count FROM work_order_workflow WHERE work_order_id IN (?, ?) AND workflow_id = ?',
+        [...idVariants(sono), Number(workflowId)],
+        (_, {rows}) => resolve(Number(rows.item(0)?.count) || 0),
+        (_, error) => reject(error),
+      );
+    });
+  });
+
+const getMaxWorkflowLineNumber = sono =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT MAX(line_number) AS max_line FROM work_order_workflow WHERE work_order_id IN (?, ?)',
+        idVariants(sono),
+        (_, {rows}) => resolve(Number(rows.item(0)?.max_line) || 0),
+        (_, error) => reject(error),
+      );
+    });
+  });
 
 
 function insertUUIDEntry(

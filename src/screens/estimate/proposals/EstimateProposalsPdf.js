@@ -11,10 +11,12 @@ import {generatePDF} from 'react-native-html-to-pdf';
 import {getOne, getPdfFolderPath} from '../../workflow/WorkFlowUtils/viewFormUtils';
 import {getCompanyLogoPath} from '../../../services/LocalDeviceStorage';
 import {sniffImageMime} from '../../../utils/MediaUri';
+import {NINE_PACK_LOGO_SVG_STRING} from '../../../components/atoms/NinePackLogoSvgString';
 import {useLoginDetailsStore} from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import {sectionTotal, estimateTotal, groupLineItemsByType} from './proposalTotals';
 import {PROPOSAL_ITEM_TYPE} from './proposalItemTypes';
+import {renameText} from '../../../Hooks/usePageNames';
 
 const PDF_WIDTH_PT = 612;
 const PDF_HEIGHT_PT = 792;
@@ -97,13 +99,21 @@ const readLocalAsDataUrl = async rawPath => {
 // The company logo (from login sync) is only on-device after it's been
 // synced once; fall back to the bundled app logo rather than leaving the
 // header blank (same fallback PartImage uses for the parts placeholder).
+// const loadFallbackLogoDataUrl = async () => {
+//   try {
+//     const src = Image.resolveAssetSource(require('../../../assets/Images/nlogo.png'));
+//     const res = await fetch(src.uri);
+//     if (!res.ok) return null;
+//     const buf = await res.arrayBuffer();
+//     return `data:image/png;base64,${Buffer.from(buf).toString('base64')}`;
+//   } catch (error) {
+//     console.warn('Estimate proposals PDF: fallback logo load failed:', error);
+//     return null;
+//   }
+// };
 const loadFallbackLogoDataUrl = async () => {
   try {
-    const src = Image.resolveAssetSource(require('../../../assets/Images/nlogo.png'));
-    const res = await fetch(src.uri);
-    if (!res.ok) return null;
-    const buf = await res.arrayBuffer();
-    return `data:image/png;base64,${Buffer.from(buf).toString('base64')}`;
+    return `data:image/svg+xml;base64,${Buffer.from(NINE_PACK_LOGO_SVG_STRING).toString('base64')}`;
   } catch (error) {
     console.warn('Estimate proposals PDF: fallback logo load failed:', error);
     return null;
@@ -120,7 +130,7 @@ const lineItemsTableHtml = lineItems => `
       <thead>
         <tr>
           <th style="width:7%">Qty</th>
-          <th style="width:14%">Part No.</th>
+          <th style="width:14%">${renameText('Part No.')}</th>
           <th style="width:10%">Type</th>
           <th>Description</th>
           <th style="width:9%">Hours</th>
@@ -134,7 +144,7 @@ const lineItemsTableHtml = lineItems => `
           return `<tr>
         <td>${esc(fmtQty(item.quantity))}</td>
         <td>${esc(item.partNumber ?? '')}</td>
-        <td>${esc(TYPE_LABEL[item.type] ?? '')}</td>
+        <td>${esc(renameText(TYPE_LABEL[item.type] ?? ''))}</td>
         <td>${esc(item.description ?? item.name ?? '')}</td>
         <td>${isLabor ? esc(fmtQty(item.quantity)) : ''}</td>
         <td>${esc(fmtMoney(item.unitPrice))}</td>
@@ -162,7 +172,7 @@ const sectionLineItemsHtml = (section, groupByCategory) => {
   return groupLineItemsByType(lineItems)
     .map(
       group => `
-    <div class="eps-section-title">${esc(group.groupLabel)}:</div>
+    <div class="eps-section-title">${esc(renameText(group.groupLabel))}:</div>
     ${lineItemsTableHtml(group.lineItems)}
     <div class="eps-group-total">Subtotal: ${fmtMoney(group.subtotal)}</div>`,
     )
@@ -227,7 +237,7 @@ const buildHtml = ({logo, estimate, division, sections, groupByCategory}) => {
       ${logo ? `<img class="eps-logo" src="${logo}" />` : '<div></div>'}
       <div>
         <div class="eps-meta">Date: ${esc(today())}</div>
-        <div class="eps-meta">Estimate: ${esc(estimateNo)}</div>
+        <div class="eps-meta">${renameText('Estimate:')} ${esc(estimateNo)}</div>
       </div>
     </div>
     ${
@@ -248,16 +258,16 @@ const buildHtml = ({logo, estimate, division, sections, groupByCategory}) => {
     <div class="eps-totals">
       <div class="eps-totals-row">Subtotal: ${fmtMoney(subtotal)}</div>
       <div class="eps-totals-row">Tax: ${fmtMoney(0)}</div>
-      <div class="eps-totals-row eps-grand">Estimate Total: ${fmtMoney(subtotal)}</div>
+      <div class="eps-totals-row eps-grand">${renameText('Estimate Total:')} ${fmtMoney(subtotal)}</div>
     </div>
     <div class="eps-foot">
-      <div><span class="eps-label">Customer Name: ${esc(estimate?.customer_name ?? '')}</span></div>
+      <div><span class="eps-label">${renameText('Customer Name:')} ${esc(estimate?.customer_name ?? '')}</span></div>
       <div class="eps-sign-col">
         <span class="eps-label">Signature:</span>
         <div class="eps-sign-box"></div>
       </div>
     </div>
-    <div class="eps-note">Please Note: This is an estimate only and not an invoice. A final invoice will be issued once work is completed.</div>
+    <div class="eps-note">${renameText('Please Note: This is an estimate only and not an invoice. A final invoice will be issued once work is completed.')}</div>
   </body>
 </html>`;
 };

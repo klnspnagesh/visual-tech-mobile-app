@@ -40,9 +40,10 @@ import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 import { login_test_ids } from '../../utils/AutomationTestId';
 import { removePassCodePin } from './pinStore';
-import { useGlobalSessionStore, useLoginDetailsStore, clearRolePermissions } from '../../store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore, clearRolePermissions, useSubscribedPackagesStore } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
+import NinePackLogo from '../../components/atoms/NinePackLogo';
 import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
@@ -53,6 +54,8 @@ import { showGlobalToast } from '../../utils/GlobalToast';
 const API_LOGS_ENABLED_KEY = 'API_LOGS_ENABLED';
 const API_LOGS_TAP_TARGET = 5;
 const API_LOGS_TAP_WINDOW_MS = 2000;
+
+let signInInFlight = false;
 
 const Login = ({ navigation }) => {
 
@@ -67,7 +70,7 @@ const Login = ({ navigation }) => {
   const [signInLoad, setSignInLoad] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
-  const {handleSetInitialLogin, handleSubscribedPackages } = UseAppContext();
+  const {handleSetInitialLogin } = UseAppContext();
   const triggerStoreLogin = useGlobalSessionStore((state) => state.login);
   const logout = useGlobalSessionStore((state) => state.logout);
   
@@ -102,7 +105,9 @@ const Login = ({ navigation }) => {
     setPendingClockOutFlag(false);
   };
   useEffect(() => {
-    logout("Login UseEffect")
+    if (!signInInFlight) {
+      logout("Login UseEffect")
+    }
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
@@ -191,6 +196,7 @@ const Login = ({ navigation }) => {
       // already committed above — undo them so a failed attempt doesn't leave
       // the app looking partially logged in.
       clearRolePermissions();
+      useSubscribedPackagesStore.getState().clearSubscribedPackages();
       clearLoginDetails();
       handleSetInitialLogin(false);
       throw error;
@@ -212,6 +218,7 @@ const Login = ({ navigation }) => {
   // 5️⃣ handleButton
   // -----------------------------
   const handleButton = useCallback(async () => {
+    if (signInInFlight) return;
     Keyboard.dismiss();
     if (!username || !password) {
       setisvalid(true);
@@ -223,6 +230,7 @@ const Login = ({ navigation }) => {
     }
 
     try {
+      signInInFlight = true;
       removePassCodePin()
       setSignInLoad(true);
       const uuidNo = await generateUuiduuidv4();
@@ -232,7 +240,7 @@ const Login = ({ navigation }) => {
         uuidNo,
         traningCheck
       );
-      handleSubscribedPackages(res?.data?.packageAccess)
+      useSubscribedPackagesStore.getState().setSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
       if (apiLogsEnabled) {
         useApiLogStore.getState().startCapture();
@@ -240,13 +248,14 @@ const Login = ({ navigation }) => {
       await onlineLoginHandler(res);
     } catch (error) {
     } finally {
+      signInInFlight = false;
       if (apiLogsEnabled) {
         useApiLogStore.getState().stopCapture();
       }
       setIsLoading(false);
       setSignInLoad(false);
     }
-  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler, apiLogsEnabled]);
+  }, [username, password, isConnected, traningCheck, onlineLoginHandler, apiLogsEnabled]);
 
   const handlePwdEyeIcon = useCallback(() => {
     setPwdEye(prev => !prev);
@@ -430,7 +439,7 @@ const Login = ({ navigation }) => {
          
         </View>
 
-        <View style={LoginStyles.poweredByStyles}>
+        <View style={[LoginStyles.poweredByStyles, styles.poweredByFill]}>
           <Text style={styles.poweredByText}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
           <Pressable
@@ -441,11 +450,10 @@ const Login = ({ navigation }) => {
             onLongPress={() => setShowModal(true)}
             delayLongPress={2000} // 10 seconds
           >
-            <Image
-              source={require('../../assets/Images/nlogo.png')}
-              size={10}
-              style={styles.nlogo}
-              resizeMode="contain"
+   
+            <NinePackLogo
+              width={theme.iconSize.px45}
+              height={theme.iconSize.giant}
             />
             </Pressable>
           </View>
@@ -517,6 +525,10 @@ const styles = StyleSheet.create({
   },
   poweredByText: {
     textAlign: 'center',
+  },
+  poweredByFill: {
+    minHeight: 0,
+    flexGrow: 1,
   },
   nlogo: {
     height: 80,

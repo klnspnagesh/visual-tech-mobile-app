@@ -8,20 +8,19 @@ import {
   Pressable,
 } from 'react-native';
 import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalStyles';
-import {
-  ModalPositions,
-  JustifyContentProps,
-  FlexProps,
-} from '../../../utils/Values';
-import CustomText from '../../../components/atoms/CustomText';
+import {ModalPositions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
+
 
 
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
+import {useRenamedText} from '../../../Hooks/usePageNames';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -32,6 +31,7 @@ const EquipmentCannotBeSavedModal = ({
   navigation,
 }) => {
   const {fontSize} = useFontSize();
+  const rt = useRenamedText();
   const iconSizeValue = 20;
   const handleDiscard = () => {
     let transformedData = {};
@@ -63,24 +63,20 @@ const EquipmentCannotBeSavedModal = ({
           onPress={onClose}>
             <TouchableWithoutFeedback>
               <View style={EquipmentCannotBeSavedModalStyles.modalView}>
-                <View
-                  style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
-                  <View style={EquipmentCannotBeSavedModalStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={
-                        EquipmentCannotBeSavedModalStyles.ImageGallerytxt
-                      }
-                      text={Strings.ECANNOTBESAVED}
-                    />
-                  </View>
-                </View>
+
+                <ModalHeader
+                  title={Strings.ECANNOTBESAVED}
+                  inset={{top: 10, horizontal: 0}}
+                  radius={8}
+                />
+               
 
                 <View>
                   <Text
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
-                    {Strings.ECONNOTBESAVEDDESC1}
+                    {rt(Strings.ECONNOTBESAVEDDESC1)}
                   </Text>
                   <Text
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle2(
@@ -92,11 +88,11 @@ const EquipmentCannotBeSavedModal = ({
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
                       fontSize,
                     )}>
-                    {Strings.ECONNOTBESAVEDDESC3}
+                    {rt(Strings.ECONNOTBESAVEDDESC3)}
                   </Text>
                 </View>
 
-              <View style={styles.buttons}>
+              <DynamicButtonGroup style={styles.buttons}>
                 <DynamicButton
                   testID={equipment_test_ids.equipment_cannot_saved_continue}
                   title={'Continue Editing'}
@@ -111,7 +107,7 @@ const EquipmentCannotBeSavedModal = ({
                   btnSizeValue={iconSizeValue}
                   onPress={handleDiscard}
                 />
-              </View>
+              </DynamicButtonGroup>
               </View>
             </TouchableWithoutFeedback>
         </Pressable>
@@ -124,10 +120,7 @@ export default EquipmentCannotBeSavedModal;
 
 const styles = StyleSheet.create({
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    flexWrap: 'wrap',
-    rowGap: 8,
     marginTop: 10,
+    paddingHorizontal: 10,
   },
 });

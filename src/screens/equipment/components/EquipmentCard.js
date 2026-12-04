@@ -2,26 +2,18 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
-  Dimensions,
   Pressable,
   Linking,
-  Alert,
-  FlatList,
   useWindowDimensions,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
-import NetInfo from '@react-native-community/netinfo';
-import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
-import TagItems from '../../workorder/workorder/tags/TagItems';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../workorderdetails/ColorModal';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
-import AnchorIcon from '../../../assets/Images/Manuals.svg';
-import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {
   notesTagsTypes,
   PDF,
@@ -44,10 +36,8 @@ import {
   equipmentDelete,
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
-import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {theme} from '../../../theme';
@@ -58,7 +48,6 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
-import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
@@ -86,6 +75,7 @@ import useEquipmentCardStore from './EquipmentCardStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import { gateStepAction } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import {AddTagFace} from '../../../components/molecules/AddTagChip';
 
 const EMPTY_TAGS = [];
 
@@ -100,15 +90,10 @@ const EquipmentCard = ({
   work_order_workflow_id,
   taglistupdate,
   deleteProp,
-  // Only the Equipment list screen (screens/equipment/Equipment.js) passes these -
-  // other callers of this shared card (Work Order equipment tab, workflow equipment
-  // steps) default to unrestricted since equipment.list.* doesn't apply to them.
   canCreateTag = true,
   canDeleteTag = true,
   canDeleteEquipment = true,
   hideActionIcons,
-  // Set when the card is rendered inside Equipment Info itself (linked equipment):
-  // navigate() would only swap params on the already-open details route, so push a new one.
   pushOnNavigate = false,
   // When given, long-press calls this (e.g. unlink) instead of the remove-equipment flow.
   onLongPress,
@@ -119,6 +104,7 @@ const EquipmentCard = ({
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const { fontSize, iconSize } = useFontSize();
+  const rt = useRenamedText();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
@@ -313,13 +299,7 @@ const EquipmentCard = ({
       setIsInMemoryBoard(flag);
     }, [item]);
 
-  // Attachments are matched via attachment_link (reference_id + reference_type), not the
-  // attachment's own raw fields — a single attachment can carry several links (e.g. its
-  // true home is a workflow step, but it also fans out to this equipment), and filtering
-  // on the attachment's own column alone silently missed any attachment reached only
-  // through a link. getAttachmentsByReferenceIdAndType is the same shared, link-aware
-  // query every other attachment list screen uses (Library.js, WoListAttachments.js,
-  // RenderWorkFlowAttachments.jsx) — read-only, doesn't touch insert/delete/socket/store.
+
   const getWoEquipmentAttachments = async (item) => {
     try {
       const attachments = await getAttachmentsByReferenceIdAndType(
@@ -335,11 +315,7 @@ const EquipmentCard = ({
     }
   }
 
-  // Immediately reflect a local photo edit (editTime, updated path) without waiting
-  // for the next focus-triggered DB refetch — same mechanism Library.js uses for its
-  // own local state. updateAttachmentImage emits this event with editTime set so
-  // buildEditedImageSource (in renderAttachmentItem above) can cache-bust past
-  // Android's stale native image cache for this unchanged ninepack path/filename.
+
   useEffect(() => {
     const listener = EventRegister.addEventListener(
       'EventListener for Library add',
@@ -485,7 +461,7 @@ const EquipmentCard = ({
         <View>
         <Text>
           <Text style={styles.messageModalText(fontSize)}>
-            This equipment is tied to the workflow(s) listed below. Are you sure you want to remove it?
+            {rt('This equipment is tied to the workflow(s) listed below. Are you sure you want to remove it?')}
           </Text>
           {'\n\n'}
           {wfNamesList}
@@ -877,14 +853,15 @@ const handleEquipNav = () => {
         setEquipmentId(item?.equipment_id);
       }}
     >
-      <View style={styles.addTagView}>
-        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-        <Icon
-          name={Strings.ADDPLUS}
-          size={theme.iconSize.sm}
-          color={'black'}
-        />
-      </View>
+      <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
+      {/* <View style={styles.addTagView}> */}
+      {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
+      {/* <Icon */}
+      {/* name={Strings.ADDPLUS} */}
+      {/* size={theme.iconSize.sm} */}
+      {/* color={'black'} */}
+      {/* /> */}
+      {/* </View> */}
     </Pressable>
   ) : null;
 
@@ -983,7 +960,7 @@ const goToEquipLink = async () => {
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {eqItem?.name?.equipment_code || eqItem?.equipment_type || Strings.EQUIPMENTINFO}
+                {eqItem?.name?.equipment_code || eqItem?.equipment_type || rt(Strings.EQUIPMENTINFO)}
                 {' '}{ eqItem?.note?.length > 0 &&  <Text  style={EquipmentStyles.EqHeaderText(fontSize)} >
                 -{' '}{eqItem?.note}
               </Text>}

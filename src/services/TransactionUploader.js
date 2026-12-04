@@ -32,6 +32,10 @@ import {
   isLinkPayloadReady,
 } from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
+import { resolveOfflineIds } from './OfflineIdResolver';
+import { buildCreateTaskBody } from './TaskService';
+import { getWorkOrderInterfaceNumber } from '../sqlDatabase/LocalDbComponents/DbTask';
+import { hasAlphabets } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 const isNetworkError = err => {
   const msg = String(err?.message || err || '');
   return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
@@ -172,6 +176,8 @@ const runUploadTransactions = async () => {
     // Set when the server refuses a multi-change link request; the rest of this run's
     // link changes then go one per request, so only the bad one is dropped.
     let linkBulkRefused = false;
+    let heldInRun = false;
+    let syncedInRun = 0;
     const laborTimelineWorkOrderIds = new Set();
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
@@ -237,6 +243,25 @@ const runUploadTransactions = async () => {
           }
         }
 
+        if (transaction.table_name === tableName?.workflow_complete) {
+          let woWorkflowid;
+          try {
+            woWorkflowid = JSON.parse(transaction.transaction_data || '{}')?.woWorkflowid;
+          } catch {}
+          if (
+            woWorkflowid === null ||
+            woWorkflowid === undefined ||
+            String(woWorkflowid).trim() === '' ||
+            String(MathTruncStringHandler(String(woWorkflowid).trim())) === '0'
+          ) {
+            await UpdateTransactionFunOfflineDelete(
+              transaction.transaction_id,
+              transaction.transaction_data,
+            );
+            continue;
+          }
+        }
+
         const {
           bodyData,
           transType,
@@ -247,13 +272,21 @@ const runUploadTransactions = async () => {
         // console.log(transType,
         //   clientUuid,
         //   fetchOptions,`process 2 ${transaction.transaction_id}`)
+        const resolved = await resolveOfflineIds(transaction, fetchOptions.body);
+        if (resolved.held) {
+          heldInRun = true;
+          failedTransactionIds.push(transaction.transaction_id);
+          continue;
+        }
         let response;
         try {
           response = await apiClient({
-            url: transaction.request_uri,
+            url: resolved.url,
             method: fetchOptions.method,
-            data: fetchOptions.body,
+            data: resolved.body,
+            _offlineResolved: true,
           });
+          syncedInRun++;
         } catch (err) {
           if (err.response) {
             if (transaction.table_name === tableName?.attachment) {
@@ -278,6 +311,28 @@ const runUploadTransactions = async () => {
           throw err;
         }
         const result = response.data;
+        const notesResponse = result?.data?.notesResponse;
+        if (
+          transaction.table_name === tableName?.Notes &&
+          (!notesResponse || typeof notesResponse !== 'object')
+        ) {
+          throw new Error(
+            `Note rejected for ${transaction.transaction_id}: ${notesResponse}`,
+          );
+        }
+        // The middleware answers a refused customer edit with success: false;
+        // keep it queued rather than marking the edit synced.
+        if (transaction.table_name === tableName?.customer && result?.success === false) {
+          throw new Error(
+            `Customer edit rejected for ${transaction.transaction_id}: ${result?.reason}`,
+          );
+        }
+        // Same for a refused task (CreateTask answers success: false, as online).
+        if (transaction.table_name === tableName?.task && result?.success === false) {
+          throw new Error(
+            `Task create rejected for ${transaction.transaction_id}: ${result?.reason || result?.message}`,
+          );
+        }
         const timelineWoId = await laborTimelineWorkOrderId(transaction).catch(() => null);
         if (timelineWoId != null) {
           laborTimelineWorkOrderIds.add(String(timelineWoId));
@@ -342,6 +397,10 @@ const runUploadTransactions = async () => {
           laborLaneBlocked = true;
         }
       }
+    }
+
+    if (heldInRun && syncedInRun > 0) {
+      uploadRequestedAgain = true;
     }
 
     // Some of BE's timeline writes only arrive over the socket; pull them in case it was down.
@@ -554,6 +613,29 @@ const buildPayload = async (transaction) => {
       ? transactionType?.TYPE_ADD_CONTACT
       : transactionType?.TYPE_EDIT_CONTACT;
 
+  } else if (transaction.table_name === tableName?.task) {
+
+    // Same body as the online CreateTask call (TaskService.createTaskAsync).
+    // A task on a work order created offline was saved with that work order's
+    // uuid: resolveOfflineIds swaps in its server id, and its interface number
+    // is read here once the work order has synced.
+    let taskData = jsonData;
+    if (taskData?.reference_type === 'wo' && hasAlphabets(taskData?.reference_id)) {
+      // Until the work order syncs its row holds no number, or the uuid itself;
+      // a real number may contain letters (e.g. "WO-1023").
+      const interfaceNumber = String(await getWorkOrderInterfaceNumber(taskData.reference_id) ?? '');
+      if (interfaceNumber && interfaceNumber !== String(taskData.reference_id)) {
+        taskData = {...taskData, interface_number: interfaceNumber};
+      }
+    }
+    bodyData = buildCreateTaskBody(taskData, transaction.client_id, transaction.transaction_id);
+    transType = transactionType?.TYPE_ADD_TASK;
+
+  } else if (transaction.table_name === tableName?.customer) {
+
+    bodyData = jsonData;
+    transType = transactionType?.TYPE_EDIT_CUSTOMER;
+
   } else if (transaction.table_name === tableName?.update_workorder_primary_contact) {
 
     transType = transactionType?.UPDATE_WO_PRIMARY_CONTACT;
@@ -632,6 +714,12 @@ const buildPayload = async (transaction) => {
         ? transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW
         : transactionType?.TRANSACTION_UNKNOWN;
 
+  } else if (transaction.table_name === tableName?.update_workflow_step_contact) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_UPDATE_WORKFLOW_STEP_CONTACT;
+
   } else if (
     transaction.table_name === transactionType?.TYPE_WORKFLOW_ORDER
   ) {
@@ -664,7 +752,8 @@ const buildPayload = async (transaction) => {
   } else if (
     transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW ||
     transType === transactionType?.UPDATE_WO_STATUS ||
-    transType === transactionType?.UPDATE_WO_PRIMARY_CONTACT
+    transType === transactionType?.UPDATE_WO_PRIMARY_CONTACT ||
+    transType === transactionType?.TYPE_UPDATE_WORKFLOW_STEP_CONTACT
   ) {
     apiMethod = APIMETHODS.PUT;
   }

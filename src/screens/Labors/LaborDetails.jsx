@@ -16,7 +16,9 @@ import Strings from '../../utils/Strings';
 import LaborIcon from '../../assets/Images/Technician.svg';
 import MiscIcon from '../../assets/Images/miscoutline.svg';
 import DynamicButton from '../../components/DynamicButton';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { labor_test_ids } from '../../utils/AutomationTestId';
+import { renameText } from '../../Hooks/usePageNames';
 
 const { width } = Dimensions.get('window');
 
@@ -88,7 +90,7 @@ const LaborDetails = ({ navigation }) => {
 
       {/* Equipment Item */}
       <View style={styles.section}>
-        {[{ label: 'Equipment Item', value: labor.equipmentItem },
+        {[{ label: renameText('Equipment Item'), value: labor.equipmentItem },
         { label: 'Type', value: labor.type },
         { label: 'Total Hours', value: labor.totalHours },
         { label: 'Cost', value: `US$${labor.cost.toFixed(2)}` },
@@ -115,7 +117,7 @@ const LaborDetails = ({ navigation }) => {
       {/* Labor Manual */}
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
-          Labor Manual
+          {renameText('Labor Manual')}
         </Text>
       </View>
 
@@ -124,7 +126,7 @@ const LaborDetails = ({ navigation }) => {
         <Text style={[styles.footerText, { fontSize: fontSize }]}>
           Need other items?
         </Text>
-       <View style={styles.buttons}>
+       <DynamicButtonGroup style={styles.buttons}>
   <DynamicButton
   testID={labor_test_ids.labor_details_add_parts}
   accessible={true}
@@ -133,11 +135,6 @@ const LaborDetails = ({ navigation }) => {
     Icon={LaborIcon}  // or PartIcon if you have a specific icon
     btnSizeValue={btnSizeValue}
     onPress={() => {}}
-    style={{
-      container: styles.cancelButton,
-      text: styles.buttonText2,
-      icon: { marginLeft: 8 },
-    }}
   />
 
   <DynamicButton
@@ -148,13 +145,8 @@ const LaborDetails = ({ navigation }) => {
     Icon={MiscIcon}
     btnSizeValue={btnSizeValue}
     onPress={() => {}}
-    style={{
-      container: styles.cancelButton,
-      text: styles.buttonText2,
-      icon: { marginLeft: 8 },
-    }}
   />
-</View>
+</DynamicButtonGroup>
       </View>
     </>
   );
@@ -235,8 +227,6 @@ const styles = StyleSheet.create({
     color:Colors.blue7,
   },
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
   },
   cancelButton: {

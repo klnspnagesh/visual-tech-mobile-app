@@ -17,6 +17,7 @@ import {
   LABORTIMESHEET,
   RESET_PASSWORD,
   TOP_TABS_NAVIGATION,
+  USERSCREEN,
   notesTagsTypes,
   settingsTechName,
   Varaitions,
@@ -32,6 +33,7 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
+import { useRenamedText, renameText } from '../../Hooks/usePageNames';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import TextManagerModal from './TextManagerModal';
 import { SubNavigation} from '../../navigation/SubNavigation';
@@ -42,7 +44,8 @@ import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import ModalHeader from '../molecules/ModalHeader';
 import LunchIcon from '../../assets/Images/LunchOutline.svg';
 import { fetchDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
@@ -61,12 +64,14 @@ import { ProcessTechDataApi, getTechDataApi, processWoAttachmentApi } from '../.
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { useAuthStore } from '../../store/globalStore';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
-import { calculateTotalSeconds, formatHM } from '../../screens/Labors/laborTotals';
+import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 
 import { useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const naviga = useNavigation()
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
@@ -80,7 +85,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
   const [clockText, setClockText] = useState('');
-  const [totalHours, setTotalHours] = useState('');
+  const [activityLines, setActivityLines] = useState([]);
   const clockActionLoading = useTimesheetClockInStore(s => s.clockActionInProgress);
   const setClockActionLoading = useTimesheetClockInStore(s => s.setClockActionInProgress);
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
@@ -224,8 +229,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     try {
       const res = await getActivityLines();
       setClockText(res?.Clock || '');
-      const activityLines = res?.data || [];
-      setTotalHours(activityLines.length > 0 ? formatHM(calculateTotalSeconds(activityLines)) : '');
+      setActivityLines(res?.data || []);
     } catch (err) {
       console.error('fetchClockText error:', err);
     }
@@ -286,7 +290,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     }
   };
 
-  const iconSizeValue = 24;
+  // const iconSizeValue = 24;
 
   const navigateToWo = async () => {
     if (!activeWo?.interface_number || activeWoNavLoading) return;
@@ -334,7 +338,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
       }
 
       if (!navWoData?.id && !navWoData?.isTaskLunch) {
-        showToast('Unable to load work order details. Please try again.');
+        showToast(renameText('Unable to load work order details. Please try again.'));
         return;
       }
       await addAssignmentWithDetails(navWoData);
@@ -383,24 +387,17 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         ]}
       >
           {/* HEADER */}
-          <View style={styles.settingstxtView}>
-            <CustomText
-              txtStyle={styles.headertext(fontSize)}
-              text={settingsTechName(
-                `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`,
-              )}
-            />
-            <Pressable
-             testID={settings_modal_test_ids.settings_modal_close}
-             accessible={true}
-             accessibilityLabel={settings_modal_test_ids.settings_modal_close}
-             hitSlop={styles.hitSlopAvatar}
-
-              onPress={handleModal}
-            >
-              <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title={settingsTechName(
+              `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`,
+            )}
+            renameTitle={false}
+            onClose={handleModal}
+            closeTestID={settings_modal_test_ids.settings_modal_close}
+            inset={moderateScale(14)}
+            radius={moderateScale(12)}
+          />
+         
 
           {/* Everything under the title row scrolls: at a large text size the
               profile and clock block alone can fill the modal, which left the
@@ -438,7 +435,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       <View style={styles.greenDot} />
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}
-                        text={Strings.ACTIVEWORKORDER}
+                        text={rt(Strings.ACTIVEWORKORDER)}
                       />
                     </View>
                     <CustomText
@@ -536,14 +533,37 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
           </View>
 
           {/* TOTAL HOURS — same look as the LaborTimeSheet total bar */}
-          {!!totalHours && (
+          {activityLines.length > 0 && (
             <View style={styles.totalHoursBar}>
               <Text style={styles.totalHoursLabel}>Total Hours:</Text>
-              <Text style={styles.totalHoursValue}>{totalHours}</Text>
+              <LaborTotalHoursText
+                items={activityLines}
+                enabled={ModalVisible}
+                style={styles.totalHoursValue}
+              />
             </View>
           )}
 
           {/* OPTIONS */}
+
+          
+               <Pressable
+            testID={settings_modal_test_ids.settings_modal_user_profile}
+            accessible={true}
+            accessibilityLabel={settings_modal_test_ids.settings_modal_user_profile}
+            onPress={() => {
+              handleModal();
+              navigation.navigate(USERSCREEN);
+            }}
+          >
+            <View style={styles.firstView}>
+              <CustomText
+                txtStyle={styles.innerTextView(fontSize)}
+                text={Strings.PROFILE}
+              />
+            </View>
+          </Pressable>
+          
           <Pressable
             testID={settings_modal_test_ids.settings_modal_change_password}
             accessible={true}
@@ -783,12 +803,23 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modalContainer padding so the red bar runs edge to edge.
+    marginTop: -moderateScale(14),
+    marginHorizontal: -moderateScale(14),
+    marginBottom: moderateScale(8),
+    paddingHorizontal: moderateScale(12),
+    paddingVertical: moderateScale(8),
+    borderTopLeftRadius: moderateScale(12),
+    borderTopRightRadius: moderateScale(12),
   },
 
   profileView: {
@@ -916,6 +947,9 @@ const styles = StyleSheet.create({
   totalHoursBar: {
     justifyContent: 'center',
     flexDirection: 'row',
+    // The value drops under the label when both no longer fit the modal.
+    flexWrap: 'wrap',
+    rowGap: 2,
     alignItems: 'center',
     gap: 10,
     paddingVertical: 12,

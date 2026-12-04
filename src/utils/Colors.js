@@ -53,6 +53,10 @@ export default {
   grey12: '#404040',
   customBtnColor: '#1a60a3',
   green: '#26A688',
+  // Success text on white: about 5.3:1, above AA 4.5:1 (green is about 3:1).
+  successText: '#00796B',
+  // Error text on white: about 5.6:1, above AA 4.5:1 (red is about 3.6:1).
+  errorText: '#C62828',
   customTxInpt: '#fff ',
   customTxInpts: '#fff',
   tochableColor: '#DDDDDD',
@@ -122,6 +126,19 @@ export default {
   fileBadgeVcf: '#3949AB',
   fileBadgeIcs: '#C62828',
   fileBadgeLog: '#5D4037',
+  // Work order / activity status icons (wo_status_icons), drawn on woStatusIconBg.
+  // Each is above the 3:1 non-text contrast minimum (WCAG 1.4.11) on that background.
+  woStatusBlue: '#1565C0',
+  woStatusGreen: '#2E7D32',
+  woStatusRed: '#C62828',
+  woStatusOrange: '#B85C00',
+  woStatusIconBg: '#F0F0F0',
+  // Modal header bar and the title text on it. The bar is transparent so it
+  // shows the modal card's own background.
+  // modalHeaderBg: '#C62828',
+  // modalHeaderText: '#FFFFFF',
+  modalHeaderBg: 'transparent',
+  modalHeaderText: '#050709',
 };
 
 export const SERIES_COLORS = [

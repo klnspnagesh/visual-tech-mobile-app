@@ -6,10 +6,11 @@ import { useFontSize } from "../../../../../components/FontSizeContext";
 import { WorkFlowStyles } from "../../../WorkFlowStyles";
 import { ORIGINALWOMASTERFIELDS, Status } from "../../../../../utils/constants";
 import { FlexProps, scaleIconBox } from "../../../../../utils/Values";
-import { theme } from "../../../../../theme";
+import { theme, Surface, buttonPaint, useThemeColors } from "../../../../../theme";
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 import useWorkOrderDetailsStore from "../../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore";
+import { useRenamedText } from "../../../../../Hooks/usePageNames";
 
 function WorkflowFooterSection({
   workflows,
@@ -23,6 +24,11 @@ function WorkflowFooterSection({
     const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
     const statusData = useLabourStore(state => state.statusData);
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
+    const themeColors = useThemeColors();
+    const [pressed, setPressed] = useState(false);
+    const paint = buttonPaint(themeColors, pressed);
+    // Built-in text shows the sponsor's page names (display only).
+    const rt = useRenamedText();
     if (!workflows || workflows.length === 0) return null;
     const statusPreference =
               showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
@@ -37,7 +43,13 @@ function WorkflowFooterSection({
       style={{opacity: isCompleted ? 0.5 : 1}}
     >
       <View style={WorkFlowStyles.cmpltBtnMainView}>
-        <View style={WorkFlowStyles.cmpltBtnSubView}>
+        <View
+          style={[
+            WorkFlowStyles.cmpltBtnSubView,
+            // The border takes the fill too, so no grey outline rings it.
+            { backgroundColor: paint.fill, borderColor: paint.fill },
+          ]}
+        >
           <Pressable
             testID={workflows_test_ids.workflow_update_work_order_status}
             accessible={true}
@@ -45,17 +57,27 @@ function WorkflowFooterSection({
             onPress={() =>
               setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
             }
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
             style={styles.flexIconRow}
           >
-
-            <Text style={[WorkFlowStyles.dropdownStatusTxt(fontSize), styles.label]}>
-              Update Work Order Status
+            <Surface color={paint.fill}>
+            <Text
+              style={[
+                WorkFlowStyles.dropdownStatusTxt(fontSize),
+                styles.label,
+                { color: paint.text },
+              ]}
+            >
+              {rt('Update Work Order Status')}
             </Text>
 
               <Image
               source={require("../../../../../assets/Images/UnFilledDoc.png")}
-              style={styles.UnFilledDoc(iconSize)}
+              // The doc icon is a black PNG; tint it to the label colour.
+              style={[styles.UnFilledDoc(iconSize), { tintColor: paint.text }]}
             />
+            </Surface>
           </Pressable>
         </View>
       </View>
@@ -97,8 +119,6 @@ const styles = StyleSheet.create({
     marginRight: 5,
     resizeMode: 'contain',
   }),
-  // Fills the button so the whole padded area is tappable, and carries the
-  // horizontal padding that gives the label consistent breathing room.
   flexIconRow: {
     // flex: 1,
     flexShrink: 1,
@@ -108,8 +128,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.control.paddingX,
     paddingVertical: theme.spacing.xs,
   },
-  // Wraps centred beside the icon when the text is large, instead of running
-  // to the button's edges with "Status" stranded on the left.
   label: {
     flexShrink: 1,
     textAlign: 'center',

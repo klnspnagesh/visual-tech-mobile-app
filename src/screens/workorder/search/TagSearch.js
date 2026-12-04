@@ -25,11 +25,14 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { reusable_component_test_ids } from '../../../utils/AutomationTestId';
 import { Varaitions } from '../../../utils/constants';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
 const TagSearch = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
 
   const [searchResults, setsearchResults] = useState([]);
   const [loading, setLoading] = React.useState(false);
@@ -159,9 +162,9 @@ const TagSearch = ({navigation, route}) => {
             {searchResults.workOrders?.map((it, index) => (
               <View key={`workOrder-${index}`} style={{paddingHorizontal: 10}}>
                 <Text style={TagSearchStyles.resultTitle}>
-                  Work Order #{it.work_order_id}
+                  {rt('Work Order #')}{it.work_order_id}
                 </Text>
-                <Text>Customer Id: {it.customer_id}</Text>
+                <Text>{rt('Customer Id:')} {it.customer_id}</Text>
                 <Text>Note: {it.note}</Text>
               </View>
             ))}
@@ -172,7 +175,7 @@ const TagSearch = ({navigation, route}) => {
                 key={`equipment-${index}`}
                 style={TagSearchStyles.resultContainer}>
                 <Text style={TagSearchStyles.resultTitle}>
-                  Equipment # :{eqpt.manufacturer_id}
+                  {rt('Equipment # :')}{eqpt.manufacturer_id}
                 </Text>
                 <Text>Model #: {eqpt.model_number}</Text>
                 <Text>Serial #: {eqpt.serial_number}</Text>

@@ -20,6 +20,7 @@ import {
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
 import { getPartsDataAync } from '../../services/PartsService';
+import { searchLocalParts } from '../../utils/partSearch';
 import PartsFilterModal from '../../Models/PartsFilterModal';
 import { notesTagsTypes } from '../../utils/constants';
 import usePartsStore from '../../store/PartsStore';
@@ -33,6 +34,8 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import { getPartsByWarehouse, getAllWarehousesParts, applyPendingReservations } from '../../sqlDatabase/LocalDbComponents/DbParts';
 import { getPendingReservationsByWarehouse } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { renameText } from '../../Hooks/usePageNames';
+import { refreshRolePermissions } from '../../services/permissionRefresh';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -106,6 +109,8 @@ const PartsScreen = ({ navigation, route }) => {
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
+  // Last saved filter values, restored when the filter modal reopens
+  const [appliedFilters, setAppliedFilters] = useState(null);
   const [disableSave, setDisableSave] = useState(false);
   const [warehouseChecked, setWarehouseChecked] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -116,12 +121,26 @@ const PartsScreen = ({ navigation, route }) => {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
+  // Pull to refresh reloads the permissions, so a Parts Card layout (or any
+  // permission / page name) saved on web shows without a re-login.
+  const [isRefresh, setIsRefresh] = useState(false);
+  const onRefresh = useCallback(async () => {
+    setIsRefresh(true);
+    try {
+      await refreshRolePermissions();
+    } finally {
+      setIsRefresh(false);
+    }
+  }, []);
   const viewMode = partsViewMode;
   const setViewMode = setPartsViewMode;
 
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
   const searchIdRef = useRef(0);
+  // Optional "Search by" chip ('' = All). Kept in a ref too, so getPartsList always reads the current one.
+  const [searchBy, setSearchBy] = useState('');
+  const searchByRef = useRef('');
 
   const startRotation = () => {
     Animated.loop(
@@ -189,21 +208,15 @@ const PartsScreen = ({ navigation, route }) => {
         const reservedRows = applyPendingReservations(localRows, reservations);
         const mapped = reservedRows.map((row) => ({ ...row, WhsCode: row.whs_code }));
 
-        const text = searchText?.trim().toLowerCase();
-        const searched = text
-          ? mapped.filter(
-              (item) =>
-                item.part_number?.toLowerCase().includes(text) ||
-                item.description?.toLowerCase().includes(text),
-            )
-          : mapped;
+        // Same rules as the server: part number, description, mfg code / description (or the chosen
+        // "Search by" field), exact first, then starts with, then contains.
+        const searched = searchLocalParts(mapped, searchText, searchByRef.current);
 
+        // A part with no mfg code is still a part: it used to be dropped here, which hid every
+        // Service Fusion / Vision part that has none.
         const whsCodes = WarehouseCode ? WarehouseCode.split(',').map((c) => c.trim()) : null;
         const filteredArray = searched.filter(
-          (item) =>
-            item.manufacturer_code?.trim() !== '' &&
-            item.manufacturer_description?.trim() !== '' &&
-            (whsCodes == null || whsCodes.includes(item.WhsCode)),
+          (item) => whsCodes == null || whsCodes.includes(item.WhsCode),
         );
 
         if (requestId !== searchIdRef.current) return;
@@ -222,17 +235,21 @@ const PartsScreen = ({ navigation, route }) => {
         MathTruncStringHandler(route?.params?.custNo),
       ]);
 
+      // No warehouse picked and the technician has none of their own: search all of their warehouses
+      // rather than an empty warehouse code (which finds nothing).
+      const ownWhs = String(useLoginDetailsStore.getState()[Strings.WAREHOUSECODE] ?? '').trim();
       const PartsObj = {
         itemNo: searchText,
         wono: route?.params?.sono,
         reference_id: route?.params?.sono,
         customer_interface_number: customerObj?.interface_number,
         reference_type: notesTagsTypes.work_order,
-        warehouseList,
+        warehouseList: warehouseList || (!WarehouseCode && !ownWhs),
         pageNo,
         pageSize: 500,
         ...(WarehouseCode !== undefined && { WarehouseCode }),
         inHandCount,
+        searchBy: searchByRef.current,
       };
       const res = await getPartsDataAync(PartsObj);
       // Discard results from a stale request (newer search was started)
@@ -240,12 +257,10 @@ const PartsScreen = ({ navigation, route }) => {
 
       const rawRes = res ?? [];
 
+      // Parts with no mfg code are kept (see the offline branch above).
       const whsCodes = WarehouseCode ? WarehouseCode.split(',').map(c => c.trim()) : null;
       const filteredArray = rawRes.filter(
-        (item) =>
-          item.manufacturer_code?.trim() !== '' &&
-          item.manufacturer_description?.trim() !== '' &&
-          (whsCodes == null || whsCodes.includes(item.WhsCode)),
+        (item) => whsCodes == null || whsCodes.includes(item.WhsCode),
       );
 
       // check against raw API count, not filtered — filtering can reduce < 20 even when more pages exist
@@ -338,8 +353,29 @@ const searchFilterFunction = useCallback((text) => {
     getPartsList(search, nextPage, warehouseChecked);
   }, [Loading, loadingMore, hasMore, page, search, warehouseChecked]);
 
-  const handleFilterApply = ({ partNumber, warehouseList, WarehouseCode, inHandCount = true }) => {
+  // A "Search by" chip: optional. Re-runs the current search for the chosen field (nothing to do without one).
+  const handleSearchByChange = useCallback((value) => {
+    const next = value || '';
+    if (next === searchByRef.current) return;
+    searchByRef.current = next;
+    setSearchBy(next);
+    if (!search || search.trim().length === 0) return;
+    setPage(1);
+    setHasMore(true);
+    searchIdRef.current += 1;
+    getPartsList(search, 1, warehouseChecked);
+  }, [search, warehouseChecked]);
+
+  const handleFilterApply = ({
+    partNumber,
+    warehouseList,
+    WarehouseCode,
+    inHandCount = true,
+    selectedWarehouses,
+    selectedStock,
+  }) => {
     setfilterModal(false);
+    setAppliedFilters({ partNumber, selectedWarehouses, selectedStock });
     const searchText = partNumber?.trim() || search;
     if (searchText !== search) setSearch(searchText);
     setPage(1);
@@ -380,6 +416,8 @@ const searchFilterFunction = useCallback((text) => {
             onBlur={() => setSearchFocused(false)}
             onFilterPress={() => setfilterModal(true)}
             isOffline={isOffline}
+            searchBy={searchBy}
+            onSearchByChange={handleSearchByChange}
           />
         </View>
       </View>
@@ -407,6 +445,8 @@ const searchFilterFunction = useCallback((text) => {
         data={filteredData}
         setFilteredData={setFilteredData}
         screenName={"Parts"}
+        isRefresh={isRefresh}
+        onRefresh={onRefresh}
         setDisableSave={setDisableSave}
         isSearching={isSearching}
   hasSearched={hasSearched}
@@ -420,7 +460,7 @@ const searchFilterFunction = useCallback((text) => {
             <Animated.View style={{ transform: [{ rotate: spin }] }}>
               <Icon name="settings-sharp" size={theme.iconSize.px55} color={Colors.blue7} />
             </Animated.View>
-            <Text style={styles.loaderText}>Loading Parts...</Text>
+            <Text style={styles.loaderText}>{renameText('Loading Parts...')}</Text>
           </View>
         )}
       </View>
@@ -430,6 +470,7 @@ const searchFilterFunction = useCallback((text) => {
           visible={filterModal}
           onClose={() => setfilterModal(false)}
           onApply={handleFilterApply}
+          initialFilters={appliedFilters}
           // Picking for another screen (e.g. a proposal): allow switching catalogs.
           onCatalogSelect={
             route?.params?.returnTo
