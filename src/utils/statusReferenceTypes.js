@@ -50,6 +50,51 @@ export const filterStatusesByReferenceType = (rows, referenceType, keep) => {
   return list.filter(row => statusHasReferenceType(row, referenceType) || Boolean(keep?.(row)));
 };
 
+// Departure statuses: the `status` rows whose status_type is 'D' (set per sponsor in VT, synced with the
+// rest of the status table). Rows with a NULL or any other status_type are not offered on Departure.
+// Read from the local table, so the Departure list needs no API call and works offline.
+export const DEPARTURE_STATUS_TYPE = 'D';
+
+export const isDepartureStatusRow = row =>
+  String(row?.status_type ?? '').toUpperCase().trim() === DEPARTURE_STATUS_TYPE;
+
+/** The Departure rows of `rows` (status table rows), in the order given. */
+export const filterDepartureStatuses = rows => (rows ?? []).filter(isDepartureStatusRow);
+
+/** SQL + params: one row when `status` is a Departure status of the logged-in sponsor. */
+export const departureStatusLookup = status => ({
+  sql: `SELECT 1 FROM status
+        WHERE sponsor_id = ? AND UPPER(TRIM(status)) = ? AND UPPER(TRIM(status_type)) = ?
+        LIMIT 1`,
+  params: [
+    useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+    String(status ?? '').toUpperCase().trim(),
+    DEPARTURE_STATUS_TYPE,
+  ],
+});
+
+/** Whether `status` (a code such as COMPL) is a Departure status in the local status table. */
+export const isDepartureStatusInDb = status =>
+  new Promise(resolve => {
+    if (!String(status ?? '').trim()) {
+      resolve(false);
+      return;
+    }
+    const {sql, params} = departureStatusLookup(status);
+    db.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_tx, results) => resolve(results.rows.length > 0),
+        // No status_type column yet (table not re-synced): nothing is Departure.
+        () => {
+          resolve(false);
+          return false;
+        },
+      );
+    });
+  });
+
 /** Whether any status row of the logged-in sponsor has referenceType. */
 export const hasStatusForReferenceType = referenceType =>
   new Promise(resolve => {
