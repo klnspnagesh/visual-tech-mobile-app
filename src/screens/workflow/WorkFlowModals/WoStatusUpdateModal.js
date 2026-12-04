@@ -31,7 +31,7 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
 // OLD: import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} -- ALLOWED_STATUSES was the hardcoded Departure list.
 import {tempDepartStatus, Varaitions} from '../../../utils/constants';
-import {syncDepartureStatuses} from '../../../services/StatusChangeService';
+import {filterDepartureStatuses} from '../../../utils/statusReferenceTypes';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { getRolePermission } from '../../../utils/rolePermissions';
@@ -248,8 +248,7 @@ const WoStatusUpdateModal = ({
   // at top-level (outside component or inside component but outside useEffect)
 
 // OLD: const ALLOWED_SET = new Set(ALLOWED_STATUSES); const ORDER_INDEX = ... -- the hardcoded whitelist and its order.
-// The Departure list now comes from the middleware (the sponsor's ERP list, else VT's status_type = 'D' statuses),
-// in the server's order; the stored copy is used offline.
+// The Departure list is the local status rows with status_type = 'D' (no API call, works offline).
 const [departureList, setDepartureList] = useState([]);
 
 useEffect(() => {
@@ -270,16 +269,8 @@ useEffect(() => {
       setallStatus(sortedData);
 
       if (status === 'Departed') {
-        const departureRows = await syncDepartureStatuses();
-        // the local status row when there is one (same shape as the rest of the picker), else the server's row
-        const filtered = departureRows.map(
-          row =>
-            sortedData.find(s => String(s?.status || '').toUpperCase().trim() === row.status) || {
-              status: row.status,
-              description: row.description,
-              color: row.color,
-            },
-        );
+        // OLD: await syncDepartureStatuses() -- GET /WorkOrder/GetDepartureStatus on every open.
+        const filtered = filterDepartureStatuses(sortedData);
         setDepartureList(filtered);
         setFilteredStatus(filtered);
       } else {

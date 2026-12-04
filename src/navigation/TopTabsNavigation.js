@@ -22,6 +22,7 @@ import { BodySurface, useThemeColors } from '../theme';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
 import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from '../services/StatusChangeService';
+import { isDepartureStatusInDb } from '../utils/statusReferenceTypes';
 import useRegistryStore from '../store/RegistryStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
@@ -277,7 +278,10 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     } else{
       setLabourStatus({
       currentLabourStatus: resolveLabourUiStatus(
-        dbLabourTimeSheet[0] ?? { assignment_status: params?.woObject?.assignStatus },
+        dbLabourTimeSheet[0] ?? {
+          assignment_status: params?.woObject?.assignStatus,
+          is_departure_status: await isDepartureStatusInDb(params?.woObject?.assignStatus),
+        },
       ),
       isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
     });
