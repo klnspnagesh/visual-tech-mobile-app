@@ -70,6 +70,7 @@ import {
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { applyModifiedWoResponse } from '../services/ModifiedWoSync';
 import { uploadTransactions } from '../services/TransactionUploader';
+import { refreshRolePermissions } from '../services/permissionRefresh';
 import useIsConnected from '../components/atoms/useIsConnected';
 // Attachments are now synced after login - no need for individual sync calls
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -395,6 +396,10 @@ const queueSyncSince = since => {
 
 pullServerChangesRef.current = async since => {
   if (since) queueSyncSince(since);
+  // The socket is off in the background and offline, so a permission_version
+  // event sent then is missed: reload permissions with every resume /
+  // reconnect sync (one call; offline it changes nothing).
+  refreshRolePermissions();
   if (!pendingSyncSinceRef.current || isSyncing.current) return;
   isSyncing.current = true;
   try {
