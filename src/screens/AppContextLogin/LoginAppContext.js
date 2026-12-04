@@ -1,6 +1,7 @@
 import React, {createContext, useContext, useReducer} from 'react';
 import reducer from './Reducer';
 import { useSubscribedPackagesStore } from '../../store/globalStore';
+import { clearWoStatusSync } from '../../store/WoStatusSyncStore';
 
 const AppContext = createContext();
 
@@ -21,6 +22,8 @@ const AppProvider = ({children}) => {
       type: 'RESET_APP_CONTEXT_STATE'
     });
     useSubscribedPackagesStore.getState().clearSubscribedPackages();
+    // Work order ids are per environment: drop the red/green status sync icons.
+    clearWoStatusSync();
   }
 
   return (
