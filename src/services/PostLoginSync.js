@@ -34,6 +34,7 @@ import { applyFreshSchema } from '../sqlDatabase/LocalDbComponents/DbSchema';
 import { initComPDF } from '../utils/ComPDFService';
 import { syncEstimatesFromServer } from '../screens/estimate/data/estimateLocalData';
 import { syncTaskDropdowns } from './TaskService';
+import { syncDepartureStatuses } from './StatusChangeService';
 
 const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
@@ -180,6 +181,8 @@ const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
     withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
     // Create Task's schedule types and landmark addresses, for offline use.
     withStep('Sync task dropdowns', () => syncTaskDropdowns()),
+    // The Departure status list (ERP, else VT complete_status = 1), for offline use.
+    withStep('Sync departure statuses', () => syncDepartureStatuses()),
     withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs()),
   ]);
 

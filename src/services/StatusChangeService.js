@@ -6,7 +6,10 @@ import InternetConnectionCheck from "../components/molecules/InternetConnectionC
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
 import { useLoginDetailsStore } from "../store/globalStore";
-import { ALLOWED_STATUSES, BACKEND_TO_UI, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
+// OLD: import { ALLOWED_STATUSES, BACKEND_TO_UI, ... } -- ALLOWED_STATUSES was a hardcoded Departure list; it now comes
+// from the middleware (DepartureStatusStore).
+import { BACKEND_TO_UI, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
+import { isDepartureStatus, normalizeDepartureStatuses, useDepartureStatusStore } from "../store/DepartureStatusStore";
 import Strings from "../utils/Strings";
 import { generateUUID } from "./uuidOperations";
 import { middlewareApi, ninePackApi } from "./ApiClient";
@@ -251,9 +254,26 @@ export const ActivityLineUpdate = async (payload) => {
 // activity_line can be missing for some assignments, so only fall back to it otherwise.
 // The server and the depart flow put the work order status (COMPL, ...) on a departed
 // assignment, so an assignment carrying one is Departure.
+/* The Departure status list from the middleware (the sponsor's ERP list, else VT's complete_status = 1 statuses),
+   kept in DepartureStatusStore for offline use. Offline or on a failed call the stored list is returned unchanged. */
+export const syncDepartureStatuses = async () => {
+  const { departureStatuses, setDepartureStatuses } = useDepartureStatusStore.getState();
+  try {
+    const response = await middlewareApi.get('/WorkOrder/GetDepartureStatus');
+    if (response?.data?.success) {
+      const list = normalizeDepartureStatuses(response.data);
+      setDepartureStatuses(list);
+      return list;
+    }
+  } catch (error) {
+    console.warn('syncDepartureStatuses failed:', error?.message);
+  }
+  return departureStatuses;
+};
+
 export const resolveLabourUiStatus = (labourTimeSheetRow) => {
   const assignmentStatus = labourTimeSheetRow?.assignment_status?.toUpperCase();
-  if (ALLOWED_STATUSES.includes(assignmentStatus)) return 'Departure';
+  if (isDepartureStatus(assignmentStatus)) return 'Departure';
   const assignmentUiStatus = BACKEND_TO_UI[assignmentStatus];
   const isFlowStatus = assignmentUiStatus === 'Open' || Boolean(STATUS_FLOW[assignmentUiStatus]);
   return (isFlowStatus ? assignmentUiStatus : BACKEND_TO_UI[labourTimeSheetRow?.status?.toUpperCase()]) || 'Open';
@@ -282,7 +302,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
               [isLunchTaskLocal ? 0 : sono, assignmentId],
               (__, activityResults) => {
                 const activityRow = activityResults.rows.length > 0 ? activityResults.rows.item(0) : null;
-                const status = Object(ALLOWED_STATUSES).includes(assignmentRow.status.toUpperCase())
+                const status = isDepartureStatus(assignmentRow.status)
                   ? activityRow?.status == 'Departed' ? activityRow.status : assignmentRow.status
                   : assignmentRow.status;
                 resolve([{

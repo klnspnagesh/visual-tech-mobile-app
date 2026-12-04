@@ -1439,16 +1439,9 @@ export const STATUS_FLOW = {
     Lunch: [ "Started", "Done"],
 };
 
-export const ALLOWED_STATUSES = [
-  'PSEARCH',
-  'COMPL',
-  'QUOTEC',
-  'MANAGER',
-  'CONT',
-  'ACCTG',
-  'INST',
-  'REVIEW',
-];
+// OLD: export const ALLOWED_STATUSES = ['PSEARCH','COMPL','QUOTEC','MANAGER','CONT','ACCTG','INST','REVIEW'];
+// The Departure list is no longer hardcoded: it comes from the middleware (GET /WorkOrder/GetDepartureStatus) and is
+// kept in store/DepartureStatusStore.js.
 
 export const TERMINAL_ASSIGNMENT_STATUSES = ['SUSPENDED', 'DEPARTED', 'DONE']
 

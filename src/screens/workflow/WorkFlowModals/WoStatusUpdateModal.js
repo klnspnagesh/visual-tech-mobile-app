@@ -29,7 +29,9 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
+// OLD: import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} -- ALLOWED_STATUSES was the hardcoded Departure list.
+import {tempDepartStatus, Varaitions} from '../../../utils/constants';
+import {syncDepartureStatuses} from '../../../services/StatusChangeService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { getRolePermission } from '../../../utils/rolePermissions';
@@ -245,8 +247,10 @@ const WoStatusUpdateModal = ({
 
   // at top-level (outside component or inside component but outside useEffect)
 
-const ALLOWED_SET = new Set(ALLOWED_STATUSES);
-const ORDER_INDEX = Object.fromEntries(ALLOWED_STATUSES.map((k, i) => [k, i]));
+// OLD: const ALLOWED_SET = new Set(ALLOWED_STATUSES); const ORDER_INDEX = ... -- the hardcoded whitelist and its order.
+// The Departure list now comes from the middleware (the sponsor's ERP list, else VT's complete_status = 1 statuses),
+// in the server's order; the stored copy is used offline.
+const [departureList, setDepartureList] = useState([]);
 
 useEffect(() => {
 
@@ -266,15 +270,17 @@ useEffect(() => {
       setallStatus(sortedData);
 
       if (status === 'Departed') {
-        // ✅ whitelist + stable order based on ALLOWED_STATUSES
-        const filtered = sortedData
-          .filter(s => ALLOWED_SET.has(String(s?.status || '').toUpperCase().trim()))
-          .sort((a, b) => {
-            const ak = String(a?.status || '').toUpperCase().trim();
-            const bk = String(b?.status || '').toUpperCase().trim();
-            return (ORDER_INDEX[ak] ?? 999) - (ORDER_INDEX[bk] ?? 999);
-          });
-
+        const departureRows = await syncDepartureStatuses();
+        // the local status row when there is one (same shape as the rest of the picker), else the server's row
+        const filtered = departureRows.map(
+          row =>
+            sortedData.find(s => String(s?.status || '').toUpperCase().trim() === row.status) || {
+              status: row.status,
+              description: row.description,
+              color: row.color,
+            },
+        );
+        setDepartureList(filtered);
         setFilteredStatus(filtered);
       } else {
         // existing behavior: just use all sorted
@@ -295,9 +301,7 @@ useEffect(() => {
     setSearch(text);
     const trimmedText = text.trim().toLowerCase();
 
-    const sourceList = status == 'Departed'
-      ? allStatus.filter(s => ALLOWED_SET.has(String(s?.status || '').toUpperCase().trim()))
-      : allStatus;
+    const sourceList = status == 'Departed' ? departureList : allStatus;
 
     if (trimmedText.length === 0) {
       setFilteredStatus(sourceList);
