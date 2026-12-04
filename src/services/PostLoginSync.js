@@ -142,6 +142,8 @@ export const applyLoginResponse = async (responseData, password) => {
     [Strings.PHONENBR]: responseData?.contact_number,
     erp_search: responseData?.ERP_search,
     activity_visibility: ['1', 'true'].includes(String(responseData?.activity_visibility).toLowerCase()),
+    // Company payment switch: on → Done goes to Apply & Collect Payments first (requestWoDoneStatus).
+    is_payment: ['1', 'true'].includes(String(responseData?.is_payment).toLowerCase()),
     // The division's QR code design (division_preferences.qr_logo_mode / qr_style).
     [DIVISION_QR_KEY]: qrDesignFromLogin(responseData),
   });

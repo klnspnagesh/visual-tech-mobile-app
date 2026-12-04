@@ -330,15 +330,14 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         previousAmount={previousAmount}
         amountError={amountError}
         charges={charges}
-        onPaymentComplete={async () => {
+        onPaymentRecorded={completeDoneOnPayment ? completeDoneStatus : undefined}
+        fromDone={!!completeDoneOnPayment}
+        onPaymentComplete={() => {
           setPaymentModalVisible(false);
-          // Payment is recorded — now run the deferred Done status change.
-          if (completeDoneOnPayment && !(await completeDoneStatus())) return;
           navigation.pop(1);
         }}
-        onViewReceipt={async file => {
+        onViewReceipt={file => {
           setPaymentModalVisible(false);
-          if (completeDoneOnPayment && !(await completeDoneStatus())) return;
           replaceNavigation({
             to: PDFCOMVIEW,
             navigation,

@@ -29,6 +29,11 @@ import { renameText } from '../../../../Hooks/usePageNames';
 
 const COLLECTABLE_CATEGORIES = ['card', 'cash', 'check'];
 
+// Payment gateway certification is still pending: after choosing Done (fromDone), card / PayPal /
+// Venmo / Payra are shown dimmed and disabled, so only Cash or Check can be collected.
+// Set to false once the gateways are live.
+const GATEWAY_PAYMENTS_PENDING = true;
+
 const HOSTED_CHECKOUT = {
   paypal: { loadConfig: getPayPalConfig, title: 'PayPal' },
   payra: { loadConfig: getPayraConfig, title: 'Payra' },
@@ -86,8 +91,11 @@ const PaymentMethodsCard = ({
   disabled = false,
   onCashCheckDetailsChange,
   onGatewayPaymentComplete,
+  // True only when opened from the labour Done status (completeDoneOnPayment).
+  fromDone = false,
   onMethodTypeChange,
 }) => {
+  const gatewaysLocked = GATEWAY_PAYMENTS_PENDING && fromDone;
   const permissionsReady = useRolePermissionsReady();
   const chargeCardPermission = useRolePermission('workOrders.details.paymentCollection.collect');
   const saveCardPermission = useRolePermission('customers.details.creditCard.create');
@@ -170,6 +178,12 @@ const PaymentMethodsCard = ({
 
   useEffect(() => {
     if (contextLoading || contextError || selectedMethodType) return;
+    if (gatewaysLocked) {
+      // Only Cash / Check can be collected until the gateways are certified.
+      const offline = methodOptions.find(option => option.key !== 'card');
+      if (offline) setSelectedMethodType(offline.key);
+      return;
+    }
     if (methodOptions.length > 0) {
       setSelectedMethodType(methodOptions.some(option => option.key === 'card') ? 'card' : methodOptions[0].key);
       return;
@@ -178,7 +192,7 @@ const PaymentMethodsCard = ({
     // categories mobile expects) — a connected gateway integration is still enough to drive a
     // card/PayPal/Payra charge, so don't block the whole panel on that list being empty.
     if (paymentIntegrations.length > 0) setSelectedMethodType('card');
-  }, [contextLoading, contextError, selectedMethodType, methodOptions, paymentIntegrations]);
+  }, [contextLoading, contextError, selectedMethodType, methodOptions, paymentIntegrations, gatewaysLocked]);
 
   useEffect(() => {
     onMethodTypeChange?.(selectedMethodType);
@@ -366,11 +380,17 @@ const PaymentMethodsCard = ({
     paymentIntegrations.length > 1 && (
       <View style={styles.gatewayRow}>
         {paymentIntegrations.map(integration => {
-          const isSelected = selectedProvider === integration.provider;
+          const isSelected = !gatewaysLocked && selectedProvider === integration.provider;
           return (
             <Pressable
               key={integration.third_party_id ?? integration.provider}
-              style={[styles.gatewayOption, isSelected && styles.gatewayOptionSelected]}
+              style={[
+                styles.gatewayOption,
+                isSelected && styles.gatewayOptionSelected,
+                gatewaysLocked && styles.optionUnavailable,
+              ]}
+              disabled={gatewaysLocked}
+              accessibilityState={{ disabled: gatewaysLocked }}
               onPress={() => {
                 setSelectedProvider(integration.provider);
                 setCardError('');
@@ -394,10 +414,14 @@ const PaymentMethodsCard = ({
 
   const renderMethodTypePicker = () => (
     <View style={styles.typeGrid}>
-      {methodOptions.map(option => (
+      {methodOptions.map(option => {
+        const unavailable = gatewaysLocked && option.key === 'card';
+        return (
         <Pressable
           key={option.key}
-          style={styles.typeOption}
+          style={[styles.typeOption, unavailable && styles.optionUnavailable]}
+          disabled={unavailable}
+          accessibilityState={{ disabled: unavailable }}
           onPress={() => {
             setSelectedMethodType(option.key);
             setCardError('');
@@ -415,7 +439,8 @@ const PaymentMethodsCard = ({
           />
           <Text style={styles.typeOptionLabel}>{option.label}</Text>
         </Pressable>
-      ))}
+        );
+      })}
     </View>
   );
 
@@ -781,6 +806,9 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     width: '100%',
+  },
+  optionUnavailable: {
+    opacity: 0.4,
   },
   noDetailsBox: {
     borderWidth: 1,
