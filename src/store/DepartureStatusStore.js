@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /* The statuses a technician can pick on Departure, from the middleware (GET /WorkOrder/GetDepartureStatus):
-   the sponsor's ERP list (VT_GetDepartureStatus), else VT's statuses with complete_status = 1.
+   the sponsor's ERP list (VT_GetDepartureStatus), else VT's statuses with status_type = 'D'.
    Replaces the hardcoded ALLOWED_STATUSES. Persisted so the Departure picker works offline; refreshed at login
    and whenever the picker opens online. Rows: { status, description, color, order_seq }. */
 export const useDepartureStatusStore = create(

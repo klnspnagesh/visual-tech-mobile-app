@@ -248,7 +248,7 @@ const WoStatusUpdateModal = ({
   // at top-level (outside component or inside component but outside useEffect)
 
 // OLD: const ALLOWED_SET = new Set(ALLOWED_STATUSES); const ORDER_INDEX = ... -- the hardcoded whitelist and its order.
-// The Departure list now comes from the middleware (the sponsor's ERP list, else VT's complete_status = 1 statuses),
+// The Departure list now comes from the middleware (the sponsor's ERP list, else VT's status_type = 'D' statuses),
 // in the server's order; the stored copy is used offline.
 const [departureList, setDepartureList] = useState([]);
 

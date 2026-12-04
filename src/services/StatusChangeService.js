@@ -254,7 +254,7 @@ export const ActivityLineUpdate = async (payload) => {
 // activity_line can be missing for some assignments, so only fall back to it otherwise.
 // The server and the depart flow put the work order status (COMPL, ...) on a departed
 // assignment, so an assignment carrying one is Departure.
-/* The Departure status list from the middleware (the sponsor's ERP list, else VT's complete_status = 1 statuses),
+/* The Departure status list from the middleware (the sponsor's ERP list, else VT's status_type = 'D' statuses),
    kept in DepartureStatusStore for offline use. Offline or on a failed call the stored list is returned unchanged. */
 export const syncDepartureStatuses = async () => {
   const { departureStatuses, setDepartureStatuses } = useDepartureStatusStore.getState();
