@@ -1,7 +1,7 @@
 # Parts card layout on mobile
 
 A sponsor can choose which elements show on a part card and in what order. They do this on the web,
-under **Settings › Dashboard Setup › Parts Card**. The mobile parts card (`PartsCatalogCard`, used by
+under **Settings › Dashboard Setup › Parts Card Layout**. The mobile parts card (`PartsCatalogCard`, used by
 the Parts Catalog, the WO parts Registry and Collect Payment) now follows the same layout. The rules
 match the web (`visual-tech-web` `src/features/parts_and_labour/parts_card_layout.js`).
 
@@ -104,7 +104,7 @@ sets.
 
 ## User manual
 
-**Changing the parts card (web, admins):** open **Settings › Dashboard Setup › Parts Card**. Switch an
+**Changing the parts card (web, admins):** open **Settings › Dashboard Setup › Parts Card Layout**. Switch an
 element off to hide it, drag it (or use the arrows) to move it within its group, then **Save**.
 
 **On the phone or tablet:** the parts cards pick up the new layout by themselves, within seconds while the
@@ -120,7 +120,7 @@ stock and status can be hidden and reordered among themselves.
 Sample sponsor *Demo Plumbing*, sample part **WH-1001 "Water heater element"**, Manufacture # **AOS-77**,
 warehouse **MAIN**, net price **$45.00**, **12 in stock**.
 
-1. On the web as an admin of *Demo Plumbing*, open **Settings › Dashboard Setup › Parts Card**.
+1. On the web as an admin of *Demo Plumbing*, open **Settings › Dashboard Setup › Parts Card Layout**.
 2. Switch **Image** off. Drag **Warehouse** to the top of Header, above **Part name**. Drag **Stock** above **Price**. Click **Save**.
 3. On the phone, sign in as a technician of *Demo Plumbing* and keep the app open.
 4. Open a work order › **Parts** › **Parts Catalog** and search `WH-1001`. (If the card hasn't changed
