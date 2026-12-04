@@ -176,6 +176,13 @@ export const wostatusasync = async (sono, status) => {
             setWoStatusSync(sono, WO_STATUS_SYNC.ERROR, resJson?.message);
             return {...resJson, success: false, rejected: true};
           }
+          // The ERP refused the change: vtapi now answers HTTP 200 with { success: false, message: <ERP text>,
+          // log_id } (it used to be a 400, handled in the catch below). Final, like that case: red icon with the
+          // ERP's text, rejected, nothing queued - a retry can't succeed.
+          if (resJson?.success === false) {
+            setWoStatusSync(sono, WO_STATUS_SYNC.ERROR, resJson?.message);
+            return {...resJson, rejected: true};
+          }
           setWoStatusSync(
             sono,
             resJson.success ? WO_STATUS_SYNC.SYNCED : WO_STATUS_SYNC.ERROR,
