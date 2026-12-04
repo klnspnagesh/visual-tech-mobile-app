@@ -53,6 +53,7 @@ import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../..
 import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { generateUuidV32 } from '../../../../services/Uuid';
 import { useAuthStore } from '../../../../store/globalStore';
+import TechnicianAvatar from '../../../../components/molecules/TechnicianAvatar';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import WoSignatureThumbnails from '../../../../components/signature/WoSignatureThumbnails';
 import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
@@ -343,8 +344,10 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     });
   }
 
+    const infoPhone = String(woDetails?.telephone || customerData?.phone || '').replace(/\D/g, '');
+
     const phoneLink = () => {
-        const phone = customerData?.phone;
+        const phone = infoPhone;
         const prefix = callingCode ? `+${callingCode}` : '';
         Linking.openURL(`tel:${prefix}${phone}`);
     }
@@ -649,9 +652,9 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     isWoNameVisible && { key: 'woName', text: `${woDetails?.name}` },
     // Shown only when customerData has a name, so fall back to it while the prop is empty.
     isCustomerNameVisible && { key: 'customerName', text: String(customerName || customerData.name) },
-    canViewCustomerTelephone && customerData?.phone && {
+    canViewCustomerTelephone && infoPhone && {
       key: 'phone',
-      text: `${callingCode ? `+${callingCode} ` : ''}${customerData.phone.replace(
+      text: `${callingCode ? `+${callingCode} ` : ''}${infoPhone.replace(
         /(\d{3})(\d{3})(\d{4})/,
         (_, areaCode, prefix, lineNumber) => `${areaCode}-${prefix}-${lineNumber}`,
       )}`,
@@ -940,7 +943,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
 
                     {subscribedPackages?.hasCommunications &&
                       canViewCustomerTelephone &&
-                      customerData?.phone && (
+                      !!infoPhone && (
                         <View>
                           <Pressable
                             testID={work_order_test_ids.work_order_details_phone_icon}
@@ -1215,12 +1218,22 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>
                             <View style={styles.avatarSubView}>
-                              {/* A light grey circle: its own surface, dark initials. */}
+                              {/* OLD: initials only.
                               <Surface color={Colors.tochableColor}>
                                 <Avatar.Text
                                   size={avatariconSizeValue}
                                   label={getNameInitials(item?.name)}
                                   style={styles.avatar}
+                                  labelStyle={styles.labelStyles}
+                                />
+                              </Surface> */}
+                              {/* The photo when there is one; else the same grey initials circle. */}
+                              <Surface color={Colors.tochableColor}>
+                                <TechnicianAvatar
+                                  technicianCode={item?.technician_code}
+                                  initials={getNameInitials(item?.name)}
+                                  size={avatariconSizeValue}
+                                  initialsStyle={styles.avatar}
                                   labelStyle={styles.labelStyles}
                                 />
                               </Surface>

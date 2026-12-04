@@ -1,5 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, Image, Pressable, StyleSheet, Alert } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import Strings from '../../../../utils/Strings';
 import PenIcon from '../../../../assets/Images/signature.svg';
 import EditIcon from '../../../../assets/Images/EditPencil.svg';
 import PersonsIcon from '../../../../assets/Images/user.svg';
@@ -101,6 +103,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
   const [cameraVisible, setCameraVisible] = useState(false);
   const [cameraSwitch, setCameraSwitch] = useState(false);
   const [cameraLoading, setCameraLoading] = useState(false);
+  const navigation = useNavigation();
 
   // Profile photo - same Camera/Gallery picker and capture handling as a contact's
   // photo (CreateContactModal). The pick is only kept here as newUserImage; the
@@ -180,6 +183,30 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
   const closeMapModal = useCallback(() => setMapModalVisible(false), []);
   const handleColorsChange = useCallback(colors => onChange('userColors', colors), [onChange]);
 
+  // Full-size photo in the attachment viewer, view-only (screenName UserProfileImage).
+  // Shows the unsaved pick when there is one, same as the circle.
+  const openFullImage = useCallback(
+    (uri, name) => {
+      // The viewer's Download saves under attachment_name, so it needs the extension
+      // (base64 / no-extension sources fall back to jpg, as the viewer does).
+      const extension = /\.([a-z0-9]{1,5})$/i.exec(String(uri).split('?')[0])?.[1] || 'jpg';
+      const attachment = {
+        original_file_path: uri,
+        file_type: formValues.newUserImage?.fileType || 'image/jpeg',
+        attachment_name: `${name}.${extension.toLowerCase()}`,
+      };
+      navigation.navigate(Strings.WOLISTIMAGESCREEN, {
+        activeObject: attachment,
+        workOrderAttachments: [attachment],
+        Index: 0,
+        handleImageIndex: NOOP,
+        deleteAttachment: NOOP,
+        screenName: 'UserProfileImage',
+      });
+    },
+    [navigation, formValues.newUserImage?.fileType],
+  );
+
   if (!expanded) return null;
 
   // Same loader as the work order details screen.
@@ -209,9 +236,19 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
       {fieldsExpanded && (
         <>
           <View style={styles.avatarWrapper}>
+            {/* Same raised ring as the app header and drawer avatar, when there is a photo. */}
+            <View style={avatarSource ? styles.avatarRing : null}>
             <View style={styles.avatarCircle}>
               {avatarSource ? (
-                <Image source={{ uri: toAvatarUri(avatarSource) }} style={styles.avatarImage} />
+                // OLD: <Image source={{ uri: toAvatarUri(avatarSource) }} style={styles.avatarImage} />
+                <Pressable
+                  onPress={() => openFullImage(toAvatarUri(avatarSource), displayName)}
+                  testID={user_profile_test_ids.avatar_image}
+                  accessible={true}
+                  accessibilityLabel={user_profile_test_ids.avatar_image}
+                >
+                  <Image source={{ uri: toAvatarUri(avatarSource) }} style={styles.avatarImage} />
+                </Pressable>
               ) : (
                 // Initials sit in the fixed photo circle: shrink to fit it at a large text size.
                 <Text
@@ -233,6 +270,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading, fieldsLock
               >
                 <EditIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
               </Pressable>
+            </View>
             </View>
             <DynamicButton
               title={avatarSource ? 'Change Image' : 'Upload an Image'}
@@ -404,6 +442,19 @@ const styles = StyleSheet.create({
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
     borderRadius: AVATAR_SIZE / 2,
+  },
+  avatarRing: {
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.gray4,
+    padding: 2,
+    // Raised look: thin white rim with a drop shadow (Android needs the background for elevation).
+    backgroundColor: Colors.white,
+    elevation: 10,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
   },
   // Matches CustomTextInputField's label and box.
   signatureLabel: {

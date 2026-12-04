@@ -7,6 +7,7 @@ import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
+import {create_task_test_ids} from '../../../../utils/AutomationTestId';
 import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
 import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -91,9 +92,15 @@ const TaskFields = ({
 
   return (
     <>
-      <Pressable onPress={onSelectTechnician} disabled={Boolean(activeDropdownId)}>
+      <Pressable
+        testID={create_task_test_ids.technician}
+        accessible={true}
+        accessibilityLabel={create_task_test_ids.technician}
+        onPress={onSelectTechnician}
+        disabled={Boolean(activeDropdownId)}>
         <View pointerEvents="none">
           <CustomTextInputField
+            testID={create_task_test_ids.technician_input}
             required={true}
             label={'Technician'}
             placeholder={'Select Technician'}
@@ -136,6 +143,7 @@ const TaskFields = ({
       </View>
 
       <CustomTextInputField
+        testID={create_task_test_ids.task_name}
         label={'Task Name'}
         required={true}
         placeholder={'Input Value'}
@@ -265,6 +273,7 @@ const TaskFields = ({
       )}
 
       <CustomTextInputField
+        testID={create_task_test_ids.ettc}
         label={'ETTC'}
         required={true}
         placeholder={'Input Value'}
@@ -333,9 +342,15 @@ const TaskFields = ({
         </>
       )}
 
-      <Pressable onPress={onDatePress} disabled={Boolean(activeDropdownId)}>
+      <Pressable
+        testID={create_task_test_ids.date}
+        accessible={true}
+        accessibilityLabel={create_task_test_ids.date}
+        onPress={onDatePress}
+        disabled={Boolean(activeDropdownId)}>
         <View pointerEvents="none">
           <CustomTextInputField
+            testID={create_task_test_ids.date_input}
             label={'Date'}
             required={true}
             placeholder={'Please Select Date.'}
@@ -349,9 +364,15 @@ const TaskFields = ({
         </View>
       </Pressable>
 
-      <Pressable onPress={onTimePress} disabled={Boolean(activeDropdownId)}>
+      <Pressable
+        testID={create_task_test_ids.time}
+        accessible={true}
+        accessibilityLabel={create_task_test_ids.time}
+        onPress={onTimePress}
+        disabled={Boolean(activeDropdownId)}>
         <View pointerEvents="none">
           <CustomTextInputField
+            testID={create_task_test_ids.time_input}
             label={'Time'}
             required={true}
             placeholder={'Select Time'}
@@ -366,6 +387,7 @@ const TaskFields = ({
       </Pressable>
 
       <CustomTextInputField
+        testID={create_task_test_ids.description}
         label={'Description'}
         required={true}
         placeholder={'Input Value'}
