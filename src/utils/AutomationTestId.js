@@ -1164,6 +1164,8 @@ export const media_center_test_ids = {
   media_center_recent_wo_item: (id) => `media_center_recent_wo_item_${id}`,
   media_center_recent_wo_load_more: 'media_center_recent_wo_load_more',
   media_center_recent_wo_empty: 'media_center_recent_wo_empty',
+  media_center_recent_wo_calendar: 'media_center_recent_wo_calendar',
+  media_center_recent_wo_date_clear: 'media_center_recent_wo_date_clear',
 };
 
 export const settings_modal_test_ids = {

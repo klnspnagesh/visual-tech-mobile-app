@@ -15,6 +15,7 @@ import {work_order_test_ids} from '../../../../utils/AutomationTestId';
 import DynamicButton from '../../../../components/DynamicButton';
 import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
+import {useThemeColors} from '../../../../theme';
 import ResetIcon from '../../../../assets/Images/Refresh.svg';
 import ApplyIcon from '../../../../assets/Images/CheckmarkFilled.svg';
 
@@ -36,6 +37,7 @@ const getDefaultPeriods = () => {
 
 const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
   const {width, height} = useWindowDimensions();
+  const themeColors = useThemeColors();
   const isLandscape = width > height;
 
 
@@ -138,8 +140,10 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
             styles.sheetContainer,
             {maxHeight: isLandscape ? '95%' : '80%', width: '100%'},
           ]}>
-          <View style={styles.grabber} />
+          {/* <View style={styles.grabber} /> */}
 
+          {/* The bar is the sheet's top edge (same corners as the sheet); the
+              drag handle is drawn on it below. */}
           <ModalHeader
             title="Select Dates"
             onClose={onClose}
@@ -148,8 +152,15 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
             closeIcon={
               <Icon name="close" size={scale(20)} color={isApplying ? Colors.gray4 : Colors.modalHeaderText} />
             }
-            inset={{top: 0, horizontal: scale(16)}}
-            radius={0}
+            // inset={{top: 0, horizontal: scale(16)}}
+            // radius={0}
+            inset={{top: scale(8), horizontal: scale(16)}}
+            radius={16}
+            style={styles.modalHeaderBar}
+          />
+          <View
+            pointerEvents="none"
+            style={[styles.dragHandle, {backgroundColor: themeColors.headerText}]}
           />
 
           <View style={styles.calendarWrapper}>
@@ -204,6 +215,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     paddingTop: scale(8),
     paddingBottom: scale(16),
+  },
+  modalHeaderBar: {
+    // Room above the title for the drag handle.
+    paddingTop: scale(14),
+  },
+  // Sits on the header bar, in its text colour (set inline).
+  dragHandle: {
+    position: 'absolute',
+    top: scale(6),
+    left: '50%',
+    marginLeft: -20,
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    opacity: 0.6,
   },
   grabber: {
     alignSelf: 'center',

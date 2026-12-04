@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { theme } from '../../theme';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -9,11 +9,12 @@ import { renameText } from '../../Hooks/usePageNames';
 import { media_center_test_ids } from '../../utils/AutomationTestId';
 
 // The web File Room shows these as "LUNCH #<number>", without customer or note.
-const LUNCH_REFERENCE_TYPE = 120;
+export const LUNCH_REFERENCE_TYPE = 120;
 
 // One row of File Room's "Recently Viewed Work Orders" - same fields as the web's
 // row: name #number, customer and the memory-board note when there is one.
-const RecentWorkOrderRow = ({ item }) => {
+// onPress(item): opens the work order's details when it's on the device (lunch rows don't open).
+const RecentWorkOrderRow = ({ item, onPress }) => {
   const isLunch = item?.reference_type === LUNCH_REFERENCE_TYPE;
   const number =
     MathTruncHandler(item?.work_order_interface_number) ||
@@ -22,7 +23,14 @@ const RecentWorkOrderRow = ({ item }) => {
   const rowId = MathTruncHandler(item?.work_order_id) ?? item?.recent_view_id;
 
   return (
-    <View style={styles.card} testID={media_center_test_ids.media_center_recent_wo_item(rowId)}>
+    // OLD: <View style={styles.card} testID={media_center_test_ids.media_center_recent_wo_item(rowId)}>
+    <Pressable
+      style={styles.card}
+      disabled={isLunch || !onPress}
+      onPress={() => onPress(item)}
+      testID={media_center_test_ids.media_center_recent_wo_item(rowId)}
+      accessibilityLabel={media_center_test_ids.media_center_recent_wo_item(rowId)}>
+
       <View style={styles.titleRow}>
         <FileIcon width={theme.iconSize.px22} height={theme.iconSize.px22} style={styles.icon} />
         <Text numberOfLines={1} ellipsizeMode="tail" style={styles.titleText}>
@@ -46,7 +54,7 @@ const RecentWorkOrderRow = ({ item }) => {
           )}
         </>
       )}
-    </View>
+    </Pressable>
   );
 };
 

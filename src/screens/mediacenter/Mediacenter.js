@@ -43,11 +43,25 @@ import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecu
 import { getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import useIsConnected from '../../components/atoms/useIsConnected';
 import { getActivityLines } from '../../services/StatusChangeService';
 import { media_center_test_ids } from '../../utils/AutomationTestId';
 import RecentIcon from '../../assets/Images/RecentOutline.svg';
+// Calendar date filter - commented out for now.
+// import CalendarIcon from '../../assets/Images/calendarFilled.svg';
+// import moment from 'moment';
+// import WoCalendarModal from '../workorder/modals/calendarmodal/WoCalendarModal';
 import { getRecentViewWorkOrders } from '../../services/RecentViewService';
-import RecentWorkOrderRow from './RecentWorkOrderRow';
+import RecentWorkOrderRow, { LUNCH_REFERENCE_TYPE } from './RecentWorkOrderRow';
+import { useSubscribedPackagesStore } from '../../store/globalStore';
+import { TOP_TABS_NAVIGATION } from '../../utils/constants';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { fetchDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import {
+  buildStoredWorkOrderParams,
+  findStoredAssignmentKey,
+} from '../workorder/workorder/workOrderUtils/StoredWorkOrderNav';
 
 // Page size of "Recently Viewed Work Orders" - the web File Room's default.
 const RECENT_WO_PAGE_SIZE = 10;
@@ -82,6 +96,43 @@ const getTodayAssignedWorkOrderIds = (techId, today) =>
         },
         () => {
           resolve(new Set());
+          return true;
+        },
+      );
+    });
+  });
+
+
+const idVariants = value => {
+  const key = value === null || value === undefined ? '' : String(value).replace(/\.0+$/, '');
+  return key && key !== '0' ? [key, `${key}.0`] : [];
+};
+
+// The device's copy of a recently viewed work order (this technician's assignment first), or null.
+const findLocalRecentWorkOrder = (row, techId) =>
+  new Promise(resolve => {
+    const numbers = idVariants(row?.work_order_interface_number);
+    const ids = idVariants(row?.work_order_id);
+    const clauses = [
+      numbers.length && `wo.interface_number IN (${numbers.map(() => '?').join(',')})`,
+      ids.length && `wo.work_order_id IN (${ids.map(() => '?').join(',')})`,
+    ].filter(Boolean);
+    if (!clauses.length) {
+      resolve(null);
+      return;
+    }
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT wo.work_order_id, wo.customer_id, wo.interface_number, asgn.assignment_id
+         FROM work_order wo
+         INNER JOIN assignment asgn ON asgn.work_order_id = wo.work_order_id
+         WHERE ${clauses.join(' OR ')}
+         ORDER BY CASE WHEN asgn.technician_code = ? THEN 0 ELSE 1 END, asgn.scheduled DESC
+         LIMIT 1`,
+        [...numbers, ...ids, techId],
+        (_, results) => resolve(results.rows.length ? results.rows.item(0) : null),
+        () => {
+          resolve(null);
           return true;
         },
       );
@@ -324,6 +375,14 @@ const Mediacenter = ({ navigation }) => {
     else {setTimeLogData([])}
   }, []);
 
+  // Calendar date filter - commented out for now.
+  // // Dates picked from the Recently Viewed calendar - the work order list's WoCalendarModal,
+  // // 'YYYY-MM-DD' strings ([] = all dates). The ref feeds the request so getRecentWorkOrders
+  // // stays stable; the state shows the selection in the header.
+  // const [recentDates, setRecentDates] = useState([]);
+  // const recentDatesRef = useRef([]);
+  // const [recentCalendarVisible, setRecentCalendarVisible] = useState(false);
+
   // Same paged list as the web File Room. Online only, like the Daily Time Log:
   // the views are recorded and kept on the server. page > 1 appends (scrolled to the end).
   const getRecentWorkOrders = useCallback(async (page = 1) => {
@@ -344,6 +403,52 @@ const Mediacenter = ({ navigation }) => {
     try {
       // Strings, as the web sends them (its session storage returns strings) - the
       // middleware does not bind a JSON number to SponsorId.
+      // Calendar date filter - commented out for now (the endpoint ignores TechDate).
+      // // The endpoint filters on one TechDate ('' = every date), so each selected date is
+      // // its own request for this page, newest date first, and the replies are merged.
+      // // Nothing can have been viewed on a future date, so those dates are never sent (the
+      // // endpoint ignores TechDate and would return the whole list); only future dates = no rows.
+      // const pickedDates = recentDatesRef.current;
+      // const today = moment().format('YYYY-MM-DD');
+      // const pastDates = pickedDates.filter(date => date <= today);
+      // if (pickedDates.length && !pastDates.length) {
+      //   if (requestSeq !== recentRequestRef.current) return;
+      //   setRecentWorkOrders([]);
+      //   setRecentTotal(0);
+      //   setRecentPage(1);
+      //   setRecentHasMore(false);
+      //   return;
+      // }
+      // const techDates = pickedDates.length ? [...pastDates].sort().reverse() : [''];
+      // const replies = await Promise.all(
+      //   techDates.map(techDate =>
+      //     getRecentViewWorkOrders({
+      //       TechnicianCode: String(useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''),
+      //       TechDate: techDate,
+      //       SponsorId: String(useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? ''),
+      //       Page: page,
+      //       PageSize: RECENT_WO_PAGE_SIZE,
+      //     }),
+      //   ),
+      // );
+      // const okReplies = replies.filter(res => res?.success);
+      // if (requestSeq !== recentRequestRef.current || !okReplies.length) return;
+      // let rows = [];
+      // let total = 0;
+      // let hasMore = false;
+      // okReplies.forEach(res => {
+      //   const dateRows = Array.isArray(res?.data) ? res.data : [];
+      //   const dateTotal = Number(res?.total_count ?? res?.total_records) || 0;
+      //   const loadedCount = (page - 1) * RECENT_WO_PAGE_SIZE + dateRows.length;
+      //   rows = rows.concat(dateRows);
+      //   total += dateTotal;
+      //   // No total in the reply: a full page means there may be more.
+      //   hasMore = hasMore || (dateTotal ? loadedCount < dateTotal : dateRows.length === RECENT_WO_PAGE_SIZE);
+      // });
+      // setRecentWorkOrders(prev => (isFirstPage ? rows : [...prev, ...rows]));
+      // setRecentTotal(total);
+      // setRecentPage(page);
+      // setRecentHasMore(hasMore);
       const res = await getRecentViewWorkOrders({
         TechnicianCode: String(useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''),
         TechDate: '',
@@ -354,12 +459,16 @@ const Mediacenter = ({ navigation }) => {
       if (requestSeq !== recentRequestRef.current || !res?.success) return;
       const rows = Array.isArray(res?.data) ? res.data : [];
       const total = Number(res?.total_count ?? res?.total_records) || 0;
-      const loadedCount = (page - 1) * RECENT_WO_PAGE_SIZE + rows.length;
+      // const loadedCount = (page - 1) * RECENT_WO_PAGE_SIZE + rows.length;
       setRecentWorkOrders(prev => (isFirstPage ? rows : [...prev, ...rows]));
-      setRecentTotal(total);
+      // setRecentTotal(total);
+      // Only the top RECENT_WO_PAGE_SIZE (10) records are shown: the count stops there.
+      setRecentTotal(Math.min(total, RECENT_WO_PAGE_SIZE));
       setRecentPage(page);
-      // No total in the reply: a full page means there may be more.
-      setRecentHasMore(total ? loadedCount < total : rows.length === RECENT_WO_PAGE_SIZE);
+      // // No total in the reply: a full page means there may be more.
+      // setRecentHasMore(total ? loadedCount < total : rows.length === RECENT_WO_PAGE_SIZE);
+      // Top 10 only: no next page, so scrolling to the end doesn't load more.
+      setRecentHasMore(false);
     } catch (error) {
       console.error(error);
     } finally {
@@ -368,10 +477,6 @@ const Mediacenter = ({ navigation }) => {
     }
   }, []);
 
-  // const loadMoreRecentWorkOrders = useCallback(() => {
-  //   if (recentLoadingMore) return;
-  //   getRecentWorkOrders(recentPage + 1);
-  // }, [getRecentWorkOrders, recentLoadingMore, recentPage]);
   const loadMoreRecentWorkOrders = useCallback(async () => {
     if (recentLoadingMoreRef.current) return;
     recentLoadingMoreRef.current = true;
@@ -382,11 +487,35 @@ const Mediacenter = ({ navigation }) => {
     }
   }, [getRecentWorkOrders, recentPage]);
 
+  // Recently Viewed lives on the server, so the section is shown only while online.
+  const isConnected = useIsConnected();
+  // Coming back online reloads it (the focus load found no network); the first
+  // run is skipped because the focus effect below already loads it.
+  const wasConnectedRef = useRef(isConnected);
+  useEffect(() => {
+    if (isConnected && !wasConnectedRef.current) getRecentWorkOrders();
+    wasConnectedRef.current = isConnected;
+  }, [isConnected, getRecentWorkOrders]);
+
+  // Calendar date filter - commented out for now.
+  // // New dates (or clearing them) reload the list from page 1.
+  // const applyRecentDates = useCallback(async (dates = []) => {
+  //   recentDatesRef.current = dates;
+  //   setRecentDates(dates);
+  //   setRecentCalendarVisible(false);
+  //   setRecentLoading(true);
+  //   await getRecentWorkOrders(1);
+  // }, [getRecentWorkOrders]);
+  //
+  // const openRecentCalendar = useCallback(() => setRecentCalendarVisible(true), []);
+  // const closeRecentCalendar = useCallback(() => setRecentCalendarVisible(false), []);
+  // const clearRecentDates = useCallback(() => applyRecentDates([]), [applyRecentDates]);
+
   // Recently Viewed is the last section, so reaching the end of the list loads its next page.
   const onListEndReached = useCallback(() => {
-    if (!expanded.recent || recentLoading || !recentHasMore) return;
+    if (!isConnected || !expanded.recent || recentLoading || !recentHasMore) return;
     loadMoreRecentWorkOrders();
-  }, [expanded.recent, recentLoading, recentHasMore, loadMoreRecentWorkOrders]);
+  }, [isConnected, expanded.recent, recentLoading, recentHasMore, loadMoreRecentWorkOrders]);
 
   useFocusEffect(
     useCallback(() => {
@@ -462,6 +591,49 @@ const Mediacenter = ({ navigation }) => {
       />
     </View>
   ), [removeItem, onRefresh]);
+
+  // One open at a time: the lookups are async, so a double tap would open the work order twice.
+  const openingRecentRef = useRef(false);
+
+  // Opens a recently viewed work order's details when the device has it - from the work order
+  // store (same params as WoCard), else from the local DB like GlobalSearch. Otherwise nothing.
+  const openRecentWorkOrder = useCallback(async row => {
+    if (openingRecentRef.current || row?.reference_type === LUNCH_REFERENCE_TYPE) return;
+    openingRecentRef.current = true;
+    try {
+      const match = { work_order_id: row?.work_order_id, interface_number: row?.work_order_interface_number };
+      let assignmentKey = findStoredAssignmentKey(match);
+      if (!assignmentKey) {
+        const local = await findLocalRecentWorkOrder(row, useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
+        if (!local) return;
+        const navWoData = await fetchDetails(
+          local.work_order_id,
+          local.customer_id,
+          local.interface_number,
+          '',
+          local.assignment_id,
+          null,
+        );
+        if (!navWoData) return;
+        await useWorkOrderListStore.getState().addAssignmentWithDetails(navWoData);
+        assignmentKey = findStoredAssignmentKey({ ...match, assignments: [{ assignment_id: local.assignment_id }] });
+        if (!assignmentKey) return;
+      }
+      const params = await buildStoredWorkOrderParams(
+        assignmentKey,
+        useSubscribedPackagesStore.getState().subscribedPackages,
+      );
+      SubNavigation({
+        to: TOP_TABS_NAVIGATION,
+        params: { ...params, screen: Strings.DETAILS, from_screen: 'FileRoom' },
+        navigation,
+      });
+    } catch (error) {
+      console.error('[Mediacenter] openRecentWorkOrder failed:', error);
+    } finally {
+      openingRecentRef.current = false;
+    }
+  }, [navigation]);
 
   const showPdfFun = useCallback(data => {
     openPdfAttachment(navigation, data);
@@ -654,16 +826,18 @@ const Mediacenter = ({ navigation }) => {
       result.push({ type: 'docs', key: 'docs_content' });
     }
 
-    // After Documents, as on the web File Room.
-    result.push({
-      type: 'header',
-      key: 'recent_header',
-      sectionKey: 'recent',
-      title: Strings.RECENTLYVIEWED_WOS,
-      icon: RecentIcon,
-      count: recentTotal || recentWorkOrders?.length,
-    });
-    if (expanded.recent) {
+    // After Documents, as on the web File Room. Online only: hidden while offline.
+    if (isConnected) {
+      result.push({
+        type: 'header',
+        key: 'recent_header',
+        sectionKey: 'recent',
+        title: Strings.RECENTLYVIEWED_WOS,
+        icon: RecentIcon,
+        count: recentTotal || recentWorkOrders?.length,
+      });
+    }
+    if (isConnected && expanded.recent) {
       if (recentLoading) {
         result.push({ type: 'recent_loading', key: 'recent_loading' });
       } else if (recentWorkOrders.length === 0) {
@@ -679,7 +853,7 @@ const Mediacenter = ({ navigation }) => {
     }
 
     return result;
-  }, [expanded, memoryBoardNote, galleryAttachments, documentView, recentWorkOrders, recentTotal, recentHasMore, recentLoading]);
+  }, [expanded, memoryBoardNote, galleryAttachments, documentView, recentWorkOrders, recentTotal, recentHasMore, recentLoading, isConnected]);
 
   const overrideItemLayout = useCallback((layout, item) => {
     if (item.type === 'header') {
@@ -711,14 +885,42 @@ const Mediacenter = ({ navigation }) => {
       if ((isGallery || isDocs) && item.count > 0) {
         rightContent = <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />;
       }
-      //  else if (item.sectionKey === 'timelog') {
+      // Calendar date filter - commented out for now.
+      // else if (item.sectionKey === 'recent') {
+      //   // Calendar at the header's edge: filters Recently Viewed by the dates picked in the
+      //   // work order list's calendar; the selection shows beside it with a clear (x).
       //   rightContent = (
-      //     <Pressable style={styles.clockInBtn}>
-      //       <Text style={styles.clockInText}>Clock In</Text>
-      //       <Icon name="time-outline" size={theme.iconSize.sm} color={Colors.black} />
-      //     </Pressable>
+      //     <View style={styles.recentDateRow}>
+      //       {recentDates.length ? (
+      //         <>
+      //           <Text style={styles.recentDateText}>
+      //             {recentDates.length === 1
+      //               ? moment(recentDates[0], 'YYYY-MM-DD').format('MM/DD/YYYY')
+      //               : `${recentDates.length} dates`}
+      //           </Text>
+      //           <Pressable
+      //             testID={media_center_test_ids.media_center_recent_wo_date_clear}
+      //             accessible={true}
+      //             accessibilityLabel={media_center_test_ids.media_center_recent_wo_date_clear}
+      //             hitSlop={8}
+      //             onPress={clearRecentDates}>
+      //             <Icon name="close-circle" size={iconSizeValue} color={Colors.gray6} />
+      //           </Pressable>
+      //         </>
+      //       ) : null}
+      //       <Pressable
+      //         testID={media_center_test_ids.media_center_recent_wo_calendar}
+      //         accessible={true}
+      //         accessibilityLabel={media_center_test_ids.media_center_recent_wo_calendar}
+      //         style={styles.recentCalendarBtn}
+      //         hitSlop={8}
+      //         onPress={openRecentCalendar}>
+      //         <CalendarIcon width={iconSizeValue} height={iconSizeValue} />
+      //       </Pressable>
+      //     </View>
       //   );
       // }
+
       return (
         <AttachmentSectionHeader
           testID={media_center_test_ids.media_center_section_toggle(item.sectionKey)}
@@ -743,7 +945,8 @@ const Mediacenter = ({ navigation }) => {
       case 'timelog':
         return renderTimeLogItem();
       case 'recent':
-        return <RecentWorkOrderRow item={item.item} />;
+        // OLD: return <RecentWorkOrderRow item={item.item} />;
+        return <RecentWorkOrderRow item={item.item} onPress={openRecentWorkOrder} />;
       case 'recent_loading':
         return (
           <View style={styles.recentStatusRow}>
@@ -758,27 +961,6 @@ const Mediacenter = ({ navigation }) => {
             </Text>
           </View>
         );
-      // case 'recent_more':
-      //   return (
-      //     <View style={styles.recentStatusRow}>
-      //       {recentLoadingMore ? (
-      //         <ActivityIndicator size={'small'} color={Colors.gray6} />
-      //       ) : (
-      //         <Pressable
-      //           testID={media_center_test_ids.media_center_recent_wo_load_more}
-      //           accessible={true}
-      //           accessibilityLabel={media_center_test_ids.media_center_recent_wo_load_more}
-      //           onPress={loadMoreRecentWorkOrders}
-      //           style={styles.showMoreBtn}
-      //         >
-      //           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.recentStatusText}>
-      //             {Strings.SHOW_MORE}
-      //           </Text>
-      //         </Pressable>
-      //       )}
-      //     </View>
-      //   );
-      // Footer while more pages remain: a spinner while the next page loads (onListEndReached).
       case 'recent_more':
         return (
           <View
@@ -793,7 +975,7 @@ const Mediacenter = ({ navigation }) => {
       default:
         return null;
     }
-  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem, recentLoadingMore]);
+  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem, recentLoadingMore, openRecentWorkOrder]);
 
   if (loading) {
     return (
@@ -832,6 +1014,16 @@ const Mediacenter = ({ navigation }) => {
         }
       />
       <View style={MediacenterStyles.bottomLine} />
+      {/* Calendar date filter - commented out for now.
+          Same calendar as the work order list; mounted only while open, as it is there. */}
+      {/* {recentCalendarVisible && (
+        <WoCalendarModal
+          visible={recentCalendarVisible}
+          initialDates={recentDates}
+          onApply={applyRecentDates}
+          onClose={closeRecentCalendar}
+        />
+      )} */}
     </View>
   );
 };
@@ -860,6 +1052,21 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
+  },
+  recentDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(6),
+  },
+  recentDateText: {
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
+    color: Colors.black,
+  },
+  recentCalendarBtn: {
+    paddingHorizontal: scale(4),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   recentStatusRow: {
     minHeight: 44,
