@@ -104,6 +104,10 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import {
   loadAllDropdownData,
 } from '../../../equipment/components/EquipDropDownAPI';
+import {
+  STATUS_REFERENCE_TYPES,
+  filterStatusesByReferenceType,
+} from '../../../../utils/statusReferenceTypes';
 import AIModal from '../../../../components/AIModal/AIModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import Colors from '../../../../utils/Colors';
@@ -423,6 +427,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         work_comment: workOrderData.work_comment,
         bill_comment: workOrderData.bill_comment,
         email_id: workOrderData.email_id,
+        // Never sent before, so a Create Customer phone was lost (work_order.telephone stayed
+        // empty). Digits only, as the API returns work order phones.
+        telephone: String(workOrderData?.telephone ?? '').replace(/\D/g, ''),
         isDuplicate: creationType === creationTypes.DUPLICATE ? 1 : 0
       };
       const sanitizeInput = obj => {
@@ -764,6 +771,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const data = await loadAllDropdownData();
       const workOrderTyperes = data?.allWorkOrderTypes || [];
       const statusTypeRes = data?.allStatus || [];
+      const woStatusTypeRes = filterStatusesByReferenceType(
+        statusTypeRes,
+        STATUS_REFERENCE_TYPES.WORK_ORDER,
+      );
       const callTyperes = data?.allCallTypes || [];
       const reasonTyperes = data?.woReasons || [];
       const allCountries = data?.allCountries || [];
@@ -771,14 +782,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const allCities = data?.allCities || [];
 
       setgetWoType(workOrderTyperes);
-      setstatusType(statusTypeRes);
+      setstatusType(woStatusTypeRes);
       setwoCallType(callTyperes);
       setwoReasonType(reasonTyperes);
       setCountryArry(allCountries);
       setStateArry(allStates);
       setCityArry(allCities)
 
-      const defaultDuplicateStatus = statusTypeRes?.find(
+      const defaultDuplicateStatus = woStatusTypeRes?.find(
         item => ['open'].includes(item?.status?.trim().toLowerCase()));
       const resolveStatus = (statusValue) => {
         return getStatusType(
@@ -825,6 +836,15 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
               if (results.rows.length === 0) return;
 
               const workOrderDetails = results.rows.item(0);
+
+              // Editing a WO whose status isn't a work-order status: keep that row in the
+              // dropdown so it still shows and saves (same as the estimate form).
+              if (creationType !== creationTypes.DUPLICATE) {
+                const ownStatus = findStatusTypeObj(workOrderDetails?.status, statusTypeRes);
+                if (ownStatus && !woStatusTypeRes.includes(ownStatus)) {
+                  setstatusType([...woStatusTypeRes, ownStatus]);
+                }
+              }
 
               // 3️⃣ Prepare additional fields if editing
               let updatedFields = [];
@@ -892,7 +912,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                 customer_id:
                   workOrderDetails.customer_id || workOrderDetails?.cust_id,
                 customer_name: workOrderDetails.customer_name,
-                telephone: workOrderDetails.customer_telephone,
+                // The WO's own phone (wo.*), else the customer's (aliased cust_telephone in the query).
+                telephone: workOrderDetails.telephone || workOrderDetails.cust_telephone || '',
                 address: workOrderDetails.address,
                 latitude: workOrderDetails.cust_latitude,
                 longitude: workOrderDetails.cust_longitude,
@@ -1059,6 +1080,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       longitude: item?.longitude,
       name: item?.name,
       email_id: item?.email || prev.email_id || '',
+      telephone: item?.telephone || prev.telephone || '',
     }));
 
     // 🔥 Now resolve the matching dropdown objects
@@ -2328,7 +2350,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const getDropdownField = key =>
     dropdownFieldsConfig.find(cfg => cfg.key === key);
-
   const filteredAdditionalFields = getFilteredAdditionalFieldsUtil(getAddFields, { route, creationType, creationTypes });
 
   const handleDisabledAdditionalField = item =>

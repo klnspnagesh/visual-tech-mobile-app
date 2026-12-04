@@ -111,6 +111,22 @@ export const sanitizeLabels = raw => {
   return Object.keys(out).length ? out : null;
 };
 
+// { "parts.card.header": ["warehouse", "partNumber", ...] } - the sponsor's
+// order of a node's visible children, by node key (data.order of
+// /api/Permissions/effective). Anything that is not a list of keys is dropped,
+// so a bad value means "built-in order", never a crash. null when empty.
+export const sanitizeOrder = raw => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  Object.keys(raw).forEach(path => {
+    const keys = raw[path];
+    if (!PATH_PATTERN.test(path) || !Array.isArray(keys)) return;
+    const clean = keys.filter(k => typeof k === 'string' && k.trim());
+    if (clean.length) out[path] = clean;
+  });
+  return Object.keys(out).length ? out : null;
+};
+
 // A version the server bumps on changes: a number or a non-empty string.
 export const sanitizeVersion = value =>
   (typeof value === 'number' && Number.isFinite(value)) ||

@@ -739,4 +739,16 @@ export default {
   DELETE_ATTACHMENT: 'Delete Attachment',
   REMOVE_ATTACHMENT: 'Remove Attachment',
   CONFIRM_DELETE: 'Confirm Delete',
+
+  // Parts card elements (built-in names; Page Names wins). See
+  // screens/Parts/partsCardLayout.js.
+  PARTS_CARD_PART_NAME: 'Part name',
+  PARTS_CARD_IMAGE: 'Image',
+  PARTS_CARD_INFO: 'Info',
+  PARTS_CARD_PART_NUMBER: 'Part #',
+  PARTS_CARD_MANUFACTURER_NUMBER: 'Manufacture #',
+  PARTS_CARD_WAREHOUSE: 'Warehouse',
+  PARTS_CARD_PRICE: 'Price',
+  PARTS_CARD_STATUS: 'Status',
+  PARTS_CARD_STOCK: 'Stock',
 };

@@ -697,6 +697,8 @@ export const parts_test_ids = {
   parts_catalog_card_image: 'parts_catalog_card_image',
   parts_catalog_card_status: (partNumber) => `parts_catalog_card_status_${partNumber}`,
   parts_catalog_card_status_item: (partNumber, status) => `parts_catalog_card_status_item_${partNumber}_${status}`,
+  // One per parts card element (partName, manufacturerNumber, partNumber, warehouse, price, stock); see partsCardLayout.js.
+  parts_catalog_card_element: (key, partNumber) => `parts_catalog_card_${key}_${partNumber}`,
   parts_search_by: (value) => `parts_search_by_${value}`,
   parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
