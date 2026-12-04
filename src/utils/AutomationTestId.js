@@ -1159,6 +1159,9 @@ export const media_center_test_ids = {
   media_center_gallery_toggle: 'media_center_gallery_toggle',
   media_center_docs_item: (id) => `media_center_docs_item_${id}`,
   media_center_docs_toggle: 'media_center_docs_toggle',
+  media_center_recent_wo_item: (id) => `media_center_recent_wo_item_${id}`,
+  media_center_recent_wo_load_more: 'media_center_recent_wo_load_more',
+  media_center_recent_wo_empty: 'media_center_recent_wo_empty',
 };
 
 export const settings_modal_test_ids = {

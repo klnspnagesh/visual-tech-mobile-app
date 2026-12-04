@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -45,6 +45,12 @@ import { showGlobalToast } from '../../utils/GlobalToast';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getActivityLines } from '../../services/StatusChangeService';
 import { media_center_test_ids } from '../../utils/AutomationTestId';
+import RecentIcon from '../../assets/Images/RecentOutline.svg';
+import { getRecentViewWorkOrders } from '../../services/RecentViewService';
+import RecentWorkOrderRow from './RecentWorkOrderRow';
+
+// Page size of "Recently Viewed Work Orders" - the web File Room's default.
+const RECENT_WO_PAGE_SIZE = 10;
 // Fix #1: wrap toggle in useCallback so the returned reference is stable
 const usePagination = (items, step = 10) => {
   const [limit, setLimit] = useState(step);
@@ -91,11 +97,24 @@ const Mediacenter = ({ navigation }) => {
   const [galleryAttachments, setgalleryAttachments] = useState([]);
   const [documentView, setdocumentView] = useState([]);
   const [timeLogData, setTimeLogData] = useState([]);
+  const [recentWorkOrders, setRecentWorkOrders] = useState([]);
+  const [recentTotal, setRecentTotal] = useState(0);
+  const [recentPage, setRecentPage] = useState(1);
+  const [recentHasMore, setRecentHasMore] = useState(false);
+  const [recentLoading, setRecentLoading] = useState(true);
+  const [recentLoadingMore, setRecentLoadingMore] = useState(false);
+  // Only the latest recent-work-order request may write the list (a refresh
+  // while the next page is loading drops the slower reply).
+  const recentRequestRef = useRef(0);
+  // onEndReached can fire again before recentLoadingMore state lands; this ref
+  // keeps it to one next-page request at a time.
+  const recentLoadingMoreRef = useRef(false);
 
   const [expanded, setExpanded] = useState({
     memory: true,
     gallery: true,
     docs: true,
+    recent: true,
     timelog: true,
   });
   const [galleryViewMode, setGalleryViewMode] = useState('grid');
@@ -136,7 +155,7 @@ const Mediacenter = ({ navigation }) => {
   const toggleAllSections = useCallback(() => {
     setExpanded(prev => {
       const next = !Object.values(prev).every(Boolean);
-      return { memory: next, gallery: next, docs: next, timelog: next };
+      return { memory: next, gallery: next, docs: next, recent: next, timelog: next };
     });
   }, []);
 
@@ -305,13 +324,78 @@ const Mediacenter = ({ navigation }) => {
     else {setTimeLogData([])}
   }, []);
 
+  // Same paged list as the web File Room. Online only, like the Daily Time Log:
+  // the views are recorded and kept on the server. page > 1 appends (scrolled to the end).
+  const getRecentWorkOrders = useCallback(async (page = 1) => {
+    const requestSeq = ++recentRequestRef.current;
+    const isFirstPage = page === 1;
+    const network = await InternetConnectionCheck();
+    if (!network) {
+      if (isFirstPage && requestSeq === recentRequestRef.current) {
+        setRecentWorkOrders([]);
+        setRecentTotal(0);
+        setRecentPage(1);
+        setRecentHasMore(false);
+        setRecentLoading(false);
+      }
+      return;
+    }
+    if (!isFirstPage) setRecentLoadingMore(true);
+    try {
+      // Strings, as the web sends them (its session storage returns strings) - the
+      // middleware does not bind a JSON number to SponsorId.
+      const res = await getRecentViewWorkOrders({
+        TechnicianCode: String(useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''),
+        TechDate: '',
+        SponsorId: String(useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? ''),
+        Page: page,
+        PageSize: RECENT_WO_PAGE_SIZE,
+      });
+      if (requestSeq !== recentRequestRef.current || !res?.success) return;
+      const rows = Array.isArray(res?.data) ? res.data : [];
+      const total = Number(res?.total_count ?? res?.total_records) || 0;
+      const loadedCount = (page - 1) * RECENT_WO_PAGE_SIZE + rows.length;
+      setRecentWorkOrders(prev => (isFirstPage ? rows : [...prev, ...rows]));
+      setRecentTotal(total);
+      setRecentPage(page);
+      // No total in the reply: a full page means there may be more.
+      setRecentHasMore(total ? loadedCount < total : rows.length === RECENT_WO_PAGE_SIZE);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      if (isFirstPage) setRecentLoading(false);
+      else setRecentLoadingMore(false);
+    }
+  }, []);
+
+  // const loadMoreRecentWorkOrders = useCallback(() => {
+  //   if (recentLoadingMore) return;
+  //   getRecentWorkOrders(recentPage + 1);
+  // }, [getRecentWorkOrders, recentLoadingMore, recentPage]);
+  const loadMoreRecentWorkOrders = useCallback(async () => {
+    if (recentLoadingMoreRef.current) return;
+    recentLoadingMoreRef.current = true;
+    try {
+      await getRecentWorkOrders(recentPage + 1);
+    } finally {
+      recentLoadingMoreRef.current = false;
+    }
+  }, [getRecentWorkOrders, recentPage]);
+
+  // Recently Viewed is the last section, so reaching the end of the list loads its next page.
+  const onListEndReached = useCallback(() => {
+    if (!expanded.recent || recentLoading || !recentHasMore) return;
+    loadMoreRecentWorkOrders();
+  }, [expanded.recent, recentLoading, recentHasMore, loadMoreRecentWorkOrders]);
+
   useFocusEffect(
     useCallback(() => {
       setExpanded(prev => ({ ...prev, timelog: true }));
       getMemoryInfo();
       getAllAttachments();
       getDailyTimeLog();
-    }, [getMemoryInfo, getAllAttachments, getDailyTimeLog])
+      getRecentWorkOrders();
+    }, [getMemoryInfo, getAllAttachments, getDailyTimeLog, getRecentWorkOrders])
   );
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
@@ -342,8 +426,9 @@ const Mediacenter = ({ navigation }) => {
     await getMemoryInfo();
     await getAllAttachments();
     await getDailyTimeLog();
+    await getRecentWorkOrders();
     setRefreshing(false);
-  }, [getMemoryInfo, getAllAttachments, getDailyTimeLog]);
+  }, [getMemoryInfo, getAllAttachments, getDailyTimeLog, getRecentWorkOrders]);
 
   // Fix #5: moved removeItem/onRefresh above renderMemoryItem and added to deps
   const removeItem = useCallback((woId, recentViewId) => {
@@ -569,8 +654,32 @@ const Mediacenter = ({ navigation }) => {
       result.push({ type: 'docs', key: 'docs_content' });
     }
 
+    // After Documents, as on the web File Room.
+    result.push({
+      type: 'header',
+      key: 'recent_header',
+      sectionKey: 'recent',
+      title: Strings.RECENTLYVIEWED_WOS,
+      icon: RecentIcon,
+      count: recentTotal || recentWorkOrders?.length,
+    });
+    if (expanded.recent) {
+      if (recentLoading) {
+        result.push({ type: 'recent_loading', key: 'recent_loading' });
+      } else if (recentWorkOrders.length === 0) {
+        result.push({ type: 'recent_empty', key: 'recent_empty' });
+      } else {
+        recentWorkOrders.forEach((item, index) => {
+          result.push({ type: 'recent', key: `recent_${item?.recent_view_id ?? item?.work_order_id}_${index}`, item });
+        });
+        if (recentHasMore) {
+          result.push({ type: 'recent_more', key: 'recent_more' });
+        }
+      }
+    }
+
     return result;
-  }, [expanded, memoryBoardNote, galleryAttachments, documentView]);
+  }, [expanded, memoryBoardNote, galleryAttachments, documentView, recentWorkOrders, recentTotal, recentHasMore, recentLoading]);
 
   const overrideItemLayout = useCallback((layout, item) => {
     if (item.type === 'header') {
@@ -579,6 +688,12 @@ const Mediacenter = ({ navigation }) => {
     } else if (item.type === 'memory') {
       layout.span = 1;
       layout.size = 100;
+    } else if (item.type === 'recent') {
+      layout.span = 1;
+      layout.size = 80;
+    } else if (item.type === 'recent_more' || item.type === 'recent_empty' || item.type === 'recent_loading') {
+      layout.span = 1;
+      layout.size = 44;
     } else {
       layout.span = 1;
       layout.size = ITEM_SIZE * 2;
@@ -627,10 +742,58 @@ const Mediacenter = ({ navigation }) => {
         return renderDocumentItem();
       case 'timelog':
         return renderTimeLogItem();
+      case 'recent':
+        return <RecentWorkOrderRow item={item.item} />;
+      case 'recent_loading':
+        return (
+          <View style={styles.recentStatusRow}>
+            <ActivityIndicator size={'small'} color={Colors.gray6} />
+          </View>
+        );
+      case 'recent_empty':
+        return (
+          <View style={styles.recentStatusRow}>
+            <Text testID={media_center_test_ids.media_center_recent_wo_empty} style={styles.recentStatusText}>
+              {Strings.NO_DATA_FOUND}
+            </Text>
+          </View>
+        );
+      // case 'recent_more':
+      //   return (
+      //     <View style={styles.recentStatusRow}>
+      //       {recentLoadingMore ? (
+      //         <ActivityIndicator size={'small'} color={Colors.gray6} />
+      //       ) : (
+      //         <Pressable
+      //           testID={media_center_test_ids.media_center_recent_wo_load_more}
+      //           accessible={true}
+      //           accessibilityLabel={media_center_test_ids.media_center_recent_wo_load_more}
+      //           onPress={loadMoreRecentWorkOrders}
+      //           style={styles.showMoreBtn}
+      //         >
+      //           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.recentStatusText}>
+      //             {Strings.SHOW_MORE}
+      //           </Text>
+      //         </Pressable>
+      //       )}
+      //     </View>
+      //   );
+      // Footer while more pages remain: a spinner while the next page loads (onListEndReached).
+      case 'recent_more':
+        return (
+          <View
+            testID={media_center_test_ids.media_center_recent_wo_load_more}
+            accessible={true}
+            accessibilityLabel={media_center_test_ids.media_center_recent_wo_load_more}
+            style={styles.recentStatusRow}
+          >
+            {recentLoadingMore ? <ActivityIndicator size={'small'} color={Colors.gray6} /> : null}
+          </View>
+        );
       default:
         return null;
     }
-  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem]);
+  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem, recentLoadingMore]);
 
   if (loading) {
     return (
@@ -659,6 +822,8 @@ const Mediacenter = ({ navigation }) => {
         estimatedItemSize={100}
         overrideItemLayout={overrideItemLayout}
         getItemType={getItemType}
+        onEndReached={onListEndReached}
+        onEndReachedThreshold={0.5}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -695,5 +860,26 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
+  },
+  recentStatusRow: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: scale(4),
+  },
+  recentStatusText: {
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
+    color: Colors.black,
+  },
+  showMoreBtn: {
+    minHeight: 32,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    backgroundColor: Colors.white,
   },
 });

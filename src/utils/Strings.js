@@ -427,6 +427,8 @@ export default {
 
   //Library
   RECENTLYVIEWD: 'Recently Viewed Items',
+  RECENTLYVIEWED_WOS: 'Recently Viewed Work Orders',
+  SHOW_MORE: 'Show more',
   DOCUMENTS: 'Documents',
   PARTSMANUALS: 'Parts Manuals',
   USERMANUALS: 'User Manuals',
