@@ -330,9 +330,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         previousAmount={previousAmount}
         amountError={amountError}
         charges={charges}
-        onPaymentRecorded={completeDoneOnPayment ? completeDoneStatus : undefined}
-        fromDone={!!completeDoneOnPayment}
-        onPaymentComplete={() => {
+        onPaymentRecorded={completeDoneOnPayment ? completeDoneStatus : undefined}        onPaymentComplete={() => {
           setPaymentModalVisible(false);
           navigation.pop(1);
         }}
