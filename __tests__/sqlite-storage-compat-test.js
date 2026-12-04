@@ -4,10 +4,10 @@
 // src/sqlDatabase/SqliteStorageCompat.js keeps react-native-sqlite-storage's
 // API and behaviour on top of op-sqlite. op-sqlite is replaced here by a real
 // SQLite (node:sqlite) that binds numbers the way the patched op-sqlite does
-// (patches/@op-engineering+op-sqlite+19.0.5.patch): iOS binds every number as
-// a double, Android binds whole numbers as int64. node:sqlite binds a JS
-// number as a double and a BigInt as an int64, so Android's whole numbers are
-// handed over as BigInts.
+// (patches/@op-engineering+op-sqlite+19.0.5.patch): whole numbers are bound as
+// int64 on both platforms, every other number as a double. node:sqlite binds a
+// JS number as a double and a BigInt as an int64, so whole numbers are handed
+// over as BigInts.
 //
 // node:sqlite needs Node 22.13+, or --experimental-sqlite before that:
 //   NODE_OPTIONS=--experimental-sqlite npx jest sqlite-storage-compat
@@ -22,9 +22,7 @@ try {
 const mockState = { database: null, opened: [], failOpen: false, useExecuteMany: true, nativeCalls: 0 };
 
 const mockToNativeParam = value => {
-  const { Platform } = require('react-native');
   if (
-    Platform.OS === 'android' &&
     typeof value === 'number' &&
     Number.isInteger(value) &&
     Math.abs(value) < 2 ** 63
@@ -191,18 +189,23 @@ describeWithSqlite.each([
     });
   });
 
-  describe('number binding matches what is already stored on each platform', () => {
+  describe('number binding: whole numbers land in TEXT columns as "N" on both platforms', () => {
     const setup = async db =>
       exec(db, 'CREATE TABLE wo (id_text TEXT, id_int INTEGER, flag, note TEXT)');
 
-    test('iOS: whole numbers land in TEXT columns as "N.0", as before', async () => {
+    test('iOS: whole numbers (beyond 32 bits too) land in TEXT columns as "N", never "N.0"', async () => {
       const db = openDb();
       await setup(db);
       await exec(db, 'INSERT INTO wo VALUES (?, ?, ?, ?)', [401678, 401678, true, null]);
-      const [res] = await runTx(db, (tx, out) =>
-        tx.executeSql('SELECT * FROM wo WHERE id_text = ?', [401678], (t, r) => out.push(r)),
-      );
-      expect(res.rows.item(0)).toEqual({ id_text: '401678.0', id_int: 401678, flag: 1, note: null });
+      await exec(db, 'INSERT INTO wo VALUES (?, ?, ?, ?)', [1732000000000, 1732000000000, false, null]);
+      const [res, big, fraction] = await runTx(db, (tx, out) => {
+        tx.executeSql('SELECT * FROM wo WHERE id_text = ?', [401678], (t, r) => out.push(r));
+        tx.executeSql('SELECT id_text FROM wo WHERE id_text = ?', ['1732000000000'], (t, r) => out.push(r));
+        tx.executeSql('SELECT CAST(? AS TEXT) AS d', [1.5], (t, r) => out.push(r));
+      });
+      expect(res.rows.item(0)).toEqual({ id_text: '401678', id_int: 401678, flag: 1, note: null });
+      expect(big.rows.item(0)).toEqual({ id_text: '1732000000000' });
+      expect(fraction.rows.item(0)).toEqual({ d: '1.5' });
     });
 
     test('Android: whole numbers (beyond 32 bits too) land in TEXT columns as "N", as before', async () => {
@@ -224,11 +227,15 @@ describeWithSqlite.each([
       expect(res.rows.item(0)).toEqual({ n: '5', t: 'text', d: '1.5', z: '' });
     });
 
-    test('iOS: SELECT parameters keep their types', async () => {
+    test('iOS: SELECT parameters keep their types, whole numbers as integers', async () => {
       const [res] = await runTx(openDb(), (tx, out) =>
-        tx.executeSql('SELECT typeof(?) AS n, typeof(?) AS s, typeof(?) AS z', [5, 'a', null], (t, r) => out.push(r)),
+        tx.executeSql(
+          'SELECT typeof(?) AS n, typeof(?) AS d, typeof(?) AS s, typeof(?) AS z',
+          [5, 1.5, 'a', null],
+          (t, r) => out.push(r),
+        ),
       );
-      expect(res.rows.item(0)).toEqual({ n: 'real', s: 'text', z: 'null' });
+      expect(res.rows.item(0)).toEqual({ n: 'integer', d: 'real', s: 'text', z: 'null' });
     });
   });
 

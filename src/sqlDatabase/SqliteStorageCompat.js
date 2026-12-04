@@ -26,10 +26,11 @@
  * 2. Statement execution (executeBatch) replaces the old native modules and
  *    returns what each platform's module returned (see bindParams and
  *    shapeResult). Numbers are bound natively by op-sqlite, patched in
- *    patches/@op-engineering+op-sqlite+19.0.5.patch to bind as the old modules
- *    did: iOS binds every number as a double, Android binds whole numbers as
- *    int64. That keeps ids in TEXT columns spelled the way rows already on the
- *    device spell them ("123.0" on iOS, "123" on Android).
+ *    patches/@op-engineering+op-sqlite+19.0.5.patch to bind whole numbers as
+ *    int64 on both platforms, as the old Android module did, so ids in TEXT
+ *    columns read back as "123". The old iOS module bound every number as a
+ *    double ("123.0"); iOS devices start from an empty database with this
+ *    build (reinstall or logout clears it), so that spelling is not kept.
  *
  * The database file stays where react-native-sqlite-storage put it, so an app
  * update keeps unsynced work: Android <databases dir>/9packapp.db (op-sqlite's
