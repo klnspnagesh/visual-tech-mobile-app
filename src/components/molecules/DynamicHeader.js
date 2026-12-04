@@ -837,7 +837,7 @@ const closeSyncErrorModal = () => {
 
   return (
     <>
-    <View>
+    <View style={styles.headerRoot}>
       {/* Chrome, not content: the bar grows a little with the text and icon
           settings and then stops, so its title and every action keep their
           place at any size (theme/ScaleLimit). */}
@@ -1166,7 +1166,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     paddingHorizontal:scale(2)
   }),
+  headerRoot: {
+    zIndex: 10,
+    elevation: 10,
+  },
   woView: {
+    zIndex: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: scale(6),
     justifyContent: JustifyContentProps.SPACEBETWEEN,

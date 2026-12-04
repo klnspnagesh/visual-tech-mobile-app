@@ -35,7 +35,6 @@ import {
 } from '../../../services/LocalStorage';
 import { Varaitions} from '../../../utils/constants';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
-import { reportStatusRejection } from '../../../store/WoSignatureStore';
 import { useFontSize } from '../../../components/FontSizeContext';
 
 import { loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -171,7 +170,8 @@ const WoStatusUpdateModal2 = ({
           if (!gate.proceed) return;
           const onlineResp = await wostatusasync(sono, newstatus);
           if (onlineResp?.rejected) {
-            reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
+            // Close the overlay; the red sync icon beside the status carries the ERP's text.
+            handleModal();
             return;
           }
           const offlineResp = await updateOfflineStatus(sono, newstatus);

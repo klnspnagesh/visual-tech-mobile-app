@@ -200,6 +200,15 @@ export const wostatusasync = async (sono, status) => {
           // or the status update is silently lost instead of retried.
           // The ERP refused it (HTTP 400 with its text): red; no answer at all: still waiting (yellow).
           const erpText = apiErrorMessage(_err);
+          // A 4xx refusal with the ERP's text ({ success: false, message: "Open schedule record
+          // exists. Change to COMPL not allowed." }) is final: retrying can't succeed. Report it as
+          // rejected like the success-without-data case above - red icon carrying that text, nothing
+          // queued - instead of throwing, which left the status modal's spinner running.
+          const httpStatus = _err?.response?.status;
+          if (httpStatus >= 400 && httpStatus < 500 && _err?.response?.data?.success === false) {
+            setWoStatusSync(sono, WO_STATUS_SYNC.ERROR, erpText);
+            return {..._err.response.data, success: false, rejected: true};
+          }
           setWoStatusSync(sono, _err?.response ? WO_STATUS_SYNC.ERROR : WO_STATUS_SYNC.PENDING, erpText);
           await insertTransactionFromObject(transaction_object, null, isConnected);
           throw new Error('Failed to update work order status online');

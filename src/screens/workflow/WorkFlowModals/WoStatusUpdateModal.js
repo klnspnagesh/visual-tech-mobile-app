@@ -41,7 +41,6 @@ import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
-import { reportStatusRejection } from '../../../store/WoSignatureStore';
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -144,7 +143,7 @@ const WoStatusUpdateModal = ({
       setLoading(true);
       try {
         const res = await handleNewStatusPush(newstatus, assignmentId);
-        if (res?.rejected) reportStatusRejection(sono, res, gate, setStatusRejection);
+        if (res?.rejected) closeOnRejection();
       } finally {
         setLoading(false);
       }
@@ -153,7 +152,7 @@ const WoStatusUpdateModal = ({
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
       setLoading(true);
-
+      try {
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
         if (count === 0) {
@@ -165,8 +164,7 @@ const WoStatusUpdateModal = ({
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
             if (onlineResp?.rejected) {
-              reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
-              setLoading(false);
+              closeOnRejection();
               return;
             }
             const offlineResp = await updateOfflineStatus(sono, newstatus);
@@ -213,8 +211,7 @@ const WoStatusUpdateModal = ({
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
           if (onlineResp?.rejected) {
-            reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
-            setLoading(false);
+            closeOnRejection();
             return;
           }
           const offlineResp = await updateOfflineStatus(sono, newstatus);
@@ -230,7 +227,23 @@ const WoStatusUpdateModal = ({
         }
         setLoading(false);
       }
+      } catch (error) {
+        // Server error / no answer: wostatusasync has queued the change (yellow sync icon).
+        // Close instead of leaving the spinner running.
+        console.error('WO status change failed:', error);
+        closeOnRejection();
+      } finally {
+        setLoading(false);
+      }
     }
+  };
+
+  // The ERP refused the change (or it failed): close the status overlay. The red sync icon
+  // beside the status in the header carries the ERP's text - tap it to read.
+  const closeOnRejection = () => {
+    setLoading(false);
+    handleCloseModal();
+    handleWorkFlowHeaderModal?.();
   };
 
   // useEffect(() => {
