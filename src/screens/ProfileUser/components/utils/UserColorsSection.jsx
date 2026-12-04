@@ -122,12 +122,11 @@ const styles = StyleSheet.create({
   section: {
     marginTop: 16,
   },
+  // One row: the title gives way, the button keeps its whole label.
   headerRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    rowGap: 6,
     marginBottom: 8,
   },
   title: {
@@ -138,8 +137,12 @@ const styles = StyleSheet.create({
     color: Colors.black,
     letterSpacing: 0.5,
   },
+  // Sized to its label instead of DynamicButton's 45%, which squeezed the
+  // label onto two lines.
   resetButton: {
+    width: 'auto',
     flexShrink: 0,
+    paddingHorizontal: 12,
   },
   card: {
     flexDirection: 'row',
