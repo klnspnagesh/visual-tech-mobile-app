@@ -1436,6 +1436,7 @@ export const molecules_common_test_ids = {
 
 export const payments_test_ids = {
   go_to_payment_button: 'go_to_payment_button',
+  done_payment_required_notice: 'done_payment_required_notice',
   show_items_toggle: 'payments_show_items_toggle',
   additional_charge_amount_input: (id) => `additional_charge_amount_input_${id}`,
   balance_current_amount_input: 'balance_current_amount_input',

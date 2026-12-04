@@ -728,6 +728,9 @@ export default {
   NO_MATCH_FOUND: 'No Match Found',
   ENTER_TEXT_TO_BROWSE_MODELS: 'Enter Text to Browse Models',
   NO_TABLES_FOUND: 'No Tables Found',
+  PAYMENT_REQUIRED_FOR_DONE: 'Collect payment to mark this work order Done.',
+  NO_BALANCE_MARK_DONE: 'There is no remaining balance to collect. Mark this work order as Done?',
+  MARK_DONE: 'Done',
   //............Modal header titles.............//
   CHANGE_STATUS: 'Change Status',
   SCAN_ERROR: 'Scan Error',
