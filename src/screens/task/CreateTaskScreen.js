@@ -19,6 +19,7 @@ import {useLoginDetailsStore} from '../../store/globalStore';
 import Strings from '../../utils/Strings';
 import {STATUS_MAP} from '../../utils/constants';
 import {storeCreatedTask} from './utils/taskLocalData';
+import {create_task_test_ids} from '../../utils/AutomationTestId';
 
 const ALLOWED_SCHEDULE_TYPES = ['customer', 'float', 'wo'];
 
@@ -350,6 +351,8 @@ const CreateTaskScreen = ({route, navigation}) => {
         saveDisabled={Boolean(activeDropdownId) || saving}
         saving={saving}
         onTitlePress={() => setTaskInfoExpanded(prev => !prev)}
+        backTestID={create_task_test_ids.back_button}
+        saveTestID={create_task_test_ids.save_button}
       />
 
       <KeyboardAwareScrollView

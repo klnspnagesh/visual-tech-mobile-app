@@ -6,10 +6,23 @@ import Colors from '../../../../utils/Colors';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 
-const TaskScreenHeader = ({fontSize, title = 'Create Task', onBack, onSave, saveDisabled, saving, onTitlePress}) => (
+const TaskScreenHeader = ({
+  fontSize,
+  title = 'Create Task',
+  onBack,
+  onSave,
+  saveDisabled,
+  saving,
+  onTitlePress,
+  backTestID,
+  saveTestID,
+}) => (
   <>
     <View style={styles.headerRow}>
       <Pressable
+        testID={backTestID}
+        accessible={true}
+        accessibilityLabel={backTestID}
         hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
         onPress={onBack}>
         <View style={styles.emailIcon}>
@@ -22,6 +35,9 @@ const TaskScreenHeader = ({fontSize, title = 'Create Task', onBack, onSave, save
         </Text>
       </Pressable>
       <Pressable
+        testID={saveTestID}
+        accessible={true}
+        accessibilityLabel={saveTestID}
         style={styles.savebtn}
         onPress={onSave}
         disabled={saveDisabled || saving}>
