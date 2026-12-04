@@ -17,16 +17,22 @@ import {fetchWoListBasedOnTech} from '../../sqlDatabase/LocalDbComponents/DbWork
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {useLoginDetailsStore} from '../../store/globalStore';
 import Strings from '../../utils/Strings';
-import {STATUS_MAP} from '../../utils/constants';
 import {storeCreatedTask} from './utils/taskLocalData';
 import {create_task_test_ids} from '../../utils/AutomationTestId';
+import {loadAllDropdownData} from '../equipment/components/EquipDropDownAPI';
+import {
+  STATUS_REFERENCE_TYPES,
+  filterStatusesByReferenceType,
+} from '../../utils/statusReferenceTypes';
 
 const ALLOWED_SCHEDULE_TYPES = ['customer', 'float', 'wo'];
 
-const TASK_STATUS_OPTIONS = Object.keys(STATUS_MAP).map((label, index) => ({
-  id: index + 1,
-  name: label,
-}));
+// Same source as the work order form: the local `status` table, work-order statuses
+// (reference_type includes 100), shown and saved by name.
+const toTaskStatusOption = row => ({
+  id: row.status_id,
+  name: row.status?.trim() ?? '',
+});
 
 const CreateTaskScreen = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -42,6 +48,7 @@ const CreateTaskScreen = ({route, navigation}) => {
   const [taskTypeOptions, setTaskTypeOptions] = useState([]);
   const screenRef = useRef(null);
   const [statusObj, setStatusObj] = useState({});
+  const [taskStatusOptions, setTaskStatusOptions] = useState([]);
   const [taskName, setTaskName] = useState('');
   const [addressOptions, setAddressOptions] = useState([]);
   const [addressObj, setAddressObj] = useState({});
@@ -140,6 +147,26 @@ const CreateTaskScreen = ({route, navigation}) => {
     };
 
     fetchTaskTypes();
+  }, []);
+
+  useEffect(() => {
+    let isActive = true;
+    loadAllDropdownData()
+      .then(data => {
+        if (!isActive) return;
+        setTaskStatusOptions(
+          filterStatusesByReferenceType(data?.allStatus, STATUS_REFERENCE_TYPES.WORK_ORDER)
+            .map(toTaskStatusOption)
+            .filter(option => option.name),
+        );
+      })
+      .catch(error => {
+        console.error('Error loading task statuses:', error);
+        if (isActive) setTaskStatusOptions([]);
+      });
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -390,7 +417,7 @@ const CreateTaskScreen = ({route, navigation}) => {
               setValidationErrors(prev => ({...prev, taskName_Err: false}));
             }}
             validationErrors={validationErrors}
-            taskStatusOptions={TASK_STATUS_OPTIONS}
+            taskStatusOptions={taskStatusOptions}
             statusObj={statusObj}
             onStatusSelect={item => {
               setStatusObj(item);
