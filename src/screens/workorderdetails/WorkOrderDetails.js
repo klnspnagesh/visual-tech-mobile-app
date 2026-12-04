@@ -81,6 +81,7 @@ import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { useNodeText } from '../../Hooks/usePageNames';
 import { getAssignmentStatus } from '../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
+import { recordWorkOrderView } from '../../services/RecentViewService';
 
 // isPreviewPending: opened on a date-filter / search preview whose download is still running. Only
 // the Info section renders (from the preview's store entry, read-only); the sections that read
@@ -208,6 +209,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   
   useEffect(() => {
     setAllCollapsesFalse();
+    // Opening a work order adds it to File Room's Recently Viewed, as it does on the web. Runs before
+    // the early return so previews and just-downloaded work orders are recorded too; repeat calls for
+    // the same work order are skipped by recordWorkOrderView.
+    recordWorkOrderView(sono);
     // A preview isn't on the device yet, and a work order that was just downloaded was synced by
     // that download - neither needs the landing sync.
     if (isPreviewPending || (sono && String(justDownloadedSono) === String(sono))) return;
