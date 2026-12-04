@@ -423,6 +423,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         work_comment: workOrderData.work_comment,
         bill_comment: workOrderData.bill_comment,
         email_id: workOrderData.email_id,
+        // Never sent before, so a Create Customer phone was lost (work_order.telephone stayed
+        // empty). Digits only, as the API returns work order phones.
+        telephone: String(workOrderData?.telephone ?? '').replace(/\D/g, ''),
         isDuplicate: creationType === creationTypes.DUPLICATE ? 1 : 0
       };
       const sanitizeInput = obj => {
@@ -892,7 +895,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                 customer_id:
                   workOrderDetails.customer_id || workOrderDetails?.cust_id,
                 customer_name: workOrderDetails.customer_name,
-                telephone: workOrderDetails.customer_telephone,
+                // The WO's own phone (wo.*), else the customer's (aliased cust_telephone in the query).
+                telephone: workOrderDetails.telephone || workOrderDetails.cust_telephone || '',
                 address: workOrderDetails.address,
                 latitude: workOrderDetails.cust_latitude,
                 longitude: workOrderDetails.cust_longitude,
@@ -1059,6 +1063,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       longitude: item?.longitude,
       name: item?.name,
       email_id: item?.email || prev.email_id || '',
+      telephone: item?.telephone || prev.telephone || '',
     }));
 
     // 🔥 Now resolve the matching dropdown objects
