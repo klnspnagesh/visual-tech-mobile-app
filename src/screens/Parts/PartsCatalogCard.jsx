@@ -434,7 +434,8 @@ const PartsCatalogCard = ({
           <View style={styles.cameraIconWrapper}>
             {!readOnly && (
               <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4,justifyContent:'flex-end' }}>
-                {canViewPartsDetails && (
+                {/* Info: the role key and the sponsor's Parts Card switch. */}
+                {canViewPartsDetails && layout.show.info && (
                   <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })}>
                     <Icon name="information-circle-outline" size={theme.iconSize.px29} color={"#222"} />
                   </Pressable>

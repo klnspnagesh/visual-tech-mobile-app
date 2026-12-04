@@ -16,6 +16,7 @@ Each card element is a permission node:
 | Group | Node | Shows |
 |---|---|---|
 | Fixed | `parts.card.fixed.image` | Part image on the left |
+| Fixed | `parts.card.fixed.info` | The ⓘ icon (opens Part Details); the role also needs `parts.details.view` |
 | Header | `parts.card.header.partName` | Part name (value only) |
 | Header | `parts.card.header.manufacturerNumber` | `Manufacture # : …` |
 | Header | `parts.card.header.partNumber` | `Part # : …` |
@@ -110,7 +111,7 @@ element off to hide it, drag it (or use the arrows) to move it within its group,
 app is open, or as soon as it's opened or back online. To force it, pull down on the Parts Catalog list.
 Nothing needs to be set on the device, and no re-login is needed.
 
-**What can be changed:** the image can only be hidden. The part name, Manufacture #, Part # and
+**What can be changed:** the image and the ⓘ icon (Info) can only be hidden. The part name, Manufacture #, Part # and
 Warehouse can be hidden and reordered among themselves, and the first of them is the card title. Price,
 stock and status can be hidden and reordered among themselves.
 
@@ -131,6 +132,8 @@ warehouse **MAIN**, net price **$45.00**, **12 in stock**.
    phone, the line changes to `Item # : WH-1001`.
 7. Turn on airplane mode on the phone. On the web, switch **Image** back on and drag the elements back;
    save. The phone keeps the old card. Turn airplane mode off: the card goes back to the built-in layout.
+8. On the web, switch **Info** off and save. On the phone the ⓘ icon disappears from every parts card.
+   Switch it back on: the icon returns.
 
 ## Automation IDs
 

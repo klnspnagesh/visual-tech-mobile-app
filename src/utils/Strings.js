@@ -742,6 +742,7 @@ export default {
   // screens/Parts/partsCardLayout.js.
   PARTS_CARD_PART_NAME: 'Part name',
   PARTS_CARD_IMAGE: 'Image',
+  PARTS_CARD_INFO: 'Info',
   PARTS_CARD_PART_NUMBER: 'Part #',
   PARTS_CARD_MANUFACTURER_NUMBER: 'Manufacture #',
   PARTS_CARD_WAREHOUSE: 'Warehouse',
