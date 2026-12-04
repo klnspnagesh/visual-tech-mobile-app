@@ -3,6 +3,10 @@ import {loadAllDropdownData} from '../../../equipment/components/EquipDropDownAP
 import {getBrowseOptions} from '../../../../sqlDatabase/LocalDbComponents/DbBrowse';
 import {useAuthStore} from '../../../../store/globalStore';
 import {
+  STATUS_REFERENCE_TYPES,
+  filterStatusesByReferenceType,
+} from '../../../../utils/statusReferenceTypes';
+import {
   ADDITIONAL_FIELD_CONTROL,
   ESTIMATE_ADDITIONAL_FIELDS_PREFERENCE_KEY,
   buildAdditionalFieldDefinitions,
@@ -28,19 +32,13 @@ const toBrowseOption = item => ({value: item.name, label: item.name});
 
 const EMPTY_LIST = [];
 
-// Statuses an estimate can be created with, by `status` name. Temporary: should come from
-// organisation settings once the server has an estimate-status config.
-const ESTIMATE_STATUS_NAMES = new Set(['QUOTE', 'QUOTEC']);
-
-const isEstimateStatus = option => ESTIMATE_STATUS_NAMES.has(option.label.toUpperCase());
-
 /**
  * Everything the estimate form renders from, read locally (offline-safe):
  *   callTypeOptions / statusOptions: [{ value, label, description?, raw }]
  *   additionalFields: field definitions (see config/estimateAdditionalFields)
  *   browseOptions:    { [browseId]: [{ value, label }] }
- * statusOptions is limited to ESTIMATE_STATUS_NAMES, plus currentStatusId (an edited
- * estimate's own status) so the form still shows and saves it.
+ * statusOptions is limited to statuses whose reference_type includes ESTIMATE (200), plus
+ * currentStatusId (an edited estimate's own status) so the form still shows and saves it.
  */
 const useCreateEstimateOptions = (mode, currentStatusId) => {
   const preferences = useAuthStore(
@@ -65,9 +63,11 @@ const useCreateEstimateOptions = (mode, currentStatusId) => {
         if (isActive) {
           setDropdowns({
             callTypeOptions: (data?.allCallTypes ?? []).map(toCallTypeOption),
-            statusOptions: (data?.allStatus ?? [])
-              .map(toStatusOption)
-              .filter(option => isEstimateStatus(option) || option.value === currentStatusId),
+            statusOptions: filterStatusesByReferenceType(
+              data?.allStatus,
+              STATUS_REFERENCE_TYPES.ESTIMATE,
+              row => row.status_id === currentStatusId,
+            ).map(toStatusOption),
             isLoading: false,
           });
         }
