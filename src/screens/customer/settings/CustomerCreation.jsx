@@ -378,6 +378,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                   keyboardType="phone-pad"
                   multiline={false}
                   maxLength={14}
+                  showLimitWarning={false}
                 />
                 {errors.telephone && <Text style={styles.errorMsg}>{telephone.trim() === '' ? 'Telephone is required' : 'Enter a valid phone number'}</Text>}
 
