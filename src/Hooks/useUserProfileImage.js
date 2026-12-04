@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EventRegister } from 'react-native-event-listeners';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
@@ -50,18 +50,32 @@ const loadUserImage = async () => {
 };
 
 // The logged-in user's profile photo (Profile > Details), or null.
-export const useUserProfileImage = () => {
+// enabled: false skips the listener and the lookup (null) - for list rows that are only
+// sometimes the logged-in user, so the other rows never ask the server for it.
+export const useUserProfileImage = (enabled = true) => {
   const key = useLoginDetailsStore(userKeyOf);
-  const [uri, setUri] = useState(() => (cached.key === key ? cached.uri : null));
+  const [uri, setUri] = useState(() => (enabled && cached.key === key ? cached.uri : null));
+  // This caller's photo, for the listener: an updater returning the same value still re-renders once.
+  const uriRef = useRef(uri);
+  uriRef.current = uri;
 
   useEffect(() => {
+    if (!enabled) return undefined;
     let active = true;
     const listener = EventRegister.addEventListener(USER_IMAGE_CHANGED, value => {
       const next = toUri(value);
+      const currentKey = userKeyOf(useLoginDetailsStore.getState());
       // Same file, new signature: keep the loaded URL so the photo doesn't reload.
-      if (cached.key === key && sameImage(cached.uri, next)) return;
-      cached = { key: userKeyOf(useLoginDetailsStore.getState()), uri: next };
-      if (active) setUri(next);
+      // OLD: returned here when the cache already matched - but every mounted caller
+      // has a listener and the first one updates the cache, so the rest returned
+      // early and kept the old photo. Each now compares against its own state.
+      // if (cached.key === key && sameImage(cached.uri, next)) return;
+      // cached = { key: userKeyOf(useLoginDetailsStore.getState()), uri: next };
+      // if (active) setUri(next);
+      if (!(cached.key === currentKey && sameImage(cached.uri, next))) {
+        cached = { key: currentKey, uri: next };
+      }
+      if (active && !sameImage(uriRef.current, cached.uri)) setUri(cached.uri);
     });
     if (cached.key === key) {
       setUri(cached.uri);
@@ -89,7 +103,7 @@ export const useUserProfileImage = () => {
       active = false;
       EventRegister.removeEventListener(listener);
     };
-  }, [key]);
+  }, [key, enabled]);
 
-  return uri;
+  return enabled ? uri : null;
 };

@@ -363,8 +363,11 @@ const UserTopTabsNavigation = ({ navigation }) => {
     setDetailsLocked(Boolean(record?.technician_code ?? data?.technician_code));
     // newUserImage: a picked photo not saved yet - cleared once reloaded.
     setFormValues(prev => ({ ...prev, ...details, signature, userImage, newUserImage: null }));
-    // The app header's avatar shows the same image.
-    EventRegister.emit(USER_IMAGE_CHANGED, userImage);
+    // The app header's avatar shows the same image. Only when user/setup answered
+    // (so an empty image really means "no photo") or there is one to show: offline
+    // with nothing local, an empty value would clear the header/drawer photo for the session.
+    // OLD: EventRegister.emit(USER_IMAGE_CHANGED, userImage);
+    if (record || userImage) EventRegister.emit(USER_IMAGE_CHANGED, userImage);
   };
 
   useEffect(() => {

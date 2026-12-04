@@ -9,7 +9,8 @@ import {
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Avatar from '../../components/atoms/Avatar';
+// import Avatar from '../../components/atoms/Avatar';
+import TechnicianAvatar from '../../components/molecules/TechnicianAvatar';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const getInitials = name =>
@@ -37,10 +38,22 @@ useEffect(() => {
       onPress={handleCheckboxPress}
       style={styles.main}>
       <View style={styles.imageText}>
+        {/* OLD: initials only.
         <Avatar.Text
           size={25}
           label={getInitials(it?.name)}
           style={styles.avatar}
+          labelStyle={styles.avatarLabel}
+        /> */}
+        {/* The technician's photo when there is one; else the same initials circle.
+            photoSize 28: with its ring it fills the 30px circle styles.avatar draws. */}
+        <TechnicianAvatar
+          technicianId={it?.technician_id}
+          technicianCode={it?.technician_code}
+          initials={getInitials(it?.name)}
+          size={25}
+          photoSize={28}
+          initialsStyle={styles.avatar}
           labelStyle={styles.avatarLabel}
         />
         <View style={styles.textColumn}>
