@@ -21,7 +21,7 @@ import DynamicButton from '../../../../components/DynamicButton';
 import DynamicButtonGroup from '../../../../components/molecules/DynamicButtonGroup';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 
-const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton,discardText}) => {
+const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton,discardText, discardIcon}) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = 22;
   return (
@@ -69,7 +69,7 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                     <DynamicButton
                       testID={wo_list_modal_test_ids.create_wo_discard_modal_discard_button}
                       title={Strings.DISCARD}
-                      Icon={SaveIcon}
+                      Icon={discardIcon || SaveIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={() => {
                         handleDiscardButton();

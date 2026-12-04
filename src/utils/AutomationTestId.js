@@ -1390,6 +1390,22 @@ export const create_estimate_test_ids = {
   additional_field: id => `create_estimate_additional_field_${id}`,
 };
 
+// Create Task (CreateTaskScreen / TaskScreenHeader / TaskFields). Technician, Date and
+// Time open a picker: the id is on the tap target, `_input` on the field showing the value.
+export const create_task_test_ids = {
+  back_button: 'create_task_back_button',
+  save_button: 'create_task_save_button',
+  technician: 'create_task_technician',
+  technician_input: 'create_task_technician_input',
+  task_name: 'create_task_name',
+  ettc: 'create_task_ettc',
+  date: 'create_task_date',
+  date_input: 'create_task_date_input',
+  time: 'create_task_time',
+  time_input: 'create_task_time_input',
+  description: 'create_task_description',
+};
+
 export const molecules_common_test_ids = {
   header_filter_assignment: 'header_filter_assignment',
   header_global_search_icon: 'header_global_search_icon',
@@ -1692,6 +1708,7 @@ export const user_profile_test_ids = {
   signature_image: 'user_profile_signature_image',
   address_field: 'user_profile_address_field',
   avatar_edit: 'user_profile_avatar_edit',
+  avatar_image: 'user_profile_avatar_image',
   change_image_button: 'user_profile_change_image_button',
   schedule_overlap_end_first: day => `user_profile_schedule_overlap_end_first_${day}`,
   schedule_overlap_merge: day => `user_profile_schedule_overlap_merge_${day}`,
