@@ -115,8 +115,12 @@ const PartsCatalogCard = ({
   const elementLabel = (key) => nt(PARTS_CARD_ELEMENTS[key].path, PARTS_CARD_ELEMENTS[key].label);
 
   const itemType = product?.part_number;
-  const category = product?.manufacturer_description;
-  const description = product?.description;
+  // Part name: manufacturer_description, or the description when a part has
+  // none (as the cart preview does) - many parts carry the name only there.
+  const nameFromDescription = !String(product?.manufacturer_description ?? '').trim();
+  const category = nameFromDescription ? product?.description : product?.manufacturer_description;
+  // The Description line is left out when it is already shown as the name.
+  const description = nameFromDescription && layout.show.partName ? null : product?.description;
   const netPrice = Number(product?.net_price ?? product?.unit_price ?? 0);
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
