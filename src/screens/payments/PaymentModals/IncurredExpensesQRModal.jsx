@@ -9,10 +9,11 @@ import {
   ScrollView,
 } from 'react-native';
 import RNQRGenerator from 'rn-qr-generator';
-import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { payments_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const InfoRow = ({ label, value }) => (
   <View style={styles.infoRow}>
@@ -30,6 +31,8 @@ const IncurredExpensesQRModal = ({
   customerId,
   paymentLink,
 }) => {
+
+  const rt = useRenamedText();
   const [qrUri, setQrUri] = useState('');
   const displayLink = paymentLink ?? 'https://www.9packsoftware/paymentsecurelink.com';
 
@@ -62,24 +65,17 @@ const IncurredExpensesQRModal = ({
           <View style={styles.handle} />
 
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Incurred Expensed QR Code</Text>
-            <Pressable
-              onPress={onClose}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              testID={payments_test_ids.incurred_expenses_qr_modal_close}
-              accessible={true}
-              accessibilityLabel={payments_test_ids.incurred_expenses_qr_modal_close}
-            >
-              <CloseOverlay width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
-
+          <ModalHeader
+            title="Incurred Expensed QR Code"
+            onClose={onClose}
+            closeTestID={payments_test_ids.incurred_expenses_qr_modal_close}
+          />
+        
           {/* Combined card */}
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
           <View style={styles.infoCard}>
             <InfoRow
-              label="Work Order #"
+              label={rt('Work Order #')}
               value={workOrderName ? `#${workOrderName}` : '—'}
             />
             <InfoRow
@@ -91,7 +87,7 @@ const IncurredExpensesQRModal = ({
               value={balanceDue ?? '$0'}
             />
             <InfoRow
-              label="Customer ID:"
+              label={rt('Customer ID:')}
               value={customerId ? `#${customerId}` : '—'}
             />
 
@@ -152,11 +148,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingVertical: 14,
+    // backgroundColor: Colors.modalHeaderBg,
   },
   headerTitle: {
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     flex: 1,
     marginRight: 10,
   },

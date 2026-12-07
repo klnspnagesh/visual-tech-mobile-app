@@ -11,6 +11,7 @@ import {
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomText from '../../components/atoms/CustomText';
+import NinePackLogo from '../../components/atoms/NinePackLogo';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
@@ -239,7 +240,9 @@ const ForgetPassword = ({ navigation }) => {
           </Pressable>
         </View>
 
-        <View style={LoginStyles.poweredByStyles}>
+        {/* Footer takes only the space left over (not the shared 18% floor,
+            which pushed the copyright off-screen and made the page scroll). */}
+        <View style={[LoginStyles.poweredByStyles, { minHeight: 0, flexGrow: 1 }]}>
           <Text style={{ textAlign: 'center' }}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
             <Pressable
@@ -248,11 +251,9 @@ const ForgetPassword = ({ navigation }) => {
               accessibilityLabel={login_test_ids.nine_pack_logo}
               onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             >
-              <Image
-                source={require('../../assets/Images/nlogo.png')}
-                size={10}
-                style={{ height: 80, width: 100 }}
-                resizeMode="contain"
+              <NinePackLogo
+                width={theme.iconSize.px45}
+                height={theme.iconSize.giant}
               />
             </Pressable>
           </View>

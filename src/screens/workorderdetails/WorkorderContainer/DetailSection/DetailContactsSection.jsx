@@ -1,5 +1,5 @@
 import React, { memo, useLayoutEffect, useEffect, useCallback, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
     Collapse,
@@ -28,21 +28,37 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { customerContactDelete, customerContactDeleteInLocalDb, refreshWorkOrderContacts } from '../../../../services/CustomerService';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
-import { getContactList } from '../../../../services/CreateWoService';
+import { getContactList, getWorkOrderContacts, isExcludedFromWorkOrder, isWorkOrderContact } from '../../../../services/CreateWoService';
 import { scale } from '../../../../utils/Responsive';
 import { TextInput } from 'react-native-paper';
 import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { useNodeText, useRenamedText } from '../../../../Hooks/usePageNames';
+
+const filterContactsBySearch = (list, text) => {
+  if (!text) return list;
+  const searchText = text.toLowerCase();
+  return list.filter(item => {
+    const itemName = `${item?.first_name || ''} ${item?.last_name || ''} ${item?.name || ''} ${item?.telephone || ''} ${item?.email || ''} ${item?.note}`.toLowerCase();
+    return itemName.includes(searchText);
+  });
+};
 
 const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId, onInputFocus}) => {
 const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const { fontSize } = useFontSize();
+
+  const rt = useRenamedText();
+  // Sponsor's name for the contacts node (e.g. "WO parichayalu"), else "Contacts".
+  const nt = useNodeText();
   const canViewWoContacts = getRolePermission('workOrders.details.contacts.view');
   const canCreateWoContacts = getRolePermission('workOrders.details.contacts.create');
   const canEditWoContacts = getRolePermission('workOrders.details.contacts.edit');
   const canDeleteWoContacts = getRolePermission('workOrders.details.contacts.delete');
   const [additionalContacts, setAdditionalContacts] = useState([]);
+
+  const [workOrderContacts, setWorkOrderContacts] = useState([]);
   const iconSizeValue = 24;
   const [contactDeleteItem, setContactDeleteItem] = useState({});
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
@@ -59,17 +75,20 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   const contactsSyncVersion = useWorkOrderListStore((state) => state.contactsSyncVersion);
   const [search, setSearch] = useState('');
   const [filteredContacts, setFilteredContacts] = useState([]);
+
+  const [contactsLoaded, setContactsLoaded] = useState(false);
+  const [contactsRefreshing, setContactsRefreshing] = useState(false);
   const addContactHandler = () => {
-    if (!canCreateWoContacts) return;
+    if (!canCreateWoContacts || contactsRefreshing) return;
     SubNavigation({
       to: 'CustomerContacts',
       navigation: navigation,
       customerIdforContact: custNo,
       params: {
-        // getContactFromStorage,
         customerIdforContact: custNo,
         newPrimaryContact: handleNewPrimaryContact,
-        woNo: sono
+        woNo: sono,
+        onlyWorkOrderContacts: true,
       },
     });
   }
@@ -155,6 +174,9 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
           prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
         );
       }
+      setWorkOrderContacts(prev =>
+        prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)
+      );
       setContactDelete(false);
       setContactDeleteModal(false);
     } catch (e) {
@@ -182,7 +204,14 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   );
 
   useEffect(() => {
-    refreshWorkOrderContacts(sono, custNo);
+    let active = true;
+    setContactsRefreshing(true);
+    refreshWorkOrderContacts(sono, custNo)
+      .catch(() => {})
+      .finally(() => active && setContactsRefreshing(false));
+    return () => {
+      active = false;
+    };
   }, [sono, custNo]);
 
   useEffect(() => {
@@ -191,35 +220,47 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
     }
   }, [filteredContacts?.length]);
 
+
+  const loadSeqRef = useRef(0);
+  const contactsSignatureRef = useRef(null);
+  const searchRef = useRef('');
+  searchRef.current = search;
+
  const handleAdditionalContactsData = async () => {
-  const contacts = await getContactList(custNo);
+  const seq = ++loadSeqRef.current;
+  try {
+    const [contacts, listedContacts] = await Promise.all([getContactList(custNo), getWorkOrderContacts(sono)]);
+    if (seq !== loadSeqRef.current) return;
+    const woContacts = (listedContacts || []).filter(contact => !isExcludedFromWorkOrder(contact));
 
-  const filtered = contacts?.filter(
-    contact => contact?.contact_id != contactsById?.contact_id
-  );
+    const shownIds = new Set((woContacts || []).map(contact => String(contact?.contact_id)));
+    const filtered = contacts?.filter(
+      contact => !isWorkOrderContact(contact)
+        && contact?.contact_id != contactsById?.contact_id
+        && !shownIds.has(String(contact?.contact_id))
+    );
 
-  const getName = main => (`${main?.first_name || ''} ${main?.last_name || ''}`).trim().toLowerCase() || (main?.name || '').toLowerCase();
-  const sorted = (filtered || []).slice().sort((a, b) => getName(a).localeCompare(getName(b)));
+    const getName = main => (`${main?.first_name || ''} ${main?.last_name || ''}`).trim().toLowerCase() || (main?.name || '').toLowerCase();
+    const sorted = (filtered || []).slice().sort((a, b) => getName(a).localeCompare(getName(b)));
 
-  setAdditionalContacts(sorted);
-  setFilteredContacts(sorted);
+    const signature = JSON.stringify([woContacts || [], sorted]);
+    if (signature !== contactsSignatureRef.current) {
+      contactsSignatureRef.current = signature;
+      setWorkOrderContacts(woContacts || []);
+      setAdditionalContacts(sorted);
+      setFilteredContacts(filterContactsBySearch(sorted, searchRef.current));
+    }
+  } catch (error) {
+    console.warn('Error loading work order contacts:', error);
+  } finally {
+    if (seq === loadSeqRef.current) setContactsLoaded(true);
+  }
 };
   loadAdditionalContactsRef.current = handleAdditionalContactsData;
-  
+
 const searchFilterFunction = (text) => {
   setSearch(text);
-
-  if (text) {
-    const newData = additionalContacts.filter(item => {
-      const itemName = `${item?.first_name || ''} ${item?.last_name || ''} ${item?.name || ''} ${item?.telephone || ''} ${item?.email || ''} ${item?.note}`.toLowerCase();
-      const searchText = text.toLowerCase();
-      return itemName.includes(searchText);
-    });
-
-    setFilteredContacts(newData);
-  } else {
-    setFilteredContacts(additionalContacts);
-  }
+  setFilteredContacts(filterContactsBySearch(additionalContacts, text));
 };
 
     if (!canViewWoContacts) {
@@ -235,7 +276,9 @@ const searchFilterFunction = (text) => {
           <CollapseHeader>
             <Pressable
               testID={work_order_test_ids.work_order_details_contacts_toggle}
-              accessible={true}
+              // Not accessible: it wraps the contacts icon and add-contact
+              // buttons, which iOS would otherwise hide from Appium.
+              accessible={false}
               accessibilityLabel={work_order_test_ids.work_order_details_contacts_toggle}
               onPress={() => toggleCollapse(Strings.WODETAILSCONTACTS)}
               style={WoDetailsStyles.collapseHeaderView}>
@@ -255,7 +298,7 @@ const searchFilterFunction = (text) => {
 
                   <View style={{ flexShrink: 1 }}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {Strings.CONTACTS}
+                      {nt('workOrders.details.contacts', Strings.CONTACTS)}
                     </Text>
                   </View>
                 </View>
@@ -267,12 +310,17 @@ const searchFilterFunction = (text) => {
                   accessibilityLabel={work_order_test_ids.work_order_details_add_contact}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                   onPress={addContactHandler}
+                  disabled={contactsRefreshing}
                   style={WoDetailsStyles.touchWrapper}>
                   <View style={WoDetailsStyles.eqptViewlatest}>
-                    <AddIconSvg
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
+                    {contactsRefreshing ? (
+                      <ActivityIndicator size="small" color={Colors.blue7} />
+                    ) : (
+                      <AddIconSvg
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    )}
                   </View>
                 </Pressable>
                 )}
@@ -281,6 +329,34 @@ const searchFilterFunction = (text) => {
             </Pressable>
           </CollapseHeader>
           <CollapseBody>
+            {!contactsLoaded ? null : (
+            <>
+            {workOrderContacts?.length > 0 ? (
+              <View
+                testID={work_order_test_ids.work_order_details_wo_contacts}
+                accessibilityLabel={work_order_test_ids.work_order_details_wo_contacts}>
+                <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
+                  {`${rt(Strings.WORK_ORDER_CONTACTS)}(${workOrderContacts.length}):`}
+                </Text>
+                {workOrderContacts
+                  .filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))
+                  .map(item => {
+                    const isPrimary = item?.contact_id == contactsById?.contact_id;
+                    return (
+                      <ContactCard
+                        key={`wo-${item.contact_id}`}
+                        item={item}
+                        size={{ avatar: 30, icon: 22 }}
+                        onPressEdit={() => canEditWoContacts && handleContactEdit(item)}
+                        onLongPressDelete={() => canDeleteWoContacts && itemToBeDeleted(item, isPrimary)}
+                        navigation={navigation}
+                        disabled={!canEditWoContacts}
+                      />
+                    );
+                  })}
+              </View>
+            ) : (
+            <>
             <Text style={WoDetailsStyles.subHeaderTextStyle(fontSize)}>
               Primary Contact:
             </Text>
@@ -300,7 +376,12 @@ const searchFilterFunction = (text) => {
             ) : (
               <EmptyListView message={Strings.NO_PRIMARY_CONTACT} />
             )}
+            </>
+            )}
 
+            {/* Additional Contacts: hidden for now, pending input on how they should work with
+                is_work_order_contact. The data is still loaded (additionalContacts / filteredContacts);
+                uncomment this block to show the section again.
             <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
               {`Additional Contacts(${additionalContacts?.length})`}:
             </Text>
@@ -346,7 +427,9 @@ const searchFilterFunction = (text) => {
             ) : (
               <EmptyListView message={Strings.NO_CONTACTS} />
             )}
-
+            */}
+            </>
+            )}
           </CollapseBody>
         </Collapse>
 

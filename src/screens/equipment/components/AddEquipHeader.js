@@ -23,6 +23,7 @@ import CommonSyncIcon from '../../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../../components/organisms/DataSyncModal';
 import { scale } from '../../../utils/Responsive';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 const AddEquipHeader = ({
   uiBackHandler,
   route,
@@ -32,6 +33,7 @@ const AddEquipHeader = ({
   creation_type,
 }) => {
   const {fontSize} = useFontSize();
+  const rt = useRenamedText();
   const iconSizeValue = 24;
   // Pages whose changes are staged on this screen and applied with the Save icon.
   const hasSave = ['workorder', 'equipment', LINKED_EQUIPMENT].includes(pageName);
@@ -69,8 +71,8 @@ const closeSyncErrorModal = () => {
             adjustsFontSizeToFit
             minimumFontScale={0.5}>
             {creation_type === 'Duplicate'
-              ? 'Create Equipment333'
-              : 'Add Equipment'}
+              ? rt('Create Equipment333')
+              : rt('Add Equipment')}
           </Text>
         </View>
         {(hasSave || pageName === 'workflows') && creation_type !== 'Duplicate' ? (

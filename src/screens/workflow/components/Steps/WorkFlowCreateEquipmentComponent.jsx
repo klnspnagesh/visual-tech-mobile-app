@@ -1,4 +1,5 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native'
+// import { View, Text, Pressable, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import React, { useCallback, useState } from 'react'
 import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT, notesTagsTypes } from '../../../../utils/constants'
 import { WorkFlowStyles } from '../../WorkFlowStyles'
@@ -8,6 +9,7 @@ import EquipmentIcon from '../../../../assets/Images/equipment.svg';
 import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import {theme} from '../../../../theme';
+import ThemedPressable, {ButtonFace, ButtonLabel} from '../../../../components/atoms/ThemedPressable';
 import { equipmentDeleteProp } from '../../../../utils/Values'
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFontSize } from '../../../../components/FontSizeContext'
@@ -26,6 +28,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 import { workflows_test_ids } from '../../../../utils/AutomationTestId'
 import { workflowReferenceTypes, getActiveWorkflowParent } from '../../WorkflowParent';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 
 const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assignmentId }) => {;
   // Automation steps have work_order_workflow_id = 0; fall back to parent ID
@@ -41,6 +44,8 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
     message: [],
   });
   const { fontSize } = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
   // ── New store selectors for attach picker ─────────────────────────────────
@@ -200,25 +205,30 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
           </View>
         ) : (
           <View style={WorkFlowStyles.reconizeFromCamView}>
-            <Pressable
+            {/* Painted like web's buttons (ThemedPressable; the face is the box). */}
+            <ThemedPressable
+              paintFace
               testID={workflows_test_ids.workflow_step_add_equipment(item?.workorder_step_id)}
               accessible={true}
               accessibilityLabel={workflows_test_ids.workflow_step_add_equipment(item?.workorder_step_id)}
               onPress={() => handleAddEquipment(item)}
               disabled={statusData?.complete_status == 1}
               style={styles.mb1}>
-              <View style={WorkFlowStyles.galleryView}>
-              
-                <Text style={styles.eqptTxt}>
-                  Add Equipment
-                </Text>
+              {/* <View style={WorkFlowStyles.galleryView}> */}
+              <ButtonFace style={WorkFlowStyles.galleryView}>
+
+                {/* <Text style={styles.eqptTxt}> */}
+                <ButtonLabel style={styles.eqptTxt}>
+                  {rt('Add Equipment')}
+                </ButtonLabel>
                   <Icon
                   name={'add'}
                   size={theme.iconSize.sm}
                   style={styles.ml3}
                 />
-              </View>
-            </Pressable>
+              </ButtonFace>
+              {/* </View> */}
+            </ThemedPressable>
           </View>
         )}
       </View>

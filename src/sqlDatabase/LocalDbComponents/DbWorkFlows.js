@@ -1,5 +1,9 @@
 import sqliteDb from '../../sqlDatabase/SqliteMainDb';
-import {isEstimateParent, workflowDb, workflowReferenceTypes} from '../../screens/workflow/WorkflowParent';
+import {isEstimateParent, workflowDb, workflowPermission, workflowReferenceTypes} from '../../screens/workflow/WorkflowParent';
+import {allowedWorkflowIdsFor, parseTeamIds, shouldFilterByTeam, shouldMarkViewOnly, viewOnlyWorkflowIdsFor, withoutViewOnlyWorkflows} from '../../screens/workflow/workflowTeamFilter';
+import {getRolePermission} from '../../utils/rolePermissions';
+import {useLoginDetailsStore} from '../../store/globalStore';
+import Strings from '../../utils/Strings';
 
 // Workflow tables follow the active Workflows screen (work order or estimate);
 // functions that background code calls take a parent and use workflowDb(sqliteDb, parent).
@@ -8,10 +12,27 @@ import {
   getSpecificWorkFlowsAsync,
   getwoWorkflowSummary,
   getwoWorkflowStepSummary,
+  parseList,
+  sameId,
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
 import {deleteWorkflowEquipFun} from '../../screens/equipment/workflows/workflowEquipUtils';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
+import useWorkflowDataStore from '../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+
+const hasKey = (item, key) => !!item && Object.prototype.hasOwnProperty.call(item, key);
+
+/**
+ * The work_Flows.workflow_team_id_list value for a workflow item. The login download calls the
+ * list workflow_team_id_list; a socket push carries the raw row, where it is team_id_list. A null
+ * list from the server means "no teams" and is saved as []. An item carrying neither key (an AI
+ * workflow added from the picker) gives NULL, which never overwrites a saved list (COALESCE below).
+ */
+const teamListColumnValue = item => {
+  if (hasKey(item, 'workflow_team_id_list')) return JSON.stringify(item.workflow_team_id_list || []);
+  if (hasKey(item, 'team_id_list')) return JSON.stringify(item.team_id_list || []);
+  return [];
+};
 
 export const insertWorkFlowlistFn = async (workflows) => {
   let workflowRes = {};
@@ -25,7 +46,6 @@ export const insertWorkFlowlistFn = async (workflows) => {
       },
     };
   }
-
   const items = workflowRes?.data?.workflow || [];
   if (!items.length) {
   
@@ -41,10 +61,11 @@ export const insertWorkFlowlistFn = async (workflows) => {
     workflow_name: item?.workflow_name ?? '',
     local_id: 0,
     server_id: 0,
-    note: item?.note ?? ''
+    note: item?.note ?? '',
+    workflow_team_id_list: teamListColumnValue(item),
   }));
 
-  const columns = ['workflow_id', 'sponsor_id', 'workflow_name', 'local_id', 'server_id', 'note'];
+  const columns = ['workflow_id', 'sponsor_id', 'workflow_name', 'local_id', 'server_id', 'note', 'workflow_team_id_list'];
 
   // Build placeholders and params
   const placeholders = formattedItems.map(() => `(${columns.map(() => '?').join(', ')})`).join(', ');
@@ -58,7 +79,8 @@ export const insertWorkFlowlistFn = async (workflows) => {
           VALUES ${placeholders}
           ON CONFLICT(workflow_id) DO UPDATE SET
             workflow_name = excluded.workflow_name,
-            note = excluded.note`,
+            note = excluded.note,
+            workflow_team_id_list = COALESCE(excluded.workflow_team_id_list, work_Flows.workflow_team_id_list)`,
         params
       );
     },
@@ -67,6 +89,84 @@ export const insertWorkFlowlistFn = async (workflows) => {
   );
 };
 
+const selectRows = (sql, params) =>
+  new Promise(resolve => {
+    sqliteDb.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, results) => resolve(results.rows.raw()),
+        (_, error) => {
+          console.error('Team workflow filter read failed:', error);
+          resolve([]);
+          return false;
+        },
+      );
+    });
+  });
+
+/**
+ * Workflow ids the logged-in user may pick, or null when the list is not narrowed.
+ * Narrowed only when the role has workflows.teamWorkflowsOnlyWork on and
+ * workflows.viewTeamWorkflowsOnly off, and the user (user.teams) belongs to a team;
+ * then a workflow is allowed only if its workflow_team_id_list shares one of those teams.
+ */
+export const getAllowedWorkflowIds = async parent => {
+  const teamWorkflowsOnlyWork = getRolePermission(workflowPermission('teamWorkflowsOnlyWork', parent));
+  const viewTeamWorkflowsOnly = getRolePermission(workflowPermission('viewTeamWorkflowsOnly', parent));
+
+  if (teamWorkflowsOnlyWork !== true || viewTeamWorkflowsOnly === true) return null;
+
+  const loginState = useLoginDetailsStore.getState();
+  const userRows = await selectRows('SELECT teams FROM user WHERE user_id = ?', [
+    Number(loginState?.[Strings.USER_ID]),
+  ]);
+  const userTeamIds = parseTeamIds(userRows[0]?.teams);
+  if (!shouldFilterByTeam({teamWorkflowsOnlyWork, viewTeamWorkflowsOnly, userTeamIds})) return null;
+
+  const workflowRows = await selectRows(
+    'SELECT workflow_id, workflow_team_id_list FROM work_Flows WHERE sponsor_id = ?',
+    [loginState?.[Strings.SPONSOR]],
+  );
+  return allowedWorkflowIdsFor(workflowRows, userTeamIds);
+};
+
+/**
+ * Workflow ids that are view-only on a work order for the logged-in user, or null when none are.
+ * View-only = either workflows.teamWorkflowsOnlyWork or workflows.viewTeamWorkflowsOnly is on, the
+ * user (user.teams) belongs to a team, and the workflow's workflow_team_id_list shares none of them.
+ * The same for whoever added the workflow. View-only workflows can't be worked and are left out
+ * of the incomplete / required workflow checks.
+ */
+export const getViewOnlyWorkflowIds = async parent => {
+  const teamWorkflowsOnlyWork = getRolePermission(workflowPermission('teamWorkflowsOnlyWork', parent));
+  const viewTeamWorkflowsOnly = getRolePermission(workflowPermission('viewTeamWorkflowsOnly', parent));
+  if (!teamWorkflowsOnlyWork && !viewTeamWorkflowsOnly) return null;
+
+  const loginState = useLoginDetailsStore.getState();
+  const userRows = await selectRows('SELECT teams FROM user WHERE user_id = ?', [
+    Number(loginState?.[Strings.USER_ID]),
+  ]);
+  const userTeamIds = parseTeamIds(userRows[0]?.teams);
+  if (!shouldMarkViewOnly({teamWorkflowsOnlyWork, viewTeamWorkflowsOnly, userTeamIds})) return null;
+
+  const workflowRows = await selectRows(
+    'SELECT workflow_id, workflow_team_id_list FROM work_Flows WHERE sponsor_id = ?',
+    [loginState?.[Strings.SPONSOR]],
+  );
+  const ids = viewOnlyWorkflowIdsFor(workflowRows, userTeamIds);
+  return ids.size > 0 ? ids : null;
+};
+
+/** The work order workflows without the view-only ones, for the incomplete / required checks. */
+export const excludeViewOnlyWorkflows = async (workflows, parent) => {
+  try {
+    return withoutViewOnlyWorkflows(workflows, await getViewOnlyWorkflowIds(parent));
+  } catch (error) {
+    console.error('excludeViewOnlyWorkflows failed:', error);
+    return workflows;
+  }
+};
 
 export const bulkUpdateUsers = async (ln_nmbrs, parent) => {
   try {
@@ -261,6 +361,50 @@ export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
   });
 };
 
+// A workflow added from a multi workflow step is listed on that step's (or its root
+// step's) attribute-level associated_workflow as { workflow_id, work_order_workflow_id }.
+// Drops that entry when the workflow is deleted. Runs inside the delete's transaction;
+// its error callbacks return false so a failure here never rolls back the delete.
+const dropAssociatedWorkflowEntry = (tx, work_order_workflow_id) => {
+  tx.executeSql(
+    'SELECT work_order_workflow_step_id, attribute FROM work_order_workflow_step WHERE attribute LIKE ?',
+    [`%${MathTruncStringHandler(work_order_workflow_id)}%`],
+    (_tx, {rows}) => {
+      rows.raw().forEach(row => {
+        try {
+          const attribute = JSON.parse(row?.attribute);
+          const attr = attribute?.[0];
+          const associated = parseList(attr?.associated_workflow);
+          const kept = associated.filter(
+            wf => !(wf?.work_order_workflow_id && sameId(wf.work_order_workflow_id, work_order_workflow_id)),
+          );
+          if (kept.length === associated.length) return;
+          attr.associated_workflow = kept;
+          _tx.executeSql(
+            'UPDATE work_order_workflow_step SET attribute = ? WHERE work_order_workflow_step_id = ?',
+            [JSON.stringify(attribute), row.work_order_workflow_step_id],
+            () =>
+              useWorkflowDataStore.getState().updateStep(row.work_order_workflow_step_id, step => ({
+                ...step,
+                associated_workflow: kept,
+              })),
+            (_t, error) => {
+              console.error('Error removing associated workflow entry:', error);
+              return false;
+            },
+          );
+        } catch (error) {
+          console.error('Error removing associated workflow entry:', error);
+        }
+      });
+    },
+    (_tx, error) => {
+      console.error('Error reading steps for associated workflow cleanup:', error);
+      return false;
+    },
+  );
+};
+
 export const deleteWorkorderWorkflowBasedOnId = async (
   work_order_workflow_id,
   equipId,
@@ -274,6 +418,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
             'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
             [MathTruncStringHandler(work_order_workflow_id)],
             async (_tx, result) => {
+              dropAssociatedWorkflowEntry(_tx, work_order_workflow_id);
               if (result.rowsAffected > 0) {
                 if (equipId > 0) {
                   try {

@@ -29,13 +29,87 @@ import { Alert } from 'react-native';
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
 
+
+export const isWorkOrderContact = contact => {
+  const value = contact?.is_work_order_contact;
+  return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true';
+};
+
+
+export const isExcludedFromWorkOrder = contact => {
+  const value = contact?.is_work_order_contact;
+  return value === false || value === 0 || value === '0' || String(value).toLowerCase() === 'false';
+};
+
+
+// Who the work-order Contact List (the + on Details / Create Work Order) offers:
+// contacts flagged as work order contacts, plus contacts created on the phone,
+// which never carry the flag: one still offline (its contact_id is a uuid) or one
+// whose flag was never set (null / empty). A contact explicitly flagged off stays out.
+export const canPickAsWorkOrderContact = contact => {
+  if (isWorkOrderContact(contact)) return true;
+  if (isExcludedFromWorkOrder(contact)) return false;
+  const isOfflineContact = typeof contact?.contact_id === 'string' && !/^\d+(\.0+)?$/.test(contact.contact_id.trim());
+  const flag = contact?.is_work_order_contact;
+  return isOfflineContact || flag === null || flag === undefined || flag === '';
+};
+
+
+// One contact_list entry: a synced contact's numeric server id, or the uuid of a
+// contact created offline and not synced yet (DbContactUpdate swaps it for the
+// server id once that contact syncs). Anything else is dropped.
+// OLD: numeric ids only, so an offline-created contact was silently left out:
+// .map(contact => Number(contact?.contact_id))
+// .filter(id => Number.isInteger(id) && id > 0);
+export const toContactListId = rawId => {
+  const id = Number(rawId);
+  if (Number.isInteger(id) && id > 0) return id;
+  const text = typeof rawId === 'string' ? rawId.trim() : '';
+  return text && !/^\d+$/.test(text) ? text : null;
+};
+
+export const toContactIds = contacts =>
+  (contacts || [])
+    .map(contact => toContactListId(contact?.contact_id))
+    .filter(id => id !== null);
+
+
+export const saveLocalContactList = (contactList, uuidId, workOrderId) =>
+  new Promise(resolve => {
+    if (!Array.isArray(contactList)) {
+      resolve(false);
+      return;
+    }
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE work_order SET contact_list = ? WHERE (uuid_id = ? AND uuid_id IS NOT NULL) OR (work_order_id = ? AND work_order_id IS NOT NULL)',
+          [JSON.stringify(contactList), uuidId || null, workOrderId || null],
+          () => resolve(true),
+          () => {
+            resolve(false);
+            return false;
+          },
+        );
+      },
+      () => resolve(false),
+    );
+  });
+
+
 export const createWorkOrderasync = async (
   createWorkOrderData,
   uuid,
   route,
+  localContactId,
 ) => {
   let transaction_object;
   let isConnected;
+  const localPrimaryId = Number(localContactId) > 0 ? Number(localContactId) : null;
+  const withLocalContact = workOrder =>
+    localPrimaryId && !(Number(workOrder?.contact_id) > 0)
+      ? { ...workOrder, contact_id: localPrimaryId }
+      : workOrder;
   try {
     isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
@@ -69,12 +143,17 @@ export const createWorkOrderasync = async (
     if (!isConnected) {
       transactionResultId = await insertTransactionFromObject(transaction_object, null, isConnected);
       const res = await insertWorkOrderOfflineDb(
-        createWorkOrderData,
+        withLocalContact(createWorkOrderData),
         transactionResultId,
         createWorkOrderData?.scheduled,
         createWorkOrderData?.scheduled_time,
         createWorkOrderData?.technician_code,
          route?.params?.woObject?.assignmentId || route?.params?.assignmentId// assignment_id,
+      );
+      await saveLocalContactList(
+        createWorkOrderData?.contact_list,
+        createWorkOrderData?.uuid_id,
+        createWorkOrderData?.work_order_id,
       );
 
       return res;
@@ -87,12 +166,17 @@ export const createWorkOrderasync = async (
         item?.technician_code == techId
       )
         await createandUpdateWoFn(
-          responseData?.data?.workOrderResponse?.data,
+          withLocalContact(responseData?.data?.workOrderResponse?.data),
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
           createWorkOrderData.technician_code,
           response_assignment?.assignment_id,
           responseData?.data?.workOrderResponse?.data?.assignmentData
+        );
+        await saveLocalContactList(
+          createWorkOrderData?.contact_list,
+          createWorkOrderData?.uuid_id,
+          responseData?.data?.workOrderResponse?.data?.work_order_id,
         );
 
         await insertTransactionFromObject({
@@ -196,6 +280,63 @@ export const getContactList = async cusID => {
     throw error;
   }
 };
+
+
+export const getWorkOrderContacts = woId =>
+  new Promise(resolve => {
+    const sponsor_id = Number(useLoginDetailsStore.getState()?.[Strings.SPONSOR]);
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'SELECT contact_list FROM work_order WHERE (work_order_id = ? OR interface_number = ?) AND sponsor_id = ? LIMIT 1',
+          [woId, String(woId), sponsor_id],
+          (_, {rows}) => {
+            let ids = [];
+            try {
+              const raw = rows.raw()[0]?.contact_list;
+              const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+              // OLD: ids = Array.isArray(parsed) ? parsed.map(Number).filter(Number.isFinite) : [];
+              // (dropped the uuid of a contact created offline)
+              ids = Array.isArray(parsed) ? parsed.map(toContactListId).filter(id => id !== null) : [];
+            } catch {
+              ids = [];
+            }
+            if (ids.length === 0) {
+              resolve([]);
+              return;
+            }
+            // A synced contact's id is matched as a number (as before); an offline
+            // contact's uuid as text.
+            const numericIds = ids.filter(id => typeof id === 'number');
+            const uuidIds = ids.filter(id => typeof id === 'string');
+            const placeholders = list => list.map(() => '?').join(', ');
+            const matchers = [
+              ...(numericIds.length ? [`contact_id IN (${placeholders(numericIds)})`] : []),
+              ...(uuidIds.length ? [`CAST(contact_id AS TEXT) IN (${placeholders(uuidIds)})`] : []),
+            ];
+            const keyOf = id => (Number.isFinite(Number(id)) ? String(Number(id)) : String(id));
+            tx.executeSql(
+              `SELECT * FROM contact WHERE sponsor_id = ? AND (${matchers.join(' OR ')})`,
+              [sponsor_id, ...numericIds, ...uuidIds],
+              (__, result) => {
+                const byId = new Map(result.rows.raw().map(contact => [keyOf(contact.contact_id), contact]));
+                resolve(ids.map(id => byId.get(keyOf(id))).filter(Boolean));
+              },
+              () => {
+                resolve([]);
+                return false;
+              },
+            );
+          },
+          () => {
+            resolve([]);
+            return false;
+          },
+        );
+      },
+      () => resolve([]),
+    );
+  });
 
 export const getDbContactdata = async contactId => {
   try {

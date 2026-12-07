@@ -1,6 +1,7 @@
 //GET /CommonData/GetSponsorWarrantyErpNames    for showing in EquipmentInfo screen for selecting warranty name in case of multiple warranty names
 
 import { ninePackApi, middlewareApi } from './ApiClient';
+import { renameText } from '../Hooks/usePageNames';
 
 export const getVendorPrefix = warrantyName => {
   const normalized = String(warrantyName || '').trim().toLowerCase();
@@ -106,7 +107,7 @@ export const addAndUpdateWarranty = async payload => {
   } catch (err) {
     if (err.response) {
       console.log(`[WarrantyClaim] AddAndUpdateWarranty response: httpStatus=${err.response.status} body=${JSON.stringify(err.response.data)}`);
-      const error = new Error(err.response.data?.message || `Failed to save warranty (${err.response.status})`);
+      const error = new Error(err.response.data?.message || `${renameText('Failed to save warranty')} (${err.response.status})`);
       error.status = err.response.status;
       error.data = err.response.data;
       throw error;
@@ -125,7 +126,7 @@ export const getWarrantyClaimJob = async (jobId, warrantyName) => {
     return response.data;
   } catch (err) {
     if (err.response) {
-      const error = new Error(err.response.data?.message || `Failed to fetch warranty claim job (${err.response.status})`);
+      const error = new Error(err.response.data?.message || `${renameText('Failed to fetch warranty claim job')} (${err.response.status})`);
       error.status = err.response.status;
       error.data = err.response.data;
       throw error;
@@ -233,7 +234,7 @@ export const getWarrantyAccounts = async (vendor, mfgCode) => {
       });
   } catch (err) {
     if (err.response) {
-      const error = new Error(err.response.data?.message || `Failed to fetch warranty accounts (${err.response.status})`);
+      const error = new Error(err.response.data?.message || `${renameText('Failed to fetch warranty accounts')} (${err.response.status})`);
       error.status = err.response.status;
       error.data = err.response.data;
       throw error;
@@ -252,7 +253,7 @@ export const getWarrantyTypes = async (vendor, mfgCode) => {
     return Array.isArray(response.data?.data) ? response.data.data : [];
   } catch (err) {
     if (err.response) {
-      const error = new Error(err.response.data?.message || `Failed to fetch warranty types (${err.response.status})`);
+      const error = new Error(err.response.data?.message || `${renameText('Failed to fetch warranty types')} (${err.response.status})`);
       error.status = err.response.status;
       error.data = err.response.data;
       throw error;

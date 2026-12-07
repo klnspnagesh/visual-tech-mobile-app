@@ -28,6 +28,7 @@ import Strings from '../utils/Strings';
 import { getSharePin, initLicenseCache } from '../screens/login/pinStore';
 import { ninePackApi, middlewareApi } from './ApiClient';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { setWoStatusSync, WO_STATUS_SYNC, apiErrorMessage } from '../store/WoStatusSyncStore';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -74,7 +75,10 @@ export const getWorkorderAttachments = async (
   }
 };
 
-export const shareFun = async (item, custId, equipObj = null) => {
+// The web link that opens this work order (or, with `equipObj`, this piece
+// of equipment) signed in as the current user. Null when it cannot be built
+// yet (the share key is still loading); the user has been told.
+export const buildShareUrl = async (item, custId, equipObj = null) => {
   const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
@@ -89,7 +93,7 @@ export const shareFun = async (item, custId, equipObj = null) => {
   if (!secretKeyforPin) {
     console.error('Secret key missing');
     Alert.alert('Unable to Share', 'Please try again in a moment.');
-    return;
+    return null;
   }
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
   const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
@@ -102,14 +106,10 @@ export const shareFun = async (item, custId, equipObj = null) => {
 
   if (equipObj) {
     const equipmentId = item?.equipmentId ?? item?.params?.equipmentId;
-    const message =
+    return (
       Environment.shareUrl +
-      `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`;
-    Share.share({ message }).catch((error) => {
-      console.error('[WorkOrderService] shareFun Share.share failed:', error);
-      Alert.alert('Unable to Share', 'Please try again.');
-    });
-    return;
+      `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`
+    );
   }
 
   const assignIdValue =
@@ -122,10 +122,16 @@ export const shareFun = async (item, custId, equipObj = null) => {
   );
 
   const customerId = item?.Customer?.id ? item.Customer.id : custId;
-  const message =
+  return (
     Environment.shareUrl +
-    `#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
+    `#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`
+  );
+};
 
+// The system share sheet with that link (Quick Share).
+export const shareFun = async (item, custId, equipObj = null) => {
+  const message = await buildShareUrl(item, custId, equipObj);
+  if (!message) return;
   Share.share({ message }).catch((error) => {
     console.error('[WorkOrderService] shareFun Share.share failed:', error);
     Alert.alert('Unable to Share', 'Please try again.');
@@ -154,6 +160,9 @@ export const wostatusasync = async (sono, status) => {
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(actionType),
     }
+    // Sync icon beside the status: yellow while sending (or queued offline), green when the ERP
+    // accepts, red with the ERP's text when it refuses.
+    setWoStatusSync(sono, WO_STATUS_SYNC.PENDING);
     if (isConnected) {
       const res = await ninePackApi.put(requestPath)
         .then(resp => resp.data)
@@ -164,8 +173,21 @@ export const wostatusasync = async (sono, status) => {
           // nothing - retrying a refused change can't succeed, and callers must
           // not apply it locally.
           if (resJson?.success && !resJson?.data?.status) {
+            setWoStatusSync(sono, WO_STATUS_SYNC.ERROR, resJson?.message);
             return {...resJson, success: false, rejected: true};
           }
+          // The ERP refused the change: vtapi now answers HTTP 200 with { success: false, message: <ERP text>,
+          // log_id } (it used to be a 400, handled in the catch below). Final, like that case: red icon with the
+          // ERP's text, rejected, nothing queued - a retry can't succeed.
+          if (resJson?.success === false) {
+            setWoStatusSync(sono, WO_STATUS_SYNC.ERROR, resJson?.message);
+            return {...resJson, rejected: true};
+          }
+          setWoStatusSync(
+            sono,
+            resJson.success ? WO_STATUS_SYNC.SYNCED : WO_STATUS_SYNC.ERROR,
+            resJson.success ? '' : resJson?.message,
+          );
           if (resJson.success) {
             await insertTransactionFromObject({
               ...transaction_object,
@@ -183,6 +205,18 @@ export const wostatusasync = async (sono, status) => {
           // fetch-based call, throws on non-2xx) - it must still queue the
           // transaction for retry, same as the falsy-success branch above,
           // or the status update is silently lost instead of retried.
+          // The ERP refused it (HTTP 400 with its text): red; no answer at all: still waiting (yellow).
+          const erpText = apiErrorMessage(_err);
+          // A 4xx refusal with the ERP's text ({ success: false, message: "Open schedule record
+          // exists. Change to COMPL not allowed." }) is final: retrying can't succeed. Report it as
+          // rejected like the success-without-data case above - red icon carrying that text, nothing
+          // queued - instead of throwing, which left the status modal's spinner running.
+          const httpStatus = _err?.response?.status;
+          if (httpStatus >= 400 && httpStatus < 500 && _err?.response?.data?.success === false) {
+            setWoStatusSync(sono, WO_STATUS_SYNC.ERROR, erpText);
+            return {..._err.response.data, success: false, rejected: true};
+          }
+          setWoStatusSync(sono, _err?.response ? WO_STATUS_SYNC.ERROR : WO_STATUS_SYNC.PENDING, erpText);
           await insertTransactionFromObject(transaction_object, null, isConnected);
           throw new Error('Failed to update work order status online');
         });
@@ -384,6 +418,8 @@ export const downloadPreferences = async () => {
 
     const obj = insert_body?.objects?.[0];
     if (!obj) return;
+    // console.log('work_order_preferences raw:', obj.work_order_preferences);
+    // console.log('work_order_preferences parsed:', JSON.stringify(safeParse(obj.work_order_preferences), null, 2));
     setPrefrences({
       work_order: safeParse(obj.work_order_preferences),
       equipment: safeParse(obj.equipment_preferences),
@@ -637,7 +673,7 @@ export const fetchLocalWorkOrderAndAssignment = async (workOrderId, assignments)
         db.transaction(tx => {
           tx.executeSql(
             'SELECT * FROM assignment WHERE work_order_id = ? AND interface_number = ? LIMIT 1',
-            [Number(woRow?.work_order_id), Number(woRow?.interface_number)],
+            [Number(woRow?.work_order_id), woRow?.interface_number],
             (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
             () => resolve(null),
           );
@@ -683,7 +719,7 @@ export const getLocalAssignmentDetails = async (referenceId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT a.work_order_id, a.interface_number, wo.customer_id
+        `SELECT a.assignment_id, a.work_order_id, a.interface_number, wo.customer_id
          FROM assignment a
          LEFT JOIN work_order wo ON wo.work_order_id = a.work_order_id
          WHERE a.reference_id IN (${attachmentIdPlaceholders(variants)})

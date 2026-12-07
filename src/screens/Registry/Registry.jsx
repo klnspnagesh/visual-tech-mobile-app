@@ -27,7 +27,7 @@ import { getUnsyncedRegistryCartEdits, checkForExistedTransaction, UpdateReqBody
 import useRegistryStore from '../../store/RegistryStore';
 import usePartsStore from '../../store/PartsStore';
 import {useIsFocused } from '@react-navigation/native';
-import { notesTagsTypes, partsCostMethod, PARTSSCREEN, APPLY_COLLECT_PAYMENTS, completedStatus } from '../../utils/constants';
+import { notesTagsTypes, partsCostMethod, PARTSSCREEN, APPLY_COLLECT_PAYMENTS /* , completedStatus */ } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets//Images/parts_add.svg';
 import PartsCancelDiscardModal from '../Parts/modal/PartsCancelDiscardModal';
@@ -38,12 +38,12 @@ import { registry_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import useIsConnected from '../../components/atoms/useIsConnected';
 
-const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
+const Registry = ({ navigation, route /* , isReadOnly, onReadOnlyPress */ }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
   const canAddToCart = getRolePermission('parts.cart.add');
   const canSaveCart = getRolePermission('parts.cart.save');
-  const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
+  // const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
   const isFocused = useIsFocused()
   const isConnected = useIsConnected();
   const iconSizeValue = 24;
@@ -122,7 +122,7 @@ const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   }
 
   const toggleAddCartModal = () => {
-    if (isReadOnly) return onReadOnlyPress?.();
+    // if (isReadOnly) return onReadOnlyPress?.();
     if (hideSaveIcon) {
       navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: { ...route?.params, fromRegistry: true }, navigation });
       setNavWarningModalVisible(true);
@@ -147,6 +147,7 @@ const prepopulateCart = (apiData) => {
       lineItemId: item.line_item_id,
       part_number: item.part_number,
       whscode: item.WhsCode || '',
+      lineStatus: item.LineStatus,
     };
     return acc;
   }, {});
@@ -287,10 +288,13 @@ const prepopulateCart = (apiData) => {
  };
 
  const handleSave = async () => {
-  if (isReadOnly) return onReadOnlyPress?.();
+  // if (isReadOnly) return onReadOnlyPress?.();
   if(disableSave) return
   try {
     setSaveLoading(true)
+    // Same in-flight flag the Parts Catalog save uses: the card/table status
+    // controls and counters already disable on it.
+    usePartsStore.getState().setIsSavingCart(true);
     const hasChange = Object.values(RegistrycartCounter || {}).some(
       item => item?.isChange === true
     );
@@ -336,7 +340,9 @@ const prepopulateCart = (apiData) => {
         line_item_id: Number(line_item_id) || 0,
         description: item.description,
         whscode: item?.whscode,
-        lineStatus: item?.lineStatus,
+        // Only when the status itself changed: a queued count-only edit
+        // carrying the then-current status would undo a newer status on replay.
+        ...(item?.lineStatus !== item?.originalLineStatus && { lineStatus: item.lineStatus }),
         cost_method: item?.costMethod,
             interface_number: String(line_item_id) ,
         ...handleSerialPartdata(line_item_id, item),
@@ -370,7 +376,9 @@ const prepopulateCart = (apiData) => {
 
     if (saveSucceeded) {
       setHideSaveIcon(false);
-      getPartsinCartList(false);
+      // Awaited so isSavingCart (cleared in finally) stays on until the
+      // refetch has replaced the cart — a status pick in between would be lost.
+      await getPartsinCartList(false);
       usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
       seenPartsSignal.current = usePartsStore.getState().partsChangeSignal.nonce;
     }
@@ -378,6 +386,7 @@ const prepopulateCart = (apiData) => {
   } catch (err) {
   } finally {
     setSaveLoading(false);
+    usePartsStore.getState().setIsSavingCart(false);
   }
 };
 
@@ -478,7 +487,7 @@ useEffect(() => {
 
   return (
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
-         {totalPartsCount > 0 && (
+         {/* {totalPartsCount > 0 && ( */}
            <View style={styles.header}>
             <View style={styles.headerLeft}>
   {isConnected && (
@@ -498,13 +507,13 @@ useEffect(() => {
                 height={iconSizeValue}
               />
             </Pressable> */}
-            {!isWoCompleted && isConnected && (
+            {/* !isWoCompleted && */ isConnected && (
               <Pressable
                 testID={registry_test_ids.registry_collect_payment}
                 accessible={true}
                 accessibilityLabel={registry_test_ids.registry_collect_payment}
                 onPress={() => {
-                  if (isReadOnly) return onReadOnlyPress?.();
+                  // if (isReadOnly) return onReadOnlyPress?.();
                   navigation.navigate(APPLY_COLLECT_PAYMENTS, {
                     woObject: {
                       ...route?.params?.woObject,
@@ -531,7 +540,7 @@ useEffect(() => {
           </View>
 
       </View>
-         )}
+         {/* )} */}
     <View style={styles.header}>
    
       <Pressable
@@ -587,8 +596,8 @@ useEffect(() => {
         isRefresh={isRefresh}
         setDisableSave={setDisableSave}
         viewMode={viewMode}
-        isReadOnly={isReadOnly}
-        onReadOnlyPress={onReadOnlyPress}
+        // isReadOnly={isReadOnly}
+        // onReadOnlyPress={onReadOnlyPress}
         />
 
       

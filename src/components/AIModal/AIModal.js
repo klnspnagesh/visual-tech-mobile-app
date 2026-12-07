@@ -25,6 +25,7 @@ import {WINDOWWIDTH} from '../../utils/constants';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
+import ModalHeader from '../../components/molecules/ModalHeader';
 import {useFontSize} from '../FontSizeContext';
 import {paraphraseFields} from '../../services/AIServices';
 import {ai_modal_test_ids} from '../../utils/AutomationTestId';
@@ -188,19 +189,20 @@ const AIModal = ({
       visible={isVisible}>
       <View style={styles.modalContainer}>
         <View style={styles.modalMain}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.headerText}>AI Changes: {label[aux]}</Text>
-            <Pressable
-            testID={ai_modal_test_ids.ai_modal_close}
-            accessible={true}
-            accessibilityLabel={ai_modal_test_ids.ai_modal_close}
-            onPress={onClose}>
+          <ModalHeader
+            title={`AI Changes: ${label[aux] ?? ''}`}
+            onClose={onClose}
+            closeTestID={ai_modal_test_ids.ai_modal_close}
+            closeIcon={
               <CustomIcon
                 imageUrl={CloseImg}
                 imageStyle={styles.closeImgStyle(iconSize)}
               />
-            </Pressable>
-          </View>
+            }
+            inset={7}
+            radius={5}
+          />
+          
           <ScrollView style={styles.modalBody}>
             {options ? (
               options.map((option, index) => (
@@ -412,6 +414,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 10,
+    // backgroundColor: Colors.modalHeaderBg,
+    // Cancel the modalMain padding so the red bar runs edge to edge.
+    marginTop: -7,
+    marginHorizontal: -7,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
   },
   optionTextHeader: {
     color: '#080808',
@@ -421,6 +429,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color: '#080808',
+    // color: Colors.modalHeaderText,
   },
   optionText: {
     padding: 8,

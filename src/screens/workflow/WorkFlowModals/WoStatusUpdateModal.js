@@ -6,7 +6,7 @@ import {
   StyleSheet,
   Text,
   ActivityIndicator,
-  Animated,
+  // Animated,
   FlatList,
   useWindowDimensions,
   Pressable,
@@ -22,20 +22,22 @@ import {
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
+// OLD: import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} -- ALLOWED_STATUSES was the hardcoded Departure list.
+import {tempDepartStatus, Varaitions} from '../../../utils/constants';
+import {filterDepartureStatuses} from '../../../utils/statusReferenceTypes';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import {loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
@@ -44,9 +46,11 @@ import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate'
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { moderateScale, scale } from '../../../utils/Responsive';
+import { moderateScale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
@@ -136,12 +140,12 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
-      const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-      if (!canProceed) return;
+      const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+      if (!gate.proceed) return;
       setLoading(true);
       try {
         const res = await handleNewStatusPush(newstatus, assignmentId);
-        if (res?.rejected) setStatusRejection(res);
+        if (res?.rejected) closeOnRejection();
       } finally {
         setLoading(false);
       }
@@ -150,20 +154,19 @@ const WoStatusUpdateModal = ({
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
       setLoading(true);
-
+      try {
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
         if (count === 0) {
-          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-          if (!canProceed) {
+          const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+          if (!gate.proceed) {
             setLoading(false);
             return;
           }
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
             if (onlineResp?.rejected) {
-              setStatusRejection(onlineResp);
-              setLoading(false);
+              closeOnRejection();
               return;
             }
             const offlineResp = await updateOfflineStatus(sono, newstatus);
@@ -197,21 +200,20 @@ const WoStatusUpdateModal = ({
             //   to: Strings.WORKFLOW,
             //   navigation: navigation,
             // });
-            handleWorkFlowModalOpen();
+            handleWorkFlowModalOpen({status: newstatus, sono});
           }
           setLoading(false);
         }
       } else {
-        const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-        if (!canProceed) {
+        const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+        if (!gate.proceed) {
           setLoading(false);
           return;
         }
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
           if (onlineResp?.rejected) {
-            setStatusRejection(onlineResp);
-            setLoading(false);
+            closeOnRejection();
             return;
           }
           const offlineResp = await updateOfflineStatus(sono, newstatus);
@@ -227,7 +229,23 @@ const WoStatusUpdateModal = ({
         }
         setLoading(false);
       }
+      } catch (error) {
+        // Server error / no answer: wostatusasync has queued the change (yellow sync icon).
+        // Close instead of leaving the spinner running.
+        console.error('WO status change failed:', error);
+        closeOnRejection();
+      } finally {
+        setLoading(false);
+      }
     }
+  };
+
+  // The ERP refused the change (or it failed): close the status overlay. The red sync icon
+  // beside the status in the header carries the ERP's text - tap it to read.
+  const closeOnRejection = () => {
+    setLoading(false);
+    handleCloseModal();
+    handleWorkFlowHeaderModal?.();
   };
 
   // useEffect(() => {
@@ -242,8 +260,9 @@ const WoStatusUpdateModal = ({
 
   // at top-level (outside component or inside component but outside useEffect)
 
-const ALLOWED_SET = new Set(ALLOWED_STATUSES);
-const ORDER_INDEX = Object.fromEntries(ALLOWED_STATUSES.map((k, i) => [k, i]));
+// OLD: const ALLOWED_SET = new Set(ALLOWED_STATUSES); const ORDER_INDEX = ... -- the hardcoded whitelist and its order.
+// The Departure list is the local status rows with status_type = 'D' (no API call, works offline).
+const [departureList, setDepartureList] = useState([]);
 
 useEffect(() => {
 
@@ -263,15 +282,9 @@ useEffect(() => {
       setallStatus(sortedData);
 
       if (status === 'Departed') {
-        // ✅ whitelist + stable order based on ALLOWED_STATUSES
-        const filtered = sortedData
-          .filter(s => ALLOWED_SET.has(String(s?.status || '').toUpperCase().trim()))
-          .sort((a, b) => {
-            const ak = String(a?.status || '').toUpperCase().trim();
-            const bk = String(b?.status || '').toUpperCase().trim();
-            return (ORDER_INDEX[ak] ?? 999) - (ORDER_INDEX[bk] ?? 999);
-          });
-
+        // OLD: await syncDepartureStatuses() -- GET /WorkOrder/GetDepartureStatus on every open.
+        const filtered = filterDepartureStatuses(sortedData);
+        setDepartureList(filtered);
         setFilteredStatus(filtered);
       } else {
         // existing behavior: just use all sorted
@@ -292,9 +305,7 @@ useEffect(() => {
     setSearch(text);
     const trimmedText = text.trim().toLowerCase();
 
-    const sourceList = status == 'Departed'
-      ? allStatus.filter(s => ALLOWED_SET.has(String(s?.status || '').toUpperCase().trim()))
-      : allStatus;
+    const sourceList = status == 'Departed' ? departureList : allStatus;
 
     if (trimmedText.length === 0) {
       setFilteredStatus(sourceList);
@@ -312,28 +323,17 @@ useEffect(() => {
 
   const WoStatusModalHeader = ({ fontSize, iconSizeValue, onClose }) => {
     return (
-      <View style={styles.settingstxtView}>
-        <View style={styles.filterIconView}>
-          {/* Title */}
-          <View style={styles.headerTextView}>
-            <CustomText
-              txtStyle={styles.headertext(fontSize)}
-              text={Strings.WORKORDERSTATUS}
-            />
-          </View>
-
-          {/* Close Button */}
-          <View>
-            <Pressable testID={modal_test_ids.update_work_order_status_modal_close}
-              accessible={true}
-              accessibilityLabel={modal_test_ids.update_work_order_status_modal_close}
-              hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
-              onPress={onClose}>
-              <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          </View>
-        </View>
-      </View>
+      <>
+      <ModalHeader
+        title={Strings.WORKORDERSTATUS}
+        // onClose is undefined while saving: keep the button, just disabled.
+        onClose={onClose || (() => {})}
+        closeDisabled={!onClose}
+        closeTestID={modal_test_ids.update_work_order_status_modal_close}
+        inset={{top: 5, horizontal: 0}}
+        radius={5}
+      />
+      </>
     );
   };
 
@@ -377,7 +377,7 @@ useEffect(() => {
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
-      <Animated.View style={styles.fixedBottomButtons}>
+      <DynamicButtonGroup style={styles.fixedBottomButtons}>
        
         <DynamicButton
           testID={modal_test_ids.update_work_order_status_modal_cancel}
@@ -402,7 +402,7 @@ useEffect(() => {
           disabled={disabled}
         />
 
-      </Animated.View>
+      </DynamicButtonGroup>
     );
   };
 
@@ -544,11 +544,17 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     paddingHorizontal: 5,
   }),
   settingstxtView: {
     padding: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    // Cancel the card's paddingVertical so the red bar sits flush at the top.
+    marginTop: -5,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
   },
   statusupdatemodalView: () => ({
     backgroundColor: Colors.white,
@@ -574,12 +580,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   fixedBottomButtons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    flexWrap: 'wrap',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    gap: scale(10),
-    paddingVertical: 8,
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    paddingBottom: 5,
   },
   actionButton: {
     width: 145,

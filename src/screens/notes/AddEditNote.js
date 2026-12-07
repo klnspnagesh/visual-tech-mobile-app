@@ -46,6 +46,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { renameText } from '../../Hooks/usePageNames';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -937,7 +938,7 @@ const AddEditNote = ({navigation, route}) => {
                 <Text
                   numberOfLines={1}
                   style={styles.headerWoText(fontSize, orientation)}>{`${
-                  Strings.WORKORDER3
+                  renameText(Strings.WORKORDER3)
                 }${
                   sono || route?.params?.wonum || route?.params?.woObject?.id
                 }`}</Text>
@@ -949,7 +950,7 @@ const AddEditNote = ({navigation, route}) => {
         <View style={NotesStyles.headerFlex}>
           {isDetailsNotes === true ? (
             <Text style={styles.headerWoText(fontSize, orientation)}>
-              {Strings.WORKORDER3}{' '}
+              {renameText(Strings.WORKORDER3)}{' '}
               {sono ||
                 route?.params?.wonum ||
                 route?.params?.woObject?.id ||

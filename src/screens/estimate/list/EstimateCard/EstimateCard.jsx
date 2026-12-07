@@ -59,7 +59,10 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
     <View style={styles.card}>
       <TouchableHighlight
         testID={estimate_card_test_ids.card(estimateId)}
-        accessible={true}
+        // Not one accessibility element: the card holds its own buttons
+        // (memory board, contact, location, tags, stats), which iOS would
+        // otherwise hide from Appium.
+        accessible={false}
         accessibilityLabel={estimate_card_test_ids.card(estimateId)}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
@@ -67,9 +70,29 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
         onPress={() => navigateTo()}>
         <View style={styles.content}>
           <View style={styles.row}>
-            <Text style={styles.title} numberOfLines={1}>
+            {/* <Text style={styles.title} numberOfLines={1}>
               {card.title}
-            </Text>
+            </Text> */}
+            <View style={styles.titleRow}>
+              <Text
+                testID={estimate_card_test_ids.name(estimateId)}
+                accessible={true}
+                accessibilityLabel={estimate_card_test_ids.name(estimateId)}
+                style={styles.titleName}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {card.titleName}
+              </Text>
+              <Text
+                testID={estimate_card_test_ids.number(estimateId)}
+                accessible={true}
+                accessibilityLabel={estimate_card_test_ids.number(estimateId)}
+                style={styles.titleNumber}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {card.titleNumber}
+              </Text>
+            </View>
             {card.status ? (
               <View style={styles.statusPill}>
                 <Text
@@ -162,6 +185,7 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
               mediaCount={card.mediaCount}
               onWorkflowPress={canViewWorkflows ? () => navigateTo(Strings.WORKFLOW) : undefined}
               onMediaPress={canViewMedia ? () => navigateTo(Strings.MEDIACENTER2) : undefined}
+              tabsLabelPrefix="estimates.details.tabs"
             />
           </View>
 
@@ -172,7 +196,10 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
           </View> */}
 
           {card.description ? (
-            <Text style={[Workorderstyles.reqDate(), styles.line]}>{card.description}</Text>
+            <Text style={[Workorderstyles.reqDate(), styles.line]}>
+              <Text style={Workorderstyles.woCardFieldLabel}>Description : </Text>
+              {card.description}
+            </Text>
           ) : null}
         </View>
       </TouchableHighlight>

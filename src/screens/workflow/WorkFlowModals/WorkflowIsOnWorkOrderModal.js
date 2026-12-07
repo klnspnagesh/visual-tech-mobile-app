@@ -1,24 +1,25 @@
 import React from 'react';
-import {theme} from '../../../theme';
 import {
   View,
   Text,
   Modal,
   Pressable,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
 import {
   ModalPositions,
 } from '../../../utils/Values';
-import CustomText from '../../../components/atoms/CustomText';
 import {WorkflowIsOnWorkOrderModalStyles} from './WorkflowIsOnWorkOrderModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import SaveIcon from '../../../assets/Images/CheckmarkFilled.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import Strings from '../../../utils/Strings';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
+import ModalHeader from '../../../components/molecules/ModalHeader';
+import DynamicButtonGroup from '../../../components/molecules/DynamicButtonGroup';
 
 
 const WorkflowIsOnWorkOrderModal = ({
@@ -29,6 +30,8 @@ const WorkflowIsOnWorkOrderModal = ({
   handleOptionSelect,
 }) => {
   const {fontSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const iconSizeValue = 20;
   return (
     <View>
@@ -47,31 +50,21 @@ const WorkflowIsOnWorkOrderModal = ({
           <View>
             <TouchableWithoutFeedback>
               <View style={WorkflowIsOnWorkOrderModalStyles.modalView}>
-                <View style={WorkflowIsOnWorkOrderModalStyles.ImageGalleryView}>
-                  <View style={WorkflowIsOnWorkOrderModalStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={WorkflowIsOnWorkOrderModalStyles.ImageGallerytxt(
-                        fontSize,
-                      )}
-                      text={'Workflow is on Work Order'}
-                    />
-                      <Pressable
-                        testID={workflow_modal_test_ids.workflow_ison_wo_close}
-                        accessible={true}
-                        accessibilityLabel={workflow_modal_test_ids.workflow_ison_wo_close}
-                        onPress={onClose}>
-                        <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-                      </Pressable>
-                   
-                  </View>
-                </View>
+                <ModalHeader
+                  title="Workflow is on Work Order"
+                  onClose={onClose}
+                  closeTestID={workflow_modal_test_ids.workflow_ison_wo_close}
+                  inset={8}
+                  radius={8}
+                />
+              
 
                 <View>
                   <Text
                     style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
-                    {'This workflow is already on the work order.'}
+                    {rt('This workflow is already on the work order.')}
                   </Text>
 
                   <Text
@@ -88,7 +81,7 @@ const WorkflowIsOnWorkOrderModal = ({
                   </Text>
                 </View>
                 <View>
-                  <View style={WorkflowIsOnWorkOrderModalStyles.iconTop}>
+                  <DynamicButtonGroup style={styles.buttons}>
                       <DynamicButton
                       testID={workflows_test_ids.workflow_ison_workorder_cancel}
                       accessible={true}
@@ -97,10 +90,6 @@ const WorkflowIsOnWorkOrderModal = ({
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}
                      onPress={onClose}
-                      style={{
-                        container: WorkflowIsOnWorkOrderModalStyles.btn,
-                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
-                      }}
                     />
 
                     <DynamicButton
@@ -113,12 +102,8 @@ const WorkflowIsOnWorkOrderModal = ({
                      onPress={() => {
                           handleOptionSelect(optinalSelected);
                         }}
-                      style={{
-                        container: WorkflowIsOnWorkOrderModalStyles.btn,
-                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
-                      }}
                     />
-                  </View>
+                  </DynamicButtonGroup>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -130,3 +115,9 @@ const WorkflowIsOnWorkOrderModal = ({
 };
 
 export default WorkflowIsOnWorkOrderModal;
+
+const styles = StyleSheet.create({
+  buttons: {
+    marginTop: 10,
+  },
+});

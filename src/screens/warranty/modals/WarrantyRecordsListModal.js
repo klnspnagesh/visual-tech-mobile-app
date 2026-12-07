@@ -14,8 +14,9 @@ import {theme} from '../../../theme';
 import {ModalPositions, SearchDimensions} from '../../../utils/Values';
 import {getSponsorWarrantyErpNames} from '../../../services/WarrantyService';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import Strings from '../../../utils/Strings';
-import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
 import Search from '../../workorder/search/Search';
 import ClaimNotAllowedModal from './ClaimNotAllowedModal';
 import {POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES} from '../utils/WarrantyFields';
@@ -95,18 +96,16 @@ const WarrantyRecordsListModal = ({visible, onClose, fontSize, iconSizeValue, on
       onRequestClose={onClose}>
       <View style={styles.centeredView}>
         <View style={[styles.modalView, {height: (windowHeight * 60) / 100}]}>
-          <View style={styles.headerRow}>
-            <Text style={styles.titleText(fontSize)}>Add Warranty</Text>
-            <Pressable
-              testID={warranty_records_list_modal_test_ids.close_button}
-              accessible={true}
-              accessibilityLabel={warranty_records_list_modal_test_ids.close_button}
-              style={styles.closeButton}
-              hitSlop={10}
-              onPress={onClose}>
-              <CloseMainIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Add Warranty"
+            numberOfLines={0}
+            onClose={onClose}
+            closeTestID={warranty_records_list_modal_test_ids.close_button}
+            inset={16}
+            radius={12}
+            style={styles.modalHeaderBar}
+          />
+         
           <View style={{width: '100%'}}>
             <Search
               onChangeText={setSearchText}
@@ -183,17 +182,31 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modal padding (16) so the red bar runs edge to edge.
+    marginTop: -16,
+    marginHorizontal: -16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
   },
   // Shrinks (wraps) at large text so the close icon keeps its place.
   titleText: fontSize => ({
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     flexShrink: 1,
   }),
   closeButton: {
     flexShrink: 0,
     marginLeft: 8,
+  },
+  // Keeps the old header's gap above the search field.
+  modalHeaderBar: {
+    marginBottom: 10,
   },
   listScroll: {
     flex: 1,

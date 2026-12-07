@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import RNFS from 'react-native-fs';
 import { Platform, Image } from 'react-native';
 import moment from 'moment';
+import { renameText } from '../../Hooks/usePageNames';
 
 // ── Page constants (portrait A4) ─────────────────────────────────────────────
 const PW = 595;
@@ -84,7 +85,7 @@ const TYPE_CONFIG = {
   },
 
   work_order: {
-    title: 'Work Order Time Report',
+    title: renameText('Work Order Time Report'),
     cols: [
       { label: 'WO #',       key: 'wo_num',   w: 55  },
       { label: 'Work Order', key: 'wo_name',  w: 120 },

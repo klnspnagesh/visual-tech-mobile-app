@@ -8,6 +8,7 @@ import {scale} from '../../../../utils/Responsive';
 import textStyles from '../estimateDetails.styles';
 import ClipboardIcon from '../../../../assets/Images/ClipboardMain.svg';
 import PlusIcon from '../../../../assets/Images/PlusMain.svg';
+import {useRenamedText} from '../../../../Hooks/usePageNames';
 
 const EMPTY_LIST = [];
 
@@ -18,19 +19,23 @@ const EMPTY_LIST = [];
  * TODO: nothing links a work order to an estimate yet, so this is always
  * empty; pass the linked assignment ids once that link exists.
  */
-const EstimateDetailWorkOrdersSection = ({assignmentIds = EMPTY_LIST, navigation}) => (
+const EstimateDetailWorkOrdersSection = ({assignmentIds = EMPTY_LIST, navigation}) => {
+
+  const rt = useRenamedText();
+  return (
   <FormSection
     title={`Work Orders (${assignmentIds.length})`}
     Icon={ClipboardIcon}
     testID={estimate_details_test_ids.work_orders_section}
     bodyStyle={styles.body}
     rightAccessory={<PlusIcon width={theme.iconSize.base} height={theme.iconSize.base} />}>
-    <Text style={textStyles.secondaryText}>Work Orders tied to the Estimate</Text>
+    <Text style={textStyles.secondaryText}>{rt('Work Orders tied to the Estimate')}</Text>
     {assignmentIds.map(assignmentId => (
       <WoAssignmentCard key={assignmentId} assignmentId={assignmentId} navigation={navigation} />
     ))}
   </FormSection>
-);
+  );
+};
 
 export default React.memo(EstimateDetailWorkOrdersSection);
 

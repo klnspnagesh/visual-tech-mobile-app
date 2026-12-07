@@ -81,8 +81,10 @@ import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscar
 import { MathTruncStringHandler } from '../MathTruncHandler';
 import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useRenamedText } from '../../Hooks/usePageNames';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import TitleTooltipModal from './TitleTooltipModal';
+import WoStatusSyncIcon from './WoStatusSyncIcon';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -120,6 +122,8 @@ const DynamicHeader = ({
   const [isInSelection, setIsInSelection] = useState(false);
   // Measured for the title recentring below (title row width, title width).
   const [titleRowWidth, setTitleRowWidth] = useState(0);
+  // Built-in title text with the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [titleWidth, setTitleWidth] = useState(0);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   // Width of the icons on the right; the centred title is inset by it so it
@@ -182,13 +186,23 @@ const DynamicHeader = ({
   // put when a screen shows fewer icons. Held to the bar's limit, like the
   // icons it reserves room for.
   const rightZoneWidth = barIconBox(theme.iconSize.px25 + 8, barIconScale) * 2 + 10;
+  // Offline, the sync icon sits beside the back button, so the left zone
+  // reserves its width too and the title never runs under it.
+  const isConnected = useIsConnected();
+  const leftZoneWidth = BACK_BUTTON_WIDTH + (isConnected ? 0 : SYNC_ICON_WIDTH);
   // Shift that centres the title on the screen, capped at the free space on
-  // its right inside the padded row, so a long title never moves under the
-  // right-hand icons.
-  const titleCenterOffset = (rightZoneWidth - BACK_BUTTON_WIDTH) / 2;
-  const titleFreeRight =
-    (titleRowWidth - BACK_BUTTON_WIDTH - rightZoneWidth - titleWidth) / 2;
-  const titleShift = Math.max(0, Math.min(titleCenterOffset, titleFreeRight));
+  // either side of it inside the padded row, so a long title never moves under
+  // the right-hand icons - nor, offline, where the left zone (back + sync) can
+  // be the wider one and the shift is leftward, under the sync icon.
+  const titleCenterOffset = (rightZoneWidth - leftZoneWidth) / 2;
+  const titleFreeRight = Math.max(
+    0,
+    (titleRowWidth - leftZoneWidth - rightZoneWidth - titleWidth) / 2,
+  );
+  const titleShift = Math.max(
+    -titleFreeRight,
+    Math.min(titleCenterOffset, titleFreeRight),
+  );
 
   useEffect(() => {
     if (!showTitleTooltip) {
@@ -388,7 +402,6 @@ const DynamicHeader = ({
     resetLoadingStates();
   };
 
-  const isConnected = useIsConnected();
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
   };
@@ -633,7 +646,8 @@ const getTitleConfig = () => {
   if (title === APPLY_COLLECT_PAYMENTS) {
     return {
       onPress: onPressHandler,
-      labelPrefix: APPLY_COLLECT_PAYMENTS,
+      // labelPrefix: APPLY_COLLECT_PAYMENTS,
+      labelPrefix: 'Collect Payment',
       labelSuffix: '',
       fullWidth: true,
     };
@@ -653,7 +667,7 @@ const getTitleConfig = () => {
   const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? route?.sono : interfaceNumber;
   return {
     onPress: onPressHandler,
-    labelPrefix: ` ${route?.woName ?? route?.customerName ?? 'Work Order'}`,
+    labelPrefix: ` ${route?.woName ?? route?.customerName ?? rt('Work Order')}`,
     labelSuffix: `#${headerNumber}`,
   };
 };
@@ -823,7 +837,7 @@ const closeSyncErrorModal = () => {
 
   return (
     <>
-    <View>
+    <View style={styles.headerRoot}>
       {/* Chrome, not content: the bar grows a little with the text and icon
           settings and then stops, so its title and every action keep their
           place at any size (theme/ScaleLimit). */}
@@ -842,7 +856,8 @@ const closeSyncErrorModal = () => {
                 }
               ]}
             >
-              {onClose && title !== APPLY_COLLECT_PAYMENTS
+              {/* {onClose && title !== APPLY_COLLECT_PAYMENTS */}
+              {onClose
                 ? <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
                 : <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
               }
@@ -856,8 +871,8 @@ const closeSyncErrorModal = () => {
           style={[
             styles.titileView,
             hideRightIcons
-              ? { paddingHorizontal: BACK_BUTTON_WIDTH }
-              : { paddingLeft: BACK_BUTTON_WIDTH, paddingRight: rightZoneWidth },
+              ? { paddingHorizontal: leftZoneWidth }
+              : { paddingLeft: leftZoneWidth, paddingRight: rightZoneWidth },
           ]}
           pointerEvents={isReadOnly ? 'none' : 'auto'}
           onLayout={e => setTitleRowWidth(e.nativeEvent.layout.width)}>
@@ -891,13 +906,11 @@ const closeSyncErrorModal = () => {
         numberOfLines={1}
         ellipsizeMode="tail"
         maxFontSizeMultiplier={1.2}
+        // The prefix (name) is what shrinks; the #number suffix keeps its
+        // full width online and offline.
         style={[
           styles.titleColor(fontSize, orientation),
-          config.fullWidth
-            ? { flexShrink: 1 }
-            : orientation === Strings.LANDSCAPE
-              ? { flexShrink: 1 }
-              : { flexShrink: 1, maxWidth: !isConnected ? '55%' : undefined },
+          { flexShrink: 1 },
         ]}
       >
         {isLunchTask ? Strings.LUNCH : config.labelPrefix}
@@ -909,8 +922,7 @@ const closeSyncErrorModal = () => {
         maxFontSizeMultiplier={1.2}
         style={[
           styles.titleColor(fontSize, orientation),
-           { flexShrink: 0, marginRight: scale(15),
-            maxWidth: orientation === Strings.LANDSCAPE ? undefined : (!isConnected ? '30%' : undefined) }
+           { flexShrink: 0, marginRight: scale(15) }
         ]}
       >
          {' '}{config.labelSuffix}
@@ -957,7 +969,7 @@ const closeSyncErrorModal = () => {
             </Text>
           </Pressable>
         </View>
-        <View>
+        <View style={{ flexDirection: 'row', alignItems: alignProps.ITEMSCENTER, alignSelf: alignProps.FLEXEND }}>
           <Text
             style={{
               alignSelf: alignProps.FLEXEND,
@@ -968,6 +980,12 @@ const closeSyncErrorModal = () => {
             }}>
             {woStatus || statusData?.status}
           </Text>
+          {/* yellow / green / red: the last status change sending, synced, refused by the ERP */}
+          <WoStatusSyncIcon
+            workOrderId={route?.sono}
+            testID={work_order_test_ids.work_order_header_status_sync}
+            style={{ marginTop: 3 }}
+          />
         </View>
       </View>
       <View style={[styles.bottomLine(orientation,statusData?.color)]} />
@@ -1123,6 +1141,8 @@ const closeSyncErrorModal = () => {
 export default React.memo(DynamicHeader);
 
 const BACK_BUTTON_WIDTH = 50;
+// CommonSyncIcon's fixed width, shown beside the back button when offline.
+const SYNC_ICON_WIDTH = 30;
 // scaleIconBox() at the bar's limited icon scale (scaleIconBox is not limited).
 const barIconBox = (size, iconScale) =>
   PixelRatio.roundToNearestPixel(size * iconScale);
@@ -1146,7 +1166,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     paddingHorizontal:scale(2)
   }),
+  headerRoot: {
+    zIndex: 10,
+    elevation: 10,
+  },
   woView: {
+    zIndex: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: scale(6),
     justifyContent: JustifyContentProps.SPACEBETWEEN,

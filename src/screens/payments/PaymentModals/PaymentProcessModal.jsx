@@ -9,14 +9,17 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+// import Icon from 'react-native-vector-icons/Ionicons';
+// import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import DynamicButton from '../../../components/DynamicButton';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import CreditCardIcon from '../../../assets/Images/Creditcard.svg';
 import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../../utils/constants';
 import { postAdditionalChargeFields } from '../../../services/PaymentService';
 import { payments_test_ids } from '../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import { useRolePermission, useRolePermissionsReady } from '../../../utils/rolePermissions';
 import PaymentMethodsCard from '../components/utils/PaymentMethodsCard';
 import PaymentReceiptView from '../components/sections/PaymentReceiptView';
@@ -78,7 +81,11 @@ const PaymentProcessModal = ({
   charges = [],
   onPaymentComplete,
   onViewReceipt,
+  onPaymentRecorded,
 }) => {
+  const themeColors = useThemeColors();
+
+  const rt = useRenamedText();
   const permissionsReady = useRolePermissionsReady();
   const collectPermission = useRolePermission('workOrders.details.paymentCollection.collect');
   const canCollectPayment = permissionsReady && collectPermission;
@@ -168,7 +175,7 @@ const PaymentProcessModal = ({
       if (chargeRef) {
         setRecordFailed(true);
         setSaveError(
-          `The payment was taken (transaction ${chargeRef}) but could not be recorded on the work order. Do not collect it again.`,
+          rt(`The payment was taken (transaction ${chargeRef}) but could not be recorded on the work order. Do not collect it again.`),
         );
       } else {
         setSaveError('Could not record the payment. Please try again.');
@@ -179,6 +186,8 @@ const PaymentProcessModal = ({
       setSaving(false);
     }
     details.markRecorded?.();
+    // Payment is on the work order (cash, check or gateway) — e.g. the Done flow completes the WO now.
+    onPaymentRecorded?.();
     showReceipt(fields, details);
   };
 
@@ -258,22 +267,24 @@ const PaymentProcessModal = ({
             accessibilityLabel={payments_test_ids.payment_process_modal_backdrop}
           />
           <View style={styles.container}>
-            <View style={styles.dragHandle} />
-
-            <View style={styles.header}>
-              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-                {PAYMENT_PROCESS_SCREEN}
-              </Text>
-              <Pressable
-                onPress={handleClose}
-                hitSlop={8}
-                testID={payments_test_ids.payment_process_modal_close}
-                accessible={true}
-                accessibilityLabel={payments_test_ids.payment_process_modal_close}
-              >
-                <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
-              </Pressable>
-            </View>
+            {/* <View style={styles.dragHandle} /> */}
+            <ModalHeader
+              title={
+                <Text style={[styles.title, styles.modalHeaderTitle]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                  {PAYMENT_PROCESS_SCREEN}
+                </Text>
+              }
+              onClose={handleClose}
+              closeTestID={payments_test_ids.payment_process_modal_close}
+              inset={{ top: 0, horizontal: 0 }}
+              // radius={0}
+              radius={20}
+              style={styles.modalHeaderBar}
+            />
+            <View
+              pointerEvents="none"
+              style={[styles.dragHandle, {backgroundColor: themeColors.headerText}]}
+            />
 
             <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
               {receipt ? (
@@ -294,8 +305,7 @@ const PaymentProcessModal = ({
                   disabled={saving || recordFailed}
                   onCashCheckDetailsChange={handleCashCheckDetailsChange}
                   onGatewayPaymentComplete={handleGatewayPaymentComplete}
-                  onMethodTypeChange={setActiveMethodType}
-                />
+                  onMethodTypeChange={setActiveMethodType}                />
               )}
             </ScrollView>
 
@@ -353,25 +363,39 @@ const styles = StyleSheet.create({
     maxHeight: '95%',
   },
   dragHandle: {
+    position: 'absolute',
+    top: 6,
+    left: '50%',
+    marginLeft: -20,
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.gray5,
-    alignSelf: 'center',
-    marginVertical: 8,
+    opacity: 0.6,
+  },
+  modalHeaderBar: {
+    // Room above the title for the drag handle.
+    paddingTop: 14,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 14,
+    paddingTop: 8,
     paddingBottom: 8,
+    // backgroundColor: Colors.modalHeaderBg,
   },
   title: {
     flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.xl ?? 18,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
+  },
+  // The title is passed to ModalHeader as a node (keeps adjustsFontSizeToFit),
+  // so it needs the header text colour itself.
+  modalHeaderTitle: {
+    color: Colors.modalHeaderText,
   },
   scrollView: {
     flexGrow: 0,

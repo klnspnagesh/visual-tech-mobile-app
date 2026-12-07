@@ -54,6 +54,7 @@ import { uploadTransactions } from '../../services/TransactionUploader';
 import { getTransactions } from '../../services/DbInteractor';
 import { downloadWorkOrderWorkflows } from '../../services/WorkOrderService';
 import { localdbMultiplePdfs } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
+import { renameText } from '../../Hooks/usePageNames';
 
 // The work order's number (what the workflow download asks for).
 const interfaceNumberOf = workOrderId =>
@@ -1003,8 +1004,9 @@ const useAiTroubleshoot = ({
         // would push the tech to add it again and end up with two copies, so
         // this reports a sync problem instead.
         console.error('[AI] persisting AI workflow failed:', err);
-        const message =
-          'The workflow was saved but could not be loaded on this device. Refresh the work order.';
+        const message = renameText(
+          'The workflow was saved but could not be loaded on this device. Refresh the work order.',
+        );
         setError(message);
         // Built from the conversation, this is where the technician is looking.
         setChatError(message);
@@ -1184,7 +1186,7 @@ const useAiTroubleshoot = ({
     setWorkOrderChoice(prev => ({
       candidates: prev?.candidates || [],
       searchedServer: false,
-      status: 'Searching all work orders…',
+      status: renameText('Searching all work orders…'),
     }));
     const { candidates, equipment: equipmentOnly } = await searchServerWorkOrders(chatMessages);
     if (candidates.length > 0) {
@@ -1195,10 +1197,11 @@ const useAiTroubleshoot = ({
     const unit = equipmentOnly[0];
     setChatError(
       unit
-        ? `Found ${[unit.equipment_type, unit.serial_number].filter(Boolean).join(' ')}, but no work order for it. ` +
-            'Create a work order for it, or mention the work order number, and try again.'
-        : 'This conversation is not tied to a work order, and no work order matches it on this device or the server. ' +
-            "Open the work order, or mention its number or the equipment's serial number, and try again.",
+        ? `Found ${[unit.equipment_type, unit.serial_number].filter(Boolean).join(' ')}` +
+            renameText(', but no work order for it. ' +
+            'Create a work order for it, or mention the work order number, and try again.')
+        : renameText('This conversation is not tied to a work order, and no work order matches it on this device or the server. ' +
+            "Open the work order, or mention its number or the equipment's serial number, and try again."),
     );
   }, [chatMessages]);
 
@@ -1272,14 +1275,14 @@ const useAiTroubleshoot = ({
       if (!candidate?.workOrderId) return;
       setChatError('');
       if (candidate.source === 'server') {
-        setWorkOrderChoice(prev => prev && { ...prev, status: `Downloading work order ${candidate.interfaceNumber}…` });
+        setWorkOrderChoice(prev => prev && { ...prev, status: `${renameText('Downloading work order')} ${candidate.interfaceNumber}…` });
       }
       let target;
       try {
         target = await prepareWorkOrderCandidate(candidate, chatMessages);
       } catch (e) {
         setWorkOrderChoice(prev => prev && { ...prev, status: '' });
-        setChatError(e?.message || 'Could not get that work order onto this device.');
+        setChatError(e?.message || renameText('Could not get that work order onto this device.'));
         return;
       }
       setPickedTarget(target);
@@ -1375,7 +1378,7 @@ const useAiTroubleshoot = ({
         return {
           ok: false,
           saved: true,
-          error: 'The workflow was saved but could not be loaded on this device. Refresh the work order.',
+          error: renameText('The workflow was saved but could not be loaded on this device. Refresh the work order.'),
         };
       }
       if (woId) {

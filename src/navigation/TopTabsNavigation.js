@@ -10,18 +10,19 @@ import Registry from '../screens/Registry/Registry';
 
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
-import { BACKEND_TO_UI, completedStatus, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS, Status/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
+import { BACKEND_TO_UI, completedStatus, LOCK_PARTS_WHEN_WO_LOCKED, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS, Status/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
-import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
+import { BodySurface, useThemeColors } from '../theme';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
 import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from '../services/StatusChangeService';
+import { isDepartureStatusInDb } from '../utils/statusReferenceTypes';
 import useRegistryStore from '../store/RegistryStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
@@ -36,24 +37,38 @@ import { getRemoteDownload, getRemoteDownloadResult, holdRemotePreview, isRemote
 import { getReadOnlyParams } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import WoSignatureHost from '../components/signature/WoSignatureHost';
 import { useWoCompletionSignatureMissing, useWoSignatureMissing, useWoSignatureStore } from '../store/WoSignatureStore';
+import { WorkflowTabVisibleProvider } from '../screens/workflow/WorkflowContext';
+import { useSubscribedPackagesStore } from '../store/globalStore';
+import { renameText } from '../Hooks/usePageNames';
 
 const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
 
 // --------------------------------------------------
 
+// Details and Workflows are drawn on the tenant's body colour, as web
+// (--bodycolor): each paints its own background and BodySurface repaints the
+// text and icons on it. Media and Registry are not themed yet.
 const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, isPreviewPending }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isPreviewPending={isPreviewPending} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} />
+  <BodySurface>
+    <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isPreviewPending={isPreviewPending} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} />
+  </BodySurface>
 ));
 
 const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
+  const themeColors = useThemeColors();
   return (
     <View style={{marginTop:10,flex:1}}>
-      <WorkFlow
-        route={{ params }}
-        navigation={navigation}
-        isReadOnly={isReadOnly}
-        onReadOnlyPress={onReadOnlyPress}
-      />
+      {/* The gap above the list is body colour too (the tab view's own
+          background stays white for Media and Registry). */}
+      <View style={[StyleSheet.absoluteFillObject, {top: -10, backgroundColor: themeColors.body}]} />
+      <BodySurface>
+        <WorkFlow
+          route={{ params }}
+          navigation={navigation}
+          isReadOnly={isReadOnly}
+          onReadOnlyPress={onReadOnlyPress}
+        />
+      </BodySurface>
     </View>
   );
 });
@@ -67,8 +82,10 @@ const LibraryComponent = ({ params, navigation, isReadOnly, onReadOnlyPress }) =
 const TopTabsNavigation = ({ route, navigation }) => {
 const { workorderPreferences } = route.params;
 const customerNameField = workorderPreferences?.find(item => item.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || {};
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
   const layout = useWindowDimensions();
+  // The tab bar and the labour status strip sit on the body colour, as web.
+  const themeColors = useThemeColors();
 
 
   // workOrders.view is a module-wide master switch, sibling to list/details -
@@ -162,8 +179,8 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   }, [forwardedAssignmentId]);
 
   // Opened on a date-filter / search preview (not on the device yet): its download is already
-  // running. When it lands, the real ids go into the route params once; the tabs stay mounted
-  // (see tabViewKey) and the store-backed sections pick up the real assignment in place.
+  // running. When it lands, the real ids go into the route params once and the tabs remount on
+  // them (see tabViewKey).
   // If the download fails, go back to the list.
   // While the download runs the screen can't be left (see the beforeRemove guard); this lets the
   // failure / timeout paths through.
@@ -186,7 +203,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       active = false;
       Alert.alert(
         'Download is taking too long',
-        'This work order could not be downloaded in time. Please check your connection and try again.',
+        renameText('This work order could not be downloaded in time. Please check your connection and try again.'),
         [{ text: 'OK', onPress: leavePreview }],
         { cancelable: false },
       );
@@ -261,7 +278,10 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     } else{
       setLabourStatus({
       currentLabourStatus: resolveLabourUiStatus(
-        dbLabourTimeSheet[0] ?? { assignment_status: params?.woObject?.assignStatus },
+        dbLabourTimeSheet[0] ?? {
+          assignment_status: params?.woObject?.assignStatus,
+          is_departure_status: await isDepartureStatusInDb(params?.woObject?.assignStatus),
+        },
       ),
       isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
     });
@@ -295,15 +315,16 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   );
 
   const routes = useMemo(() => {
-    if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS }];
+    if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS, labelPath: 'workOrders.details.tabs.info' }];
     const base = [
-      { key: 'details', title: Strings.DETAILS },
-      ...(canViewWorkflowTab ? [{ key: 'workflow', title: Strings.WORKFLOW }] : []),
-      ...(canViewMediaCenterTab ? [{ key: 'media', title: Strings.MEDIACENTER2 }] : []),
+      { key: 'details', title: Strings.DETAILS, labelPath: 'workOrders.details.tabs.info' },
+      // labelPath: the tab's permission node; its sponsor name shows as the label (TopTabsTabBar).
+      ...(canViewWorkflowTab ? [{ key: 'workflow', title: Strings.WORKFLOW, labelPath: 'workOrders.details.tabs.workflows' }] : []),
+      ...(canViewMediaCenterTab ? [{ key: 'media', title: Strings.MEDIACENTER2, labelPath: 'workOrders.details.tabs.mediaCenter' }] : []),
     ];
 
     if (subscribedPackages?.hasVisualTechParts && canViewRegistryTab) {
-      base.push({ key: 'registry', title: Strings.REGISTRY });
+      base.push({ key: 'registry', title: Strings.REGISTRY, labelPath: 'workOrders.details.tabs.registry' });
     }
 
     return base;
@@ -353,18 +374,10 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       if (!canLeavePreviewRef.current) event.preventDefault();
     });
   }, [navigation, isPreviewPending]);
-  // The preview this screen opened on. The tabs keep its key once the downloaded ids are swapped in,
-  // so the swap fills the open Details screen instead of remounting (and reloading) it.
-  const [openedOnPreview] = useState(() => (isRemotePreviewKey(initialAssignmentId) ? initialAssignmentId : null));
-  const tabViewKey =
-    openedOnPreview &&
-    (currentAssignmentId === openedOnPreview ||
-      String(currentAssignmentId) === String(getRemoteDownloadResult(openedOnPreview)))
-      ? openedOnPreview
-      : currentAssignmentId;
+  const tabViewKey = currentAssignmentId;
   const woStatus = useWorkOrderListStore(state => state.workOrdersById[currentAssignmentId]?.status);
   const isWoCompleted = completedStatus.includes(woStatus);
-
+  
   // General lockdown (labour halted / WO completed) blocks everything with no
   // exceptions. The signature gate is narrower — DetailInfoSection carves the
   // pencil + memory-board icons out of it — so keep the two reasons distinguishable.
@@ -383,7 +396,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       return;
     }
     const message = isWoCompleted
-      ? 'This work order is completed.'
+      ? renameText('This work order is completed.')
       : 'The assignment is inactive. Navigate to an active assignment.';
     useLabourStore.getState().setToastMessage(message);
   }, [isWoCompleted, signatureLocked, completionSignatureMissing, params?.sono]);
@@ -391,10 +404,12 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   useEffect(() => {
     if (!toastMessage) return;
     setToastVisible(true);
+    // The view-only workflow notice is brief; every other toast keeps its 10 seconds.
+    const toastDurationMs = toastMessage === Strings.WORKFLOW_NOT_IN_TEAM ? 2000 : 10000;
     const timer = setTimeout(() => {
       setToastVisible(false);
       useLabourStore.getState().setToastMessage('');
-    }, 10000);
+    }, toastDurationMs);
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
@@ -484,7 +499,7 @@ const renderScene = useCallback(
           content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'registry':
-          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <Registry route={{ params }} navigation={navigation} isReadOnly={LOCK_PARTS_WHEN_WO_LOCKED && isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         default:
           return null;
@@ -530,6 +545,7 @@ const renderScene = useCallback(
         onReadOnlyPress={isPreviewPending ? undefined : handleReadOnlyHalt}
       />
 
+      <WorkflowTabVisibleProvider value={routes[index]?.key === 'workflow'}>
       <TabView
         key={tabViewKey}
         navigationState={{ index, routes }}
@@ -551,7 +567,7 @@ const renderScene = useCallback(
           return (
           <View>
            {!isLunchTask && (
-            <View style={styles.tabBarShadowParent}>
+            <View style={[styles.tabBarShadowParent, { backgroundColor: themeColors.body }]}>
               <CustomTabBar
                 {...props}
                 jumpTo={guardedJumpTo}
@@ -565,14 +581,16 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View style={styles.statusBox} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
-                  <LabourStatusFilter
-                    initialParams={route?.params?.params ?? route?.params}
-                    navigation={navigation}
-                    onGoToWorkflow={goToWorkflowTab}
-                    signatureMissing={signatureLocked}
-                    onSignatureRequired={handleReadOnlyHalt}
-                  />
+                <View style={[styles.statusBox, { backgroundColor: themeColors.body }, isPreviewPending && styles.statusBoxPending]} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
+                  <BodySurface>
+                    <LabourStatusFilter
+                      initialParams={route?.params?.params ?? route?.params}
+                      navigation={navigation}
+                      onGoToWorkflow={goToWorkflowTab}
+                      signatureMissing={signatureLocked}
+                      onSignatureRequired={handleReadOnlyHalt}
+                    />
+                  </BodySurface>
                 </View>
                 {!isPreviewPending && !isWoCompleted && signatureMissing == null && (
                   <Pressable
@@ -590,6 +608,7 @@ const renderScene = useCallback(
         }}
         style={{ backgroundColor: Colors.white }}
       />
+      </WorkflowTabVisibleProvider>
 
       {params && !isPreviewPending && (
         <TopSocketSyncHandler
@@ -662,6 +681,9 @@ const styles = StyleSheet.create({
   iconStyle: {
     padding: 0,
     marginTop:isTablet() ? 5 :0
+  },
+  statusBoxPending: {
+    opacity: 0.4,
   },
   statusBox: {
     width: '100%',

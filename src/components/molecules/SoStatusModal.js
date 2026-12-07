@@ -8,12 +8,14 @@ import {
 } from 'react-native';
 import NoteDelete2Styles from '../../screens/notes/modals/NoteDeleteModalStyles';
 import CustomText from '../../components/atoms/CustomText';
+import ModalHeader from '../../components/molecules/ModalHeader';
 import Strings from '../../utils/Strings';
 import {Status} from '../../utils/constants';
 import {wostatusasync} from '../../services/WorkOrderService';
 import {ModalPositions} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
 import {molecules_common_test_ids} from '../../utils/AutomationTestId';
+import {renameText} from '../../Hooks/usePageNames';
 
 const SoStatusModal = ({handleNewStatusPush, ...props}) => {
   const {fontSize} = useFontSize();
@@ -40,6 +42,7 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
         onPress={props.props}>
         <TouchableWithoutFeedback>
           <View style={NoteDelete2Styles.modalView3}>
+            <ModalHeader title={Strings.CHANGE_STATUS} inset={10} radius={3} />
             <View>
               <View>
                 <View style={NoteDelete2Styles.textViewAlert}>
@@ -49,7 +52,7 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
                   />
                   <CustomText
                     txtStyle={NoteDelete2Styles.ImageGallerytxt3(fontSize)}
-                    text={Strings.STATUSALERT2}
+                    text={renameText(Strings.STATUSALERT2)}
                   />
                   <CustomText
                     txtStyle={NoteDelete2Styles.ImageGallerytxt3(fontSize)}

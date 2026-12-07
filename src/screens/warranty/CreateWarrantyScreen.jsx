@@ -48,6 +48,7 @@ import WarrantyMainHeader from './components/sections/MainHeader';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { updateStepComplete } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import { renameText } from '../../Hooks/usePageNames';
 
 const CUSTOMER_KEY_SET = new Set(CUSTOMER_FIELDS.map(f => f.key));
 const NO_FIELD_ERRORS = {};
@@ -82,6 +83,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const linksClaimNumber = isWelbilt
     || isHoshizaki
     || normalizedName.includes(WARRANTY_TYPES.GLOBAL);
+  // Vendors whose saved row keeps customer/view_data in warranty_details, so the claim
+  // opened from its card shows its form, parts and labor. Hatco has no claim number to
+  // link, but its card view needs view_data all the same.
+  const savesViewData = linksClaimNumber || normalizedName.includes(WARRANTY_TYPES.HATCO);
 
   // A saved claim opened from its card (Records/Fetch row): shown read-only,
   // filled from warranty_details.view_data. Edit (Welbilt only) updates that
@@ -166,6 +171,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [registryOpenSerialParts, setRegistryOpenSerialParts] = useState({});
   const [partslogo, setPartslogo] = useState(null);
   const [manufacturerOptions, setManufacturerOptions] = useState([]);
+  // Set once the manufacturer list has loaded (even empty), so the equipment's
+  // manufacturer is only appended after the real options are in.
+  const [manufacturersLoaded, setManufacturersLoaded] = useState(false);
   const [accountOptions, setAccountOptions] = useState([]);
   const [warrantyTypeOptions, setWarrantyTypeOptions] = useState([]);
   const [loadingManufacturerData, setLoadingManufacturerData] = useState(false);
@@ -229,6 +237,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     editFromInfo,
     isWelbilt,
     linksClaimNumber,
+    savesViewData,
     savedWarrantyId,
     existingClaimNumber,
     editingSavedClaim,
@@ -258,6 +267,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               description: m.manufacturer_description || undefined,
             }))
           );
+          setManufacturersLoaded(true);
         })();
       }
     }
@@ -446,6 +456,30 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     setLoadingManufacturerData(false);
   }, [warrantyVendor, handleChange, infoFields]);
 
+
+  const equipmentMfgCode = String(selectedEquipment?.manufacturer_code || '').trim().toLowerCase();
+  useEffect(() => {
+    // OLD: if (viewWarranty || isViewMode || !equipmentMfgCode || !manufacturerOptions.length) return;
+    if (viewWarranty || isViewMode || !equipmentMfgCode || !manufacturersLoaded) return;
+    // OLD: const match = manufacturerOptions.find(
+    let match = manufacturerOptions.find(
+      option => String(option.name || '').trim().toLowerCase() === equipmentMfgCode,
+    );
+    // The equipment's manufacturer isn't in the list (e.g. it holds the name,
+    // "Manitowoc Food Service Group", not a code): append it as an option and
+    // select it. Adding it re-runs this effect, which then finds it.
+    if (!match) {
+      const value = String(selectedEquipment.manufacturer_code).trim();
+      // Prefixed id: the value may look like an existing manufacturer's id ("41"),
+      // and two options with one id confuse the dropdown.
+      match = { id: `equipment:${value}`, name: value };
+      setManufacturerOptions(prev => [...prev, match]);
+    }
+    // OLD: if (!match || match.name === latestRef.current.infoValues.manufactureCode) return;
+    if (match.name === latestRef.current.infoValues.manufactureCode) return;
+    handleManufacturerSelect(match);
+  }, [equipmentMfgCode, manufacturerOptions, manufacturersLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleEquipSelection = useCallback(equipment => {
     setSelectedEquipment(equipment);
     setInfoValues(prev => ({
@@ -613,7 +647,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     });
   }, []);
 
-  // warranty_details for Welbilt/Hoshizaki/Global: the claim response plus
+  // warranty_details for Welbilt/Hoshizaki/Global/Hatco: the claim response plus
   // what the claim view (here and VTWeb's) reads back - customer, and
   // view_data with the whole form, equipment, parts and labor. The posted
   // payload stays in it too - equipment's warranty claims list reads
@@ -675,12 +709,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       warrantyName, partslogo, sono, interfacenumber, workOrdersById, assignmentId, assignmentIdParam,
       isWelbilt,
     } = latestRef.current;
-    const { customerValues, infoValues, selectedEquipment, registryParts, customerId } = formState ?? latestRef.current;
+    const { customerValues, infoValues, selectedEquipment, registryParts, laborLines, customerId } = formState ?? latestRef.current;
     navigation.navigate(WARRANTYINFO, {
       warrantyName,
       formValues: { ...customerValues, ...infoValues },
       selectedEquipment,
       registryParts,
+      laborLines,
       partslogo,
       claimResult: result,
       sono,
@@ -701,11 +736,12 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   // editFromInfo: back to the WarrantyInfo it was opened from, showing the
   // saved claim as just saved (and polling its job). Its other params stay.
   const returnToWarrantyInfo = useCallback(({ result, savedClaim }) => {
-    const { customerValues, infoValues, selectedEquipment, registryParts, customerId, partslogo } = latestRef.current;
+    const { customerValues, infoValues, selectedEquipment, registryParts, laborLines, customerId, partslogo } = latestRef.current;
     navigation.popTo(WARRANTYINFO, {
       formValues: { ...customerValues, ...infoValues },
       selectedEquipment,
       registryParts,
+      laborLines,
       partslogo,
       claimResult: result,
       custNo: customerId,
@@ -734,7 +770,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     const {
       submittingClaim, canSaveWarranty, warrantyName, infoValues,
       customerValues, primaryContact, workOrdersById, assignmentId,
-      workorder_step_id, sono, isWelbilt, linksClaimNumber, savedWarrantyId,
+      workorder_step_id, sono, isWelbilt, linksClaimNumber, savesViewData, savedWarrantyId,
       existingClaimNumber, editingSavedClaim, viewWarranty, editFromInfo,
       registryParts, laborLines,
     } = latestRef.current;
@@ -847,7 +883,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           params: { fileName: 'AOSmithWarrantyClaimSummary', title: 'A.O.Smith Warranty Claim Summary', filePath, action: 'view', popCount: 2 },
         });
       } catch (error) {
-        setModalErrors(['Failed to generate warranty PDF.']);
+        setModalErrors([renameText('Failed to generate warranty PDF.')]);
         setErrorModal(true);
       } finally {
         setSubmittingClaim(false);
@@ -859,7 +895,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     try {
       const payload = buildWarrantyClaimPayload();
       const response = await createWarrantyClaim(payload, warrantyName);
-      const warrantyDetails = linksClaimNumber ? buildSavedWarrantyDetails(payload, response) : payload;
+      // const warrantyDetails = linksClaimNumber ? buildSavedWarrantyDetails(payload, response) : payload;
+      const warrantyDetails = savesViewData ? buildSavedWarrantyDetails(payload, response) : payload;
 
       let newWarrantyId = null;
       try {
@@ -1128,7 +1165,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
       <ShowMessageModal
         messageModalVisible={claimSubmittedModal}
-        showMessage="Your warranty claim has been submitted and is being processed. You will be notified when the processing is complete."
+        showMessage={renameText('Your warranty claim has been submitted and is being processed. You will be notified when the processing is complete.')}
         primaryResponseButton={Strings.BTNPOSITIVE}
         handleMessageModal={handleClaimSubmittedOk}
         closeModal={handleClaimSubmittedOk}

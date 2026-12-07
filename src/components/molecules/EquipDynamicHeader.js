@@ -8,7 +8,7 @@ import {
   Platform,
   PixelRatio,
 } from 'react-native';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
@@ -50,9 +50,10 @@ import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
 import { scale, moderateScale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
-import Orientation from 'react-native-orientation-locker';
-import { shareFun } from '../../services/WorkOrderService';
+import { buildShareUrl } from '../../services/WorkOrderService';
+import SharingOptionsModal from '../../screens/workorder/workorder/modals/SharingOptionsModal';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
 const EquipDynamicHeader = ({
   route,
@@ -62,6 +63,8 @@ const EquipDynamicHeader = ({
   navigateToDuplicateScreen,
 }) => {
   const canEditEquipment = getRolePermission('equipment.details.edit');
+  // The underline is the tenant's tertiary colour, as on web.
+  const themeColors = useThemeColors();
   const statusData = useLabourStore(state => state.statusData);
 
   const {fontSize} = useFontSize();
@@ -70,6 +73,7 @@ const EquipDynamicHeader = ({
   const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [titleBarWidth, setTitleBarWidth] = React.useState(0);
+  const rt = useRenamedText();
   const [titleContentWidth, setTitleContentWidth] = React.useState(0);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -278,24 +282,18 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
     stopRecordingHandler()
   };
 
+  // The Share modal, as for a work order: the equipment's web link to copy,
+  // Quick Share (the system share sheet) or a QR code. The modal keeps the
+  // share sheet up across a rotation itself.
+  const [shareUrl, setShareUrl] = React.useState('');
+  const [sharingModal, setSharingModal] = React.useState(false);
+  const shareEquipObj = route?.params?.equipObj;
+  const shareCustId = route?.params?.custNo ?? route?.params?.custNum ?? route?.params?.customer_id;
   const handleShare = async () => {
-    const equipObj = route?.params?.equipObj;
-    const custId = route?.params?.custNo ?? route?.params?.custNum ?? route?.params?.customer_id;
-    Orientation.getOrientation(async (orientation) => {
-      if (orientation.includes('LANDSCAPE')) {
-        Orientation.lockToLandscape();
-      } else {
-        Orientation.lockToPortrait();
-      }
-
-      try {
-        await shareFun(route?.params, custId, equipObj);
-      } finally {
-        setTimeout(() => {
-          Orientation.unlockAllOrientations();
-        }, 1500);
-      }
-    });
+    const url = await buildShareUrl(route?.params, shareCustId, shareEquipObj);
+    if (!url) return;
+    setShareUrl(url);
+    setSharingModal(true);
   };
 
   const handleBackButton = () => {
@@ -488,7 +486,7 @@ const handleimgChange = async (
   };
   const equipmentReference = getEquipmentReference(headerEquipObj);
 
-  const equipmentTitleText = route?.params?.equipObj?.note || Strings.EQUIPMENTINFO;
+  const equipmentTitleText = route?.params?.equipObj?.note || rt(Strings.EQUIPMENTINFO);
   const fullEquipmentTitle = isValidReference(equipmentReference)
     ? `${equipmentTitleText} #${String(MathTruncStringHandler(equipmentReference))}`
     : equipmentTitleText;
@@ -729,7 +727,7 @@ const handleimgChange = async (
           </Pressable>
         </View>
 
-        <View style={[styles.bottomLine]} />
+        <View style={[styles.bottomLine, {borderBottomColor: themeColors.tertiary}]} />
       </View>
       <TitleTooltipModal visible={showTitleTooltip} text={fullEquipmentTitle} />
         {videoModalVisible && (<VideoModal
@@ -821,6 +819,16 @@ const handleimgChange = async (
           filenameConflictCallbackRef.current = null;
         }}
       />
+      {sharingModal ? (
+        <SharingOptionsModal
+          visible={sharingModal}
+          close={() => setSharingModal(false)}
+          url={shareUrl}
+          item={route?.params}
+          custId={shareCustId}
+          equipObj={shareEquipObj}
+        />
+      ) : null}
     </View>
   );
 };

@@ -282,7 +282,7 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
               note, line_number, equipment_id, response_workflow_id
               FROM work_order_workflow
               WHERE work_order_id = ? AND sponsor_id = ?
-              ORDER BY line_number ASC`,
+              ORDER BY line_number ASC, rowid ASC`,
             [MathTruncStringHandler(id), Number(loggedInSponsor)],
             async (_, res) => {
               const woWorkflowResponse = [];
@@ -704,6 +704,28 @@ export const updateStepComplete = async (work_order_step_id, flag, parent) => {
             flag ? 0 : 1
           } WHERE work_order_workflow_step_id = ?`,
           [MathTruncStringHandler(work_order_step_id)],
+          (_, resultSet) => {
+            resolve(resultSet.rowsAffected > 0);
+          },
+          (_, error) => reject(error),
+        );
+      },
+      error => reject(error),
+      () => {},
+    );
+  });
+};
+
+// The contact tied to a "Create Contact" step; null clears it. Estimate steps
+// have no contact_id column (the step-contact API is work order only), so they're skipped.
+export const updateStepContactId = async (work_order_step_id, contactId, parent) => {
+  if (isEstimateParent(parent)) return false;
+  return new Promise((resolve, reject) => {
+    workflowDb(sqliteDb, parent).transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE work_order_workflow_step SET contact_id = ? WHERE work_order_workflow_step_id = ?',
+          [contactId ? MathTruncStringHandler(contactId) : null, MathTruncStringHandler(work_order_step_id)],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
           },
@@ -1607,7 +1629,7 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
 
   export const deleteAttachmentsBasedOnStepIds = async (stepIds, reference_type) => {
   if (!stepIds || stepIds.length === 0) { return; }
-  console.log(stepIds, reference_type, 'stepIds, reference_typestepIds, reference_typestepIds, reference_type')
+
   const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
   if (cleanIds.length === 0) { return; }
   const ph = cleanIds.map(() => '?').join(',');

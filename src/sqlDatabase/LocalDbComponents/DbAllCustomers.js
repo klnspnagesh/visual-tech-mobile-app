@@ -196,7 +196,7 @@ export const insertOneCustomerOnSelect = async item => {
           item?.state || '',
           item?.zip_code || '',
           item?.note || '',
-          item?.interface_number || 0,
+          item?.interface_number || '',
           item?.extra_field_1 || '',
           item?.extra_field_2 || '',
           item?.extra_field_3 || '',

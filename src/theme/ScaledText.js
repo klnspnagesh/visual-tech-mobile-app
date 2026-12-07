@@ -13,6 +13,14 @@ import {
   selectOsTextScale,
   useAppScaleStore,
 } from './scaleStore';
+import {
+  BodyColorContext,
+  SurfaceTintContext,
+  paintFlatStyle,
+  textInkOverride,
+  tintPlaceholderColor,
+} from './SurfaceTint';
+import { surfaceTintFor } from './themeColors';
 
 /**
  * =========================================================
@@ -137,12 +145,16 @@ export const scaleTextStyle = (
   iconScale,
   insideText,
   relaxSize = true,
+  // The caller's StyleSheet.flatten(style), when it already has one (the body
+  // colour path), so the style is not flattened twice per render.
+  flatStyle,
 ) => {
   if (fontScale === 1 && iconScale === 1) {
     return style;
   }
 
-  const flat = StyleSheet.flatten(style);
+  // const flat = StyleSheet.flatten(style);
+  const flat = flatStyle !== undefined ? flatStyle : StyleSheet.flatten(style);
   const scale = isIconFontFamily(flat?.fontFamily) ? iconScale : fontScale;
   if (scale === 1) {
     return style;
@@ -284,16 +296,38 @@ export const makeScaledText = BaseText => {
     );
     const iosBoldText = useAppScaleStore(selectIosBoldText);
     const insideText = useContext(TextAncestorContext);
+    // On a dark tenant surface, neutral ink is repainted to read on it
+    // (SurfaceTint.js). Null everywhere else, which costs nothing.
+    const surfaceTint = useContext(SurfaceTintContext);
+    const body = useContext(BodyColorContext);
 
-    const scaledStyle = useMemo(
-      () =>
+    const scaledStyle = useMemo(() => {
+      // const scale = s =>
+      //   withBoldTextUndone(scaleTextStyle(s, fontScale, iconScale, insideText), iosBoldText, insideText);
+      const scale = (s, flatStyle) =>
         withBoldTextUndone(
-          scaleTextStyle(style, fontScale, iconScale, insideText),
+          scaleTextStyle(s, fontScale, iconScale, insideText, true, flatStyle),
           iosBoldText,
           insideText,
-        ),
-      [style, fontScale, iconScale, insideText, iosBoldText],
-    );
+        );
+      if (!body && !surfaceTint) {
+        return scale(style);
+      }
+      // Flattened once for both the paint and the ink. A white Text
+      // background (a label "chip") takes the body colour too, and a Text
+      // with a fill of its own is its own surface.
+      const flat = StyleSheet.flatten(style);
+      const painted = paintFlatStyle(style, flat, body);
+      const own =
+        painted.surface === undefined ? undefined : surfaceTintFor(painted.surface);
+      const ink = textInkOverride(flat?.color, own === undefined ? surfaceTint : own, insideText);
+      // const scaled = scale(painted.style);
+      const scaled = scale(painted.style, flat);
+      if (!ink) {
+        return scaled;
+      }
+      return scaled == null ? ink : [scaled, ink];
+    }, [style, body, fontScale, iconScale, insideText, iosBoldText, surfaceTint]);
 
     // Spread last: React Native's own OS scaling stays off; osScaleFor has
     // already applied the device size the way the caller asked.
@@ -333,15 +367,43 @@ export const makeScaledTextInput = BaseTextInput => {
       limit?.exact,
     );
     const iosBoldText = useAppScaleStore(selectIosBoldText);
+    // Like web's inputs: a white field takes the tenant body colour, and its
+    // text and placeholder read on whatever it sits on (SurfaceTint.js).
+    const body = useContext(BodyColorContext);
+    const outerTint = useContext(SurfaceTintContext);
 
-    const scaledStyle = useMemo(
-      () =>
+    const { scaledStyle, inputTint } = useMemo(() => {
+      // const scale = s =>
+      //   withBoldTextUndone(
+      //     scaleTextStyle(s, fontScale, iconScale, false, !rest.multiline),
+      const scale = (s, flatStyle) =>
         withBoldTextUndone(
-          scaleTextStyle(style, fontScale, iconScale, false, !rest.multiline),
+          scaleTextStyle(s, fontScale, iconScale, false, !rest.multiline, flatStyle),
           iosBoldText,
           false,
-        ),
-      [style, fontScale, iconScale, rest.multiline, iosBoldText],
+        );
+      if (!body && !outerTint) {
+        return { scaledStyle: scale(style), inputTint: outerTint };
+      }
+      // Flattened once for both the paint and the ink.
+      const flat = StyleSheet.flatten(style);
+      const painted = paintFlatStyle(style, flat, body);
+      const own =
+        painted.surface === undefined ? undefined : surfaceTintFor(painted.surface);
+      // A field with a fill of its own is its own surface (a dark body-coloured
+      // box inside a dialog still gets light text).
+      const tint = own === undefined ? outerTint : own;
+      const ink = textInkOverride(flat?.color, tint, false);
+      // const scaled = scale(painted.style);
+      const scaled = scale(painted.style, flat);
+      return {
+        scaledStyle: ink ? (scaled == null ? ink : [scaled, ink]) : scaled,
+        inputTint: tint,
+      };
+    }, [style, body, outerTint, fontScale, iconScale, rest.multiline, iosBoldText]);
+    const placeholderTextColor = tintPlaceholderColor(
+      rest.placeholderTextColor,
+      inputTint,
     );
 
     // Android lets a single-line input's placeholder wrap onto a second line,
@@ -356,6 +418,7 @@ export const makeScaledTextInput = BaseTextInput => {
       <BaseTextInput
         {...rest}
         {...lineProps}
+        placeholderTextColor={placeholderTextColor}
         style={scaledStyle}
         {...FORCED_TEXT_PROPS}
       />

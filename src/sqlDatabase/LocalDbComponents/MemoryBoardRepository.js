@@ -233,6 +233,36 @@ export const findByRecordeRcentViewExists = async (
 };
 
 
+// The work order's memory board note ('' when it has none), read from the local recent_view table.
+export const getWorkOrderMemoryBoardNote = async (viewType, workorderId) => {
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  return await new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT note
+         FROM recent_view
+         WHERE view_type = ?
+         AND reference_id IN (?, ?)
+         AND reference_type = ?
+         AND work_order_id IN (?, ?)
+         AND sponsor_id = ?
+         LIMIT 1`,
+        [
+          viewType,
+          ...idVariants(workorderId),
+          notesTagsTypes.work_order,
+          ...idVariants(workorderId),
+          loggedInSponsor,
+        ],
+        (_, results) => {
+          resolve(results.rows.length ? results.rows.item(0).note ?? '' : '');
+        },
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
+
 export const findByCustomerRcentViewExists = async (
   viewType,
   referenceId,

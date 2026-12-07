@@ -18,6 +18,8 @@ import Colors from '../../../utils/Colors';
 import MultiSelectDropDown from '../../../components/MultiSelectDropDown';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import {charts_test_ids} from '../../../utils/AutomationTestId';
+import {useRenamedText, renameText} from '../../../Hooks/usePageNames';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const ChartWoRangeSelector = ({
   visible,
@@ -29,6 +31,8 @@ const ChartWoRangeSelector = ({
   onClose,
   fontSize,
 }) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [localFromWo, setLocalFromWo] = useState(fromWo ?? '');
   const [localToWo, setLocalToWo] = useState(toWo ?? '');
   const [localSelectedWos, setLocalSelectedWos] = useState(selectedWos ?? []);
@@ -88,12 +92,12 @@ const ChartWoRangeSelector = ({
       const missingFrom = !localFromWo;
       const missingTo = !localToWo;
       if (missingFrom && !missingTo) {
-        setFromWoError('Select a value in From Work Order field.');
+        setFromWoError(rt('Select a value in From Work Order field.'));
         setToWoError(null);
         return;
       }
       if (!missingFrom && missingTo) {
-        setToWoError('Select a value in To Work Order field.');
+        setToWoError(rt('Select a value in To Work Order field.'));
         setFromWoError(null);
         return;
       }
@@ -105,7 +109,7 @@ const ChartWoRangeSelector = ({
       toWo: localToWo,
       selectedWos: localSelectedWos,
     });
-  }, [onApply, localFromWo, localToWo, localSelectedWos]);
+  }, [onApply, localFromWo, localToWo, localSelectedWos, rt]);
 
   return (
     <Modal
@@ -116,26 +120,25 @@ const ChartWoRangeSelector = ({
       onRequestClose={handleClose}>
       <View style={styles.backdrop}>
         <View style={styles.container}>
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle(fontSize)}>
-              Work Order Range Selection
-            </Text>
-            <Pressable
-              testID={charts_test_ids.chart_wo_selector_close}
-              accessible={true}
-              accessibilityLabel={charts_test_ids.chart_wo_selector_close}
-              onPress={handleClose} hitSlop={8}>
+        
+          <ModalHeader
+            title="Work Order Range Selection"
+            numberOfLines={2}
+            onClose={handleClose}
+            closeTestID={charts_test_ids.chart_wo_selector_close}
+            closeIcon={
               <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+            }
+            radius={12}
+            style={styles.modalHeaderBar}
+          />
 
           {/* Body */}
           <View style={styles.body}>
             {/* From / To WO inputs */}
             <ScrollView contentContainerStyle={styles.woRow} style={{ }}>
               <View style={[styles.woCol, (localSelectedWos.length > 0 || pendingWoCount > 0) && styles.woColDisabled]}>
-                <Text style={styles.fieldLabel(fontSize)}>From Work Order #</Text>
+                <Text style={styles.fieldLabel(fontSize)}>{rt('From Work Order #')}</Text>
                 <CustomSearchDropdown
                   key={`from-${resetKey}`}
                   data={uniqueWorkOrders}
@@ -158,7 +161,7 @@ const ChartWoRangeSelector = ({
               </View>
 
               <View style={[styles.woCol, (localSelectedWos.length > 0 || pendingWoCount > 0) && styles.woColDisabled]}>
-                <Text style={styles.fieldLabel(fontSize)}>To Work Order #</Text>
+                <Text style={styles.fieldLabel(fontSize)}>{rt('To Work Order #')}</Text>
                 <CustomSearchDropdown
                   key={`to-${resetKey}`}
                   data={uniqueWorkOrders}
@@ -182,7 +185,7 @@ const ChartWoRangeSelector = ({
 
             {/* Specific WO multi-select */}
            <Text style={styles.fieldLabel(fontSize)}>
-              Or Select specific work orders
+              {renameText('Or Select specific work orders')}
             </Text>
             <MultiSelectDropDown
               key={resetKey}
@@ -190,7 +193,7 @@ const ChartWoRangeSelector = ({
               dropdownIdLabel="work_order_id"
               dropdownNameLabel="wo_number"
               dropDownLabel="Select Specific Workorders"
-              placeholder="Please select specific workorders"
+              placeholder={renameText('Please select specific work orders')}
               value={localSelectedWos}
               onItemSelect={items => {
                 setLocalSelectedWos(items);
@@ -273,12 +276,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1.5,
     borderBottomColor: Colors.gray5,
+    // backgroundColor: Colors.modalHeaderBg,
+  },
+  modalHeaderBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 0,
   },
   headerTitle: fontSize => ({
     flex: 1,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
   }),
   body: {
     paddingHorizontal: 16,

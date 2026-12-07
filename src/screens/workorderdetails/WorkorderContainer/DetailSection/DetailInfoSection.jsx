@@ -5,7 +5,7 @@ import {
     CollapseHeader,
     CollapseBody,
 } from 'accordion-collapse-react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+// import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Avatar from '../../../../components/atoms/Avatar';
 import ClipBoardIcon from '../../../../assets/Images/list.svg';
@@ -19,7 +19,7 @@ import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import {theme} from '../../../../theme';
+import {theme, Surface} from '../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
@@ -53,10 +53,14 @@ import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../..
 import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { generateUuidV32 } from '../../../../services/Uuid';
 import { useAuthStore } from '../../../../store/globalStore';
+import TechnicianAvatar from '../../../../components/molecules/TechnicianAvatar';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import WoSignatureThumbnails from '../../../../components/signature/WoSignatureThumbnails';
 import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
 import { selectSignatureMissing, useWoSignatureEntry, useWoSignatureStore } from '../../../../store/WoSignatureStore';
+import {AddTagFace} from '../../../../components/molecules/AddTagChip';
+import { useNodeText } from '../../../../Hooks/usePageNames';
+import { getFieldLabel } from '../../../workorder/workorder/createWo/WorkOrderFields';
 
 // Renders nothing without an assignment. The check lives here, not in the
 // content, so every hook below always runs in the same order.
@@ -225,6 +229,21 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     return map;
   }, [showHideFields]);
 
+  // Labels come from the work-order field setup (same source as Create Work
+  // Order), so an org that renames e.g. "reason" sees its own label here.
+  const fieldLabels = useMemo(() => {
+    const format = (fieldName, defaultLabel) =>
+      getFieldLabel(fieldName, defaultLabel, showHideFields)
+        ?.replace(/_/g, ' ')
+        ?.replace(/\b\w/g, c => c.toUpperCase());
+    return {
+      reason: format(ORIGINALWOMASTERFIELDS.WOREASON, 'Reason'),
+      description: format(ORIGINALWOMASTERFIELDS.WODESCRIPTION, 'Description'),
+      workComment: format(ORIGINALWOMASTERFIELDS.WOCOMMENT, 'Work Comment'),
+      billComment: format(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 'Bill Comment'),
+    };
+  }, [showHideFields]);
+
   // Generic master_field-keyed role-permission lookup, ANDed onto the existing
   // non-role showHideFields visibility above (same pattern as EquipmentInfo.js).
   const canViewWoAddressField = getRolePermission('workOrders.details.fields.address.view');
@@ -247,6 +266,9 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
   const canViewCommunication = getRolePermission('communication.view');
   const canCreateWoDetailsTag = getRolePermission('workOrders.details.tags.create');
   const canDeleteWoDetailsTag = getRolePermission('workOrders.details.tags.delete');
+  // Sponsor's name for the tags node (e.g. "Additional Info"): details node first, then the list node.
+  const nt = useNodeText();
+  const addTagLabel = nt('workOrders.details.tags', nt('workOrders.list.tags', 'Add Tag'));
 
   const isCustomerNameVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.CUSTOMERNAME] &&
@@ -322,8 +344,10 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     });
   }
 
+    const infoPhone = String(woDetails?.telephone || customerData?.phone || '').replace(/\D/g, '');
+
     const phoneLink = () => {
-        const phone = customerData?.phone;
+        const phone = infoPhone;
         const prefix = callingCode ? `+${callingCode}` : '';
         Linking.openURL(`tel:${prefix}${phone}`);
     }
@@ -500,11 +524,18 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     measure();
   }, []);
 
-  // Re-runs when a preview's downloaded assignment is swapped in, which can add technicians.
-  // getAllTechnicians is recreated every render; listing it would refetch on every render.
+  // Re-runs when a preview's downloaded assignment is swapped in, or when the work order's
+  // technicians change (e.g. added from another device and synced over the socket).
+  // Keyed on the codes, not TechData: that array is rebuilt whenever any work order in the
+  // store changes. getAllTechnicians is recreated every render; listing it would refetch
+  // on every render.
+  const techCodesKey = useMemo(
+    () => [...new Set((TechData || []).map(t => t?.technician_code).filter(Boolean))].sort().join(','),
+    [TechData],
+  );
   useEffect(() => {
     getAllTechnicians();
-  }, [assignmentId]);
+  }, [assignmentId, techCodesKey]);
 
   const addTagButton = canCreateWoDetailsTag ? (
     <Pressable
@@ -513,14 +544,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
      accessibilityLabel={work_order_test_ids.work_order_tag_add_button}
       onPress={addTagHandler}
     >
-      <View style={styles.addTagView}>
-        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-        <Icon
-          name={Strings.ADDPLUS}
-          size={theme.iconSize.sm}
-          color={'black'}
-        />
-      </View>
+      <AddTagFace label={addTagLabel} style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
     </Pressable>
   ) : null;
 
@@ -628,9 +652,9 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     isWoNameVisible && { key: 'woName', text: `${woDetails?.name}` },
     // Shown only when customerData has a name, so fall back to it while the prop is empty.
     isCustomerNameVisible && { key: 'customerName', text: String(customerName || customerData.name) },
-    canViewCustomerTelephone && customerData?.phone && {
+    canViewCustomerTelephone && infoPhone && {
       key: 'phone',
-      text: `${callingCode ? `+${callingCode} ` : ''}${customerData.phone.replace(
+      text: `${callingCode ? `+${callingCode} ` : ''}${infoPhone.replace(
         /(\d{3})(\d{3})(\d{4})/,
         (_, areaCode, prefix, lineNumber) => `${areaCode}-${prefix}-${lineNumber}`,
       )}`,
@@ -692,13 +716,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     </View>
   );
 
-  // Left values sit in a column beside the right values; each column stacks on
-  // its own, so a wrapped call type doesn't push the phone down. It starts with
-  // one left value per right value, then adjusts after layout: a left value that
-  // starts below the bottom of the right column moves out to full width, and
-  // while the left column is shorter the next value (email, address) moves in.
-  // A value can always move out, but never back into a count it was moved out
-  // of for the same values, so it can't loop. Column widths: infoColumnWidths.
+
   const infoSignature = JSON.stringify([
     infoLeftItems.map(item => item.text),
     infoRightItems.map(item => item.text),
@@ -713,13 +731,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
   const infoLeftIsShorter =
     infoLeftBeside.length > 0 && longestText(infoLeftBeside) <= longestText(infoRightItems);
 
-  // Column widths from each value's measured single-line size: try splits across
-  // the row and keep the one with the fewest lines in both columns together, then
-  // the one whose taller column is shortest. Left values that end up below the
-  // right column move out to full width (see adjustInfoBesideCount). The left
-  // column then shrinks to its widest wrapped line and
-  // the right column gets the rest. Until everything is measured, the
-  // length-based styles above are used.
+
   const infoColumnWidths = (() => {
     const rightPadding = 8;
     const sized = items => items.map(item => ({ item, size: infoNaturalSizes[item.key] }));
@@ -728,7 +740,6 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     // A size as wide as the measuring layer was not sized to its text: don't trust it.
     const unmeasured = ({ size }) => !size || size.width >= styles.infoMeasureLayer.width - 1;
     if (!infoRowWidth || !left.length || [...left, ...right].some(unmeasured)) {
-      console.log('[InfoWidths] fallback', JSON.stringify({ row: infoRowWidth, left, right }));
       return null;
     }
     // Wraps a value word by word at `width`, counting each character at the
@@ -786,13 +797,6 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     });
     const widestLeftLine = Math.max(...left.map(entry => wrap(entry, best.leftWidth).widest));
     const leftWidth = Math.min(best.leftWidth, Math.ceil(widestLeftLine) + 2);
-    console.log('[InfoWidths]', JSON.stringify({
-      row: infoRowWidth,
-      left: left.map(({ item, size }) => [item.text, size]),
-      right: right.map(({ item, size }) => [item.text, size]),
-      best,
-      leftWidth,
-    }));
     return { leftWidth, rightWidth: infoRowWidth - leftWidth };
   })();
   const onInfoRowLayout = event => {
@@ -877,7 +881,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
 
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
-                        Info
+                        {nt('workOrders.details.tabs.info', 'Info')}
                       </Text>
                     </View>
                   </View>
@@ -939,7 +943,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
 
                     {subscribedPackages?.hasCommunications &&
                       canViewCustomerTelephone &&
-                      customerData?.phone && (
+                      !!infoPhone && (
                         <View>
                           <Pressable
                             testID={work_order_test_ids.work_order_details_phone_icon}
@@ -1098,7 +1102,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                     },
                   ]}>
                   <Text style={WoDetailsStyles.descView(fontSize)}>
-                    Reason :
+                    {fieldLabels.reason} :
                     <Text style={WoDetailsStyles.servicetypeReasonText(
                       fontSize,
                     )}>
@@ -1119,7 +1123,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                 }>
                 <View>
                   <Text  style={WoDetailsStyles.descView(fontSize)}>
-                    Description :
+                    {fieldLabels.description} :
                   </Text>
                 </View>
                 <View style={{ marginTop: 1, }}>
@@ -1138,7 +1142,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
               <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize)}>
-                  Work Comment :
+                  {fieldLabels.workComment} :
                 </Text>
 
                 <View style={{ flexShrink: 1 }}>
@@ -1155,7 +1159,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
               <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize)}>
-                  Bill Comment :
+                  {fieldLabels.billComment} :
                 </Text>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={styles.woBillVaule(fontSize)}>
@@ -1185,14 +1189,12 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                       onPress={handleAllTechnicians}
                       style={WoDetailsStyles.touchWrapper}>
-                      <View style={styles.addTagView}>
-                        <Text style={styles.tagText(fontSize)}>Add Technician</Text>
-                        <Icon
-                          name={Strings.ADDPLUS}
-                          size={theme.iconSize.sm}
-                          color={'black'}
-                        />
-                      </View>
+                      <AddTagFace
+                        label={nt('workOrders.list.allTechnicians', 'Add Technician')}
+                        style={styles.addTagView}
+                        textStyle={styles.tagText(fontSize)}
+                      />
+                      
                     </Pressable>
                   </View>
               </View>
@@ -1216,12 +1218,25 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>
                             <View style={styles.avatarSubView}>
-                              <Avatar.Text
-                                size={avatariconSizeValue}
-                                label={getNameInitials(item?.name)}
-                                style={styles.avatar}
-                                labelStyle={styles.labelStyles}
-                              />
+                              {/* OLD: initials only.
+                              <Surface color={Colors.tochableColor}>
+                                <Avatar.Text
+                                  size={avatariconSizeValue}
+                                  label={getNameInitials(item?.name)}
+                                  style={styles.avatar}
+                                  labelStyle={styles.labelStyles}
+                                />
+                              </Surface> */}
+                              {/* The photo when there is one; else the same grey initials circle. */}
+                              <Surface color={Colors.tochableColor}>
+                                <TechnicianAvatar
+                                  technicianCode={item?.technician_code}
+                                  initials={getNameInitials(item?.name)}
+                                  size={avatariconSizeValue}
+                                  initialsStyle={styles.avatar}
+                                  labelStyle={styles.labelStyles}
+                                />
+                              </Surface>
                             </View>
                           </View>
 

@@ -32,14 +32,17 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useFocusEffect } from '@react-navigation/native';
 import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
-import { useLoginDetailsStore } from '../../../../store/globalStore';
+import { useLoginDetailsStore, useSubscribedPackagesStore } from '../../../../store/globalStore';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { useRegisterAiContext } from '../../../../store/AiAssistantStore';
-import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
+import { useNodeText } from '../../../../Hooks/usePageNames';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const { fontSize } = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  // Sponsor's name for the equipment tab node (e.g. "Eqpt"), else "Equipments" with page renames.
+  const nt = useNodeText();
   const iconSizeValue = 24;
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [equipList, setEquipList] = useState(0);
@@ -57,7 +60,7 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onIn
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const isConnected = useIsConnected();
-  const { subscribedPackages } = UseAppContext();
+  const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedPackages);
 
   // Needs the network for the AI call, and the sponsor has to be on the AI
   // package - same gate every other AI entry point in the app uses.
@@ -189,10 +192,12 @@ useEffect(() => {
       }
     };
 
-    const handlerLongClick = useCallback(tag => {
-      setDeleteTagModalVisible(true);
-      SetDeleteTag(tag);
-    }, []);
+    // Unused: EquipmentCard handles tag long-press itself (with its own delete
+    // modal state), and these setters were never defined here (ReferenceError).
+    // const handlerLongClick = useCallback(tag => {
+    //   setDeleteTagModalVisible(true);
+    //   SetDeleteTag(tag);
+    // }, []);
 
    const searchFilterFunction = (text) => {
   setSearch(text);
@@ -231,7 +236,9 @@ useEffect(() => {
         <CollapseHeader>
           <Pressable
             testID={work_order_test_ids.work_order_details_equipment_toggle}
-            accessible={true}
+            // Not accessible: it wraps the header's own icon buttons, and an accessible
+            // container hides its children (and their testIDs) from iOS automation.
+            accessible={false}
             accessibilityLabel={work_order_test_ids.work_order_details_equipment_toggle}
             onPress={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}
             style={WoDetailsStyles.collapseHeaderView}>
@@ -249,7 +256,7 @@ useEffect(() => {
                 </Pressable>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                    {Strings.DETAILEQUIPMENTS}{' '}
+                    {nt('workOrders.details.tabs.equipment', Strings.DETAILEQUIPMENTS)}{' '}
                     {equipmentList &&
                       equipmentList.length > 0 &&
                       ` (${equipmentList.length})`}
@@ -315,7 +322,7 @@ useEffect(() => {
                   item={item}
                   index={index}
                   woViewExpanded
-                  handlerLongClick={handlerLongClick}
+                  // handlerLongClick={handlerLongClick} - EquipmentCard ignores this prop
                   navigation={navigation}
                   woId={route?.params?.sono}
                   uId={id}

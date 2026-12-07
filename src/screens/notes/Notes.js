@@ -25,6 +25,7 @@ import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {getRolePermission} from '../../utils/rolePermissions';
+import {useNodeText} from '../../Hooks/usePageNames';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 import {NOTES, TOP_TABS_NAVIGATION, WINDOWWIDTH, notesTagsTypes} from '../../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
@@ -74,6 +75,12 @@ const Notes = ({route, navigation}) => {
   const canViewNotes = isCustomerNotes
     ? getRolePermission('customers.details.notes.view')
     : getRolePermission('workOrders.details.notes.view');
+  // Title follows the sponsor's name for the same notes node (e.g. "Dairy"), else "Notes".
+  const nt = useNodeText();
+  const notesTitle = nt(
+    isCustomerNotes ? 'customers.details.notes' : 'workOrders.details.notes',
+    'Notes',
+  );
 
   // const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
   const notesByIdMap = useAssignmentNotes(assignmentId);
@@ -230,7 +237,8 @@ const Notes = ({route, navigation}) => {
       setNoteList(target);
     }
     setId(user);
-    setPrevStatus(res?.WorkOrderDetails?.status);
+    // prevStatus is read from useWorkOrderListStore now; there is no setter (was a ReferenceError).
+    // setPrevStatus(res?.WorkOrderDetails?.status);
 
     const source =
       responseWorkFlows?.data?.workorder_workflow
@@ -476,7 +484,7 @@ const Notes = ({route, navigation}) => {
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.5}>
-              Notes ({displayedNotes.length})
+              {notesTitle} ({displayedNotes.length})
             </Text>
           </View>
 

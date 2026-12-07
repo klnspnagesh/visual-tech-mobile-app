@@ -8,6 +8,7 @@ import { uploadMediaToBlob } from '../../../../services/AttachmentServices';
 import { generateUuidGlobal } from '../../../../services/Uuid';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { notesTagsTypes } from '../../../../utils/constants';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 // US Letter. Layout positions below are distances from the top of the page.
 const PW = 612;
@@ -144,7 +145,8 @@ export async function generatePaymentReceiptPdf(receipt = {}) {
   // Returns the top of the space below the last row.
   const drawRows = (rows, top) => {
     let t = top;
-    rows.forEach(([label, value]) => {
+    rows.forEach(([builtInLabel, value]) => {
+      const label = renameText(builtInLabel);
       const baseline = t + ROW_BASELINE;
       page.drawText(label, { x: M, y: at(baseline), size: 11, font, color: C_MUTED });
       const maxW = CW - font.widthOfTextAtSize(label, 11) - 24;

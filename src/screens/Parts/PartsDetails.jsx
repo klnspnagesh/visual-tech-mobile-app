@@ -19,7 +19,7 @@ import {
 } from '../../utils/Values';
 
 import Colors from '../../utils/Colors';
-import { getRolePermission } from '../../utils/rolePermissions';
+import { getRolePermission, useRolePermission, useRolePermissionsReady } from '../../utils/rolePermissions';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
 import CartItemCounter from '../../components/CartItemCounter';
 import usePartsStore from '../../store/PartsStore';
@@ -32,6 +32,7 @@ import { deletePendingTransactionByClientId } from '../../sqlDatabase/LocalDbCom
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
 import PartImage, { usePartImage } from './PartImage';
+import { renameText } from '../../Hooks/usePageNames';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -61,8 +62,36 @@ const PartsDetails = ({ navigation, route }) => {
   const quantity = isRegistryItem
     ? RegistrycartCounter[partDetails.line_item_id]?.count || 0
     : cartCounter[compositeKey]?.count || 0;
-  const status = (isRegistryItem ? partDetails?.LineStatus : (lineStatusByKey[compositeKey] || partDetails?.LineStatus)) || undefined;
+  // Registry lines: a pending pick in RegistrycartCounter wins over the saved
+  // LineStatus (saved by DynamicScreenHeader's Save, rolled back by Discard).
+  const status = (isRegistryItem
+    ? (RegistrycartCounter[partDetails.line_item_id]?.lineStatus ?? partDetails?.LineStatus)
+    : (lineStatusByKey[compositeKey] || partDetails?.LineStatus)) || undefined;
   const isCostMethod = partsCostMethod.includes(String(partDetails?.cost_method));
+  // Catalog items always get the dropdown; Registry lines only when CartList
+  // said so (isStatusEditable — not serialized, synced, editable, WO open).
+  // The permission is re-read live: the flag may have been set before role
+  // permissions finished loading.
+  const canEditCartLive = useRolePermission('parts.cart.edit');
+  const permissionsReady = useRolePermissionsReady();
+  const showStatusDropdown = isRegistryItem
+    ? !!partDetails?.isStatusEditable && (!permissionsReady || canEditCartLive)
+    : true;
+
+  const onStatusSelect = (option) => {
+    setStatusModalVisible(false);
+    if (isSavingCart) return;
+    if (!isRegistryItem) return setLineStatus(compositeKey, option);
+    if (!getRolePermission('parts.cart.edit')) return;
+    RegistrySetCartCounter({
+      lineItemId: partDetails.line_item_id,
+      operation: 'STATUS',
+      isChange: true,
+      costMethod: String(partDetails?.cost_method ?? ''),
+      whscode: partDetails?.WhsCode,
+      lineStatus: option,
+    });
+  };
 
   const openStatusDropdown = () => {
     if (isSavingCart) return;
@@ -283,6 +312,9 @@ const PartsDetails = ({ navigation, route }) => {
             image={partImage}
             fallbackSource={partDetails?.partslogo}
             style={styles.productImage}
+            // logoSize={theme.iconSize.giant}
+            // Fills the 70% image box: 140px tall in portrait, 84px in landscape.
+            logoSize={isLandscape ? theme.iconSize.giant : theme.iconSize.giant * 2}
           />
         </View>
  
@@ -292,7 +324,7 @@ const PartsDetails = ({ navigation, route }) => {
             <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
               Product Information
             </Text>
-            {isRegistryItem && status && (
+            {isRegistryItem && !showStatusDropdown && status && (
               <View style={styles.registryStatusBadge}>
                 <Text style={styles.registryStatusBadgeText}>{status}</Text>
               </View>
@@ -319,7 +351,7 @@ const PartsDetails = ({ navigation, route }) => {
             },
           ].map((field, index) => (
             <View key={index} style={styles.fieldRow}>
-              <Text style={styles.label}>{field.label}:</Text>
+              <Text style={styles.label}>{renameText(field.label)}:</Text>
               <Text style={styles.value}>{field.value || '-'}</Text>
             </View>
           ))}
@@ -328,7 +360,7 @@ const PartsDetails = ({ navigation, route }) => {
         {/* QUANTITY & STATUS */}
         <View style={styles.section}>
           <View style={styles.qtyStatusRow}>
-            {isRegistryItem ? null : (
+            {!showStatusDropdown ? null : (
               <View style={styles.statusGroup}>
                 <Text style={styles.statusLabel}>Status:</Text>
                 <Pressable
@@ -407,10 +439,7 @@ const PartsDetails = ({ navigation, route }) => {
                     accessible={true}
                     accessibilityLabel={parts_test_ids.parts_catalog_card_status_item(partDetails?.part_number, option)}
                     style={styles.statusDropdownItem}
-                    onPress={() => {
-                      setLineStatus(compositeKey, option);
-                      setStatusModalVisible(false);
-                    }}
+                    onPress={() => onStatusSelect(option)}
                   >
                     <Text
                       style={[

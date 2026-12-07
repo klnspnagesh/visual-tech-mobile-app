@@ -7,6 +7,7 @@ import MediaIcon from '../../../../assets/Images/bookOutline.svg';
 import EqptOutlineIcon from '../../../../assets/Images/EqptOutline.svg';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { theme } from '../../../../theme';
+import { useNodeText } from '../../../../Hooks/usePageNames';
 
 /**
  * One size for all three icons, so the row reads as a set. These are .svg
@@ -30,7 +31,12 @@ const WoCardStatsIconsRow = ({
   onWorkflowPress,
   onEquipmentPress,
   onMediaPress,
+  // Permission prefix of the matching detail tabs; estimates pass 'estimates.details.tabs'.
+  tabsLabelPrefix = 'workOrders.details.tabs',
 }) => {
+  // Built-in text shows the sponsor's page names (display only); a stat with a
+  // labelPath shows that tab node's own name when set (e.g. "Images").
+  const nt = useNodeText();
   // One definition for all three, so they cannot drift apart again.
   const stats = [
     {
@@ -54,6 +60,7 @@ const WoCardStatsIconsRow = ({
       testID: work_order_test_ids.work_order_card_media,
       Icon: MediaIcon,
       label: Strings.MEDIA,
+      labelPath: `${tabsLabelPrefix}.mediaCenter`,
       count: mediaCount,
       onPress: onMediaPress,
     },
@@ -61,7 +68,7 @@ const WoCardStatsIconsRow = ({
 
   return (
     <View style={styles.statsGroup}>
-      {stats.map(({ key, testID, Icon, label, count, onPress }) => (
+      {stats.map(({ key, testID, Icon, label, labelPath, count, onPress }) => (
         <Pressable
           key={key}
           testID={testID}
@@ -74,7 +81,7 @@ const WoCardStatsIconsRow = ({
           {/* <View style={styles.statTextContainer}> */}
           <Icon width={STAT_ICON_SIZE} height={STAT_ICON_SIZE} />
             <Text style={styles.statText} numberOfLines={1}>
-              {`${label}(${count})`}
+              {`${nt(labelPath, label)}(${count})`}
             {/* <Text style={styles.startCount} numberOfLines={1}>
               {}
             </Text> */}

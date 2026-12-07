@@ -25,6 +25,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { useAssignmentNotes } from '../AssignSectionData/useAssignSplitData';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { useNodeText } from '../../../../Hooks/usePageNames';
 import useWoStepNotes, { compareNotesNewestFirst } from '../../../notes/useWoStepNotes';
 
 const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusData }) => {
@@ -44,6 +45,8 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
   const iconSizeValue = 24;
   const canViewWoNotes = getRolePermission('workOrders.details.notes.view');
   const canCreateWoNotes = getRolePermission('workOrders.details.notes.create');
+
+  const nt = useNodeText();
   const [isNoteModalVisible, setNoteModalVisible] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
@@ -155,7 +158,9 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
               <View style={WoDetailsStyles.notes}>
                 <Pressable
               testID={work_order_test_ids.work_order_details_notes_toggle}
-              accessible={true}
+              // Not accessible: it wraps the header's own icon buttons, and an accessible
+              // container hides its children (and their testIDs) from iOS automation.
+              accessible={false}
               accessibilityLabel={work_order_test_ids.work_order_details_notes_toggle}
               onPress={() => toggleCollapse(Strings.WODETAILSNOTES)}
                   style={WoDetailsStyles.collapseHeaderView}>
@@ -176,7 +181,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                       </Pressable>
                       <View style={{ flexShrink: 1 }}>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                          {Strings.NOTES}{' '}
+                          {nt('workOrders.details.notes', Strings.NOTES)}{' '}
                           {allNotes.length > 0 && `(${allNotes.length})`}
                         </Text>
                       </View>

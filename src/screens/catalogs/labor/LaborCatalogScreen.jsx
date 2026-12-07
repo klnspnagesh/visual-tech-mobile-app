@@ -11,7 +11,7 @@ import {
   useCatalogSelection,
 } from '../../../components/catalog';
 import PartsCancelDiscardModal from '../../Parts/modal/PartsCancelDiscardModal';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import {scale} from '../../../utils/Responsive';
 import {labor_catalog_test_ids} from '../../../utils/AutomationTestId';
@@ -20,6 +20,7 @@ import LaborCatalogCard from './LaborCatalogCard';
 import LaborCatalogTable from './LaborCatalogTable';
 import LaborCatalogFiltersSheet from './LaborCatalogFiltersSheet';
 import {serviceCatalogOfRoute, switchCatalog} from '../catalogTypes';
+import {renameText} from '../../../Hooks/usePageNames';
 
 const LEAVE = {SAVE: 'save', DISCARD: 'discard'};
 
@@ -33,6 +34,7 @@ const LEAVE = {SAVE: 'save', DISCARD: 'discard'};
  * Without returnTo, save just closes.
  */
 const LaborCatalogScreen = ({navigation, route}) => {
+  const themeColors = useThemeColors();
   const serviceCatalog = serviceCatalogOfRoute(route?.name);
   const returnTo = route?.params?.returnTo;
   const [viewMode, setViewMode] = useState(CATALOG_VIEW_MODE.ROW);
@@ -121,7 +123,7 @@ const LaborCatalogScreen = ({navigation, route}) => {
     <ActivityIndicator style={styles.loading} size="large" color={Colors.blue7} />
   ) : (
     <View style={styles.centered}>
-      <Text style={catalogTextStyles.body}>{catalog.error || serviceCatalog.emptyText}</Text>
+      <Text style={catalogTextStyles.body}>{catalog.error || renameText(serviceCatalog.emptyText)}</Text>
       {catalog.error ? (
         <Pressable
           onPress={catalog.refresh}
@@ -141,7 +143,9 @@ const LaborCatalogScreen = ({navigation, route}) => {
     ) : null;
 
   return (
-    <SafeAreaView style={styles.screen} edges={['bottom']}>
+    // SafeAreaView is not a body-colour wrapper: painted here, or a dark body
+    // leaves the screen white under body-coloured text.
+    <SafeAreaView style={[styles.screen, {backgroundColor: themeColors.body}]} edges={['bottom']}>
       <FormScreenHeader
         title={serviceCatalog.title}
         onClose={() => navigation.goBack()}
@@ -171,7 +175,7 @@ const LaborCatalogScreen = ({navigation, route}) => {
           <LaborCatalogTable
             items={catalog.items}
             fields={serviceCatalog.fields}
-            nameLabel={serviceCatalog.nameLabel}
+            nameLabel={renameText(serviceCatalog.nameLabel)}
             quantityOf={quantityOf}
             onAdd={add}
             onIncrement={increment}

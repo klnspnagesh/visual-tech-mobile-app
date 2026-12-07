@@ -4,7 +4,6 @@ import {
   Modal,
   StyleSheet,
   TextInput,
-  Alert,
   Platform,
   ActivityIndicator,
   Keyboard,
@@ -29,6 +28,8 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
+import { useNodeText } from '../../Hooks/usePageNames';
+import { singularOf } from '../../utils/permissionTerms';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -49,10 +50,12 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import DynamicButton from '../../components/DynamicButton';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
+import ModalHeader from '../../components/molecules/ModalHeader';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -79,9 +82,20 @@ const AddEditNoteNewModal = React.memo(({
   isWorkflows,
   selectedWorkflowstepItem,
   route,
-  isAddWorkflowNotes
+  isAddWorkflowNotes,
+  // Equipment notes list callbacks (as AddEditNote takes them); optional.
+  newNotePush,
+  newHighlightedNoteIdPush,
 }) => {
   const {fontSize} = useFontSize();
+  // "Add <name>" from the sponsor's name for the notes node (e.g. "Add Dairy"):
+  // customer or work order notes; equipment and workflow-step notes keep "Note".
+  // (isWorkflowsAdd is also passed by the plain Notes / details / customer flows, so it isn't checked.)
+  const nt = useNodeText();
+  const notesLabelPath = isEquipmentNotes || isWorkflows || isAddWorkflowNotes
+    ? undefined
+    : isCustomerNotes ? 'customers.details.notes' : 'workOrders.details.notes';
+  const noteName = singularOf(nt(notesLabelPath, 'Note'));
   const userDetails = useLoginDetailsStore.getState()?.userDetails
   const [noteLoading, setNoteLoading] = useState(false);
   const [discription, setDiscription] = useState('');
@@ -94,6 +108,7 @@ const AddEditNoteNewModal = React.memo(({
   const [openModal, setOpenModal] = useState(NoteModalVisible)
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const focusNoteOnMessageCloseRef = useRef(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedTypeValue, setSelectedTypeValue] = useState("");
   const [existedNoteType, setExistedNoteType] = useState("");
@@ -256,11 +271,17 @@ const AddEditNoteNewModal = React.memo(({
     // → [Description Wo comment ABAR | Alan Bargerstock | 06/08/2026 | 10:56 AM]
   };
 
+  const showMessageModal = (message, focusNoteOnClose = false) => {
+    focusNoteOnMessageCloseRef.current = focusNoteOnClose;
+    setShowMessage(message);
+    setMessageModalVisible(true);
+  };
+
   const addEditNoteFun = async () => {
     if (isAddWorkflowNotes) {
       const trimmed = discription?.trim();
       if (!trimmed) {
-        Alert.alert('Description should not be empty.');
+        showMessageModal(Strings.NOTEDESCEMPTY);
         return;
       }
       handleinstantNotePush(trimmed);
@@ -399,7 +420,7 @@ const AddEditNoteNewModal = React.memo(({
                 success: true,
               };
             } else {
-              Alert.alert('Please edit the note before saving.');
+              showMessageModal(Strings.NOTEEDITBEFORESAVE);
               setNoteLoading(false);
               return;
             }
@@ -423,8 +444,8 @@ const AddEditNoteNewModal = React.memo(({
               target.owner = parseInt(res?.data?.note?.owner, 10);
               target.title = res?.data?.note?.title;
 
-              newNotePush(target);
-              newHighlightedNoteIdPush(target?.id);
+              newNotePush?.(target);
+              newHighlightedNoteIdPush?.(target?.id);
 
               setDiscription('');
               setTitle('');
@@ -458,16 +479,7 @@ const AddEditNoteNewModal = React.memo(({
       } catch (err) {}
     } else {
       setNoteLoading(false);
-      Alert.alert('Alert', 'Description should not be empty.', [
-        {
-          text: 'OK',
-          onPress: () => {
-            if (noteRef?.current) {
-              noteRef.current?.focus();
-            }
-          },
-        },
-      ]);
+      showMessageModal(Strings.NOTEDESCEMPTY, true);
     }
     setNoteLoading(false);
   }catch (err) {}
@@ -565,7 +577,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(false);
       handleNoteModal();
     } else {
-      Alert.alert('Description should not be empty.');
+      showMessageModal(Strings.NOTEDESCEMPTY);
     }
   };
 
@@ -649,7 +661,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(false);
     } else {
       setNoteLoading(false);
-      Alert.alert('Description should not be empty.');
+      showMessageModal(Strings.NOTEDESCEMPTY);
     }
   };
 
@@ -749,21 +761,21 @@ const AddEditNoteNewModal = React.memo(({
             )}
             pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
             <ContentWrapper {...contentWrapperProps}>
-            <View style={styles.settingstxtView}>
-              <CustomText
-                txtStyle={styles.headertext(fontSize)}
-                text={isEdited ? `Edit Note` : `Add Note`}
-              />
-
-                  <AiEnableDisableHandler
-                    isConnected={isConnected}
-                    aiLoading={aiLoading}
-                    aiHandler={aiHandler}
-                    handleCancelButton={handleCancelButton}
-                    iconSizeValue={22} // optional
-                  />
-
-                </View>
+            <ModalHeader
+              title={isEdited ? `Edit ${noteName}` : `Add ${noteName}`}
+              right={
+                <AiEnableDisableHandler
+                  isConnected={isConnected}
+                  aiLoading={aiLoading}
+                  aiHandler={aiHandler}
+                  handleCancelButton={handleCancelButton}
+                  iconSizeValue={22} // optional
+                />
+              }
+              // A ScrollView clips negative margins, so no inset inside it.
+              inset={isScrollWrapper ? 0 : 10}
+              radius={isScrollWrapper ? 0 : 14}
+            />
 
               {isDetailsNotes && (
                 <View style={styles.dropdownWrapper}>
@@ -887,7 +899,7 @@ const AddEditNoteNewModal = React.memo(({
             </View>
           )}
 
-            <View style={styles.buttons}>
+            <DynamicButtonGroup style={styles.buttons}>
               <DynamicButton
                 testID={notes_test_ids.note_cancel_button}
                 accessible={true}
@@ -913,7 +925,7 @@ const AddEditNoteNewModal = React.memo(({
                       : addEditNoteFun
                 }
               />
-            </View>
+            </DynamicButtonGroup>
             </ContentWrapper>
           </View>
         </View>
@@ -929,6 +941,11 @@ const AddEditNoteNewModal = React.memo(({
           handleMessageModal={() => {
             setMessageModalVisible(false);
             setShowMessage('');
+            if (focusNoteOnMessageCloseRef.current) {
+              focusNoteOnMessageCloseRef.current = false;
+              // Wait for the message modal to finish fading out, or iOS won't raise the keyboard.
+              setTimeout(() => noteRef.current?.focus(), 300);
+            }
           }}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
@@ -953,19 +970,28 @@ const styles = StyleSheet.create({
   alignItems: 'center',
 },
   buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
   },
   headertext: fontSize => ({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modal padding (10) so the red bar runs edge to edge.
+    marginTop: -10,
+    marginHorizontal: -10,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
   },
   settingsmodalView: (orientation, inputHeight, keyboardVisible, screenWidth, screenHeight) => {
     const isLandscape = orientation === Varaitions.LANDSCAPE;

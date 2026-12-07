@@ -22,59 +22,76 @@ import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CheckIcon from '../../../assets/Images/tick_fill.svg';
 import StepIcon from '../../../assets/Images/AllSteps.svg';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { completeWoDoneStatus } from '../../../services/WorkOrderDoneStatusService';
+import { requestWoDoneStatus } from '../../../services/WorkOrderDoneStatusService';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { getIsManualWorkflow } from '../../../utils/rolePermissions';
 import { numericIdOrRaw } from '../../../components/MathTruncHandler';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
-const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
+export const DIRECT_COMMIT_SKIP_STATUSES = ['DONE', 'DEPARTED', 'LUNCH', 'LUNCHCOMPLETE'];
+
+export const commitWoStatusAfterWorkflows = async ({
+  status,
+  workOrderId,
+  assignmentId,
+  wflows,
+  forciblyCompletesAll,
+  onClose,
+}) => {
+  const gate = await ensureSignatureForStatus({
+    sono: workOrderId,
+    targetStatus: status,
+    closeCurrentModal: () => onClose(assignmentId),
+  });
+  if (!gate.proceed) return false;
+  const applied = await forciblyCompletesAll(wflows, workOrderId, status);
+  if (!applied) return false;
+  EventRegister.emit('Wo status change', status);
+  useWorkOrderListStore.getState().updateWorkOrderField(assignmentId, 'status', status);
+  return true;
+};
+
+const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames, customerId, interfacenumber }) => {
   const {fontSize} = useFontSize();
   const iconSizeValue = 24;
   const orientation = HandleModeChange();
 
   const forciblyCompletesLocalAll = async () => {
     const setLoadingStatus = useLabourStore.getState().setLoadingStatus;
-    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     setLoadingStatus(status)
     try{
     if (status == 'DONE') {
       const isManual = getIsManualWorkflow();
-      await completeWoDoneStatus({
-        sono: numericIdOrRaw(work_order_id),
-        assignmentid: assignmentId || '',
-        apiStatus: status,
-        isManual,
-        navigation,
-      });
+      await requestWoDoneStatus(
+        {
+          sono: numericIdOrRaw(work_order_id),
+          assignmentid: assignmentId || '',
+          apiStatus: status,
+          isManual,
+          navigation,
+        },
+        { custNo: customerId, interfacenumber },
+      );
       onClose(assignmentId);
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
     } else {
-     const canProceed = await ensureSignatureForStatus({
-      sono: work_order_id,
-      targetStatus: status,
-      closeCurrentModal: () => onClose(assignmentId),
-     });
-     if (!canProceed) return;
-     EventRegister.emit(
-      'Wo status change',
-      status,
-    );
-    updateWorkOrderFields(assignmentId, 'status', status);
-    await forciblyCompletesAll(
-      wflows,
-      work_order_id,
-      status,
-    );
-
+      await commitWoStatusAfterWorkflows({
+        status,
+        workOrderId: work_order_id,
+        assignmentId,
+        wflows,
+        forciblyCompletesAll,
+        onClose,
+      });
     }
   } catch (error) {
         console.error("Error in forciblyCompletesLocalAll:", error);
@@ -103,32 +120,16 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
               <View style={CustomerModalStyles.newView(orientation)}>
                 <View>
                   <View>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        padding: 5,
-                      }}>
-                      <View style={styles.titleShrink}>
-                        <Text style={styles.titleOfModal(fontSize)}>
-                          {requiredCount > 0
-                            ? 'Required Workflows Exist'
-                            : 'Open Workflows Remaining'}
-                        </Text>
-                      </View>
-                      <View>
-                        <Pressable
-                          testID={workflow_modal_test_ids.workflow_required_steps_all_close}
-                          accessible={true}
-                          accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_close}
-                          onPress={() => onClose(assignmentId)}>
-                          <CloseIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </Pressable>
-                      </View>
-                    </View>
+                    <ModalHeader
+                      title={
+                        requiredCount > 0
+                          ? 'Required Workflows Exist'
+                          : 'Open Workflows Remaining'
+                      }
+                      onClose={() => onClose(assignmentId)}
+                      closeTestID={workflow_modal_test_ids.workflow_required_steps_all_close}
+                      radius={8}
+                    />
                   </View>
 
                   {incompleteWorkflowNames && incompleteWorkflowNames.length > 0 && (
@@ -347,6 +348,22 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: Colors.E9EBEC,
+  },
+  // Red header bar. The card (CustomerModalStyles.newView) has no padding, so
+  // the row already runs edge to edge.
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 8,
+    marginBottom: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   titleShrink: {flexShrink: 1},
   titleOfModal: fontSize => ({

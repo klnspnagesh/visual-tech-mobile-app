@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {theme} from '../../theme';
+import {theme, BodySurface, useThemeColors} from '../../theme';
 
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -125,12 +125,13 @@ import { moderateScale, responsiveFont, scale } from '../../utils/Responsive';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import DynamicButton from '../../components/DynamicButton';
+import DynamicButtonGroup from '../../components/molecules/DynamicButtonGroup';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import EditMainIcon from '../../assets/Images/EditPencil.svg';
 import { WORK_ORDER_PARENT, workflowReferenceTypes, getActiveWorkflowParent } from './WorkflowParent';
 import useWorkflowParentClaim from './useWorkflowParentClaim';
 import AiWorkflowMark, { aiWorkflowName } from '../../components/AiTroubleshoot/AiWorkflowMark';
-import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { getAllowedWorkflowIds, insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import { ESTIMATE_CHILD_OFFLINE_MESSAGE } from '../../services/EstimateService';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
@@ -156,6 +157,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     getSelectedWorkflows,
   } = useAddWorkflowSelectionStore();
   const {fontSize} = useFontSize();
+  // The page and its cards are the tenant's body colour, as web
+  // (--bodycolor); BodySurface repaints the text and icons on it.
+  const themeColors = useThemeColors();
   
   const {sono} = route?.params;
   // Work order (default) or estimate (opened from an estimate's Workflows tab): this page
@@ -346,8 +350,16 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
             }
-            setspecificWorkFlow(data);
-            setFilteredWorkflows(data);
+            // Narrowed to the user's team workflows when the role asks for it (null = all).
+            getAllowedWorkflowIds()
+              .catch(() => null)
+              .then(allowedIds => {
+                const visible = allowedIds
+                  ? data.filter(wf => allowedIds.has(Number(wf.workflow_id)))
+                  : data;
+                setspecificWorkFlow(visible);
+                setFilteredWorkflows(visible);
+              });
           },
           (tx, error) => {
             return false;
@@ -686,12 +698,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           ...transaction,
           data: {
             ...transaction?.data,
-            line_numbers: transaction?.data?.line_numbers
-              ?.filter(item => item?.work_order_workflow_id === wflowId)
-              ?.map(item => ({
-                ...item,
-                line_number: offlineWorkflows[i]?.line_number,
-              })),
+            // The queued add carries its own position on workflows[0]. Its own offline id in
+            // line_numbers made the server reject the whole add (it doesn't exist there yet).
+            line_numbers: [],
             workflows: transaction?.data?.workflows?.map((wf, idx) => {
               if (idx === 0) {
                 return {
@@ -717,6 +726,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
+        // Workflows added here aren't on the server yet, so their offline ids can't go in
+        // line_numbers (the server rejects the whole add); their position is on workflows[].
+        const addingIds = new Set(selOptions.map(option => String(option?.uuid_id)));
+        const queuedLines = filteredLines.filter(
+          line => !addingIds.has(String(line.work_order_workflow_id)),
+        );
         for (const data of selOptions) {
           let request_body = {
             device_local_db_id: 2,
@@ -731,7 +746,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             },
           };
           // Add line numbers for the current workflow
-          for (const lines of filteredLines) {
+          for (const lines of queuedLines) {
             const lines_object = {
               work_order_workflow_id: lines.work_order_workflow_id,
               line_number: lines?.line_number,
@@ -974,7 +989,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       // Listed by the server but not yet in this device's own list (an
       // AI-generated workflow is never pushed there): added from the list's
       // entry, and kept locally so later lookups of it find it.
-      if (!workflow && item.name) {
+      // When the list is team-restricted the dropdown only offers allowed workflows,
+      // so an id missing from the (already filtered) local list is not added.
+      if (!workflow && item.name && !(await getAllowedWorkflowIds())) {
         workflow = {
           workflow_id: workflowId,
           workflow_name: item.name,
@@ -1190,7 +1207,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         testID={workflows_test_ids.workflow_row_drag(itemKey)}
         onLongPress={drag}
         disabled={isActive}
-        style={{ backgroundColor: isActive ? 'gray' : 'white' }}
+        style={{ backgroundColor: isActive ? 'gray' : themeColors.body }}
+        // style={{ backgroundColor: isActive ? 'gray' : 'white' }}
       >
         <View style={styles.selectedWorkflowCard}>
           <View style={styles.mapSelectedworkflows}>
@@ -1284,7 +1302,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             </View>
           )}
       {!isCollapsed && Object.keys(item?.selected_equipment || {}).length > 0 && (
-        <View style={styles.equipCardContainer}>
+        <View style={[styles.equipCardContainer, { backgroundColor: themeColors.body }]}>
           <View style={styles.equipCardInfo}>
             <Text style={styles.equipCardTitle(fontSize)}>
               {item?.selected_equipment?.equipment_type}
@@ -1390,7 +1408,8 @@ const HandleWrkflwErrClose = () => {
   };
 
   return (
-    <View style={styles.mainView}>
+    <View style={[styles.mainView, { backgroundColor: themeColors.body }]}>
+  <BodySurface>
   <KeyboardAvoidingView style={{ flex: 1 }} behavior={'padding'} keyboardVerticalOffset={10} >
       {!indicatorLoad ? (
         <View style={{ flex: 1, }}>
@@ -1444,7 +1463,8 @@ const HandleWrkflwErrClose = () => {
             )}
           </View>
           <View
-            style={[NotesStyles.bottomLine, { borderBottomColor: Colors.blue7 }]}
+            // The header underline is the tertiary colour, as web.
+            style={[NotesStyles.bottomLine, { borderBottomColor: themeColors.tertiary }]}
           />
           {specificWorkFlow?.length > 0 && (
             <View>
@@ -1522,6 +1542,7 @@ const HandleWrkflwErrClose = () => {
         </View>
       )}
       </KeyboardAvoidingView>
+  </BodySurface>
       <KeyboardDoneOverlay/>
       {spinnerSave && (<Modal
         visible={spinnerSave}
@@ -1655,7 +1676,7 @@ const HandleWrkflwErrClose = () => {
             <Text style={styles.discardMessage}>
               You have unsaved workflow selections. Going back will discard them.
             </Text>
-            <View style={styles.discardActions}>
+            <DynamicButtonGroup>
               <DynamicButton
                 testID={modal_test_ids.workflow_folder_discard_changes}
                 accessible={true}
@@ -1669,10 +1690,6 @@ const HandleWrkflwErrClose = () => {
                   enableBackButton(navigation);
                   navigation.goBack();
                 }}
-                style={{
-                  container: styles.btn,
-                  text: styles.btnText,
-                }}
               />
 
               <DynamicButton
@@ -1683,12 +1700,8 @@ const HandleWrkflwErrClose = () => {
                 Icon={EditMainIcon}
                 btnSizeValue={18}
                 onPress={() => setDiscardModalVisible(false)}
-                style={{
-                  container: styles.btn,
-                  text: styles.btnText,
-                }}
               />
-            </View>
+            </DynamicButtonGroup>
           </Pressable>
         </Pressable>
       </Modal>
@@ -1853,10 +1866,6 @@ const styles = StyleSheet.create({
     marginBottom: scale(20),
     lineHeight: scale(19),
     textAlign: 'center',
-  },
-  discardActions: {
-    flexDirection: 'row',
-    gap: scale(10),
   },
       btn: {
         flex: 1,

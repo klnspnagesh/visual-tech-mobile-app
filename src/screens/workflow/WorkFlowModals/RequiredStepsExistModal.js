@@ -1,9 +1,7 @@
 import React from 'react';
 import {
   View,
-  Text,
   Modal,
-  Pressable,
   StyleSheet,
 } from 'react-native';
 import { CustomerModalStyles } from '../../workorder/modals/customermodal/CustomerModalStyles';
@@ -25,8 +23,10 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StepTableComponent from '../../../utils/StepTableComponent';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import StepIcon from '../../../assets/Images/AllSteps.svg';
+import ThemedPressable, {ButtonLabel} from '../../../components/atoms/ThemedPressable';
 import CheckIcon from '../../../assets/Images/tick_fill.svg';
 import { workflowPermission } from '../WorkflowParent';
 
@@ -48,34 +48,26 @@ const RequiredStepsExistModal = ({ ...props }) => {
         visible={props.onVisible}>
           <View  style={CustomerModalStyles.mainView}>
               <View style={CustomerModalStyles.newView(orientation)}>
-                  <View
-                    style={styles.headerText}>
-                    <View style={styles.titleShrink}>
-                      <Text style={styles.titleOfModal(fontSize)}>
-                        {props?.requiredCountWorkflow > 0
-                          ? 'Required Steps Exist'
-                          : 'Open Steps Remaining'}
-                      </Text>
-                    </View>
-                    <View>
-                      <Pressable
-                        testID={workflow_modal_test_ids.workflow_required_steps_close}
-                        accessible={true}
-                        accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_close}
-                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                      onPress={props.onClose}>
-                        <CloseIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </Pressable>
-                    </View>
-                  </View>
+                  <ModalHeader
+                    title={
+                      props?.requiredCountWorkflow > 0
+                        ? 'Required Steps Exist'
+                        : 'Open Steps Remaining'
+                    }
+                    numberOfLines={2}
+                    onClose={props.onClose}
+                    closeTestID={workflow_modal_test_ids.workflow_required_steps_close}
+                    closeIcon={
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                    }
+                    radius={8}
+                  />
             <StepTableComponent tableData={props?.workflowStepType} />
                   <View
                     style={styles.stepTable}>
                     <View style={styles.remainSteps}>
-                        <Pressable
+                        {/* Painted like web's buttons (ThemedPressable). */}
+                        <ThemedPressable
                           testID={workflow_modal_test_ids.workflow_required_steps_view}
                           accessible={true}
                           accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_view}
@@ -102,18 +94,22 @@ const RequiredStepsExistModal = ({ ...props }) => {
                         props.onClose();
                       }}
                       style={styles.remainStepsSub}>
-                      <Text style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</Text>
+                      {/* <Text style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</Text> */}
+                      <ButtonLabel style={styles.cancelTxt(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</ButtonLabel>
                         <StepIcon
                                                   width={iconSizeValue}
                                                   height={iconSizeValue}
                                                   style={{marginLeft:4}}
                                                 />
-                    </Pressable>
+                    </ThemedPressable>
                   </View>
  
   {/* Show Confirm only if requiredCountWorkflow === 0 */}
                       {props?.requiredCountWorkflow === 0 && canConfirmRequiredSteps && (
-                        <Pressable
+                        // The bordered box was a View inside the Pressable; the
+                        // ThemedPressable is the box now, so it is painted and
+                        // its whole area is the touch target.
+                        <ThemedPressable
                           testID={workflow_modal_test_ids.workflow_required_steps_confirm}
                           accessible={true}
                           accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_confirm}
@@ -121,17 +117,18 @@ const RequiredStepsExistModal = ({ ...props }) => {
                             await props?.forciblyCompletes(props?.getIsReqWWID);
                             props?.onClose();
                           }}
-                
+                          style={styles.confirmNoBlur}
                         >
-                          <View style={styles.confirmNoBlur}>
-                            <Text style={styles.cancelTxt(fontSize)}>Confirm</Text>
+                          {/* <View style={styles.confirmNoBlur}> */}
+                            {/* <Text style={styles.cancelTxt(fontSize)}>Confirm</Text> */}
+                            <ButtonLabel style={styles.cancelTxt(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Confirm</ButtonLabel>
                     <CheckIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
                       style={{ marginLeft: 4 }}
                     />
-                          </View>
-                        </Pressable>
+                          {/* </View> */}
+                        </ThemedPressable>
                     )}
                 </View>
               </View>
@@ -157,7 +154,9 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    alignSelf: 'center'
+    alignSelf: 'center',
+    // Never wider than the card, so the label shrinks to fit at large text.
+    maxWidth: '100%',
   },
   confirmIconStyles: { left: 5, marginTop: 2 },
   cancelTxt: fontSize => ({
@@ -166,6 +165,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.INBLACK,
     fontFamily: theme.fontFamily.medium,
+    // Gives way to the icon beside it at a large text size.
+    flexShrink: 1,
   }),
   remainStepsSub: {
     minHeight: 30,
@@ -179,11 +180,15 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     alignSelf: alignProps.ITEMSCENTER,
-    paddingHorizontal: 10
+    paddingHorizontal: 10,
+    // Never wider than the card, so the label shrinks to fit at large text.
+    maxWidth: '100%',
+    flexShrink: 1,
   },
   remainSteps: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    maxWidth: '100%',
   },
   titleOfModal: fontSize => ({
     fontSize: theme.fontSize.px17,
@@ -191,6 +196,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     paddingHorizontal:5,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
 
   }),
   stepTable: {
@@ -208,7 +214,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 5,
     borderTopRightRadius: 8,
-    borderTopLeftRadius: 8
+    borderTopLeftRadius: 8,
+    // backgroundColor: Colors.modalHeaderBg,
   }
 });
  

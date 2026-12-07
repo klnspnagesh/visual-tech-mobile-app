@@ -13,18 +13,14 @@ import {
   FlexProps,
   JustifyContentProps,
   alignProps,
-  paddingValues,
+  scaleIconBox,
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {
   removeUserFromStorageAsync,
 } from '../../services/LocalStorage';
-import {
-  ENTERPASSCODE,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
@@ -40,6 +36,8 @@ import { clockInOut } from '../../services/StatusChangeService';
 import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 import { clearGlobalSearchState } from '../../store/GlobalSearchStore';
 import { settings_modal_test_ids } from '../../utils/AutomationTestId';
+import ModalHeader from '../molecules/ModalHeader';
+import DynamicButtonGroup from '../molecules/DynamicButtonGroup';
 
 const LogoutModal = ({
   handlePswdModal,
@@ -133,22 +131,28 @@ const LogoutModal = ({
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
               <View style={styles.pswdmodalView(orientation)}>
-                <View style={styles.headerRow}>
-                  <CustomText
-                    txtStyle={styles.headertextLogout(fontSize)}
-                    text={Strings.LOGOUT}
-                  />
-                  <Pressable
-                    testID={settings_modal_test_ids.logout_modal_close}
-                    accessible={true}
-                    accessibilityLabel={settings_modal_test_ids.logout_modal_close}
-                    onPress={handlePswdModal}
-                    disabled={clockOutLoading}
-                    hitSlop={styles.closeHitSlop}
-                    style={styles.closeButton}>
+               
+                <ModalHeader
+                  title={Strings.LOGOUT}
+                  centerTitle
+                  titleStyle={styles.headerTitleSpacing}
+                  left={
+                    <View
+                      style={[
+                        styles.headerCloseSpacer,
+                        {width: scaleIconBox(theme.iconSize.sm) - 8},
+                      ]}
+                    />
+                  }
+                  onClose={handlePswdModal}
+                  closeTestID={settings_modal_test_ids.logout_modal_close}
+                  closeDisabled={clockOutLoading}
+                  closeIcon={
                     <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-                  </Pressable>
-                </View>
+                  }
+                  inset={{top: 20, horizontal: 18}}
+                  radius={15}
+                />
 
                 <View style={styles.logoutView}>
                   <CustomText
@@ -160,7 +164,7 @@ const LogoutModal = ({
                     }
                   />
                 </View>
-                <View style={styles.buttonsView}>
+                <DynamicButtonGroup style={styles.buttonsView}>
 
                   <DynamicButton
                     title={isclockedIn ? 'Logout' : 'Cancel'}
@@ -178,7 +182,7 @@ const LogoutModal = ({
                     loading={clockOutLoading}
                     onPress={handleRightButton}
                   />
-                </View>
+                </DynamicButtonGroup>
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -201,15 +205,32 @@ const styles = StyleSheet.create({
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   headerRow: {
     justifyContent: 'center',
-    marginBottom: 4,
-    // Keeps the centred title clear of the close icon floating at the right.
-    paddingHorizontal: theme.iconSize.sm + 4,
+    marginTop: -20,
+    marginHorizontal: -18,
+    marginBottom: 8,
+    paddingHorizontal: theme.iconSize.sm + 16,
+    paddingVertical: 8,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
   },
   closeButton: {
     position: 'absolute',
     top: 0,
-    right: 0,
+    // right: 0,
+    // Sit inside the red bar, vertically centred.
+    bottom: 0,
+    right: 12,
+    justifyContent: 'center',
     zIndex: 1,
+  },
+  headerTitleSpacing: {
+    letterSpacing: theme.letterSpacing.wide,
+  },
+  // Same width as the close icon minus the left slot's 8px margin.
+  headerCloseSpacer: {
+    // Same width as the close icon minus the left slot's 8px margin; the
+    // scaled width is applied inline in the JSX.
+    width: theme.iconSize.sm - 8,
   },
   closeHitSlop: {
     top: 10,
@@ -222,6 +243,7 @@ const styles = StyleSheet.create({
     letterSpacing: theme.letterSpacing.wide,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     // marginTop: 10,
     textAlign: alignProps.ITEMSCENTER,
   }),
@@ -235,9 +257,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   }),
   buttonsView: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    marginTop: 16,
+    marginTop: 10,
   },
 
   pswdmodalView: orientation => ({

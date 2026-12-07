@@ -33,24 +33,74 @@ import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { areAllRequiredWorkflowsComplete, areAllWorkflowsComplete, getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { excludeViewOnlyWorkflows } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
 import { scale } from "../../utils/Responsive";
-import {theme} from '../../theme';
+import {theme, Surface, buttonPaint, useThemeColors} from '../../theme';
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
-import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
-import { useLoginDetailsStore } from "../../store/globalStore";
+import { useAuthStore, useLoginDetailsStore } from "../../store/globalStore";
 import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
-import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
+import { requestWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
 import { WORK_ORDER_PARENT } from '../../screens/workflow/WorkflowParent';
 import { labor_test_ids } from '../../utils/AutomationTestId';
+// import ActionMenu from '../molecules/ActionMenu';
+import ActivityLineStatusModal from './ActivityLineStatusModal';
 
 const EMPTY = [];
 const STATUSES_ALLOWED_WITHOUT_SIGNATURE = ['Acknowledge', 'Travelling', 'Undo Travel'];
+
+// Placeholder MaterialIcons per default status (matched upper-cased), until the API supplies icons
+const DEFAULT_STATUS_ICONS = {
+    ACCTG: 'account-balance',
+    COMPL: 'check-circle',
+    CONT: 'play-circle-outline',
+    DELETE: 'delete',
+    HOLD: 'pause-circle-outline',
+    INVOICE: 'receipt',
+    JOBCLS: 'lock',
+    LOCK: 'lock-outline',
+    LOCKED: 'lock',
+    LOST: 'report-problem',
+    MANAGER: 'supervisor-account',
+    NOTE: 'note',
+    OPEN: 'lock-open',
+    OPENU: 'lock-open',
+    OSHV: 'local-shipping',
+    OTRK: 'local-shipping',
+    PEND: 'hourglass-empty',
+    PIN: 'push-pin',
+    POR: 'shopping-cart',
+    PROB: 'error-outline',
+    PSEARCH: 'search',
+    QUOTE: 'request-quote',
+    QUOTEC: 'request-quote',
+    REJECT: 'cancel',
+    RESTORED: 'restore',
+    SCHEDULE: 'event',
+    SIGNATURES: 'gesture',
+    SPIN: 'sync',
+    SPOR: 'sync',
+    STARTED: 'play-arrow',
+    TRAVELING: 'directions-car',
+    WARRANTY: 'verified-user',
+};
+const getDefaultStatusIcon = (status) => DEFAULT_STATUS_ICONS[String(status).toUpperCase()] || 'label-outline';
+
+// Replaced by ActivityLineStatusModal
+// // ActionMenu renders item icons as <Icon width height />; cache one wrapper per glyph so items stay stable
+// const statusMenuIconCache = {};
+// const getStatusMenuIcon = (status) => {
+//     const name = getDefaultStatusIcon(status);
+//     if (!statusMenuIconCache[name]) {
+//         statusMenuIconCache[name] = ({ width }) => <Icon name={name} size={width} color="#555" />;
+//     }
+//     return statusMenuIconCache[name];
+// };
 
 // const getRoundedHHMM = (date) => {
 //     let hours = date.getHours();
@@ -63,42 +113,69 @@ const STATUSES_ALLOWED_WITHOUT_SIGNATURE = ['Acknowledge', 'Travelling', 'Undo T
 //     return `${String(hours).padStart(2, "0")}${String(rounded).padStart(2, "0")}`;
 // };
 
+// Painted like web's buttons (theme/themeColors buttonPaint): the tenant's
+// button colour with its contrast text, tertiary while pressed. The current
+// status stays on the tertiary colour - the same "active" colour the tabs use.
+const statusPaint = (themeColors, active, pressed) =>
+    active
+        ? {fill: themeColors.tertiary, text: themeColors.tertiaryText}
+        : buttonPaint(themeColors, pressed);
+
 const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
         const iconName = ICONS[label];
+        const themeColors = useThemeColors();
         return (
             <Pressable
                 testID={labor_test_ids.labor_status_button(label)}
                 accessible={true}
                 accessibilityLabel={labor_test_ids.labor_status_button(label)}
                 disabled={active || loading}
-                style={[
-                    styles.tab,
-                    active && styles.activeTab,
-                    loading && styles.disabled
-                ]}
+                style={({ pressed }) => {
+                    const paint = statusPaint(themeColors, active, pressed);
+                    return [
+                        styles.tab,
+                        active && styles.activeTab,
+                        loading && styles.disabled,
+                        // The border takes the fill too, so no grey outline rings it.
+                        { backgroundColor: paint.fill, borderColor: paint.fill },
+                    ];
+                }}
                 onPress={onPress}
             >
-                {loading && active ? (
-                    <ActivityIndicator size="small" color="#fff" style={{ marginRight: 6 }} />
-                ) 
-                : (
-                    iconName && (
-                        <Icon
-                            name={iconName}
-                            size={active ? 18 : 14}
-                            color={active ? "#fff" : "#555"}
-                            style={{marginRight: active ? undefined : 4}}
-                        />
-                    )
-                )
-                }
+                {({ pressed }) => {
+                    const paint = statusPaint(themeColors, active, pressed);
+                    return (
+                        <Surface color={paint.fill}>
+                            {loading ? (
+                                <ActivityIndicator
+                                    size="small"
+                                    color={paint.text}
+                                    // color={active ? "#fff" : "#555"}
+                                    style={{ marginRight: active ? 6 : 4 }}
+                                />
+                            )
+                            : (
+                                iconName && (
+                                    <Icon
+                                        name={iconName}
+                                        size={active ? 18 : 14}
+                                        color={paint.text}
+                                        // color={active ? "#fff" : "#555"}
+                                        style={{marginRight: active ? undefined : 4}}
+                                    />
+                                )
+                            )
+                            }
 
-                {!active && (
-                    <Text style={styles.tabText}>
-                        {label}
-                    </Text>
-                )}
+                            {!active && (
+                                <Text style={[styles.tabText, { color: paint.text }]}>
+                                    {label}
+                                </Text>
+                            )}
+                        </Surface>
+                    );
+                }}
             </Pressable>
         );
     },
@@ -122,10 +199,57 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
     const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
-    const { subscribedPackages } = UseAppContext();
     const [startedInfoModalVisible, setStartedInfoModalVisible] = useState(false);
     const [startedInfoMessage, setStartedInfoMessage] = useState('');
     const [assignmentScheduleModalVisible, setAssignmentScheduleModalVisible] = useState(false);
+    const [undoTravelInProgress, setUndoTravelInProgress] = useState(false);
+    const workOrderPreferences = useAuthStore(state => state.preferences?.work_order);
+    // Login flag: true shows the labour StatusButtons, false shows the activity status rows
+    const activityVisibility = useLoginDetailsStore(state => state.activity_visibility);
+
+  // default_statuses come from the "status" field of the division's work order preferences
+  const defaultStatuses = useMemo(() => {
+    if (!Array.isArray(workOrderPreferences)) return EMPTY;
+    const statusField = workOrderPreferences.find(pref => pref?.master_field === 'status');
+    return Array.isArray(statusField?.default_statuses) ? statusField.default_statuses : EMPTY;
+  }, [workOrderPreferences]);
+
+  // Current status starts as the assignment's own status; the dropdown lists the rest
+  const assignStatus = useWorkOrderListStore(
+    state => state.workOrdersById?.[assignmentid]?.assignStatus
+  ) || initialParams?.woObject?.assignStatus || '';
+  const [selectedStatus, setSelectedStatus] = useState('');
+
+  // A real status change (Started, Suspend, ...) replaces any local pick
+  useEffect(() => {
+    setSelectedStatus('');
+  }, [assignStatus]);
+
+  const currentStatus = useMemo(() => {
+    if (selectedStatus) return selectedStatus;
+    if (!assignStatus) return '';
+    // Prefer the list's spelling (exact, then case-insensitive), else show the assignment status as-is
+    const upper = String(assignStatus).toUpperCase();
+    return defaultStatuses.find(status => status === assignStatus)
+      || defaultStatuses.find(status => String(status).toUpperCase() === upper)
+      || assignStatus;
+  }, [selectedStatus, assignStatus, defaultStatuses]);
+
+  // Replaced by ActivityLineStatusModal
+  // const changeStatusItems = useMemo(
+  //   () =>
+  //     defaultStatuses
+  //       .filter(status => status !== currentStatus)
+  //       .map(status => ({
+  //         key: status,
+  //         label: status,
+  //         Icon: getStatusMenuIcon(status),
+  //         testID: labor_test_ids.labor_change_status_option(status),
+  //         onPress: () => setSelectedStatus(status),
+  //       })),
+  //   [defaultStatuses, currentStatus]
+  // );
+  const [activityStatusModalVisible, setActivityStatusModalVisible] = useState(false);
 
   const isLunchTask = useMemo(() => {
     return Boolean(
@@ -182,7 +306,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         : uiStatus;
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND' && uiStatus?.toUpperCase() !== 'UNDO TRAVEL') {
+      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && uiStatus !== 'Done' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND' && uiStatus?.toUpperCase() !== 'UNDO TRAVEL') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
 
@@ -211,7 +335,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
 
       // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
-        const wfEntries = await getWoWorkFlow(sono, WORK_ORDER_PARENT);
+        // View-only workflows (outside the user's teams) are never started.
+        const wfEntries = await excludeViewOnlyWorkflows(await getWoWorkFlow(sono, WORK_ORDER_PARENT), WORK_ORDER_PARENT);
         // const msg = (wfEntries?.length || 0) > 0
         //   ? Strings.TO_START_WKFL
         //   : Strings.TO_START_WKFL_NONE;
@@ -243,7 +368,9 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         // setStartedInfoModalVisible(true);
         return;
       }
-      // Done → navigate + emit (no API call as per current logic)
+      // Done → open workflows first if any are incomplete; otherwise go through the
+      // payment step (requestWoDoneStatus), which completes the WO once paid. The
+      // labour status is set to Done by completeWoDoneStatus only when it really completes.
       if (uiStatus === 'Done') {
 
         const areAllWfComplete = await areAllWorkflowsComplete(sono, WORK_ORDER_PARENT);
@@ -256,7 +383,13 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         }
 
         const doneParams = { sono, assignmentid, apiStatus, isManual, isLunchTask, interface_number, navigation };
-        return await completeWoDoneStatus(doneParams);
+        const { timeData } = await requestWoDoneStatus(doneParams, {
+          woObject: initialParams?.woObject,
+          customerName: initialParams?.customerName,
+          custNo: initialParams?.custNo,
+          interfacenumber: interface_number,
+        });
+        return timeData;
       }
 
       if (uiStatus === 'Departure') {
@@ -346,11 +479,60 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         return;
       }
 
-      // Undo Travel → open the Create Assignment Record Schedule overlay.
-      // The previous assignment is closed (marked Done) from the modal's Save
-      // flow, right before it creates the new assignment — see closePreviousAssignmentOnUndoTravel.
       if (uiStatus === 'Undo Travel') {
-        setAssignmentScheduleModalVisible(true);
+        // The button spinner stays on from the Addlabourlines call until the replace fires; on
+        // success this screen unmounts with it still on, so it is only cleared on a failure path.
+        setUndoTravelInProgress(true);
+        let navigating = false;
+        try {
+          const undoRes = await closePreviousAssignmentOnUndoTravel();
+          if (!undoRes) return;
+
+          const customer_id =
+            useWorkOrderListStore.getState().assignments[assignmentid]?.customerId ?? initialParams?.custNo;
+          const navWoData = await fetchDetails(
+            sono,
+            customer_id,
+            interface_number,
+            undoRes?.assignment_status || '',
+            assignmentid,
+            initialParams?.woObject?.Technician?.reference_type ?? notesTagsTypes.work_order
+          );
+          if (!navWoData) return;
+
+          navigating = true;
+          InteractionManager.runAfterInteractions(() => {
+            try {
+              clearZustData();
+              replaceNavigation({
+                to: TOP_TABS_NAVIGATION,
+                params: {
+                  sono: navWoData?.id,
+                  interfacenumber: navWoData?.interfacenumber,
+                  custNo: navWoData?.Customer?.id,
+                  customerName: navWoData?.Customer?.name,
+                  customerDesc: navWoData?.Customer?.description
+                    ? navWoData?.Customer?.description
+                    : '',
+                  cookies: '',
+                  attachment: navWoData?.attachments,
+                  woObject: navWoData,
+                  woName: navWoData?.name || '',
+                  screen: Strings.DETAILS,
+                  assignmentId: navWoData?.assignmentId ?? assignmentid,
+                },
+                navigation: navigation,
+              });
+            } catch (navError) {
+              console.error('Error re-opening assignment after undo travel:', navError);
+              setUndoTravelInProgress(false);
+            }
+          });
+        } catch (error) {
+          console.error('Error in undo travel:', error);
+        } finally {
+          if (!navigating) setUndoTravelInProgress(false);
+        }
         return;
       }
 
@@ -372,7 +554,63 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         { setAssign: true }
       );
     },
-    [initialParams?.sono]
+    [initialParams?.sono, assignmentid]
+  );
+  // StatusButton's memo ignores onPress, so the buttons call through this ref. Otherwise a screen
+  // opened on a search preview kept sending the preview's ids (assignmentid "remote:…", empty
+  // workorder_id) after the downloaded ids were swapped in.
+  const handleStatusChangeRef = useRef(handleStatusChange);
+  handleStatusChangeRef.current = handleStatusChange;
+
+  // Activity status picked in ActivityLineStatusModal: same status change call as the
+  // default labour status buttons, with the picked status as laborstatus
+  const handleActivityStatusChange = useCallback(
+    async (status) => {
+      if (signatureGateRef.current.signatureMissing) {
+        signatureGateRef.current.onSignatureRequired?.();
+        return;
+      }
+      const sono = numericIdOrRaw(initialParams?.sono);
+      const interface_number =
+        initialParams?.interfacenumber ??
+        initialParams?.woObject?.interface_number ??
+        '';
+      const isManual = getIsManualWorkflow();
+      const customer_id = useWorkOrderListStore.getState().assignments[assignmentid]?.customerId;
+
+      setLoadingStatus(status);
+      try {
+        const res = await performLaborStatusChange(
+          {
+            workorder_id: isLunchTask ? interface_number : sono,
+            laborstatus: status,
+            LunchStatus: isLunchTask ? "Lunch" : null,
+            is_manual: isLunchTask ? isManual : null,
+            starttime: getRoundedHHMM(),
+            stoptime: null,
+            reference_id: isLunchTask ? interface_number : sono,
+            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
+            uuid: await generateUUID(),
+            assignmentid,
+          },
+          {
+            assignmentId: assignmentid,
+            sono: initialParams?.sono,
+            customerId: customer_id,
+          }
+        );
+        setAssignmentStatus(res?.assignment_status || '');
+        setSelectedStatus(res?.activity_line?.status || status);
+        if (res?.activity_line?.status) {
+          useLabourStore.getState().setToastMessage(`${res.activity_line.status} time has been recorded`);
+        }
+      } catch (error) {
+        console.error('Error in activity status change:', error);
+      } finally {
+        setLoadingStatus('');
+      }
+    },
+    [initialParams?.sono, initialParams?.interfacenumber, initialParams?.woObject?.interface_number, isLunchTask, assignmentid, setLoadingStatus, setAssignmentStatus]
   );
 
   const [containerWidth, setContainerWidth] = useState(0);
@@ -389,10 +627,10 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
     try {
       const res = await statusChangeApi({
         workorder_id: sono,
-        laborstatus: STATUS_MAP['Done'],
+        laborstatus: STATUS_MAP['Undo Travel'],
         is_manual: isManual,
         starttime: rounded,
-        stoptime: null,
+        stoptime: rounded,
         reference_id: sono,
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
@@ -469,10 +707,13 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
     }
   };
 
-  if (listToShow.length === 0) return null;
+
+
+  if (activityVisibility ? listToShow.length === 0 : defaultStatuses.length === 0) return null;
 
     return (
         <View style={{ width: '100%' }} onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}>
+            {activityVisibility ? (
             <ScrollView
                 horizontal
                 scrollEnabled={scrollEnabled}
@@ -486,15 +727,94 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
                         key={label}
                         label={label}
                         active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
-                        loading={loadingStatus === label}
+                        loading={loadingStatus === label || (label === 'Undo Travel' && undoTravelInProgress)}
                         onPress={() => (
                             signatureGateRef.current.signatureMissing && !STATUSES_ALLOWED_WITHOUT_SIGNATURE.includes(label)
                                 ? signatureGateRef.current.onSignatureRequired?.()
-                                : handleStatusChange(label)
+                                : handleStatusChangeRef.current(label)
                         )}
                     />
                 ))}
+
             </ScrollView>
+            ) : (
+            <>
+            {/* {defaultStatuses.length > 0 && (
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.defaultStatusRow}
+                    style={styles.defaultStatusScroll}
+                    testID={labor_test_ids.labor_default_status_row}
+                    accessibilityLabel={labor_test_ids.labor_default_status_row}
+                >
+                    {defaultStatuses.map((status, index) => (
+                        <View
+                            key={`${status}_${index}`}
+                            style={styles.defaultStatusChip}
+                            testID={labor_test_ids.labor_default_status_chip(status)}
+                            accessibilityLabel={labor_test_ids.labor_default_status_chip(status)}
+                        >
+                            <Icon name={getDefaultStatusIcon(status)} size={12} color="#555" style={styles.defaultStatusIcon} />
+                            <Text style={styles.defaultStatusText}>{status}</Text>
+                        </View>
+                    ))}
+                </ScrollView>
+            )} */}
+
+            {defaultStatuses.length > 0 && (
+                <View style={styles.currentStatusRow}>
+                    <Icon name={getDefaultStatusIcon(currentStatus)} size={18} color="#2F80ED" />
+                    <Text
+                        style={styles.currentStatusText}
+                        numberOfLines={1}
+                        testID={labor_test_ids.labor_current_status_text}
+                        accessibilityLabel={labor_test_ids.labor_current_status_text}
+                    >
+                        <Text style={styles.currentStatusValue}>{currentStatus || '-'}</Text>
+                    </Text>
+                    {/* <ActionMenu
+                        items={changeStatusItems}
+                        align="right"
+                        itemLabelNumberOfLines={0}
+                        panelStyle={styles.changeStatusPanel}
+                        liftTrigger
+                        triggerStyle={styles.tab}
+                        triggerTestID={labor_test_ids.labor_change_status_button}
+                    >
+                        <Icon name="swap-vert" size={14} color="#555" style={styles.changeStatusIcon} />
+                        <Text style={styles.tabText}>Change Status</Text>
+                    </ActionMenu> */}
+                    <Pressable
+                        style={[styles.tab, !!loadingStatus && styles.disabled]}
+                        testID={labor_test_ids.labor_change_status_button}
+                        accessible={true}
+                        accessibilityLabel={labor_test_ids.labor_change_status_button}
+                        disabled={!!loadingStatus}
+                        onPress={() => setActivityStatusModalVisible(true)}
+                    >
+                        {loadingStatus ? (
+                            <ActivityIndicator size="small" color="#555" style={styles.changeStatusIcon} />
+                        ) : (
+                            <Icon name="swap-vert" size={14} color="#555" style={styles.changeStatusIcon} />
+                        )}
+                        <Text style={styles.tabText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Change Status</Text>
+                    </Pressable>
+                </View>
+            )}
+            {activityStatusModalVisible && (
+                <ActivityLineStatusModal
+                    visible={activityStatusModalVisible}
+                    onClose={() => setActivityStatusModalVisible(false)}
+                    onSelect={handleActivityStatusChange}
+                    statuses={defaultStatuses}
+                    currentStatus={currentStatus}
+                    // getStatusIcon={getDefaultStatusIcon}
+                />
+            )}
+            </>
+            )}
+
             {startedInfoModalVisible && (
                 <ShowMessageModal
                     messageModalVisible={startedInfoModalVisible}
@@ -546,26 +866,83 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         borderWidth: 1,
-        borderColor: "#ccc",
+        // borderColor: "#ccc", - StatusButton paints the border with the fill.
         borderRadius: 8,
          paddingHorizontal: 4,
         paddingVertical: 4,
-        backgroundColor: "#fff",
+        // backgroundColor: "#fff", - StatusButton paints the theme's button colour.
     },
     activeTab: {
-        backgroundColor: "#2F80ED",
-        borderColor: "#2F80ED",
+        // backgroundColor: "#2F80ED", - StatusButton paints the tertiary colour.
+        // borderColor: "#2F80ED",
         paddingHorizontal: 12,
     },
     disabled: {
         opacity: 0.6,
     },
     tabText: {
-        color: "#555",
+        // color: "#555", - StatusButton uses the fill's contrast text colour.
         fontSize:theme.fontSize.md,
         fontFamily:theme.fontFamily.medium
     },
     activeTabText: {
         color: "#fff",
+    },
+    defaultStatusRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: scale(4),
+        paddingHorizontal: scale(6),
+        paddingVertical: scale(2),
+    },
+    defaultStatusChip: {
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: theme.radius.pill,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        backgroundColor: "#f2f2f2",
+    },
+    defaultStatusScroll: {
+        flexGrow: 0,
+    },
+    defaultStatusIcon: {
+        marginRight: 3,
+    },
+    changeStatusIcon: {
+        marginRight: 4,
+    },
+    changeStatusPanel: {
+        minWidth: scale(200),
+    },
+    defaultStatusText: {
+        color: "#555",
+        fontSize: theme.fontSize.xs,
+        fontFamily: theme.fontFamily.medium,
+    },
+    // Change Status drops below the status when a large text size leaves no room.
+    currentStatusRow: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: scale(6),
+        paddingHorizontal: scale(6),
+        paddingVertical: scale(2),
+    },
+    // The floor keeps the status beside its icon and sends the button down first.
+    currentStatusText: {
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        minWidth: 96,
+        color: "#555",
+        fontSize: theme.fontSize.md,
+        fontFamily: theme.fontFamily.medium,
+    },
+    currentStatusValue: {
+        color: "#2F80ED",
     },
 });

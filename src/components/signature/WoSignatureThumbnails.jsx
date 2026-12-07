@@ -6,17 +6,20 @@ import { theme } from '../../theme';
 import { scale } from '../../utils/Responsive';
 import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
-import { SIGNATURE_STAGES, isStageRequired } from '../../services/WoSignatureService';
+import Strings from '../../utils/Strings';
+import { SIGNATURE_STAGES, getSignatureSignerName, isStageRequired } from '../../services/WoSignatureService';
 import { useWoSignatureEntry, useWoSignatureStore } from '../../store/WoSignatureStore';
 
 const STAGE_TEST_IDS = {
   pre: {
     edit: work_order_test_ids.work_order_details_pre_work_signature_edit,
     thumb: work_order_test_ids.work_order_details_pre_work_signature_thumb,
+    signedBy: work_order_test_ids.work_order_details_pre_work_signature_signed_by,
   },
   post: {
     edit: work_order_test_ids.work_order_details_post_work_signature_edit,
     thumb: work_order_test_ids.work_order_details_post_work_signature_thumb,
+    signedBy: work_order_test_ids.work_order_details_post_work_signature_signed_by,
   },
 };
 
@@ -85,8 +88,8 @@ const WoSignatureThumbnails = memo(({ sono, signedByName, isWoCompleted }) => {
               style={styles.signatureThumb}>
               <SignatureImage uris={entry.signatures[stage.key].uris} />
             </Pressable>
-            <Text style={styles.signedByText} numberOfLines={2}>
-              Signed By: <Text style={styles.signedByValue}>{signedByName || ''}</Text>
+            <Text style={styles.signedByText} numberOfLines={2} testID={testIds.signedBy}>
+              {Strings.SIGNED_BY} <Text style={styles.signedByValue}>{getSignatureSignerName(entry.signatures[stage.key].attachment) || signedByName || ''}</Text>
             </Text>
           </View>
         );

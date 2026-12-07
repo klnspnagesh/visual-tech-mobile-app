@@ -10,6 +10,7 @@ import {theme} from '../../theme';
 import { molecules_common_test_ids } from '../../utils/AutomationTestId';
 import DirectionsIcon from '../../assets/Images/MapsGoIcon.svg';
 import Colors from '../../utils/Colors';
+import InputPlaceholder, { showsPlaceholderOverlay } from '../atoms/InputPlaceholder';
 
 const MAP_TYPES = [
   { label: 'Standard', value: 'standard' },
@@ -29,6 +30,7 @@ const GEO_OPTIONS_LOW = { enableHighAccuracy: false, timeout: 20000, maximumAge:
 // into one another (the map-type chips into the search bar, Save into the
 // current-location button).
 const MAP_CHROME_MAX_FONT_MULTIPLIER = 1.2;
+const SEARCH_PLACEHOLDER = 'Search address...';
 // Room kept clear at the top right for the close button.
 const CLOSE_BUTTON_ALLOWANCE = 72;
 
@@ -59,6 +61,16 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
   const [markerPos, setMarkerPos] = useState(null);
   const [initialRegion, setInitialRegion] = useState(null);
   const [searchText, setSearchText] = useState('');
+  // See atoms/InputPlaceholder: Android otherwise wraps the placeholder onto a
+  // second line the bar clips, at a large text size. Drawn at the input's frame.
+  const [searchInputFrame, setSearchInputFrame] = useState(null);
+  const showSearchPlaceholderOverlay =
+    !!searchInputFrame &&
+    showsPlaceholderOverlay({
+      placeholder: SEARCH_PLACEHOLDER,
+      isEmpty: searchText === '',
+      multiline: false,
+    });
   const [searching, setSearching] = useState(false);
   const [mapType, setMapType] = useState('standard');
   const [locating, setLocating] = useState(false);
@@ -333,13 +345,24 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             accessible={true}
             accessibilityLabel={molecules_common_test_ids.map_modal_search_input}
             style={styles.searchInput}
-            placeholder="Search address..."
+            placeholder={showSearchPlaceholderOverlay ? undefined : SEARCH_PLACEHOLDER}
             placeholderTextColor="#999"
             value={searchText}
             onChangeText={setSearchText}
+            onLayout={e => setSearchInputFrame(e.nativeEvent.layout)}
             onSubmitEditing={handleSearch}
             returnKeyType="search"
           />
+          {showSearchPlaceholderOverlay && (
+            <InputPlaceholder
+              text={SEARCH_PLACEHOLDER}
+              // Edge paddings outrank the overlay's own paddingHorizontal, so
+              // it lines up with the input's 12px text inset.
+              style={[styles.searchInput, styles.searchPlaceholderInset]}
+              color="#999"
+              frame={searchInputFrame}
+            />
+          )}
           <Pressable
             testID={molecules_common_test_ids.map_modal_search_button}
             accessible={true}
@@ -431,7 +454,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden', shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5,
   },
-  searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: theme.fontSize.sm, color: '#000' },
+  // OLD: searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: theme.fontSize.sm, color: '#000' },
+  // Same height as every other search bar (theme.control.height.md).
+  searchInput: {
+    flex: 1, minHeight: theme.control.height.md, paddingHorizontal: 12, paddingVertical: 0,
+    fontSize: theme.fontSize.sm, color: '#000',
+  },
+  searchPlaceholderInset: { paddingLeft: 12, paddingRight: 12 },
   searchBtn: {
     backgroundColor: '#007AFF', paddingHorizontal: 16,
     justifyContent: 'center', alignItems: 'center', minWidth: 48,

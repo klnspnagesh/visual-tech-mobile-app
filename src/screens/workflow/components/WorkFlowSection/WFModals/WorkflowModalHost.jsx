@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import NetInfo from "@react-native-community/netinfo";
 import { Keyboard, InteractionManager } from "react-native";
 
 // Modals
-import RequiredStepsExistAllModal from "../../../WorkFlowModals/RequiredStepsExistAllModal";
+import RequiredStepsExistAllModal, { commitWoStatusAfterWorkflows, DIRECT_COMMIT_SKIP_STATUSES } from "../../../WorkFlowModals/RequiredStepsExistAllModal";
 import CompleteWoModal from "../../../WorkFlowModals/CompleteWoModal";
 import YesOrNoModal from "../../../WorkFlowModals/YesOrNoModal";
 import GenericActionModal from "../../../WorkFlowModals/GenericActionModal";
@@ -18,9 +18,10 @@ import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncSt
 // Contexts
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
 import { EventRegister } from "react-native-event-listeners";
-import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, LUNCH_DONE_GATE_STATUS, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
+import { BACKEND_TO_UI, getRoundedHHMM, LUNCH_DONE_GATE_STATUS, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { areAllWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
+import { excludeViewOnlyWorkflows } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkFlows";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
 import { fetchLabourTimeSheetFromdb } from "../../../../../services/StatusChangeService";
 import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
@@ -43,9 +44,12 @@ import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderList
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
 import { workflowFeature } from '../../../WorkflowParent';
+import { DEPART_AFTER_PAYMENT_EVENT, needsPaymentStep, requestPaymentBeforeDepart } from "../../../../../services/WorkOrderDoneStatusService";
 import StatusUpdateFailedModal from "../../../WorkFlowModals/StatusUpdateFailedModal";
 
-
+const WORKFLOW_MODAL_REQUEST_TTL_MS = 30000;
+const normalizeWoId = id =>
+  id === null || id === undefined ? '' : String(id).replace(/\.0+$/, '');
 
 
 export default function WorkflowModalHost({
@@ -75,17 +79,29 @@ export default function WorkflowModalHost({
   const radioModalIsOpen = useWorkflowUIStore(state => state.radioModal.isOpen);
   const initialLoading = useWorkflowUIStore(state => state.initialLoading);
   const pendingStatusTrigger = useWorkflowUIStore(state => state.pendingStatusTrigger);
-  const { workFlowModal, handleWorkFlowModalClose } = WorkOrderUseContext();
+  const {
+    workFlowModal,
+    workFlowModalStatus,
+    workFlowModalSono,
+    workFlowModalRequestedAt,
+    handleWorkFlowModalClose,
+  } = WorkOrderUseContext();
   const setLabourStatus = useLabourStore(state => state.setLabourStatus);
   const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
   // ------------- Functions -------------
     const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
-    const setCompleteWoFun = useCallback(async () => {
+    const forciblyCompletesAllRef = useRef(null);
+    const closeRequiredStepsExistAllModalRef = useRef(null);
+    const autoCommitInFlightRef = useRef(false);
+    const showWorkOrderModals = workflowFeature('status');
+
+    const setCompleteWoFun = useCallback(async ({ autoCommitStatus } = {}) => {
+        let openModal = true;
         try {
             // Always re-fetch from DB first — viewRemainingOpenSteps may have
             // filtered the store to a subset, so we cannot trust its current state.
-            await fetchWorkflows(sono, assignmentId);
+            const workflowsLoaded = await fetchWorkflows(sono, assignmentId);
 
             const workflowsById = useWorkflowDataStore.getState().workflows;
             const allWfs = Object.values(workflowsById);
@@ -95,7 +111,43 @@ export default function WorkflowModalHost({
                 return !(v === 1 || v === '1' || v === true || v === 'true');
             };
 
-            const incompleteWfs = allWfs.filter(isIncomplete);
+            // View-only workflows (outside the user's teams) are not validated.
+            const incompleteWfs = await excludeViewOnlyWorkflows(allWfs.filter(isIncomplete));
+
+            const canAutoCommit =
+                workflowsLoaded === true &&
+                incompleteWfs.length === 0 &&
+                showWorkOrderModals &&
+                typeof autoCommitStatus === 'string' &&
+                !!autoCommitStatus &&
+                !DIRECT_COMMIT_SKIP_STATUSES.includes(autoCommitStatus.toUpperCase());
+
+            if (canAutoCommit) {
+                if (autoCommitInFlightRef.current) {
+                    openModal = false;
+                    return;
+                }
+                autoCommitInFlightRef.current = true;
+                setLoadingStatus(autoCommitStatus);
+                try {
+                    await commitWoStatusAfterWorkflows({
+                        status: autoCommitStatus,
+                        workOrderId: sono,
+                        assignmentId,
+                        wflows: [],
+                        forciblyCompletesAll: forciblyCompletesAllRef.current,
+                        onClose: closeRequiredStepsExistAllModalRef.current,
+                    });
+                    openModal = false;
+                    return;
+                } catch (commitError) {
+                    console.error('[WFModal] auto status commit failed:', commitError);
+                } finally {
+                    autoCommitInFlightRef.current = false;
+                    setLoadingStatus('');
+                }
+            }
+
             const requiredWfs = incompleteWfs.filter(wf => wf.workflow_required === true);
             const nonRequiredWfs = incompleteWfs.filter(wf => wf.workflow_required !== true);
 
@@ -128,17 +180,25 @@ export default function WorkflowModalHost({
             setIncompleteWorkflowNames([]);
             setFilteredWflows([]);
         } finally {
-            setRequiredStepExistAllModalVisible(true);
+            if (openModal) setRequiredStepExistAllModalVisible(true);
         }
-    }, [sono, assignmentId, fetchWorkflows]);
+    }, [sono, assignmentId, fetchWorkflows, showWorkOrderModals, setLoadingStatus]);
 
   // ------------- Effects (defined after setCompleteWoFun to avoid TDZ) -------------
   useEffect(() => {
-    if (workFlowModal === true && !initialLoading) {
-      setCompleteWoFun();
+    if (workFlowModal !== true || initialLoading) return;
+    if (
+      workFlowModalRequestedAt != null &&
+      Date.now() - workFlowModalRequestedAt > WORKFLOW_MODAL_REQUEST_TTL_MS
+    ) {
       handleWorkFlowModalClose();
+      return;
     }
-  }, [workFlowModal, initialLoading, handleWorkFlowModalClose, setCompleteWoFun]);
+    if (workFlowModalSono != null && normalizeWoId(workFlowModalSono) !== normalizeWoId(sono)) return;
+    if (workFlowModalStatus) setWorkFlowStatus(workFlowModalStatus);
+    setCompleteWoFun({ autoCommitStatus: workFlowModalStatus });
+    handleWorkFlowModalClose();
+  }, [workFlowModal, workFlowModalStatus, workFlowModalSono, workFlowModalRequestedAt, sono, initialLoading, handleWorkFlowModalClose, setCompleteWoFun]);
 
   useEffect(() => {
     if (!pendingStatusTrigger) return;
@@ -155,21 +215,16 @@ export default function WorkflowModalHost({
     useWorkflowUIStore.getState().clearPendingStatusTrigger();
   }, [pendingStatusTrigger, setCompleteWoFun]);
 
-  React.useEffect(() => {
-    const zoneWoStatusListener = EventRegister.addEventListener(
-      EquipmentWorkFlows_Values.eventListener,
-      _newStatus => {
-        // if (_newStatus.toUpperCase() == 'LUNCHCOMPLETE') {
-        //   setLunchUpdate(true);
-        // } else 
-          setWorkFlowStatus(_newStatus);
-          setCompleteWoFun();
-      },
-    );
-    return () => {
-      EventRegister.removeEventListener(zoneWoStatusListener);
-    };
-  }, [setCompleteWoFun]);
+  // Departed status the ERP refused before payment: Apply & Collect Payments reports
+  // the recorded payment, and the regular Departed flow runs now.
+  const handleNewStatusPushRef = useRef(null);
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(DEPART_AFTER_PAYMENT_EVENT, data => {
+      if (!data || normalizeWoId(data.sono) !== normalizeWoId(sono)) return;
+      handleNewStatusPushRef.current?.(data.status, data.assignmentid || assignmentId, { afterPayment: true });
+    });
+    return () => EventRegister.removeEventListener(listener);
+  }, [sono, assignmentId]);
 
   React.useEffect(() => {
     const stepActionListener = EventRegister.addEventListener(
@@ -219,7 +274,7 @@ export default function WorkflowModalHost({
 
     if (!Array.isArray(wflows)) {
       console.error('Invalid workflow input:', wflows);
-      return;
+      return false;
     }
 
     let res;
@@ -245,11 +300,11 @@ export default function WorkflowModalHost({
         res = await wostatusasync(work_order_id, status);
         if (res?.rejected) {
           setStatusRejection(res);
-          return;
+          return false;
         }
-         updateOfflineStatus(work_order_id, status);
+         updateOfflineStatus(work_order_id, status, assignmentId);
       } else {
-         updateOfflineStatus(work_order_id, status);
+         updateOfflineStatus(work_order_id, status, assignmentId);
         res = {
           success: true,
           data: { wrk_ord_nbr: work_order_id, status: status },
@@ -262,8 +317,10 @@ export default function WorkflowModalHost({
         saveUserInLocalStorageAsync(status, 'PrevS');
         // handleWoStatusFun(res);
       }
+      return true;
     } catch (error) {
       console.error('Error finalizing status update:', error);
+      return false;
     }
   };
 
@@ -283,16 +340,42 @@ export default function WorkflowModalHost({
     }
     setRequiredStepExistAllModalVisible(false);
   }
-  
-  const handleNewStatusPush = async (newstatus, assignmentId) => {
+
+  forciblyCompletesAllRef.current = forciblyCompletesAll;
+  handleNewStatusPushRef.current = (...args) => handleNewStatusPush(...args);
+  closeRequiredStepsExistAllModalRef.current = closeRequiredStepsExistAllModal;
+
+  // `afterPayment`: called back by Apply & Collect Payments (DEPART_AFTER_PAYMENT_EVENT)
+  // once the payment is recorded — run the regular flow, no update-first check.
+  const handleNewStatusPush = async (newstatus, assignmentId, { afterPayment = false } = {}) => {
     const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    // Payments on: try /workorder/update first. Accepted (e.g. OPENU) → regular flow
+    // below without a second update. Refused (e.g. COMPL: "Open schedule record exists")
+    // → collect payment first; the payment screen calls back here once it is recorded.
+    let updatedFirst = null;
+    if (!afterPayment && (await needsPaymentStep(navigation))) {
+      const firstRes = await wostatusasync(sono, newstatus);
+      if (firstRes?.rejected) {
+        setStatusUpdateVisible(false);
+        requestPaymentBeforeDepart({
+          sono,
+          assignmentid: assignmentId || '',
+          status: newstatus,
+          navigation,
+          payment: { custNo: customerId, interfacenumber },
+        });
+        return { paymentOpened: true };
+      }
+      updatedFirst = firstRes;
+    }
     try {
       const isManual = getIsManualWorkflow();
       const apiObj = {
         workorder_id: numericIdOrRaw(sono),
-        laborstatus: workFlowStatus,
+        laborstatus: workFlowStatus || 'Departed',
         starttime: getRoundedHHMM(),
         stoptime: getRoundedHHMM(),
         reference_id: numericIdOrRaw(sono),
@@ -352,12 +435,20 @@ export default function WorkflowModalHost({
       }
 
       let res;
-      if (isConnected) {
+      if (updatedFirst) {
+        // Already accepted by the update-first call above.
+        res = updatedFirst;
+        updateOfflineStatus(sono, newstatus, assignmentId);
+      } else if (isConnected) {
         res = await wostatusasync(sono, newstatus).catch(error => {
           navigateToNextAssignment?.();
           throw error;
         });
-        if (res?.rejected) return res;
+        if (res?.rejected) {
+          // No status overlay is open after the payment screen, so say why here.
+          if (afterPayment) setStatusRejection(res);
+          return res;
+        }
         updateOfflineStatus(sono, newstatus, assignmentId);
       } else {
         // Offline, wostatusasync queues the /workorder/update call; it syncs after the
@@ -532,7 +623,6 @@ const handleLunchStatusPush = async (status) => {
 
   // ------------- Memoized Render -------------
   // Work order completion / status / lunch modals: not on estimates (WorkflowParent features)
-  const showWorkOrderModals = workflowFeature('status');
   const renderedModals = useMemo(() => {
     return (
       <>
@@ -551,6 +641,8 @@ const handleLunchStatusPush = async (status) => {
             status={workFlowStatus}
             navigation={navigation}
             assignmentId={assignmentId}
+            customerId={customerId}
+            interfacenumber={interfacenumber}
             incompleteWorkflowNames={incompleteWorkflowNames}
           />
         )}

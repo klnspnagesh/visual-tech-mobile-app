@@ -13,6 +13,7 @@ import ContactIcon from '../../../assets/Images/user.svg';
 import CustomerIcon from '../../../assets/Images/Persons.svg';
 import EquipmentIcon from '../../../assets/Images/equipment.svg';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 
 const FILTER_OPTIONS = [
   {label: 'All', value: 'all', Icon: ListIcon},
@@ -25,6 +26,8 @@ const FILTER_OPTIONS = [
 const INDIVIDUAL_COUNT = FILTER_OPTIONS.filter(o => o.value !== 'all').length;
 
 const GlobalSearchFilterModal = ({visible, onClose, activeFilters, onToggleFilter, fontSize, dropdownTop}) => {
+  // Option labels show the sponsor's page names; values stay as they are.
+  const rt = useRenamedText();
   if (!visible) return null;
 
   return (
@@ -58,7 +61,7 @@ const GlobalSearchFilterModal = ({visible, onClose, activeFilters, onToggleFilte
                 style={styles.pillIcon}
               />
               <Text style={[styles.pillText(fontSize), styles.pillLabel]}>
-                {opt.label}
+                {rt(opt.label)}
               </Text>
               <View style={[styles.checkbox, isActive && styles.checkboxActive]}>
                 {isActive && <Text style={styles.checkmark} allowFontScaling={false}>✓</Text>}

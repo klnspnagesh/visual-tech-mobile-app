@@ -17,8 +17,16 @@ const ENTITY_TABLES = [
 
 const TOKEN_PATTERN = /[0-9A-Za-z]{20,40}/g;
 const OWN_UUID_KEY = /^(uuid|uuid_id|uuid_uuid|client_id|local_id)$/i;
+// Offline ids are 20-40 chars; longer strings are payloads such as base64
+// images, where every alphanumeric run would otherwise be looked up in SQLite.
+const MAX_ID_HOST_LENGTH = 1000;
 
 const isOfflineToken = token => /[A-Za-z]/.test(token) && /\d/.test(token);
+
+const BLOB_MIN_LENGTH = 1000;
+const isBinaryBlob = value =>
+  value.length >= BLOB_MIN_LENGTH &&
+  (/^data:[^,]{0,100};base64,/.test(value) || /^[A-Za-z0-9+/=\r\n]+$/.test(value));
 
 const queryFirst = (sql, params) =>
   new Promise(resolve => {
@@ -106,7 +114,9 @@ const hasPendingParent = async (token, transactionId, depth = 0) => {
 };
 
 const collectFromString = (value, tokens) => {
-  (String(value).match(TOKEN_PATTERN) || []).forEach(token => {
+  const text = String(value);
+  if (isBinaryBlob(text)) return;
+  (text.match(TOKEN_PATTERN) || []).forEach(token => {
     if (isOfflineToken(token)) tokens.add(token);
   });
 };
@@ -118,7 +128,7 @@ const collectFromValue = (value, tokens) => {
     Object.entries(value).forEach(([key, item]) => {
       if (!OWN_UUID_KEY.test(key)) collectFromValue(item, tokens);
     });
-  } else if (typeof value === 'string') {
+  } else if (typeof value === 'string' && value.length <= MAX_ID_HOST_LENGTH) {
     collectFromString(value, tokens);
   }
 };
@@ -138,7 +148,7 @@ const replaceInValue = (value, idMap) => {
       ]),
     );
   }
-  if (typeof value === 'string') {
+  if (typeof value === 'string' && value.length <= MAX_ID_HOST_LENGTH) {
     return replaceInString(value, idMap);
   }
   return value;

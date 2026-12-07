@@ -1,11 +1,12 @@
 import React, {createContext, useContext, useReducer} from 'react';
 import reducer from './Reducer';
+import { useSubscribedPackagesStore } from '../../store/globalStore';
+import { clearWoStatusSync } from '../../store/WoStatusSyncStore';
 
 const AppContext = createContext();
 
 export const initialState = {
   isInitialLogin: false,
-  subscribedPackages:{},
 };
 
 const AppProvider = ({children}) => {
@@ -20,12 +21,9 @@ const AppProvider = ({children}) => {
     dispatch({
       type: 'RESET_APP_CONTEXT_STATE'
     });
-  }
-  const handleSubscribedPackages = (data) => {
-    dispatch({
-      type: 'SUBSCRIBED_PACKAGES',
-      payload: data
-    });
+    useSubscribedPackagesStore.getState().clearSubscribedPackages();
+    // Work order ids are per environment: drop the red/green status sync icons.
+    clearWoStatusSync();
   }
 
   return (
@@ -34,7 +32,6 @@ const AppProvider = ({children}) => {
         ...state,
         handleSetInitialLogin,
         handleResetAppContext,
-        handleSubscribedPackages
       }}>
       {children}
     </AppContext.Provider>

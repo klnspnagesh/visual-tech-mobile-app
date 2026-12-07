@@ -55,6 +55,7 @@ import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import parsePhoneNumberFromString from 'libphonenumber-js';
+import { toNationalDisplay } from '../../../utils/phoneFormat';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import AddIcon from '../../../assets/Images/plus.svg'
@@ -407,6 +408,7 @@ const renderItemFun = ({ item, index }) => {
       value={item?.value}
       editable={!Boolean(activeDropdownId)}
       label={item?.name}
+      renameLabel={false}
       required={
         item?.additional === true &&
         item?.required === true
@@ -444,6 +446,7 @@ const renderItemFun = ({ item, index }) => {
         }
         editable={false}
         label={item?.name}
+        renameLabel={false}
         required={
           item?.additional === true &&
           item?.required === true
@@ -651,7 +654,7 @@ const fetchFormattedPhone = async (contactList) => {
 
       const parsedNumber = parsePhoneNumberFromString(telephone, region);
       return parsedNumber?.isValid()
-        ? { ...item, telephone: parsedNumber.formatNational() }
+        ? { ...item, telephone: toNationalDisplay(parsedNumber) }
         : item;
     });
   } catch (error) {
@@ -1128,6 +1131,7 @@ const fetchFormattedPhone = async (contactList) => {
                                 handleInputChange(text, 'telephone')
                             }
                             returnKeyType='done'
+                          renameLabel={false}
                           label={handleMatchedMasterField(
                           ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
                         )?.name || 'Phone Number'}
@@ -1152,6 +1156,7 @@ const fetchFormattedPhone = async (contactList) => {
                             editable={!Boolean(activeDropdownId)}
                             onChangeText={text => handleInputChange(text, 'email')}
                             // returnKeyType='done'
+                          renameLabel={false}
                           label={handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)?.name ||
                        'Email'}  leftIconRequire={true}
                           LogoComponent={PersonsIcon}
@@ -1180,6 +1185,7 @@ const fetchFormattedPhone = async (contactList) => {
                           editable={false}
                           value={customerData?.address || ''}
                           onChangeText={text => handleInputChange(text, 'address')}
+                          renameLabel={false}
                           label={handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)?.name ||
                          'Address'}
                           rightIconRequire={true}

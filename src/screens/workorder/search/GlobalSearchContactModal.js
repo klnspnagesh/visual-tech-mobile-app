@@ -3,7 +3,6 @@ import {
   Modal,
   View,
   Text,
-  Pressable,
   StyleSheet,
   ActivityIndicator,
   ScrollView,
@@ -11,16 +10,19 @@ import {
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 
 const Row = ({label, value}) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   if (value === null || value === undefined || value === '') return null;
   return (
     <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
+      <Text style={styles.rowLabel}>{rt(label)}</Text>
       <Text style={styles.rowValue}>{String(value)}</Text>
     </View>
   );
@@ -55,17 +57,14 @@ const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
       <SafeAreaView style={styles.backdrop}>
         <View style={styles.card}>
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Contact Details</Text>
-            <Pressable
-              testID={global_search_test_ids.global_search_contact_modal_close}
-              accessible={true}
-              accessibilityLabel={global_search_test_ids.global_search_contact_modal_close}
-              onPress={onClose}
-              hitSlop={8}>
-              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Contact Details"
+            onClose={onClose}
+            closeTestID={global_search_test_ids.global_search_contact_modal_close}
+            inset={{top: 18, horizontal: 16}}
+            radius={16}
+            style={styles.modalHeaderBar}
+          />
 
           {loading ? (
             <ActivityIndicator
@@ -161,16 +160,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 8,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  modalHeaderBar: {
     marginBottom: 12,
   },
   headerTitle: {
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   },
   loader: {
     marginVertical: 40,
@@ -226,8 +223,6 @@ const styles = StyleSheet.create({
     marginTop: 14,
     marginBottom: 4,
   },
-  // Label column keeps its 110 at 1x; once the label outgrows it the value
-  // drops below instead of being squeezed (and the label breaking mid-word).
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',

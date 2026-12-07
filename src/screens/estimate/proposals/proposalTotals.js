@@ -1,4 +1,5 @@
 import {PROPOSAL_ITEM_TYPES} from './proposalItemTypes';
+import {renameText} from '../../../Hooks/usePageNames';
 
 /**
  * Proposal totals the app can work out on its own. Tax and discounts are
@@ -31,7 +32,7 @@ export const totalsBreakdown = sections => {
   const allLineItems = (sections ?? []).flatMap(section => section.lineItems ?? []);
   const byType = PROPOSAL_ITEM_TYPES.map(itemType => ({
     type: itemType.type,
-    label: itemType.totalsLabel,
+    label: renameText(itemType.totalsLabel),
     total: sumLineItems(allLineItems.filter(lineItem => lineItem.type === itemType.type)),
   }));
   const subtotal = sumLineItems(allLineItems);

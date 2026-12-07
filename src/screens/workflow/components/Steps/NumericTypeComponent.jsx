@@ -615,7 +615,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         item?.numeric_unit === 'Email input'
       ) {
         const emailRegex =
-          /^[a-zA-Z0-9]+([._+-]?[a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov|co|io|fr|cn|ru|ae)$/i;
+          /^[a-zA-Z0-9]+(?:[._+-][a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.(com|net|org|info|biz|us|uk|ca|de|jp|in|edu|gov|co|io|fr|cn|ru|ae)$/i;
   
         if (input.trim() !== '' && !emailRegex.test(input)) {
           setGenericFieldError(prev => ({

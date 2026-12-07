@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
+// import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Modal } from 'react-native';
 import { WebView } from 'react-native-webview';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../utils/Colors';
@@ -11,6 +12,7 @@ import {
   getPayraCheckout,
 } from '../../../../services/PaymentGatewayService';
 import { payments_test_ids } from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const POLL_MS = 3000;
 const PAID = ['succeeded', 'processing'];
@@ -127,20 +129,24 @@ const PayraCheckoutPanel = ({
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-                Payra Checkout
-              </Text>
-              <Pressable
-                onPress={cancel}
-                hitSlop={8}
-                testID={payments_test_ids.payra_cancel_button}
-                accessible
-                accessibilityLabel={payments_test_ids.payra_cancel_button}
-              >
-                <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
-              </Pressable>
-            </View>
+            <ModalHeader
+              title={
+                <Text
+                  style={[styles.modalTitle, styles.modalHeaderTitle]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.5}
+                >
+                  Payra Checkout
+                </Text>
+              }
+              onClose={cancel}
+              closeTestID={payments_test_ids.payra_cancel_button}
+              closeIcon={<Icon name="close" size={theme.iconSize.base} color={Colors.modalHeaderText} />}
+              radius={16}
+              style={styles.modalHeaderBar}
+            />
+           
             {webViewSource && (
               <WebView source={webViewSource} style={styles.webview} />
             )}
@@ -184,12 +190,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 12,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  // ModalHeader overrides: the WebView sits directly under the bar, and the
+  // title node keeps its auto-fit props, so it takes the header text colour here.
+  modalHeaderBar: {
+    marginBottom: 0,
+  },
+  modalHeaderTitle: {
+    color: Colors.modalHeaderText,
   },
   modalTitle: {
     flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   },
   webview: {
     flex: 1,

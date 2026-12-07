@@ -7,15 +7,19 @@ import { View, Text, StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
+import { useRenamedText } from '../../Hooks/usePageNames';
 
-const AiAddedPartsCard = ({ parts }) => (
+const AiAddedPartsCard = ({ parts }) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
+  return (
   <View
     testID={ai_troubleshoot_test_ids.added_parts_card}
     accessible={false}
     accessibilityLabel={ai_troubleshoot_test_ids.added_parts_card}
     style={styles.card}
   >
-    <Text style={styles.title}>{`Added to the work order (${parts.length})`}</Text>
+    <Text style={styles.title}>{`${rt('Added to the work order')} (${parts.length})`}</Text>
     {parts.map(part => (
       <View
         key={part.part_number}
@@ -34,6 +38,7 @@ const AiAddedPartsCard = ({ parts }) => (
     ))}
   </View>
 );
+};
 
 export default AiAddedPartsCard;
 

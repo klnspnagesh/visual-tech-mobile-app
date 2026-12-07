@@ -8,6 +8,8 @@ import UserIcon from '../../../assets/Images/user.svg';
 import EquipmentIcon from '../../../assets/Images/equipment.svg';
 import NoteIcon from '../../../assets/Images/Note.svg';
 import RegistryIcon from '../../../assets/Images/CartFilled.svg';
+import LaborIcon from '../../../assets/Images/Technician.svg';
+import { LaborLineSection } from '../components/sections/LaborSection';
 import LockIcon from '../../../assets/Images/lock_main.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import ClockIcon from '../../../assets/Images/clock.svg';
@@ -28,6 +30,7 @@ import { getInfoFields, formatDateDisplay, formatTimeDisplay, isWelbiltWarranty,
 import { getJobClaimNumber } from '../utils/WarrantyPayloads';
 import { scaleIconBox } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
+import { renameText } from '../../../Hooks/usePageNames';
 
 // Stands in for the Edit button (10px padding each side of its icon), so it
 // grows with that icon and the title stays centred at a large icon size.
@@ -95,6 +98,8 @@ const WarrantyInfo = ({ route, navigation }) => {
     formValues = {},
     selectedEquipment = {},
     registryParts = [],
+    // Labor lines added on CreateWarrantyScreen (or a saved claim's view_data.labor).
+    laborLines = [],
     partslogo: partslogoParam = null,
     claimResult: initialClaimResult = null,
     sono,
@@ -147,6 +152,7 @@ const WarrantyInfo = ({ route, navigation }) => {
   const [equipmentExpanded, setEquipmentExpanded] = useState(true);
   const [infoExpanded, setInfoExpanded] = useState(true);
   const [registryExpanded, setRegistryExpanded] = useState(true);
+  const [laborExpanded, setLaborExpanded] = useState(true);
   // The poll below, settling to the last job seen (or null). Edit hands it to
   // the form, which takes the claim number from it once it lands.
   const pendingJobRef = useRef(null);
@@ -259,7 +265,7 @@ const WarrantyInfo = ({ route, navigation }) => {
           <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
         </Pressable>
         <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-          {warrantyName ? `${warrantyName} Warranty` : 'Warranty Info'}
+          {warrantyName ? `${warrantyName} ${renameText('Warranty')}` : renameText('Warranty Info')}
         </Text>
         {canEditWarranty ? (
           <Pressable
@@ -287,7 +293,7 @@ const WarrantyInfo = ({ route, navigation }) => {
           <View style={styles.section}>
             <SectionTitle
               Icon={UserIcon}
-              title="Customer Info"
+              title={renameText('Customer Info')}
               expanded={customerExpanded}
               onToggle={() => setCustomerExpanded(v => !v)}
             />
@@ -336,7 +342,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         {/* <View style={styles.section}>
           <SectionTitle
             Icon={EquipmentIcon}
-            title="Equipment"
+            title={renameText('Equipment')}
             expanded={equipmentExpanded}
             onToggle={() => setEquipmentExpanded(v => !v)}
           />
@@ -358,7 +364,7 @@ const WarrantyInfo = ({ route, navigation }) => {
             ) : (
               <View style={styles.equipmentEmptyCard}>
                 <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
-                <Text style={styles.equipmentEmptyTitle}>No equipment linked</Text>
+                <Text style={styles.equipmentEmptyTitle}>{renameText('No equipment linked')}</Text>
               </View>
             )
           )}
@@ -376,7 +382,7 @@ const WarrantyInfo = ({ route, navigation }) => {
             {infoExpanded && infoDisplayFields.map(field => (
               <InfoRow
                 key={field.key}
-                label={field.label}
+                label={renameText(field.label)}
                 value={formValues[field.key]}
                 isDate={field.isDate}
                 isTime={field.isTime}
@@ -396,7 +402,7 @@ const WarrantyInfo = ({ route, navigation }) => {
           {registryExpanded && (registryParts.length === 0 ? (
             <View style={styles.equipmentEmptyCard}>
               <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
-              <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
+              <Text style={styles.equipmentEmptyTitle}>{renameText('No parts in registry')}</Text>
             </View>
           ) : (
             registryParts.map(part => (
@@ -425,6 +431,30 @@ const WarrantyInfo = ({ route, navigation }) => {
                 onEditCost={() => {}}
                 section={part}
                 sectionId={part.line_item_id}
+              />
+            ))
+          ))}
+        </View>
+
+        {/* Labor: the claim's labor lines, read-only (CreateWarrantyScreen's LaborSection rows). */}
+        <View style={styles.section}>
+          <SectionTitle
+            Icon={LaborIcon}
+            title={renameText('Labor')}
+            expanded={laborExpanded}
+            onToggle={() => setLaborExpanded(v => !v)}
+          />
+          {laborExpanded && (laborLines.length === 0 ? (
+            <View style={styles.equipmentEmptyCard}>
+              <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
+              <Text style={styles.equipmentEmptyTitle}>{renameText('No labor entries')}</Text>
+            </View>
+          ) : (
+            laborLines.map((line, index) => (
+              <LaborLineSection
+                key={String(line.work_order_timesheet_id ?? line.interface_number ?? index)}
+                line={line}
+                readOnly
               />
             ))
           ))}

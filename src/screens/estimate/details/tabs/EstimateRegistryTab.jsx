@@ -1,17 +1,19 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {ActivityIndicator, Alert, ScrollView, StyleSheet} from 'react-native';
+import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import {scale} from '../../../../utils/Responsive';
 import Strings from '../../../../utils/Strings';
-import {PARTSSCREEN, PDFCOMVIEW} from '../../../../utils/constants';
+import {APPLY_COLLECT_PAYMENTS, PARTSSCREEN, PDFCOMVIEW} from '../../../../utils/constants';
+import CollectPaymentIcon from '../../../../assets/Images/InvoiceFilled.svg';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {useRolePermission} from '../../../../utils/rolePermissions';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {
-  DEFAULT_PART_IMAGE,
   getPartsLogoAsync,
   openCatalogItemDetails,
 } from '../../../catalogs/catalogItemDetails';
+import {NINE_PACK_LOGO} from '../../../../components/atoms/NinePackLogo';
 import useEstimateStore from '../../store/useEstimateStore';
 import useProposalStore, {toId as toProposalStoreId} from '../../store/useProposalStore';
 import useEstimateCartStore from '../../store/useEstimateCartStore';
@@ -38,8 +40,11 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
   const cartEntries = loadedCart ?? EMPTY_LIST;
   const [loading, setLoading] = useState(false);
   // Parts search is priced for the estimate's customer.
-  const customerId = useEstimateStore(state => state.estimatesById[String(estimateId)]?.customer_id);
-  const [partsLogo, setPartsLogo] = useState(DEFAULT_PART_IMAGE);
+  const estimate = useEstimateStore(state => state.estimatesById[String(estimateId)]);
+  const customerId = estimate?.customer_id;
+  const isConnected = useIsConnected();
+  // const [partsLogo, setPartsLogo] = useState(DEFAULT_PART_IMAGE);
+  const [partsLogo, setPartsLogo] = useState(NINE_PACK_LOGO);
 
   useEffect(() => {
     getPartsLogoAsync().then(setPartsLogo);
@@ -119,6 +124,24 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
     [navigation, customerId, canViewParts],
   );
 
+  // Same screen as the work order Registry's collect-payment button, with the
+  // estimate standing in for the work order (no work order is linked to an
+  // estimate yet).
+  const openCollectPayment = useCallback(() => {
+    const estimateNumber = estimate?.interface_number || estimate?.estimate_id || estimateId;
+    navigation.navigate(APPLY_COLLECT_PAYMENTS, {
+      woObject: {
+        ...estimate,
+        id: estimateNumber,
+        interfacenumber: estimate?.interface_number,
+      },
+      customerName: estimate?.customer_name,
+      custNo: estimate?.customer_id,
+      interfacenumber: estimate?.interface_number,
+      estimateId,
+    });
+  }, [navigation, estimate, estimateId]);
+
   const openCartItem = useCallback(
     entry => openCatalogItemDetails(navigation, entry.type, entry.item),
     [navigation],
@@ -133,6 +156,25 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
           testID={estimate_details_test_ids.registry_loading}
         />
       ) : null}
+      {isConnected && (
+        <View style={styles.paymentHeader}>
+          <Text
+            style={styles.paymentTitle}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
+            $ Incurred Expenses
+          </Text>
+          <Pressable
+            testID={estimate_details_test_ids.registry_collect_payment}
+            accessible={true}
+            accessibilityLabel={estimate_details_test_ids.registry_collect_payment}
+            onPress={openCollectPayment}
+            style={styles.paymentButton}>
+            <CollectPaymentIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          </Pressable>
+        </View>
+      )}
       <EstimateDetailProposalsSection
         sections={sections}
         onAdd={canCreateProposalSection ? openNewSection : undefined}
@@ -159,5 +201,24 @@ const styles = StyleSheet.create({
   },
   loader: {
     paddingVertical: scale(theme.spacing.md),
+  },
+  paymentHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: scale(theme.spacing.xs),
+    paddingTop: scale(theme.spacing.xs),
+  },
+  paymentTitle: {
+    flexShrink: 1,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.lg,
+    color: Colors.black,
+  },
+  paymentButton: {
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    borderRadius: theme.radius.sm,
+    padding: scale(theme.spacing.xs),
   },
 });

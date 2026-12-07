@@ -20,10 +20,11 @@ import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
-import {theme} from '../theme';
+import {theme, SvgTint, useThemeColors} from '../theme';
 import { useRegisterAiContext } from '../store/AiAssistantStore';
 import { getRolePermission } from '../utils/rolePermissions';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
+import { useRenamedText } from '../Hooks/usePageNames';
 
 // --------------------------------------------------
 
@@ -150,6 +151,11 @@ export default TopCustTabsNavigation;
 // --------------------------------------------------
 
 const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
+  // Active tab: the tenant's tertiary colour, as on web (see TopTabsTabBar).
+  const themeColors = useThemeColors();
+  // Tab titles stay the built-in text (CustDynamicHeader switches on them);
+  // renamed pages show here.
+  const rt = useRenamedText();
 
   const translateX = useRef(new Animated.Value(0)).current;
   const [tabWidth, setTabWidth] = useState(0);
@@ -177,6 +183,7 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
           style={[
             styles.indicator,
             {
+              backgroundColor: themeColors.tertiary,
               width: tabWidth,
               transform: [{ translateX }],
             },
@@ -199,7 +206,13 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
               isLargeScreen && styles.landscapeItem,
             ]}
           >
-            <Icon height={theme.iconSize.base} width={theme.iconSize.base} />
+            {focused ? (
+              <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+                <Icon height={theme.iconSize.base} width={theme.iconSize.base} />
+              </SvgTint>
+            ) : (
+              <Icon height={theme.iconSize.base} width={theme.iconSize.base} />
+            )}
             {/* Same treatment as TopTabsTabBar: one size across tabs, one
                 line, shrink-to-fit as the fallback. */}
             <Text
@@ -209,10 +222,12 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
               minimumFontScale={0.5}
               style={[
                 styles.tabLabel,
-                { color: focused ? '#050709' : '#ccc' },
+                // { color: focused ? '#050709' : '#ccc' },
+                // The active label takes the active icon's colour.
+                { color: focused ? themeColors.tertiary : '#ccc' },
               ]}
             >
-              {route.title}
+              {rt(route.title)}
             </Text>
           </Pressable>
         );

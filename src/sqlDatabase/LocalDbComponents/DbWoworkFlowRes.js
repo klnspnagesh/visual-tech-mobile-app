@@ -16,6 +16,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { generateUniqueUuid32 } from '../../services/Uuid';
 import useWorkflowDataStore from '../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { splitUnlinkedCompleteFormSteps } from '../../utils/unlinkedFormSteps';
+import { excludeViewOnlyWorkflows } from './DbWorkFlows';
 
 
 const collectNestedIdsFromChoiceAttribute = (rows) => {
@@ -93,7 +94,7 @@ export const getWoWorkFlow = async (sono, parent) => {
              OR CAST(response_workflow_id AS INTEGER) < 1
              OR CAST(response_workflow_id AS INTEGER) = workflow_id
            )
-           ORDER BY line_number ASC`,
+           ORDER BY line_number ASC, rowid ASC`,
           [MathTruncStringHandler(sono), Number(loggedInSponsor)],
           (_tx, res) => {
             try {
@@ -118,7 +119,8 @@ export const getWoWorkFlow = async (sono, parent) => {
 };
 
 export const areAllRequiredWorkflowsComplete = async (sono, parent) => {
-  const wfEntries = (await getWoWorkFlow(sono, parent)) || [];
+  // View-only workflows (outside the user's teams) are not validated.
+  const wfEntries = (await excludeViewOnlyWorkflows((await getWoWorkFlow(sono, parent)) || [], parent)) || [];
   const requiredEntries = wfEntries.filter(wf => {
     const attr = safeParse(wf.attribute, [{}])?.[0] || {};
     return attr.workflow_required === true;
@@ -127,7 +129,8 @@ export const areAllRequiredWorkflowsComplete = async (sono, parent) => {
 };
 
 export const areAllWorkflowsComplete = async (sono, parent) => {
-  const wfEntries = (await getWoWorkFlow(sono, parent)) || [];
+  // View-only workflows (outside the user's teams) are not validated.
+  const wfEntries = (await excludeViewOnlyWorkflows((await getWoWorkFlow(sono, parent)) || [], parent)) || [];
   return wfEntries.every(wf => wf.workflow_complete);
 };
 
@@ -195,6 +198,30 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
   } catch (error) {
     throw error;
   }
+};
+
+// The contact tied to a "Create Contact" step (work_order_workflow_step.contact_id,
+// filled by GetTechData), as the one-item `contacts` list the step renders.
+// contact isn't a workflow table, so this reads sqliteDb directly.
+export const getWoStepContacts = async contactId => {
+  if (!contactId) return [];
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  return new Promise(resolve => {
+    sqliteDb.transaction(
+      tx => {
+        tx.executeSql(
+          'SELECT * FROM contact WHERE contact_id = ? AND sponsor_id = ? LIMIT 1',
+          [MathTruncStringHandler(contactId), Number(loggedInSponsor)],
+          (_tx, RES) => resolve(RES.rows.length ? [RES.rows.item(0)] : []),
+          () => {
+            resolve([]);
+            return false;
+          },
+        );
+      },
+      () => resolve([]),
+    );
+  });
 };
 
 export const getSpecificWfStepByStepId = async (sono, work_order_workflow_id, stepId) => {

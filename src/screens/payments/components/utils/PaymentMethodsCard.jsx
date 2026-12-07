@@ -25,8 +25,14 @@ import {
   markPayPalOrderRecorded,
   markPayraCheckoutRecorded,
 } from '../../../../services/PaymentGatewayService';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const COLLECTABLE_CATEGORIES = ['card', 'cash', 'check'];
+
+// Payment gateway certification is still pending: card / PayPal / Venmo / Payra are shown
+// dimmed and disabled everywhere, so only Cash or Check can be collected.
+// Set to false once the gateways are live.
+const GATEWAY_PAYMENTS_PENDING = true;
 
 const HOSTED_CHECKOUT = {
   paypal: { loadConfig: getPayPalConfig, title: 'PayPal' },
@@ -87,6 +93,7 @@ const PaymentMethodsCard = ({
   onGatewayPaymentComplete,
   onMethodTypeChange,
 }) => {
+  const gatewaysLocked = GATEWAY_PAYMENTS_PENDING;
   const permissionsReady = useRolePermissionsReady();
   const chargeCardPermission = useRolePermission('workOrders.details.paymentCollection.collect');
   const saveCardPermission = useRolePermission('customers.details.creditCard.create');
@@ -136,7 +143,7 @@ const PaymentMethodsCard = ({
   useEffect(() => {
     if (!workOrderId) {
       setPaymentContext(null);
-      setContextError('No work order reference — cannot load payment details.');
+      setContextError(renameText('No work order reference — cannot load payment details.'));
       return;
     }
     let cancelled = false;
@@ -169,6 +176,12 @@ const PaymentMethodsCard = ({
 
   useEffect(() => {
     if (contextLoading || contextError || selectedMethodType) return;
+    if (gatewaysLocked) {
+      // Only Cash / Check can be collected until the gateways are certified.
+      const offline = methodOptions.find(option => option.key !== 'card');
+      if (offline) setSelectedMethodType(offline.key);
+      return;
+    }
     if (methodOptions.length > 0) {
       setSelectedMethodType(methodOptions.some(option => option.key === 'card') ? 'card' : methodOptions[0].key);
       return;
@@ -177,7 +190,7 @@ const PaymentMethodsCard = ({
     // categories mobile expects) — a connected gateway integration is still enough to drive a
     // card/PayPal/Payra charge, so don't block the whole panel on that list being empty.
     if (paymentIntegrations.length > 0) setSelectedMethodType('card');
-  }, [contextLoading, contextError, selectedMethodType, methodOptions, paymentIntegrations]);
+  }, [contextLoading, contextError, selectedMethodType, methodOptions, paymentIntegrations, gatewaysLocked]);
 
   useEffect(() => {
     onMethodTypeChange?.(selectedMethodType);
@@ -365,11 +378,17 @@ const PaymentMethodsCard = ({
     paymentIntegrations.length > 1 && (
       <View style={styles.gatewayRow}>
         {paymentIntegrations.map(integration => {
-          const isSelected = selectedProvider === integration.provider;
+          const isSelected = !gatewaysLocked && selectedProvider === integration.provider;
           return (
             <Pressable
               key={integration.third_party_id ?? integration.provider}
-              style={[styles.gatewayOption, isSelected && styles.gatewayOptionSelected]}
+              style={[
+                styles.gatewayOption,
+                isSelected && styles.gatewayOptionSelected,
+                gatewaysLocked && styles.optionUnavailable,
+              ]}
+              disabled={gatewaysLocked}
+              accessibilityState={{ disabled: gatewaysLocked }}
               onPress={() => {
                 setSelectedProvider(integration.provider);
                 setCardError('');
@@ -393,10 +412,14 @@ const PaymentMethodsCard = ({
 
   const renderMethodTypePicker = () => (
     <View style={styles.typeGrid}>
-      {methodOptions.map(option => (
+      {methodOptions.map(option => {
+        const unavailable = gatewaysLocked && option.key === 'card';
+        return (
         <Pressable
           key={option.key}
-          style={styles.typeOption}
+          style={[styles.typeOption, unavailable && styles.optionUnavailable]}
+          disabled={unavailable}
+          accessibilityState={{ disabled: unavailable }}
           onPress={() => {
             setSelectedMethodType(option.key);
             setCardError('');
@@ -414,7 +437,8 @@ const PaymentMethodsCard = ({
           />
           <Text style={styles.typeOptionLabel}>{option.label}</Text>
         </Pressable>
-      ))}
+        );
+      })}
     </View>
   );
 
@@ -445,7 +469,7 @@ const PaymentMethodsCard = ({
   const renderSavedCards = () => (
     <View style={styles.savedCardsBox}>
       {savedMethods.length === 0 ? (
-        <Text style={styles.noteText}>No saved cards for this customer yet.</Text>
+        <Text style={styles.noteText}>{renameText('No saved cards for this customer yet.')}</Text>
       ) : (
         savedMethods.map(method => (
           <Pressable
@@ -643,7 +667,7 @@ const PaymentMethodsCard = ({
               )}
               {selectedMethodType === 'check' && renderCheckSection()}
               {!selectedMethodType && (
-                <Text style={styles.noteText}>No payment methods are configured for this work order.</Text>
+                <Text style={styles.noteText}>{renameText('No payment methods are configured for this work order.')}</Text>
               )}
             </>
           )}
@@ -780,6 +804,9 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     width: '100%',
+  },
+  optionUnavailable: {
+    opacity: 0.4,
   },
   noDetailsBox: {
     borderWidth: 1,
