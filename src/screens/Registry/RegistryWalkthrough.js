@@ -1,7 +1,7 @@
 const T = {
   WELCOME_TITLE: 'Registry',
   WELCOME_BODY:
-    'Registry is this work order’s parts cart: the parts used on the job and how many of each. Tap Next to move through this tutorial, or the X to close it.',
+    'Registry is this work order’s cart: the parts used on the job and how many of each. Tap Next to move through this tutorial, or the X to close it.',
   ACTIONS_TITLE: 'More actions',
   ACTIONS_BODY:
     'The ⋮ menu holds Share, Summary and, if your role allows it, Update Status.',

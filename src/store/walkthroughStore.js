@@ -73,6 +73,16 @@ export const useWalkthroughStore = create((set, get) => ({
   // mounting, the drawer opening) tries again, e.g. after coming back online.
   fromServer: false,
   loading: false,
+  // The settings drawer is open (set by SettingsDrawerContent). Tours wait
+  // for it to close, so switching Page Tutorials on doesn't open a tour on
+  // top of the drawer.
+  drawerOpen: false,
+  setDrawerOpen: open => set({drawerOpen: !!open}),
+  // Whether the drawer shows Clock In / Clock Out (it does once the server
+  // returned the clock text). null until the drawer has fetched it; the
+  // "Your menu" step then goes by the connection, as that fetch needs one.
+  drawerClockShown: null,
+  setDrawerClockShown: shown => set({drawerClockShown: shown == null ? null : !!shown}),
 
   ensureLoaded: async () => {
     const userId = currentUserId();

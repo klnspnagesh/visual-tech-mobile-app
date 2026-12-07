@@ -42,12 +42,13 @@ import {readMailsFromCust} from '../../services/AuthService';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 import {useIsFocused} from '@react-navigation/native';
-import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+// import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import {useWalkthroughTarget} from '../../components/organisms/walkthrough/walkthroughRegistry';
 import {
   COMMUNICATION_TOUR_ID,
   COMMUNICATION_WALKTHROUGH_STEPS,
 } from './CommunicationWalkthrough';
+import ProfileMenuWalkthrough from '../../components/organisms/walkthrough/ProfileMenuWalkthrough';
 
 const Communication = ({route, navigation}) => {
   const [search, setSearch] = useState('');
@@ -357,7 +358,8 @@ const Communication = ({route, navigation}) => {
         Visible={callConfirmation}
         addTechnicianCallFun={navToAddTechnicianCall}
       />
-      <Walkthrough
+      {/* ProfileMenuWalkthrough: "Your menu" lists this user's settings drawer. */}
+      <ProfileMenuWalkthrough
         tourId={COMMUNICATION_TOUR_ID}
         steps={COMMUNICATION_WALKTHROUGH_STEPS}
         ready={!loading}

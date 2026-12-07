@@ -46,9 +46,10 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getActivityLines } from '../../services/StatusChangeService';
 import { media_center_test_ids } from '../../utils/AutomationTestId';
-import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+// import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { MEDIA_CENTER_TOUR_ID, MEDIA_CENTER_WALKTHROUGH_STEPS } from './MediacenterWalkthrough';
+import ProfileMenuWalkthrough from '../../components/organisms/walkthrough/ProfileMenuWalkthrough';
 import RecentIcon from '../../assets/Images/RecentOutline.svg';
 // Calendar date filter - commented out for now.
 // import CalendarIcon from '../../assets/Images/calendarFilled.svg';
@@ -1030,7 +1031,8 @@ const Mediacenter = ({ navigation }) => {
         }
       />
       <View style={MediacenterStyles.bottomLine} />
-      <Walkthrough
+      {/* ProfileMenuWalkthrough: "Your menu" lists this user's settings drawer. */}
+      <ProfileMenuWalkthrough
         tourId={MEDIA_CENTER_TOUR_ID}
         steps={MEDIA_CENTER_WALKTHROUGH_STEPS}
         ready={!loading}

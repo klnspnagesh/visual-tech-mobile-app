@@ -13,6 +13,26 @@ import {
   useWalkthroughTarget,
 } from '../src/components/organisms/walkthrough/walkthroughRegistry';
 
+import {applyRenames, buildRenamePairs} from '../src/utils/permissionTerms';
+import {
+  WALKTHROUGH_LABELS,
+  WORK_ORDER_WALKTHROUGH,
+} from '../src/components/organisms/walkthrough/walkthroughText';
+import {
+  WORK_ORDER_WALKTHROUGH_STEPS,
+  WORK_ORDER_WALKTHROUGH_STEPS_WITH_TASKS,
+  workOrderWalkthroughSteps,
+} from '../src/screens/workorder/workorder/WorkOrderWalkthrough';
+
+import {
+  profileMenuBody,
+  withProfileMenuBody,
+} from '../src/components/organisms/walkthrough/useProfileMenuStep';
+
+// The profile step's hook reads the survey screen's permission hook; the
+// screen itself (a WebView) isn't needed to build the text.
+jest.mock('../src/screens/survey/SurveyFormsScreen', () => ({useCanOpenSurveyForms: () => false}));
+
 // A phone in portrait.
 const VP = {width: 390, height: 844};
 const POP = {width: 340, height: 220};
@@ -77,6 +97,86 @@ describe('spotlightRect', () => {
 
   it('returns nothing for a target scrolled completely out of view', () => {
     expect(spotlightRect({y: 1200, x: 0, width: 300, height: 100}, VP, 6)).toBeNull();
+  });
+});
+
+// The tour renders its copy through useRenamedText, so a sponsor that calls
+// work orders "Jobs" (Service Fusion) sees its own name in every step.
+describe('tour copy with page renames', () => {
+  const pairs = buildRenamePairs({workOrders: 'Jobs'});
+
+  it('swaps the page name in titles and mid-sentence', () => {
+    expect(applyRenames(WORK_ORDER_WALKTHROUGH.WELCOME_BODY, pairs)).toMatch(/^Jobs lists your jobs/);
+    expect(applyRenames(WORK_ORDER_WALKTHROUGH.CREATE_BODY, pairs)).toBe(
+      'Start a new job or estimate, whichever your role allows.',
+    );
+  });
+
+  it('names tasks on the welcome card only in the tasks version of the tour', () => {
+    const welcome = steps => steps.find(s => s.id === 'welcome').body;
+    expect(welcome(WORK_ORDER_WALKTHROUGH_STEPS_WITH_TASKS)).toMatch(/jobs, tasks and estimates/);
+    expect(welcome(WORK_ORDER_WALKTHROUGH_STEPS)).not.toMatch(/tasks/);
+    expect(applyRenames(welcome(WORK_ORDER_WALKTHROUGH_STEPS_WITH_TASKS), pairs)).toMatch(
+      /^Jobs lists your jobs, tasks and estimates/,
+    );
+    // Only the welcome card differs.
+    expect(WORK_ORDER_WALKTHROUGH_STEPS_WITH_TASKS.map(s => s.id)).toEqual(
+      WORK_ORDER_WALKTHROUGH_STEPS.map(s => s.id),
+    );
+  });
+
+  it('lists only the "+" menu options the role has on the Create step', () => {
+    const body = keys =>
+      workOrderWalkthroughSteps({canViewTasks: true, createKeys: keys}).find(s => s.id === 'create').body;
+    expect(body(['create_work_order', 'create_task', 'create_estimate'])).toBe(
+      'Start a new work order, task or estimate.',
+    );
+    expect(body(['create_work_order', 'create_estimate'])).toBe('Start a new work order or estimate.');
+    expect(body(['create_task'])).toBe('Start a new task.');
+    expect(body([])).toBe(WORK_ORDER_WALKTHROUGH.CREATE_BODY);
+    expect(applyRenames(body(['create_work_order', 'create_task']), pairs)).toBe(
+      'Start a new job or task.',
+    );
+  });
+
+  it('leaves the copy as it is when nothing is renamed', () => {
+    expect(applyRenames(WORK_ORDER_WALKTHROUGH.CREATE_BODY, buildRenamePairs(null))).toBe(
+      WORK_ORDER_WALKTHROUGH.CREATE_BODY,
+    );
+    expect(applyRenames(WALKTHROUGH_LABELS.NEXT, pairs)).toBe('Next');
+  });
+});
+
+// "Your menu" lists the settings drawer's rows for this user, in its order.
+describe('profile menu step', () => {
+  it('lists every row the drawer always shows', () => {
+    expect(profileMenuBody()).toBe(
+      'Tap your picture to open your menu: Clock In / Clock Out, Change Password, Time Log, ' +
+        'Transaction Log, 3rd Party Sync, Offline Sync, Report a Bug, Text and Icon Manager, ' +
+        'Page Tutorials, Pin Manager and Log Out.',
+    );
+  });
+
+  it('adds Survey Forms and the AI button switch only when the drawer shows them', () => {
+    const body = profileMenuBody({survey: true, ai: true});
+    // The drawer's own label for the survey row (SURVEY_FORMS_TEXT.TITLE) is "Survey".
+    expect(body).toMatch(/Transaction Log, Survey, 3rd Party Sync/);
+    expect(body).toMatch(/Page Tutorials, Show AI Assistant Button, Pin Manager/);
+    expect(profileMenuBody({survey: false, ai: false})).not.toMatch(/Survey|AI Assistant/);
+  });
+
+  it('leaves out Clock In / Clock Out when the drawer does not show it', () => {
+    const body = profileMenuBody({clock: false});
+    expect(body).not.toMatch(/Clock In/);
+    expect(body).toMatch(/^Tap your picture to open your menu: Change Password, Time Log/);
+  });
+
+  it('replaces only the profile step', () => {
+    const steps = [{id: 'welcome', body: 'a'}, {id: 'profile', body: 'b'}];
+    expect(withProfileMenuBody(steps, 'menu')).toEqual([
+      {id: 'welcome', body: 'a'},
+      {id: 'profile', body: 'menu'},
+    ]);
   });
 });
 

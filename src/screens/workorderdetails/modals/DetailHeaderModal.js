@@ -55,6 +55,7 @@ import Strings from '../../../utils/Strings';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import { renameText } from '../../../Hooks/usePageNames';
+import PageTutorialsMenuRow from '../../../components/organisms/walkthrough/PageTutorialsMenuRow';
 
 
 const DetailHeaderModal = ({
@@ -618,6 +619,13 @@ return (
                     </Text>
                   </Pressable>
                 )}
+
+                <PageTutorialsMenuRow
+                  rowStyle={DetailModalStyles.headerModal}
+                  textStyle={DetailModalStyles.sharetxt(fontSize)}
+                  iconSize={iconSizeValue}
+                  onTurnedOn={handleWorkFlowHeaderModal}
+                />
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({

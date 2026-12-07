@@ -1,15 +1,18 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Dimensions, Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
+// import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
+import {SvgTint, theme} from '../../../theme';
+// The same close icon as the app's modals (ModalHeader).
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CustomCheckbox from '../../../utils/CustomCheckbox';
 import {walkthrough_test_ids} from '../../../utils/AutomationTestId';
 import {useWalkthroughStore} from '../../../store/walkthroughStore';
 import {computePopoverPosition, spotlightRect} from './walkthroughPosition';
 import {getScroller, measureStepTarget, resolveSteps} from './walkthroughRegistry';
 import {WALKTHROUGH_LABELS} from './walkthroughText';
+import {useRenamedText} from '../../../Hooks/usePageNames';
 
 // Default wait before auto-start, so the screen's own entrance (list cards,
 // the details sections) settles before the first spotlight is measured.
@@ -63,7 +66,11 @@ export default function Walkthrough({
   const settingsResolved = useWalkthroughStore(s => s.resolved);
   const tutorialsOn = useWalkthroughStore(s => s.enabled);
   const setDismissed = useWalkthroughStore(s => s.setDismissed);
-  const enabled = enabledProp && isFocused;
+  const drawerOpen = useWalkthroughStore(s => s.drawerOpen);
+  // Step text in the sponsor's page names ("work order" -> "job" for
+  // Service Fusion), as everywhere else in the app.
+  const rt = useRenamedText();
+  const enabled = enabledProp && isFocused && !drawerOpen;
 
   const [activeSteps, setActiveSteps] = useState([]);
   const [index, setIndex] = useState(-1);
@@ -169,9 +176,27 @@ export default function Walkthrough({
   // opted out of on another device doesn't flash open first.
   const startRef = useRef(start);
   startRef.current = start;
+  // OLD: Page Tutorials off counted as "not run yet" on every mounted screen, so
+  // switching it on from one screen re-queued the tours of all the other
+  // (still mounted) tabs, even ones the user had closed with X.
+  // useEffect(() => {
+  //   if (!tutorialsOn) autoStartedRef.current = false;
+  // }, [tutorialsOn]);
+  // Switching Page Tutorials on starts again only the tour of the screen in
+  // front (under the drawer or ⋮ menu it was switched on from). Other mounted
+  // tabs keep their run; a screen mounted while tutorials were off never ran,
+  // so it starts on its next visit anyway.
+  const prevTutorialsOnRef = useRef(tutorialsOn);
+  useEffect(() => {
+    const switchedOn = tutorialsOn && !prevTutorialsOnRef.current;
+    prevTutorialsOnRef.current = tutorialsOn;
+    if (switchedOn && isFocused) autoStartedRef.current = false;
+  }, [tutorialsOn, isFocused]);
   useEffect(() => {
     if (!enabled || !ready || !settingsResolved || autoStartedRef.current) return undefined;
-    if (!tutorialsOn || useWalkthroughStore.getState().dismissed.includes(tourId)) {
+    // Off: wait, unmarked, in case it is switched on while this screen is mounted.
+    if (!tutorialsOn) return undefined;
+    if (useWalkthroughStore.getState().dismissed.includes(tourId)) {
       autoStartedRef.current = true;
       return undefined;
     }
@@ -332,7 +357,7 @@ export default function Walkthrough({
               accessibilityLabel={walkthrough_test_ids.title}
               accessibilityRole="header"
               style={styles.title}>
-              {step.title}
+              {rt(step.title)}
             </Text>
             <Pressable
               testID={walkthrough_test_ids.close}
@@ -341,7 +366,12 @@ export default function Walkthrough({
               accessibilityHint={WALKTHROUGH_LABELS.CLOSE}
               hitSlop={10}
               onPress={close}>
-              <Icon name="close" size={theme.iconSize.sm} color={Colors.black3} />
+              {/* <Icon name="close" size={theme.iconSize.sm} color={Colors.black3} /> */}
+              {/* No tint, as in ModalHeader: a tour inside a tinted surface
+                  would otherwise recolour the icon's own disc. */}
+              <SvgTint color={null}>
+                <CloseIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
+              </SvgTint>
             </Pressable>
           </View>
 
@@ -349,7 +379,7 @@ export default function Walkthrough({
             testID={walkthrough_test_ids.body}
             accessibilityLabel={walkthrough_test_ids.body}
             style={styles.body}>
-            {step.body}
+            {rt(step.body)}
           </Text>
 
           {index === 0 && (

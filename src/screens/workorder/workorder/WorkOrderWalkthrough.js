@@ -24,3 +24,39 @@ export const WORK_ORDER_WALKTHROUGH_STEPS = [
   {id: 'counts', target: true, title: T.COUNTS_TITLE, body: T.COUNTS_BODY},
   {id: 'refresh', title: T.REFRESH_TITLE, body: T.REFRESH_BODY},
 ];
+
+// The same tour for a role that sees tasks in the list (workOrders.task.view):
+// the welcome card names them too.
+export const WORK_ORDER_WALKTHROUGH_STEPS_WITH_TASKS = WORK_ORDER_WALKTHROUGH_STEPS.map(step =>
+  step.id === 'welcome' ? {...step, body: T.WELCOME_BODY_WITH_TASKS} : step,
+);
+
+// What each "+" menu option creates, by its key in useCreateMenuItems.
+const CREATE_NOUNS = {
+  create_work_order: T.CREATE_NOUN_WORK_ORDER,
+  create_task: T.CREATE_NOUN_TASK,
+  create_estimate: T.CREATE_NOUN_ESTIMATE,
+};
+
+/**
+ * The Create step's text for the options this role has in the "+" menu:
+ * "Start a new work order, task or estimate." Unknown or no keys keep the
+ * generic text.
+ */
+export const createStepBody = createKeys => {
+  const nouns = (createKeys || []).map(key => CREATE_NOUNS[key]).filter(Boolean);
+  if (!nouns.length) return T.CREATE_BODY;
+  const last = nouns[nouns.length - 1];
+  const items = nouns.length === 1 ? last : `${nouns.slice(0, -1).join(', ')} ${T.OR} ${last}`;
+  return T.CREATE_BODY_FOR.replace('{items}', items);
+};
+
+/**
+ * The Work Orders tour for this role: tasks named on the welcome card with
+ * workOrders.task.view, and the Create step listing what "+" offers
+ * (createKeys: the visible useCreateMenuItems keys).
+ */
+export const workOrderWalkthroughSteps = ({canViewTasks, createKeys}) =>
+  (canViewTasks ? WORK_ORDER_WALKTHROUGH_STEPS_WITH_TASKS : WORK_ORDER_WALKTHROUGH_STEPS).map(step =>
+    step.id === 'create' ? {...step, body: createStepBody(createKeys)} : step,
+  );

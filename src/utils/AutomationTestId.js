@@ -1671,6 +1671,8 @@ export const walkthrough_test_ids = {
   skip: 'walkthrough_skip',
   back: 'walkthrough_back',
   next: 'walkthrough_next',
+  // Page Tutorials switch in the work order details ⋮ menus.
+  menu_switch: 'walkthrough_menu_tutorials_switch',
 };
 
 // Customer survey on device (kiosk): the survey picker and the survey itself.

@@ -44,6 +44,7 @@ import useWorkflowDataStore from '../../../screens/workflow/WorkflowStore/stores
 import useWorkflowUIStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { createActivityLine } from '../../../services/StatusChangeService';
 import { ModalStrings, ModalActions } from './ModalStrings';
+import PageTutorialsMenuRow from '../../../components/organisms/walkthrough/PageTutorialsMenuRow';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -354,6 +355,13 @@ const WorkFlowHeaderModal = ({
                     </View>
                   </Pressable>
                 </View>
+
+                <PageTutorialsMenuRow
+                  rowStyle={ToggleSwitchStyles.headerModal}
+                  textStyle={styles.shareText(fontSize)}
+                  iconSize={iconSizeValue}
+                  onTurnedOn={handleWorkFlowHeaderModal}
+                />
 
                 {/* <View
                   style={ToggleSwitchStyles.headerModal}

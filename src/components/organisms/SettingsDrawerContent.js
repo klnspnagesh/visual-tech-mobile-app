@@ -125,6 +125,8 @@ const SettingsDrawerContent = props => {
   const setTutorialsOn = useWalkthroughStore(state => state.setEnabled);
   const resetDismissedTutorials = useWalkthroughStore(state => state.resetDismissed);
   const ensureTutorialsLoaded = useWalkthroughStore(state => state.ensureLoaded);
+  const setTourDrawerOpen = useWalkthroughStore(state => state.setDrawerOpen);
+  const setTourClockShown = useWalkthroughStore(state => state.setDrawerClockShown);
 
   const getUserFromStorage = async () => {
    const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
@@ -287,7 +289,18 @@ const SettingsDrawerContent = props => {
 
   useEffect(() => {
     if (isDrawerOpen) ensureTutorialsLoaded();
-  }, [isDrawerOpen, ensureTutorialsLoaded]);
+    setTourDrawerOpen(isDrawerOpen);
+  }, [isDrawerOpen, ensureTutorialsLoaded, setTourDrawerOpen]);
+
+  // Unmounting while open (e.g. Log Out from the drawer) never reports the
+  // close, which would keep every tour waiting; the clock row is per user.
+  useEffect(
+    () => () => {
+      setTourDrawerOpen(false);
+      setTourClockShown(null);
+    },
+    [setTourDrawerOpen, setTourClockShown],
+  );
 
   const fetchActiveWo = async () => {
     setActiveWoLoading(true);
@@ -306,6 +319,8 @@ const SettingsDrawerContent = props => {
     try {
       const res = await getActivityLines();
       setClockText(res?.Clock || '');
+      // The "Your menu" tour step lists Clock In / Clock Out only when this row shows.
+      useWalkthroughStore.getState().setDrawerClockShown(!!res?.Clock);
       setActivityLines(res?.data || []);
     } catch (err) {
       console.error('fetchClockText error:', err);

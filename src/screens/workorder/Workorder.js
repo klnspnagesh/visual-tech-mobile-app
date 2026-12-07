@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import {
@@ -39,10 +39,42 @@ import { canSyncFromErp, fetchUpdatedDataFromErp } from '../workorderdetails/Det
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import { applyActivityLineSyncEvents, applyAttachmentSyncEvents, withoutDeletedWorkflowRows, withoutSocketRoutedTables } from '../../services/ModifiedWoSync';
 import { SocketChangesFunction } from '../../components/SocketChanges';
-import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
-import { WORK_ORDER_TOUR_ID, WORK_ORDER_WALKTHROUGH_STEPS } from './workorder/WorkOrderWalkthrough';
+// import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import {
+  WORK_ORDER_TOUR_ID,
+  // WORK_ORDER_WALKTHROUGH_STEPS,
+  // WORK_ORDER_WALKTHROUGH_STEPS_WITH_TASKS,
+  workOrderWalkthroughSteps,
+} from './workorder/WorkOrderWalkthrough';
+import { useRolePermission } from '../../utils/rolePermissions';
+import useCreateMenuItems from '../../components/molecules/CreateMenu/useCreateMenuItems';
+import ProfileMenuWalkthrough from '../../components/organisms/walkthrough/ProfileMenuWalkthrough';
 
 const REFRESH_WINDOW_OVERLAP_MS = 2 * 60 * 1000;
+
+// The Work Orders page tour. Its steps depend on permissions (tasks, the "+"
+// menu's options) and, through ProfileMenuWalkthrough, the connection; those
+// are read here, in this leaf, so the list screen doesn't re-render with them.
+const WorkOrderTour = React.memo(({ navigation }) => {
+  // Tasks are in the list only with this permission (WoMainList); the welcome
+  // card mentions them only then.
+  const canViewTasks = useRolePermission('workOrders.task.view');
+  // The "+" menu's options for this role (the same list the header shows), so
+  // the Create step names exactly what it offers.
+  const createMenuItems = useCreateMenuItems({ navigation });
+  const createKeys = createMenuItems
+    .filter(item => item.visible !== false)
+    .map(item => item.key)
+    .join(',');
+  const tourSteps = useMemo(
+    () => workOrderWalkthroughSteps({ canViewTasks, createKeys: createKeys.split(',') }),
+    [canViewTasks, createKeys],
+  );
+  // Starts right away, not after the list loads: after a login the list waits
+  // on the whole first work order sync. The tour checks again on every Next,
+  // so the card steps join in once the cards are there.
+  return <ProfileMenuWalkthrough tourId={WORK_ORDER_TOUR_ID} steps={tourSteps} />;
+});
 
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
@@ -256,11 +288,12 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           <WorkOrderSkeleton />
         )}
       </View>
-      <Walkthrough
+      {/* <Walkthrough
         tourId={WORK_ORDER_TOUR_ID}
         steps={WORK_ORDER_WALKTHROUGH_STEPS}
         ready={!loading}
-      />
+      /> */}
+      <WorkOrderTour navigation={navigation} />
     </View>
   );
 };
