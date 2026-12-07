@@ -1131,6 +1131,7 @@ export const transactionType = {
   TYPE_DELETE: 'Delete',
   TYPE_PUT: 'Put',
   TYPE_ADD_LABOR_STATUS_CHANGE: 'Add Labor Status Change',
+  TYPE_ADD_TASK: 'Add Task',
 };
 
 export const transactionTypePriority = {
@@ -1192,6 +1193,7 @@ export const tableName = {
   labor_status_change: 'labor_status_change',
   parts_cart: 'parts_cart',
   parts_cart_delete: 'parts_cart_delete',
+  task: 'task',
 };
 
 export const inputErrors = {
@@ -1437,16 +1439,9 @@ export const STATUS_FLOW = {
     Lunch: [ "Started", "Done"],
 };
 
-export const ALLOWED_STATUSES = [
-  'PSEARCH',
-  'COMPL',
-  'QUOTEC',
-  'MANAGER',
-  'CONT',
-  'ACCTG',
-  'INST',
-  'REVIEW',
-];
+// OLD: export const ALLOWED_STATUSES = ['PSEARCH','COMPL','QUOTEC','MANAGER','CONT','ACCTG','INST','REVIEW'];
+// The Departure list is no longer hardcoded: it is the local status rows with status_type = 'D'
+// (utils/statusReferenceTypes.js: filterDepartureStatuses / isDepartureStatusInDb).
 
 export const TERMINAL_ASSIGNMENT_STATUSES = ['SUSPENDED', 'DEPARTED', 'DONE']
 

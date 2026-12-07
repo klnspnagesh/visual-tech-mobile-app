@@ -28,6 +28,7 @@ import { useWalkthroughTarget } from '../components/organisms/walkthrough/walkth
 import { CUST_INFO_TOUR_ID } from '../screens/customer/info/CustInfoWalkthrough';
 import { CUST_WORK_ORDERS_TOUR_ID } from '../screens/customer/settings/CustWorkOrdersWalkthrough';
 import { CUST_LIBRARY_TOUR_ID } from '../screens/customer/library/CustLibraryWalkthrough';
+import { useRenamedText } from '../Hooks/usePageNames';
 
 // --------------------------------------------------
 
@@ -173,6 +174,9 @@ export default TopCustTabsNavigation;
 const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen, walkthroughTourId = null }) => {
   // Active tab: the tenant's tertiary colour, as on web (see TopTabsTabBar).
   const themeColors = useThemeColors();
+  // Tab titles stay the built-in text (CustDynamicHeader switches on them);
+  // renamed pages show here.
+  const rt = useRenamedText();
 
   const tabsTourRef = useWalkthroughTarget(walkthroughTourId, 'tabs');
   const translateX = useRef(new Animated.Value(0)).current;
@@ -245,7 +249,7 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen, walkthroughTou
                 { color: focused ? themeColors.tertiary : '#ccc' },
               ]}
             >
-              {route.title}
+              {rt(route.title)}
             </Text>
           </Pressable>
         );

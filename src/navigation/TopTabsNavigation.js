@@ -22,6 +22,7 @@ import { BodySurface, useThemeColors } from '../theme';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
 import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from '../services/StatusChangeService';
+import { isDepartureStatusInDb } from '../utils/statusReferenceTypes';
 import useRegistryStore from '../store/RegistryStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
@@ -53,6 +54,7 @@ const TAB_TOUR_IDS = {
   media: MEDIA_TOUR_ID,
   registry: REGISTRY_TOUR_ID,
 };
+import { renameText } from '../Hooks/usePageNames';
 
 const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
 
@@ -217,7 +219,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       active = false;
       Alert.alert(
         'Download is taking too long',
-        'This work order could not be downloaded in time. Please check your connection and try again.',
+        renameText('This work order could not be downloaded in time. Please check your connection and try again.'),
         [{ text: 'OK', onPress: leavePreview }],
         { cancelable: false },
       );
@@ -292,7 +294,10 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     } else{
       setLabourStatus({
       currentLabourStatus: resolveLabourUiStatus(
-        dbLabourTimeSheet[0] ?? { assignment_status: params?.woObject?.assignStatus },
+        dbLabourTimeSheet[0] ?? {
+          assignment_status: params?.woObject?.assignStatus,
+          is_departure_status: await isDepartureStatusInDb(params?.woObject?.assignStatus),
+        },
       ),
       isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
     });
@@ -326,15 +331,16 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   );
 
   const routes = useMemo(() => {
-    if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS }];
+    if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS, labelPath: 'workOrders.details.tabs.info' }];
     const base = [
-      { key: 'details', title: Strings.DETAILS },
-      ...(canViewWorkflowTab ? [{ key: 'workflow', title: Strings.WORKFLOW }] : []),
-      ...(canViewMediaCenterTab ? [{ key: 'media', title: Strings.MEDIACENTER2 }] : []),
+      { key: 'details', title: Strings.DETAILS, labelPath: 'workOrders.details.tabs.info' },
+      // labelPath: the tab's permission node; its sponsor name shows as the label (TopTabsTabBar).
+      ...(canViewWorkflowTab ? [{ key: 'workflow', title: Strings.WORKFLOW, labelPath: 'workOrders.details.tabs.workflows' }] : []),
+      ...(canViewMediaCenterTab ? [{ key: 'media', title: Strings.MEDIACENTER2, labelPath: 'workOrders.details.tabs.mediaCenter' }] : []),
     ];
 
     if (subscribedPackages?.hasVisualTechParts && canViewRegistryTab) {
-      base.push({ key: 'registry', title: Strings.REGISTRY });
+      base.push({ key: 'registry', title: Strings.REGISTRY, labelPath: 'workOrders.details.tabs.registry' });
     }
 
     return base;
@@ -422,7 +428,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       return;
     }
     const message = isWoCompleted
-      ? 'This work order is completed.'
+      ? renameText('This work order is completed.')
       : 'The assignment is inactive. Navigate to an active assignment.';
     useLabourStore.getState().setToastMessage(message);
   }, [isWoCompleted, signatureLocked, completionSignatureMissing, params?.sono]);
@@ -430,10 +436,12 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   useEffect(() => {
     if (!toastMessage) return;
     setToastVisible(true);
+    // The view-only workflow notice is brief; every other toast keeps its 10 seconds.
+    const toastDurationMs = toastMessage === Strings.WORKFLOW_NOT_IN_TEAM ? 2000 : 10000;
     const timer = setTimeout(() => {
       setToastVisible(false);
       useLabourStore.getState().setToastMessage('');
-    }, 10000);
+    }, toastDurationMs);
     return () => clearTimeout(timer);
   }, [toastMessage]);
 

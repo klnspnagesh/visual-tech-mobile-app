@@ -62,6 +62,7 @@ import ModalHeader from '../../components/molecules/ModalHeader';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { memory_board_test_ids } from '../../utils/AutomationTestId';
+import { useRenamedText } from '../../Hooks/usePageNames';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { workflowReferenceTypes } from '../workflow/WorkflowParent';
 import { useSubscribedPackagesStore } from '../../store/globalStore';
@@ -87,6 +88,7 @@ const MemoryBoardModalPreview = ({
   // (e.g. 110 for an estimate card in the list)
   referenceType,
 }) => {
+  const rt = useRenamedText();
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const custName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]?.name);
@@ -453,6 +455,7 @@ useEffect(() => {
                           ? preview.interface_number
                           : preview?.id) ?? ''
                     }`}
+                    renameTitle={false}
                     numberOfLines={2}
                     right={
                       <AiEnableDisableHandler
@@ -607,7 +610,7 @@ useEffect(() => {
                             style={styles.secondbtn}>
                             <View style={{flexDirection: 'row', flexShrink: 1}}>
                               <ButtonLabel style={styles.nameView(fontSize)}>
-                                {'Open Work Order'}
+                                {rt('Open Work Order')}
                               </ButtonLabel>
                               <ClipboardIcon
                                 width={iconSizeValue}
@@ -673,6 +676,7 @@ useEffect(() => {
                         ? preview?.workflow_name
                         : preview?.label) ?? ''
                     }
+                    renameTitle={false}
                     numberOfLines={2}
                     right={
                       <AiEnableDisableHandler
@@ -868,6 +872,7 @@ useEffect(() => {
                         ? preview?.manufacturer?.manufacturer_name
                         : preview?.manufacturer_code) ?? ''
                     }`}
+                    renameTitle={false}
                     numberOfLines={2}
                     right={
                       <AiEnableDisableHandler
@@ -909,12 +914,15 @@ useEffect(() => {
                     style={[
                       styles.memorycontainer,
                       {
+                        // Fixed heights (the old % values of the card's minHeight):
+                        // a % height resolved against the card's minHeight after
+                        // layout, so the button row overflowed the card's bottom.
                         height:
                           orientation === Varaitions.LANDSCAPE
                             ? isKeyboardVisible
-                              ? '25%'
-                              : '35%'
-                            : '50%',
+                              ? WINDOWWIDTH * 0.125
+                              : WINDOWWIDTH * 0.175
+                            : WINDOWHEIGHT * 0.19,
                       },
                     ]}>
                     <TextInput
@@ -1011,7 +1019,7 @@ useEffect(() => {
                           style={styles.secondbtn}>
                           <View style={{flexDirection: 'row', flexShrink: 1}}>
                             <ButtonLabel style={styles.nameView(fontSize)}>
-                              {'Open Equipment'}
+                              {rt('Open Equipment')}
                             </ButtonLabel>
                             <EquipmentIcon
                               width={iconSizeValue}
@@ -1075,6 +1083,7 @@ useEffect(() => {
                         ? preview?.customer_name
                         : preview?.name) ?? ''
                     }
+                    renameTitle={false}
                     numberOfLines={2}
                     right={
                       <AiEnableDisableHandler
@@ -1206,7 +1215,7 @@ useEffect(() => {
                           style={styles.secondbtn}>
                           <View style={{flexDirection: 'row', flexShrink: 1}}>
                             <ButtonLabel style={styles.nameView(fontSize)}>
-                              {'Open Customer'}
+                              {rt('Open Customer')}
                             </ButtonLabel>
                             <UserIcon
                               width={iconSizeValue}
@@ -1397,7 +1406,9 @@ const styles = StyleSheet.create({
   newsecondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
     minHeight: 35,
-    width: '50%',
+    // Same width as the Save button (firstBtn) beside it, so the pair is even.
+    // width: '50%',
+    width: '48%',
     borderColor: Colors.gray4,
     borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

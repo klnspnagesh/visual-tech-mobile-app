@@ -20,6 +20,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
+import { renameText } from '../../Hooks/usePageNames';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { CREATE_EQUIPMENT_TOUR_ID } from './CreateEquipmentWalkthrough';
@@ -53,7 +54,7 @@ const RIGHT_WIDTH = ICON_BOX * 2 + ICON_GAP;
       const customerNameFromDb = await getCustomerDataFromDb(
         route?.equipObj?.customer_id,
       );
-      setcustNameFromdb(customerNameFromDb?.name || 'Unknown Customer'); // Use the name field
+      setcustNameFromdb(customerNameFromDb?.name || renameText('Unknown Customer')); // Use the name field
     } catch (error) { }
   };
 

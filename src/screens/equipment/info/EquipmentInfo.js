@@ -66,6 +66,7 @@ import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorag
 import { generateUuidGlobal } from '../../../services/Uuid';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Strings from '../../../utils/Strings';
+import {renameText, useRenamedText} from '../../../Hooks/usePageNames';
 import RNFS from 'react-native-fs';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
@@ -199,6 +200,8 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
   const [unlinkTarget, setUnlinkTarget] = useState(null);
   const [unlinkInProgress, setUnlinkInProgress] = useState(false);
   const {fontSize} = useFontSize();
+
+  const rt = useRenamedText();
   const uuid = Uuid();
   const isFocused = useIsFocused();
   const {sono} = route?.params;
@@ -676,7 +679,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
     if (id == null || id === '') return Strings.LINKED_EQP_LINK_FAILED;
     if (String(id) === String(parentEquipmentId)) return Strings.LINKED_EQP_LINK_SELF;
     const alreadyLinked = linkedEquipments.some(it => String(it?.equipment_id) === String(id));
-    return alreadyLinked ? Strings.LINKED_EQP_LINK_DUPLICATE : null;
+    return alreadyLinked ? renameText(Strings.LINKED_EQP_LINK_DUPLICATE) : null;
   }, [parentEquipmentId, linkedEquipments]);
 
   const handleLinkedEquipmentSelection = useCallback(async selectedEquipment => {
@@ -685,7 +688,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
     // OLD: only the self-link check, with its own message.
     const validationError = getLinkValidationError(selectedEquipment);
     if (validationError) {
-      Alert.alert(validationError);
+      Alert.alert(renameText(validationError));
       return false;
     }
     // Works offline too: the service queues the link and saves it locally.
@@ -699,7 +702,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
         new_related_id: null,
       });
       if (res?.success === false) {
-        Alert.alert(res?.reason || res?.message || Strings.LINKED_EQP_LINK_FAILED);
+        Alert.alert(res?.reason || res?.message || renameText(Strings.LINKED_EQP_LINK_FAILED));
         return false;
       }
       // The response row is already saved to link_relation; show it right away too.
@@ -711,7 +714,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
       return true;
     } catch (err) {
       console.error('linkAndUnlinkEquipment error', err);
-      Alert.alert('Error', err?.message || Strings.LINKED_EQP_LINK_FAILED);
+      Alert.alert('Error', err?.message || renameText(Strings.LINKED_EQP_LINK_FAILED));
       return false;
     }
   }, [parentEquipmentId, canEditLinkedEquipments, getLinkValidationError]);
@@ -729,7 +732,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
         new_related_id: null,
       });
       if (!res?.success) {
-        return {title: 'Error', message: res?.reason || res?.message || Strings.LINKED_EQP_UNLINK_FAILED};
+        return {title: 'Error', message: res?.reason || res?.message || renameText(Strings.LINKED_EQP_UNLINK_FAILED)};
       }
       // The service has already removed the link_relation row.
       setLinkedEquipments(prev =>
@@ -738,7 +741,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
       return null;
     } catch (err) {
       console.error('linkAndUnlinkEquipment unlink error', err);
-      return {title: 'Error', message: err?.message || Strings.LINKED_EQP_UNLINK_FAILED};
+      return {title: 'Error', message: err?.message || renameText(Strings.LINKED_EQP_UNLINK_FAILED)};
     }
   }, [parentEquipmentId]);
 
@@ -811,7 +814,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
   // only needs sono to look up the customer and equiObject to prefill the equipment.
   const handleAddWarrantyClaim = () => {
     if (!isConnected) {
-      Alert.alert('Network unavailable', 'Please check your internet connection to add a warranty claim.');
+      Alert.alert('Network unavailable', renameText('Please check your internet connection to add a warranty claim.'));
       return;
     }
     setWarrantyRecordsListModalVisible(true);
@@ -983,7 +986,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
                     {visibleFields.shouldShowWarrantyDate && (
                       <View style={styles.serialView}>
                         <Text style={styles.labelText(fontSize)}>
-                          {'Warranty :'}
+                          {rt('Warranty :')}
                         </Text>
                         <Text style={styles.valueText(fontSize)}>
                           {formatEquipDate(equiObject?.warranty_date)}
@@ -1110,7 +1113,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
                     style={styles.linkedHeaderTitle}>
                     <EquipIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={styles.addTextStyles(fontSize)}>
-                      {Strings.LINKED_EQUIPMENTS_TITLE}
+                      {rt(Strings.LINKED_EQUIPMENTS_TITLE)}
                     </Text>
                   </Pressable>
 
@@ -1244,7 +1247,7 @@ const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
           messageModalVisible={!!unlinkTarget}
           // OLD: `Are you sure you want to unlink ${name}?` - now the web's wording, which
           // says that neither equipment record is deleted.
-          showMessage={`${unlinkTargetName ? `${unlinkTargetName}\n\n` : ''}${Strings.LINKED_EQP_UNLINK_BODY}`}
+          showMessage={`${unlinkTargetName ? `${unlinkTargetName}\n\n` : ''}${renameText(Strings.LINKED_EQP_UNLINK_BODY)}`}
           handleMessageModal={confirmUnlink}
           closeModal={closeUnlinkModal}
           multipleActions={true}

@@ -45,6 +45,7 @@ import { pdf_view_test_ids } from '../utils/AutomationTestId';
 import PdfShareOptionsModal from '../components/organisms/PdfShareOptionsModal';
 import { extractFormFields, isCheckBoxChecked, readFormMarkers } from '../utils/pdfFormMarkers';
 import { sendEstimateProposalEmailAsync } from './EstimateService';
+import { renameText } from '../Hooks/usePageNames';
 
 // Above this size, view mode opens the PDF as-is instead of flattening it
 // with pdf-lib in JS (see preparePdf).
@@ -1424,7 +1425,7 @@ const PdfComView = ({route, navigation}) => {
      const estimate = await getOne('SELECT * FROM estimate WHERE estimate_id IN (?, ?)', idVariants(estimateId));
      const recipient = estimate?.email_id?.trim();
      if (!recipient) {
-       setShowMessage('This estimate does not have an email address on file.');
+       setShowMessage(renameText('This estimate does not have an email address on file.'));
        setMessageModalVisible(true);
        return;
      }
@@ -1442,10 +1443,10 @@ const PdfComView = ({route, navigation}) => {
        setMessageModalVisible(true);
        return;
      }
-     setShowMessage(`The estimate was emailed to ${recipient}.`);
+     setShowMessage(`${renameText('The estimate was emailed to')} ${recipient}.`);
      setMessageModalVisible(true);
    } catch (error) {
-     setShowMessage('Failed to send the estimate email.');
+     setShowMessage(renameText('Failed to send the estimate email.'));
      setMessageModalVisible(true);
    } finally {
      setLoading(false);

@@ -23,6 +23,7 @@ import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import BriefCaseIcon from '../../../../assets/Images/BriefCase.svg';
 import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const SORT_OPTIONS = ['Date', 'Work Order Number', 'Status', 'Call Type'];
@@ -54,6 +55,9 @@ const DropdownField = ({label, value, placeholder, onPress, testID}) => (
 
 const WoFilterModal = ({visible, onClose, onApply}) => {
   const {width, height} = useWindowDimensions();
+  // Sort chips show the sponsor's page names; the selected value and testIDs
+  // keep the built-in text.
+  const rt = useRenamedText();
   const isLandscape = width > height;
 
   const [selectedSort, setSelectedSort] = useState('Date');
@@ -148,7 +152,7 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
                       styles.chipText,
                       selectedSort === item && styles.chipTextActive,
                     ]}>
-                    {item}
+                    {rt(item)}
                   </Text>
                 </Pressable>
               ))}

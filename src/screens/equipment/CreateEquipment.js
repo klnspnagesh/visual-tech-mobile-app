@@ -49,10 +49,13 @@ import { getRolePermission } from '../../utils/rolePermissions';
 import useWorkflowParentClaim from '../workflow/useWorkflowParentClaim';
 import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import { CREATE_EQUIPMENT_TOUR_ID, CREATE_EQUIPMENT_WALKTHROUGH_STEPS } from './CreateEquipmentWalkthrough';
+import { useRenamedText, renameText } from '../../Hooks/usePageNames';
 
 const CreateEquipment = ({ route, navigation }) => {
   // work order (default) or, opened from an estimate workflow, the estimate (WorkflowParent.js)
   useWorkflowParentClaim(route?.params?.parent);
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
@@ -390,7 +393,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             }
             } catch (imageError) {
               console.error('Equipment image upload failed:', imageError);
-              Alert.alert('Warning', 'Equipment was created, but the image could not be uploaded.');
+              Alert.alert('Warning', renameText('Equipment was created, but the image could not be uploaded.'));
             }
           }
 
@@ -449,7 +452,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
       } catch (error) {
         enableBackButton(navigation);
         console.error('Error in createEquipFun:', error);
-        Alert.alert('Error', 'Something went wrong while creating equipment.');
+        Alert.alert('Error', renameText('Something went wrong while creating equipment.'));
       } finally {
         setSpinnerSave(false);
 
@@ -501,7 +504,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
     route?.params?.type === 'Add' ||
     route?.params?.screen === 'Duplicate_Equipment'
   ) {
-    equipmentTypeName = CREATE_EQUIPMENT_HEADER;
+    equipmentTypeName = rt(CREATE_EQUIPMENT_HEADER);
   } else {
     const equipType = getEquipType(route?.params?.equipObj?.equipment_type);
     equipmentTypeName = equipType?.equipment_type_name || '';

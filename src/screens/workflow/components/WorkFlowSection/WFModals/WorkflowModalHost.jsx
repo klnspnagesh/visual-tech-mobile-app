@@ -21,6 +21,7 @@ import { EventRegister } from "react-native-event-listeners";
 import { BACKEND_TO_UI, getRoundedHHMM, LUNCH_DONE_GATE_STATUS, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { areAllWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
+import { excludeViewOnlyWorkflows } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkFlows";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
 import { fetchLabourTimeSheetFromdb } from "../../../../../services/StatusChangeService";
 import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
@@ -109,7 +110,8 @@ export default function WorkflowModalHost({
                 return !(v === 1 || v === '1' || v === true || v === 'true');
             };
 
-            const incompleteWfs = allWfs.filter(isIncomplete);
+            // View-only workflows (outside the user's teams) are not validated.
+            const incompleteWfs = await excludeViewOnlyWorkflows(allWfs.filter(isIncomplete));
 
             const canAutoCommit =
                 workflowsLoaded === true &&
@@ -596,6 +598,8 @@ const handleLunchStatusPush = async (status) => {
             status={workFlowStatus}
             navigation={navigation}
             assignmentId={assignmentId}
+            customerId={customerId}
+            interfacenumber={interfacenumber}
             incompleteWorkflowNames={incompleteWorkflowNames}
           />
         )}

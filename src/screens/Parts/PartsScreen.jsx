@@ -37,6 +37,8 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { PARTS_TOUR_ID, PARTS_WALKTHROUGH_STEPS } from './PartsWalkthrough';
+import { renameText } from '../../Hooks/usePageNames';
+import { refreshRolePermissions } from '../../services/permissionRefresh';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -122,6 +124,17 @@ const PartsScreen = ({ navigation, route }) => {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
+  // Pull to refresh reloads the permissions, so a Parts Card layout (or any
+  // permission / page name) saved on web shows without a re-login.
+  const [isRefresh, setIsRefresh] = useState(false);
+  const onRefresh = useCallback(async () => {
+    setIsRefresh(true);
+    try {
+      await refreshRolePermissions();
+    } finally {
+      setIsRefresh(false);
+    }
+  }, []);
   const viewMode = partsViewMode;
   const setViewMode = setPartsViewMode;
 
@@ -442,6 +455,8 @@ const searchFilterFunction = useCallback((text) => {
         data={filteredData}
         setFilteredData={setFilteredData}
         screenName={"Parts"}
+        isRefresh={isRefresh}
+        onRefresh={onRefresh}
         setDisableSave={setDisableSave}
         isSearching={isSearching}
   hasSearched={hasSearched}
@@ -455,7 +470,7 @@ const searchFilterFunction = useCallback((text) => {
             <Animated.View style={{ transform: [{ rotate: spin }] }}>
               <Icon name="settings-sharp" size={theme.iconSize.px55} color={Colors.blue7} />
             </Animated.View>
-            <Text style={styles.loaderText}>Loading Parts...</Text>
+            <Text style={styles.loaderText}>{renameText('Loading Parts...')}</Text>
           </View>
         )}
       </View>

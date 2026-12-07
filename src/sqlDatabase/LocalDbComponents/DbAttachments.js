@@ -940,7 +940,12 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
-                if (isVideoFile) {
+                if (isVideoFile && isLocalPath) {
+                  // Recorded offline and not uploaded yet: the server has no blob to
+                  // sign, so asking it returned nothing and the video was dropped from
+                  // the list until its upload finished. Play the phone's copy instead.
+                  sasUrl = attachment.original_path_url || path_url;
+                } else if (isVideoFile) {
                   sasUrl = (!isConnected || hasSasToken(attachment.original_path_url))
                     ? attachment.original_path_url
                     : await getAttachmentSasUrlByPathUrl(path_url, id);
@@ -1016,7 +1021,10 @@ export const getStepAttachmentsForWorkOrder = async (work_order_id) => {
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
-                if (isVideoFile) {
+                if (isVideoFile && isLocalPath) {
+                  // Not uploaded yet — see getWorkOrderAttachments: play the phone's copy.
+                  sasUrl = attachment.original_path_url || path_url;
+                } else if (isVideoFile) {
                   sasUrl = (!isConnected || hasSasToken(attachment.original_path_url))
                     ? attachment.original_path_url
                     : await getAttachmentSasUrlByPathUrl(path_url, id);

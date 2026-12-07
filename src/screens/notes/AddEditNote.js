@@ -49,6 +49,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { ADD_EDIT_NOTE_TOUR_ID, ADD_EDIT_NOTE_WALKTHROUGH_STEPS } from './AddEditNoteWalkthrough';
+import { renameText } from '../../Hooks/usePageNames';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -951,7 +952,7 @@ const AddEditNote = ({navigation, route}) => {
                 <Text
                   numberOfLines={1}
                   style={styles.headerWoText(fontSize, orientation)}>{`${
-                  Strings.WORKORDER3
+                  renameText(Strings.WORKORDER3)
                 }${
                   sono || route?.params?.wonum || route?.params?.woObject?.id
                 }`}</Text>
@@ -963,7 +964,7 @@ const AddEditNote = ({navigation, route}) => {
         <View style={NotesStyles.headerFlex}>
           {isDetailsNotes === true ? (
             <Text style={styles.headerWoText(fontSize, orientation)}>
-              {Strings.WORKORDER3}{' '}
+              {renameText(Strings.WORKORDER3)}{' '}
               {sono ||
                 route?.params?.wonum ||
                 route?.params?.woObject?.id ||

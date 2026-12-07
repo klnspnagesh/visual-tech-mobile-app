@@ -28,6 +28,7 @@ import MiscIcon from '../../../../assets/Images/miscoutline.svg';
 import FlatRateIcon from '../../../../assets/Images/BoxOpen.svg';
 import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 import { ESTIMATE_REGISTRY_TOUR_ID } from '../EstimateRegistryWalkthrough';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const ICON_SIZE = theme.iconSize.sm;
 const VIEW_TOGGLE_SIZE = 36;
@@ -55,9 +56,9 @@ const toPartCard = (entry, partsLogo) => {
       color: stock > 0 ? catalogColors.active : catalogColors.inactive,
     },
     lines: [
-      part.part_number && `Part Number: ${part.part_number}`,
+      part.part_number && `${renameText('Part Number:')} ${part.part_number}`,
       part.manufacturer_code &&
-        `Manufacturer Part Number: ${part.manufacturer_code}`,
+        `${renameText('Manufacturer Part Number:')} ${part.manufacturer_code}`,
     ].filter(Boolean),
     footerLine: part.WhsCode ? `Warehouse: ${part.WhsCode}` : null,
   };
@@ -155,7 +156,8 @@ const EstimateDetailCartSection = ({
   };
 
   const renderGroup = group => {
-    const { label, Icon } = CART_GROUPS[group.type];
+    const { Icon } = CART_GROUPS[group.type];
+    const label = renameText(CART_GROUPS[group.type].label);
     const expanded = expandedTypes.includes(group.type);
     return (
       <View key={group.type} style={styles.group}>

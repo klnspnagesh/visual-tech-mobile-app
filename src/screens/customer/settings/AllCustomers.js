@@ -24,6 +24,7 @@ import {
   getTagsNotesRecentViewsByReferenceId,
 } from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
+import { useRenamedText } from '../../../Hooks/usePageNames';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -60,6 +61,8 @@ import { ALL_CUSTOMERS_TOUR_ID, ALL_CUSTOMERS_WALKTHROUGH_STEPS } from './AllCus
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize } = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const [loading, setLoading] = useState(false);
   const [customerList, setCustomerList] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -513,7 +516,7 @@ const loadMoreCustomers = async () => {
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.5}>
-            Add Customer
+            {rt('Add Customer')}
           </Text>
         </View>
         {/* <View style={styles.preogressIndicator} /> */}
@@ -608,6 +611,8 @@ ListFooterComponent={
             ...(defaultCustomer || {}),
             customer_id: defaultCustomer?.customer_id,
             name: data?.customerName,
+            email: data?.email,
+            telephone: data?.telephone,
             address: data?.address,
             city: data?.city,
             state: data?.state,

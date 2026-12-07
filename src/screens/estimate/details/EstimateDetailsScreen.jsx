@@ -47,14 +47,15 @@ import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
 import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
 import {ESTIMATE_DETAILS_TOUR_ID, ESTIMATE_DETAILS_WALKTHROUGH_STEPS} from './EstimateDetailsWalkthrough';
 import {ESTIMATE_REGISTRY_TOUR_ID} from './EstimateRegistryWalkthrough';
+import {renameText} from '../../../Hooks/usePageNames';
 
 // Keys match CustomTabBar's icon map, so the work order tab bar is reused as
 // is. Order follows Figma "Estimate Registry". Workflows and Media are shown
 // only with estimates.details.tabs.workflows.view / .mediaCenter.view.
 const DETAILS_ROUTE = {key: 'details', title: Strings.DETAILS};
 const REGISTRY_ROUTE = {key: 'registry', title: Strings.REGISTRY};
-const WORKFLOW_ROUTE = {key: 'workflow', title: Strings.WORKFLOW};
-const MEDIA_ROUTE = {key: 'media', title: Strings.MEDIACENTER2};
+const WORKFLOW_ROUTE = {key: 'workflow', title: Strings.WORKFLOW, labelPath: 'estimates.details.tabs.workflows'};
+const MEDIA_ROUTE = {key: 'media', title: Strings.MEDIACENTER2, labelPath: 'estimates.details.tabs.mediaCenter'};
 
 const TAB_ICON_PROPS = {width: theme.iconSize.base, height: theme.iconSize.base};
 const LARGE_SCREEN_WIDTH = 500;
@@ -157,7 +158,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
     try {
       const result = await generateEstimateSummaryPdf({estimateId});
       if (!result?.success) {
-        Alert.alert('Error', result?.reason || 'Failed to generate the estimate summary PDF.');
+        Alert.alert('Error', result?.reason || renameText('Failed to generate the estimate summary PDF.'));
         return;
       }
       SubNavigation({
@@ -166,7 +167,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
         params: {
           fileName: result.data.name,
           filePath: result.data.path,
-          title: 'Estimate Summary',
+          title: renameText('Estimate Summary'),
           action: 'view',
           estimateId,
         },
@@ -210,7 +211,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
     try {
       const result = await deleteEstimateAsync(estimateId);
       if (!result.success) {
-        Alert.alert('Estimate not deleted', result.message);
+        Alert.alert(renameText('Estimate not deleted'), result.message);
         return;
       }
       deletedRef.current = true;
@@ -234,8 +235,8 @@ const EstimateDetailsScreen = ({route, navigation}) => {
 
   const onDelete = useCallback(() => {
     Alert.alert(
-      'Delete estimate',
-      `Delete "${details.title || 'this estimate'}" with its workflows, equipment, proposals, notes, tags and media? This cannot be undone.`,
+      renameText('Delete estimate'),
+      `Delete "${details.title || renameText('this estimate')}" ${renameText('with its workflows, equipment, proposals, notes, tags and media? This cannot be undone.')}`,
       [
         {text: 'Cancel', style: 'cancel'},
         {text: 'Delete', style: 'destructive', onPress: runDelete},

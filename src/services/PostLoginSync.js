@@ -1,5 +1,5 @@
 import { InteractionManager } from 'react-native';
-import { loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync } from './AuthService';
+import { loginUserDataAsync, workorderListAsync, fetchRolePermissionBundleAsync } from './AuthService';
 import { syncAllAttachmentsAfterLogin } from './AttachmentServices';
 import { syncDataplateAliases } from './AIServices';
 import { saveUserInLocalStorageAsync } from './LocalStorage';
@@ -10,7 +10,7 @@ import { downloadFormAttributeByWorkOrder } from './WorkFlowService';
 import { downloadMasterFields, downloadPreferences, initialBrowseData } from './WorkOrderService';
 import { generateUuiduuidv4 } from './Uuid';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
-import { useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../store/globalStore';
+import { useLoginDetailsStore, useNoteTypeList, setRolePermissionBundle } from '../store/globalStore';
 import { setThemeColorsFromLogin } from '../store/themeColorStore';
 import { DIVISION_QR_KEY, qrDesignFromLogin } from './QrSettingsService';
 import { withStep } from '../store/ApiLogStore';
@@ -33,6 +33,7 @@ import { LoginValidation } from '../screens/login/ValidateLogin';
 import { applyFreshSchema } from '../sqlDatabase/LocalDbComponents/DbSchema';
 import { initComPDF } from '../utils/ComPDFService';
 import { syncEstimatesFromServer } from '../screens/estimate/data/estimateLocalData';
+import { syncTaskDropdowns } from './TaskService';
 
 const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
@@ -115,8 +116,8 @@ export const applyLoginResponse = async (responseData, password) => {
   // first screen after login.
   setThemeColorsFromLogin(responseData);
 
-  const rolePerms = await fetchRolePermissionsAsync(responseData?.user_id);
-  setRolePermissions(rolePerms);
+  const permissionBundle = await fetchRolePermissionBundleAsync(responseData?.user_id);
+  setRolePermissionBundle(permissionBundle);
 
   useLoginDetailsStore.getState().setLoginDetails({
     create_work_order: responseData?.create_work_order === '1',
@@ -141,6 +142,8 @@ export const applyLoginResponse = async (responseData, password) => {
     [Strings.PHONENBR]: responseData?.contact_number,
     erp_search: responseData?.ERP_search,
     activity_visibility: ['1', 'true'].includes(String(responseData?.activity_visibility).toLowerCase()),
+    // Company payment switch: on → Done goes to Apply & Collect Payments first (requestWoDoneStatus).
+    is_payment: ['1', 'true'].includes(String(responseData?.is_payment).toLowerCase()),
     // The division's QR code design (division_preferences.qr_logo_mode / qr_style).
     [DIVISION_QR_KEY]: qrDesignFromLogin(responseData),
   });
@@ -177,6 +180,8 @@ const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
     withStep('Sync estimates', () => syncEstimatesFromServer()),
     withStep('Sync countries/states/cities', () => localdbAllCountries()),
     withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
+    // Create Task's schedule types and landmark addresses, for offline use.
+    withStep('Sync task dropdowns', () => syncTaskDropdowns()),
     withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs()),
   ]);
 

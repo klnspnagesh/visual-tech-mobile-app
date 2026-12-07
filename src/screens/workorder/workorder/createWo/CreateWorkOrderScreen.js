@@ -38,6 +38,7 @@ import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import Walkthrough from '../../../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 import { CREATE_WORK_ORDER_TOUR_ID, CREATE_WORK_ORDER_WALKTHROUGH_STEPS } from './CreateWorkOrderWalkthrough';
+import { useRenamedText } from '../../../../Hooks/usePageNames';
 
 const getDisplayId = item => {
   const interfaceNo = item?.interface_number;
@@ -49,6 +50,8 @@ const keyExtractor = (item, index) =>
   String(item?.assignment_id ?? item?.uuid_id ?? item?.work_order_id ?? index);
 
 const DuplicateWoRow = React.memo(({item, fontSize, orientation, onPress}) => {
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const testId = work_order_test_ids.duplicate_wo_list_item(item?.work_order_id);
   // Every row registers; the tour points at the topmost one on screen.
   const duplicateTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_TOUR_ID, 'duplicate');
@@ -71,7 +74,7 @@ const DuplicateWoRow = React.memo(({item, fontSize, orientation, onPress}) => {
         <View style={styles.woCustNameandstatusView}>
           <View style={styles.wocustNameView}>
             <Text numberOfLines={1} style={styles.customerTextHeading(fontSize)}>
-              Customer Name:
+              {rt('Customer Name:')}
             </Text>
             <Text
               numberOfLines={1}
@@ -99,6 +102,8 @@ const DuplicateWoRow = React.memo(({item, fontSize, orientation, onPress}) => {
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const themeColors = useThemeColors();
   const [loading, setLoading] = React.useState(false);
   const [data, setData] = useState([]);
@@ -220,7 +225,7 @@ const closeSyncErrorModal = () => {
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.5}>
-            {Strings.CREATE_WO}
+            {rt(Strings.CREATE_WO)}
           </Text>
         </View>
       </View>
@@ -228,25 +233,25 @@ const closeSyncErrorModal = () => {
         style={styles.borderLine}
       />
 
-      <Pressable
-        ref={createNewTourRef}
-        testID={work_order_test_ids.duplicate_wo_list_create_new}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.duplicate_wo_list_create_new}
-        style={{alignItems: 'center', alignSelf: 'flex-start'}}
-        onPress={() => {
-          SubNavigation({
-            to: 'CreateWorkOrderUi',
-            params: {type: 'Add'},
-            navigation: navigation,
-          });
-        }}>
-        {({pressed}) => {
-          // Filled like web's buttons (theme/themeColors buttonPaint): the
-          // header colour, tertiary while pressed, with the contrast ink.
-          const paint = buttonPaint(themeColors, pressed);
-          return (
-            <View style={{paddingHorizontal: scale(10)}}>
+      <View style={{paddingHorizontal: scale(10), flexDirection: 'row', alignItems: 'center'}}>
+        <Pressable
+          ref={createNewTourRef}
+          testID={work_order_test_ids.duplicate_wo_list_create_new}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.duplicate_wo_list_create_new}
+          style={{alignItems: 'center', alignSelf: 'flex-start'}}
+          onPress={() => {
+            SubNavigation({
+              to: 'CreateWorkOrderUi',
+              params: {type: 'Add'},
+              navigation: navigation,
+            });
+          }}>
+          {({pressed}) => {
+            // Filled like web's buttons (theme/themeColors buttonPaint): the
+            // header colour, tertiary while pressed, with the contrast ink.
+            const paint = buttonPaint(themeColors, pressed);
+            return (
               <View
                 style={[
                   styles.createBtnContainer,
@@ -267,16 +272,44 @@ const closeSyncErrorModal = () => {
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.5}>
-                        {Strings.CREATENEWWO}
+                        {rt(Strings.CREATENEWWO)}
                       </Text>
                     </View>
                   </View>
                 </Surface>
               </View>
+            );
+          }}
+        </Pressable>
+
+        {/* OLD: Create Task button beside Create New Work Order. Removed: tasks are
+            created from the "+" create menu (useCreateMenuItems, create_task).
+        <Pressable
+          style={{alignItems: 'center', alignSelf: 'flex-start'}}
+          onPress={() => {
+            SubNavigation({
+              to: 'CreateTaskUi',
+              params: {type: 'Add'},
+              navigation: navigation,
+            });
+          }}>
+          <View style={styles.createBtnContainer}>
+            <View style={styles.createBtnInner}>
+              <Icon
+                name={'add'}
+                size={theme.iconSize.sm}
+                color={Colors.black}
+              />
+
+              <View>
+                <Text style={styles.wobtn(fontSize)}>
+                  Create Task
+                </Text>
+              </View>
             </View>
-          );
-        }}
-      </Pressable>
+          </View>
+        </Pressable> */}
+      </View>
 
       {data?.length > 3 && (
         <View ref={searchTourRef} collapsable={false} style={{ width: '99%', marginTop: 8 }}>
@@ -299,7 +332,7 @@ const closeSyncErrorModal = () => {
       )}
 
       <View style={styles.descView}>
-        <Text style={styles.descTextView(fontSize)}>{Strings.DUPLICATEWODESC}</Text>
+        <Text style={styles.descTextView(fontSize)}>{rt(Strings.DUPLICATEWODESC)}</Text>
       </View>
 
       {loading ? (

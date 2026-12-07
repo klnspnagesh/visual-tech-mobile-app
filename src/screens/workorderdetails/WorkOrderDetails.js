@@ -42,6 +42,7 @@ import {
   workorderListAsync,
 } from '../../services/AuthService';
 import { applyAttachmentSyncEvents } from '../../services/ModifiedWoSync';
+import { syncWoAttachmentsFromServer, WO_SIGNATURE_SYNC_TYPES } from '../../services/AttachmentServices';
 import { SocketChangesFunction } from '../../components/SocketChanges';
 import { canSyncFromErp, fetchUpdatedDataFromErp } from './DetailAsyncServices';
 import { useWebSocket } from '../WebSocket/WebSocketContext';import SelectComTypeModal from './modals/SelectComTypeModal';
@@ -80,7 +81,9 @@ import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/o
 import { WORK_ORDER_DETAILS_TOUR_ID } from './WorkOrderDetailsWalkthrough';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useNodeText } from '../../Hooks/usePageNames';
 import { getAssignmentStatus } from '../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
+import { recordWorkOrderView } from '../../services/RecentViewService';
 
 // isPreviewPending: opened on a date-filter / search preview whose download is still running. Only
 // the Info section renders (from the preview's store entry, read-only); the sections that read
@@ -136,6 +139,8 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const canViewEquipmentTab = getRolePermission('workOrders.details.tabs.equipment');
   const canViewCommunicationTab = getRolePermission('workOrders.details.tabs.communication');
   const canEditCommunication = getRolePermission('communication.edit');
+  // Sponsor's name for the communication tab node (e.g. "chat"), else "Communication".
+  const nt = useNodeText();
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -167,6 +172,9 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       if (modifiedRes) {
         await applyAttachmentSyncEvents(modifiedRes, event => SocketChangesFunction(event, saveFlagForSocketRender))
           .catch(error => console.warn('[WorkOrderDetails] attachment sync failed', error?.message));
+      }
+      if (sono) {
+        await syncWoAttachmentsFromServer(sono, WO_SIGNATURE_SYNC_TYPES, { forceRefresh: true });
       }
       // Read the status the sync just wrote; woObject is the stale navigation param,
       // and fetchDetails stores whatever status it is given as assignStatus.
@@ -215,6 +223,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   
   useEffect(() => {
     setAllCollapsesFalse();
+    // Opening a work order adds it to File Room's Recently Viewed, as it does on the web. Runs before
+    // the early return so previews and just-downloaded work orders are recorded too; repeat calls for
+    // the same work order are skipped by recordWorkOrderView.
+    recordWorkOrderView(sono);
     // A preview isn't on the device yet, and a work order that was just downloaded was synced by
     // that download - neither needs the landing sync.
     if (isPreviewPending || (sono && String(justDownloadedSono) === String(sono))) return;
@@ -365,7 +377,7 @@ style={{flex:1}}
                         </Pressable>
                         <View style={{ flexShrink: 1 }}>
                           <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                            {Strings.COMMUNICATION}
+                            {nt('workOrders.details.tabs.communication', Strings.COMMUNICATION)}
                           </Text>
                         </View>
                       </View>

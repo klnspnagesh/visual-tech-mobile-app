@@ -33,6 +33,23 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
 import { resolveOfflineIds } from './OfflineIdResolver';
+import { buildCreateTaskBody } from './TaskService';
+import { getWorkOrderInterfaceNumber } from '../sqlDatabase/LocalDbComponents/DbTask';
+import { hasAlphabets } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { apiErrorMessage, setWoStatusSync, WO_STATUS_SYNC } from '../store/WoStatusSyncStore';
+
+// The work order a queued status change is for (transaction_data { work_order, status }, from wostatusasync).
+const queuedStatusWorkOrder = transaction => {
+  try {
+    const data = typeof transaction?.transaction_data === 'string'
+      ? JSON.parse(transaction.transaction_data)
+      : transaction?.transaction_data;
+    return data?.work_order ?? null;
+  } catch {
+    return null;
+  }
+};
+
 const isNetworkError = err => {
   const msg = String(err?.message || err || '');
   return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
@@ -301,6 +318,10 @@ const runUploadTransactions = async () => {
               );
               continue;
             }
+            if (transaction.table_name === tableName?.update_workorder_status) {
+              // A queued status change the ERP refused: red sync icon with the ERP's own text.
+              setWoStatusSync(queuedStatusWorkOrder(transaction), WO_STATUS_SYNC.ERROR, apiErrorMessage(err));
+            }
             throw new Error(
               `API failed for ${transaction.transaction_id}`,
             );
@@ -322,6 +343,21 @@ const runUploadTransactions = async () => {
         if (transaction.table_name === tableName?.customer && result?.success === false) {
           throw new Error(
             `Customer edit rejected for ${transaction.transaction_id}: ${result?.reason}`,
+          );
+        }
+        // Same for a refused task (CreateTask answers success: false, as online).
+        if (transaction.table_name === tableName?.task && result?.success === false) {
+          throw new Error(
+            `Task create rejected for ${transaction.transaction_id}: ${result?.reason || result?.message}`,
+          );
+        }
+        // A queued status change: green when the ERP took it, red (its text) when it answered with a refusal.
+        if (transaction.table_name === tableName?.update_workorder_status) {
+          const refused = result?.success === false || (result?.success && !result?.data?.status);
+          setWoStatusSync(
+            queuedStatusWorkOrder(transaction),
+            refused ? WO_STATUS_SYNC.ERROR : WO_STATUS_SYNC.SYNCED,
+            refused ? result?.message : '',
           );
         }
         const timelineWoId = await laborTimelineWorkOrderId(transaction).catch(() => null);
@@ -603,6 +639,24 @@ const buildPayload = async (transaction) => {
     transType = transaction.transaction_type === transactionType?.TYPE_ADD
       ? transactionType?.TYPE_ADD_CONTACT
       : transactionType?.TYPE_EDIT_CONTACT;
+
+  } else if (transaction.table_name === tableName?.task) {
+
+    // Same body as the online CreateTask call (TaskService.createTaskAsync).
+    // A task on a work order created offline was saved with that work order's
+    // uuid: resolveOfflineIds swaps in its server id, and its interface number
+    // is read here once the work order has synced.
+    let taskData = jsonData;
+    if (taskData?.reference_type === 'wo' && hasAlphabets(taskData?.reference_id)) {
+      // Until the work order syncs its row holds no number, or the uuid itself;
+      // a real number may contain letters (e.g. "WO-1023").
+      const interfaceNumber = String(await getWorkOrderInterfaceNumber(taskData.reference_id) ?? '');
+      if (interfaceNumber && interfaceNumber !== String(taskData.reference_id)) {
+        taskData = {...taskData, interface_number: interfaceNumber};
+      }
+    }
+    bodyData = buildCreateTaskBody(taskData, transaction.client_id, transaction.transaction_id);
+    transType = transactionType?.TYPE_ADD_TASK;
 
   } else if (transaction.table_name === tableName?.customer) {
 

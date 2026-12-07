@@ -23,6 +23,7 @@ import {serviceCatalogOfRoute, switchCatalog} from '../catalogTypes';
 import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
 import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
 import {LABOR_CATALOG_TOUR_ID, LABOR_CATALOG_WALKTHROUGH_STEPS} from './LaborCatalogWalkthrough';
+import {renameText} from '../../../Hooks/usePageNames';
 
 const LEAVE = {SAVE: 'save', DISCARD: 'discard'};
 
@@ -131,7 +132,7 @@ const LaborCatalogScreen = ({navigation, route}) => {
     <ActivityIndicator style={styles.loading} size="large" color={Colors.blue7} />
   ) : (
     <View style={styles.centered}>
-      <Text style={catalogTextStyles.body}>{catalog.error || serviceCatalog.emptyText}</Text>
+      <Text style={catalogTextStyles.body}>{catalog.error || renameText(serviceCatalog.emptyText)}</Text>
       {catalog.error ? (
         <Pressable
           onPress={catalog.refresh}
@@ -191,7 +192,7 @@ const LaborCatalogScreen = ({navigation, route}) => {
           <LaborCatalogTable
             items={catalog.items}
             fields={serviceCatalog.fields}
-            nameLabel={serviceCatalog.nameLabel}
+            nameLabel={renameText(serviceCatalog.nameLabel)}
             quantityOf={quantityOf}
             onAdd={add}
             onIncrement={increment}

@@ -3,7 +3,7 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import {
   getModifiedWoByDate,
-  fetchRolePermissionsAsync,
+  fetchRolePermissionBundleAsync,
 } from '../../services/AuthService';
 import {
   formattedDateHandler,
@@ -31,7 +31,7 @@ import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponen
 import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
+import { setRolePermissionBundle, useLoginDetailsStore } from '../../store/globalStore';
 import CustomerModal from './modals/customermodal/CustomerModal';
 import WoDateFilterSection from './workorder/WoDateFilterSection';
 import { loadEstimatesForList } from '../estimate/data/estimateLocalData';
@@ -119,8 +119,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   const refreshRolePermissions = async () => {
     try {
       const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
-      const rolePerms = await fetchRolePermissionsAsync(userId);
-      setRolePermissions(rolePerms);
+      const permissionBundle = await fetchRolePermissionBundleAsync(userId);
+      setRolePermissionBundle(permissionBundle);
     } catch (error) {
       console.error('Error in refreshRolePermissions:', error);
     }
@@ -214,6 +214,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           IconWidth={theme.iconSize.px23}
           IconHeight={theme.iconSize.px23}
           headerText={Strings.WORKORDERS}
+          pageKey="workOrders"
           headerStyle={Workorderstyles.headerStyle}
           textColor={Colors.shadow}
           textSize={theme.fontSize.xl}

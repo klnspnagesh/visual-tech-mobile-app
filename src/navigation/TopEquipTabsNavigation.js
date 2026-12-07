@@ -29,6 +29,7 @@ import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
 import { getRolePermission } from '../utils/rolePermissions';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
+import { useRenamedText } from '../Hooks/usePageNames';
 import { EQUIPMENT_SYNCED_EVENT } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { useWalkthroughTarget } from '../components/organisms/walkthrough/walkthroughRegistry';
 import { EQUIPMENT_DETAILS_TOUR_ID } from '../screens/equipment/info/EquipmentDetailsWalkthrough';
@@ -56,6 +57,8 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
   const tabWidth = width / navigationState.routes.length;
   // Active tab: the tenant's tertiary colour, as on web (see TopTabsTabBar).
   const themeColors = useThemeColors();
+  // Tab titles stay the built-in text for matching; renamed pages show here.
+  const rt = useRenamedText();
 
   useEffect(() => {
     Animated.spring(translateX, {
@@ -132,7 +135,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
                 focused && { color: themeColors.tertiary },
               ]}
             >
-              {route?.title}
+              {rt(route?.title)}
             </Text>
           </Pressable>
         );

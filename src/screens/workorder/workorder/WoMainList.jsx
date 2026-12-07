@@ -9,33 +9,88 @@ import EstimateCard from '../../estimate/list/EstimateCard';
 import useEstimateStore from '../../estimate/store/useEstimateStore';
 import useEstimateListLoader from '../../estimate/list/useEstimateListLoader';
 import {WORK_ORDER_TOUR_ID} from './WorkOrderWalkthrough';
+import useTaskStore from '../../../store/UseTaskStore';
+import {useTaskListLoader} from '../../task/utils/taskLocalData';
+import WoTaskItem from '../../task/components/list/WoTaskItem';
+import {taskMatchesSearch} from '../../task/components/list/WoTaskCard';
+import {normalizeTime} from './workOrderUtils/WorkOrderUtils';
+import {useRolePermission} from '../../../utils/rolePermissions';
 
 const ESTIMATE_ITEM = 'estimate';
+const TASK_ITEM = 'task';
+
+// Scheduled date + time as a number, read the way the work order list sorts
+// (WorkOrderListStore.transformWorkOrders), so tasks and work orders share one
+// timeline. Unscheduled / unreadable: Infinity, at the bottom.
+const scheduleSortValue = (scheduled, scheduledTime) => {
+  const day = String(scheduled ?? '').slice(0, 10);
+  if (!day) return Infinity;
+  const value = new Date(`${day}T${normalizeTime(scheduledTime)}`).getTime();
+  return Number.isNaN(value) ? Infinity : value;
+};
 
 const WoMainList = ({
   navigation,
   openModal,
   isRefreshing,
   onRefresh,
+  search,
 }) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
   const estimateIds = useEstimateStore(state => state.estimateIds);
   const reloadEstimates = useEstimateListLoader();
+  const taskIds = useTaskStore(state => state.taskIds);
+  const tasksById = useTaskStore(state => state.tasksById);
+  const reloadTasks = useTaskListLoader();
+  // workOrders.task.view off: no tasks in the list.
+  const canViewTasks = useRolePermission('workOrders.task.view');
 
-  // Estimates first, then the work order assignments.
-  const listData = useMemo(
-    () => [
+  // OLD: estimates, then every task, then the work order assignments.
+  // Estimates first; then work orders and tasks in one list by scheduled date
+  // and time, earliest at the top, so the latest-scheduled (e.g. one just
+  // created) is at the bottom. The search text filters tasks here (the work
+  // orders arrive already filtered).
+  const listData = useMemo(() => {
+    const tasks = (canViewTasks ? taskIds : [])
+      .filter(taskId => taskMatchesSearch(tasksById[taskId], search))
+      .map(taskId => {
+        const task = tasksById[taskId];
+        return {
+          type: TASK_ITEM,
+          taskId,
+          sortAt: scheduleSortValue(task?.scheduled, task?.scheduled_time),
+          // An offline task's placeholder id is -(time created): newer than
+          // every synced task, in the order they were created.
+          createdOrder: Math.abs(Number(task?.task_id)) || 0,
+        };
+      })
+      // Same time: the older (lower id) one first.
+      .sort((a, b) => a.sortAt - b.sortAt || a.createdOrder - b.createdOrder);
+
+    // Merge into the work orders, which keep their own order (already by
+    // schedule); at the same time the work order stays ahead of the task.
+    const workOrders = allWoAssignAndWoIds ?? [];
+    const merged = [];
+    let t = 0;
+    workOrders.forEach(wo => {
+      const woAt = scheduleSortValue(wo?.scheduled, wo?.scheduled_time);
+      while (t < tasks.length && tasks[t].sortAt < woAt) merged.push(tasks[t++]);
+      merged.push(wo);
+    });
+    while (t < tasks.length) merged.push(tasks[t++]);
+
+    return [
       ...estimateIds.map(estimateId => ({type: ESTIMATE_ITEM, estimateId})),
-      ...(allWoAssignAndWoIds ?? []),
-    ],
-    [estimateIds, allWoAssignAndWoIds],
-  );
+      ...merged,
+    ];
+  }, [estimateIds, taskIds, tasksById, search, allWoAssignAndWoIds, canViewTasks]);
 
   const handleRefresh = useCallback(() => {
     reloadEstimates();
-    onRefresh?.();
-  }, [reloadEstimates, onRefresh]);
+    // The refresh writes GetWobydate's tables (task among them); read tasks after it.
+    Promise.resolve(onRefresh?.()).finally(reloadTasks);
+  }, [reloadEstimates, reloadTasks, onRefresh]);
 
   return (
     <View style={styles.container}>
@@ -44,7 +99,9 @@ const WoMainList = ({
         keyExtractor={(item) =>
           item?.type === ESTIMATE_ITEM
             ? `estimate-${item.estimateId}`
-            : item?.assignmentId?.toString()
+            : item?.type === TASK_ITEM
+              ? `task-${item.taskId}`
+              : item?.assignmentId?.toString()
         }
         initialNumToRender={5}
         refreshing={isRefreshing}
@@ -54,6 +111,8 @@ const WoMainList = ({
         renderItem={({item}) =>
           item?.type === ESTIMATE_ITEM ? (
             <EstimateCard estimateId={item.estimateId} navigation={navigation} openModal={openModal} />
+          ) : item?.type === TASK_ITEM ? (
+            <WoTaskItem taskId={item.taskId} />
           ) : (
             <WoAssignmentCard
               assignmentId={item?.assignmentId}

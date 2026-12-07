@@ -33,6 +33,7 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
+import { useRenamedText, renameText } from '../../Hooks/usePageNames';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import TextManagerModal from './TextManagerModal';
 import { SubNavigation} from '../../navigation/SubNavigation';
@@ -69,6 +70,8 @@ import { useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalS
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize} = useFontSize();
+  // Built-in text shows the sponsor's page names (display only).
+  const rt = useRenamedText();
   const naviga = useNavigation()
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
@@ -335,7 +338,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
       }
 
       if (!navWoData?.id && !navWoData?.isTaskLunch) {
-        showToast('Unable to load work order details. Please try again.');
+        showToast(renameText('Unable to load work order details. Please try again.'));
         return;
       }
       await addAssignmentWithDetails(navWoData);
@@ -388,6 +391,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             title={settingsTechName(
               `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`,
             )}
+            renameTitle={false}
             onClose={handleModal}
             closeTestID={settings_modal_test_ids.settings_modal_close}
             inset={moderateScale(14)}
@@ -431,7 +435,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       <View style={styles.greenDot} />
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}
-                        text={Strings.ACTIVEWORKORDER}
+                        text={rt(Strings.ACTIVEWORKORDER)}
                       />
                     </View>
                     <CustomText

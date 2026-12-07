@@ -43,6 +43,7 @@ import {
   isVideo,
   isViewableDocument,
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
+import { renameText } from "../../../../Hooks/usePageNames";
 
 import VideoComponent from "./VideoComponent";
 import AttachmentDeleteModal from "./AttachmentDeleteModal";
@@ -896,7 +897,7 @@ export const WoListImageScreen = memo((props) => {
     });
 
     if (nameExists) {
-      Alert.alert('Name already exists', `"${newName}" is already used by another attachment in this work order. Please choose a different name.`);
+      Alert.alert('Name already exists', `"${newName}" ${renameText('is already used by another attachment in this work order. Please choose a different name.')}`);
       return;
     }
 
@@ -1213,10 +1214,11 @@ export const WoListImageScreen = memo((props) => {
         <RenderModalHeaderFooter
           onBack={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
-          onEdit={screenName !== 'PartsCatalog' && isImage(currentAttachment?.file_type) ? handleEditImage : undefined}
+          // UserProfileImage: the profile photo isn't an attachment here - view and download only.
+          onEdit={screenName !== 'PartsCatalog' && screenName !== 'UserProfileImage' && isImage(currentAttachment?.file_type) ? handleEditImage : undefined}
           workOrderAttachments={attachments?.length}
           onDownload={isVideo(currentAttachment?.file_type) ? undefined : attachmentDownload}
-          onRename={screenName !== 'PartsCatalog' ? () => setRenameModal(true) : undefined}
+          onRename={screenName !== 'PartsCatalog' && screenName !== 'UserProfileImage' ? () => setRenameModal(true) : undefined}
           screenName={screenName}
           fileName={fileName}
         />

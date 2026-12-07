@@ -13,8 +13,11 @@ export const ESTIMATE_OFFLINE_MESSAGE =
 /** reference_type sent with estimate requests: 110 = estimate (reference_type table "Estimates"). */
 export const ESTIMATE_REFERENCE_TYPE = notesTagsTypes.estimate;
 
-const ESTIMATE_URL = `${Environment.middleWareUrl}/CommonIntegrations/Estimate`;
-const GET_ESTIMATE_TECH_DATA_URL = `${Environment.middleWareUrl}/VTSWorkOrders/GetEstimates/TechData`;
+// Functions, not constants: this module loads before initEnvironment() reads
+// APP_MODE, so a constant would always hold the production URL.
+const estimateUrl = () => `${Environment.middleWareUrl}/CommonIntegrations/Estimate`;
+const getEstimateTechDataUrl = () =>
+  `${Environment.middleWareUrl}/VTSWorkOrders/GetEstimates/TechData`;
 
 // Device date as yyyy-MM-dd: the TechDate GetTechData sends (AuthService.getFormattedDate)
 const deviceDate = (date = new Date()) =>
@@ -47,7 +50,7 @@ export const getEstimateTechDataAsync = async ({estimateId, tables} = {}) => {
       params.push(`tables=${encodeURIComponent(tables.join(','))}`);
     }
     const query = params.length ? `?${params.join('&')}` : '';
-    const response = await fetch(`${GET_ESTIMATE_TECH_DATA_URL}${query}`, {
+    const response = await fetch(`${getEstimateTechDataUrl()}${query}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -196,7 +199,7 @@ export const saveEstimate = async ({data, uuid}) => {
   };
 
   try {
-    const response = await fetch(ESTIMATE_URL, {
+    const response = await fetch(estimateUrl(), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

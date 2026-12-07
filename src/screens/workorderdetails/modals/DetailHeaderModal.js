@@ -54,6 +54,7 @@ import { useAuthStore, useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import { renameText } from '../../../Hooks/usePageNames';
 
 
 const DetailHeaderModal = ({
@@ -471,7 +472,7 @@ const DetailHeaderModal = ({
     try {
       const result = await generateWorkOrderSummaryPdf({ sono: route.sono });
       if (!result?.success) {
-        Alert.alert('Error', result?.reason || 'Failed to generate the work order summary PDF.');
+        Alert.alert('Error', result?.reason || renameText('Failed to generate the work order summary PDF.'));
         return;
       }
       handleWorkFlowHeaderModal();
@@ -482,7 +483,7 @@ const DetailHeaderModal = ({
           fileName: result.data.name,
           filePath: result.data.path,
           workorder: route.sono,
-          title: 'Work Order Summary',
+          title: renameText('Work Order Summary'),
           action: 'view',
         },
       });

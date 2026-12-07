@@ -4,6 +4,7 @@ import { MathTruncStringHandler } from "../../../../../components/MathTruncHandl
 import { generateUuiduuidv4 } from "../../../../../services/Uuid";
 import { workflowCompelteUpdate } from "../../../../../services/WorkFlowService";
 import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
+import { excludeViewOnlyWorkflows } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkFlows";
 import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { getFeatureFlags } from "../../../../login/pinStore";
 import { checkStepRules } from "../../../CheckStepRules";
@@ -454,7 +455,8 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
     // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
     const isManual = getIsManualWorkflow();
     if (isManual === false) {
-      const workflows = Object.values(workflowsById).filter(wf => !wf?.is_child_workflow);
+      // View-only workflows (outside the user's teams) are never auto-started.
+      const workflows = await excludeViewOnlyWorkflows(Object.values(workflowsById).filter(wf => !wf?.is_child_workflow));
       const sortedWorkflows = workflows.sort((a, b) => {
         const aLine = (a.line_number !== null && a.line_number !== undefined && a.line_number !== 0) ? Number(a.line_number) : Infinity;
         const bLine = (b.line_number !== null && b.line_number !== undefined && b.line_number !== 0) ? Number(b.line_number) : Infinity;

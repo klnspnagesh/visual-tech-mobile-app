@@ -12,6 +12,8 @@ import {
 import insertOrReplaceBulkObjects, {WritePriority} from '../../../../sqlDatabase/DownloadWoData';
 import {fetchDetails, getStatusData} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {MathTruncStringHandler, numericIdOrRaw} from '../../../../components/MathTruncHandler';
+import {renameText} from '../../../../Hooks/usePageNames';
+import {syncWoAttachmentsFromServer} from '../../../../services/AttachmentServices';
 
 // Work orders returned by the date filter / search API that aren't on the device yet are put
 // in the list store as "previews" so the regular WoCard can render them. They live under their
@@ -33,16 +35,19 @@ const sameId = (a, b) => a != null && b != null && (String(a) === String(b) || N
 // Store key of the downloaded assignment for this API row, or undefined when it isn't on the device.
 // The API's assignment_id is the ERP's id, which the device keeps as the assignment's reference_id;
 // the store (like the socket sync) keys the assignment by its own assignment_id.
+const findTechnicianRow = (techniciansById, storeAssignmentId) =>
+  techniciansById?.[storeAssignmentId] ??
+  Object.values(techniciansById || {}).find(t => sameId(t?.assignment_id, storeAssignmentId));
+
 export const findDownloadedAssignmentKey = (workOrdersById, interfaceNumber, assignmentId, techniciansById) =>
   Object.entries(workOrdersById || {}).find(([storeAssignmentId, wo]) => {
     if (wo?.isRemotePreview) return false;
-    const stored = wo?.interfacenumber ?? wo?.interface_number;
-    if (String(stored) !== String(interfaceNumber)) return false;
+    if (!sameId(wo?.interfacenumber ?? wo?.interface_number, interfaceNumber)) return false;
     if (assignmentId == null) return true;
     return (
       sameId(storeAssignmentId, assignmentId) ||
       sameId(wo?.assignmentId, assignmentId) ||
-      sameId(techniciansById?.[storeAssignmentId]?.reference_id, assignmentId)
+      sameId(findTechnicianRow(techniciansById, storeAssignmentId)?.reference_id, assignmentId)
     );
   })?.[0];
 
@@ -70,6 +75,16 @@ const toScheduledTime = stime => {
   const hour = Number(stime);
   return stime != null && Number.isFinite(hour) ? moment({hour}).format('HH:mm:ss') : '';
 };
+
+// Orders API rows ({wo, assignment}) by the schedule their cards show: date, then
+// toScheduledTime(stime), the same `${scheduled}T${scheduled_time}` order as today's local list.
+// toScheduledTime drops the fraction of stime, so equal times fall back to the raw stime.
+const scheduleSortKey = ({wo, assignment}) =>
+  `${String(assignment?.sdate ?? wo?.work_order_date ?? '').slice(0, 10)}T${toScheduledTime(assignment?.stime)}`;
+
+export const compareRemoteRowsBySchedule = (a, b) =>
+  scheduleSortKey(a).localeCompare(scheduleSortKey(b)) ||
+  (Number(a.assignment?.stime) || 0) - (Number(b.assignment?.stime) || 0);
 
 // Same field names fetchDetails produces, so WoCard and its children read a preview like any other card.
 const buildRemotePreview = (wo, assignment, statusData) => {
@@ -180,12 +195,12 @@ export const clearRemotePreviews = () =>
 export const canDownloadRemoteWorkOrder = async previewKey => {
   const item = useWorkOrderListStore.getState().workOrdersById[previewKey]?.remoteSource;
   if (!item?.assignment_id) {
-    Alert.alert('', 'No assignment found for this work order.');
+    Alert.alert('', renameText('No assignment found for this work order.'));
     return false;
   }
   const netState = await NetInfo.fetch();
   if (!netState?.isConnected || netState?.isInternetReachable === false) {
-    Alert.alert('Error', 'Please connect to the internet to download this work order.');
+    Alert.alert('Error', renameText('Please connect to the internet to download this work order.'));
     return false;
   }
   return true;
@@ -252,21 +267,27 @@ export const downloadRemoteWorkOrder = previewKey => {
         await insertOrReplaceBulkObjects(workFlowRes.data, {priority: WritePriority.HIGH});
         downloadMissingWorkflows(workFlowRes.data, woNo);
 
-        processWoAttachmentApi(woNo).catch(error => console.error('processWoAttachmentApi error', error));
+        const attachmentsProcessed = processWoAttachmentApi(woNo).catch(error =>
+          console.error('processWoAttachmentApi error', error),
+        );
 
         const workOrderObjects = workFlowRes.data.find(({tableName}) => tableName === 'work_order')?.objects;
         if (!workOrderObjects?.[0]) {
-          Alert.alert('', 'No assignment found for this work order.');
+          Alert.alert('', renameText('No assignment found for this work order.'));
           return null;
         }
 
         workOrderId = workOrderObjects[0]?.work_order_id;
+        const downloadedWorkOrderId = workOrderId;
+        attachmentsProcessed
+          .then(() => syncWoAttachmentsFromServer(downloadedWorkOrderId))
+          .catch(error => console.warn('[RemoteWorkOrderPreview] attachment sync failed', error?.message));
         customerId = workOrderObjects[0]?.customer_id;
         interfaceNumber = workOrderObjects[0]?.interface_number;
         assignmentId = findSyncedAssignmentId(workFlowRes.data, item.assignment_id);
       }
       if (assignmentId == null) {
-        Alert.alert('', 'No assignment found for this work order.');
+        Alert.alert('', renameText('No assignment found for this work order.'));
         return null;
       }
 
@@ -294,7 +315,7 @@ export const downloadRemoteWorkOrder = previewKey => {
       return assignmentKey;
     } catch (error) {
       console.error('[RemoteWorkOrderPreview] downloadRemoteWorkOrder error:', error);
-      Alert.alert('Error', 'Failed to download this work order.');
+      Alert.alert('Error', renameText('Failed to download this work order.'));
       return null;
     }
   })().finally(() => previewDownloads.delete(previewKey));

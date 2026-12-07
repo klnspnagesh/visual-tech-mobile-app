@@ -211,7 +211,15 @@ const CreateEstimateScreen = ({route, navigation}) => {
       return;
     }
     const current = valuesRef.current;
-    const validation = validateCreateEstimate({values: current, additionalFields, phoneRegion});
+    // A throw here would end the async handler silently and Save would look dead.
+    let validation;
+    try {
+      validation = validateCreateEstimate({values: current, additionalFields, phoneRegion});
+    } catch (error) {
+      console.error('Error validating estimate:', error);
+      Alert.alert('Error', ESTIMATE_SAVE_FAILED_MESSAGE);
+      return;
+    }
     setErrors(validation.errors);
     if (validation.messages.length > 0) {
       setErrorMessages(validation.messages);

@@ -24,6 +24,8 @@ import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { PAYMENTS_TOUR_ID, PAYMENTS_WALKTHROUGH_STEPS } from './ApplyAndCollectPaymentsWalkthrough';
+import { completeWoDoneStatus } from '../../services/WorkOrderDoneStatusService';
+import { theme } from '../../theme';
 import usePartsStore from '../../store/PartsStore';
 import { scaleIconBox } from '../../utils/Values';
 import { useFontSize } from '../../components/FontSizeContext';
@@ -62,6 +64,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const interfacenumber = route?.params?.interfacenumber ?? woObject?.interfacenumber ?? woObject?.interface_number;
   const type = woObject?.work_order_type;
   const location = woObject?.woAdress;
+  // Set when opened from the Done status (requestWoDoneStatus): the work order is
+  // marked Done only after a payment is recorded here, or when nothing is due.
+  const completeDoneOnPayment = route?.params?.completeDoneOnPayment;
 
   const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
   // Page tour: the sections it points at, and this ScrollView so it can
@@ -97,6 +102,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const [applyMultiple, setApplyMultiple] = useState(false);
   const [paymentSplits, setPaymentSplits] = useState([]);
   const [expandedLines, setExpandedLines] = useState({});
+  const [doneConfirmVisible, setDoneConfirmVisible] = useState(false);
+  const [completingDone, setCompletingDone] = useState(false);
+  const completingDoneRef = useRef(false);
   const [itemsVisible, setItemsVisible] = useState(false);
 
 
@@ -112,6 +120,19 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     if (data?.TotalDeposit1 != null) {
       setPreviousAmount(Number(data?.TotalDeposit1).toFixed(2));
     }
+  };
+
+  // Runs the deferred Done status change once. Returns false if it was already running.
+  const completeDoneStatus = async () => {
+    if (!completeDoneOnPayment || completingDoneRef.current) return false;
+    completingDoneRef.current = true;
+    setCompletingDone(true);
+    try {
+      await completeWoDoneStatus({ ...completeDoneOnPayment, navigation });
+    } finally {
+      setCompletingDone(false);
+    }
+    return true;
   };
 
   const handleChargesChange = list => {
@@ -184,6 +205,11 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           : 'Current Amount must be greater than $ 0.00.';
 
   const handleCollectPayment = () => {
+    // Opened from Done with nothing left to collect: ask before marking the WO Done.
+    if (completeDoneOnPayment && toCents(balanceDue) <= 0) {
+      setDoneConfirmVisible(true);
+      return;
+    }
     if (amountError) {
       setShowMessage(amountError);
       setMessageModalVisible(true);
@@ -216,6 +242,14 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
         showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
 
+        {completeDoneOnPayment && (
+          <Text
+            testID={payments_test_ids.done_payment_required_notice}
+            accessibilityLabel={payments_test_ids.done_payment_required_notice}
+            style={styles.doneNotice}>
+            {Strings.PAYMENT_REQUIRED_FOR_DONE}
+          </Text>
+        )}
 
 
         <PaymentSummaryCard
@@ -280,6 +314,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
             // Icon={CreditCardIcon}
             Icon={DollarCircleIcon}
             onPress={handleCollectPayment}
+            loading={completingDone}
             style={styles.collectBtn}
           />
         </View>
@@ -292,6 +327,23 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           showMessage={showMessage}
           closeModal={() => setMessageModalVisible(false)}
           primaryResponseButton={Strings.BTNPOSITIVE}
+        />
+      )}
+
+      {doneConfirmVisible && (
+        <ShowMessageModal
+          messageModalVisible={doneConfirmVisible}
+          showMessage={Strings.NO_BALANCE_MARK_DONE}
+          multipleActions
+          secondaryResponseButton={Strings.CANCEL}
+          primaryResponseButton={Strings.MARK_DONE}
+          isLoading={completingDone}
+          closeModal={() => setDoneConfirmVisible(false)}
+          handleMessageModal={async () => {
+            const ran = await completeDoneStatus();
+            setDoneConfirmVisible(false);
+            if (ran) navigation.goBack();
+          }}
         />
       )}
 
@@ -309,6 +361,8 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         previousAmount={previousAmount}
         amountError={amountError}
         charges={charges}
+        onPaymentRecorded={completeDoneOnPayment ? completeDoneStatus : undefined}
+        fromDone={!!completeDoneOnPayment}
         onPaymentComplete={() => {
           setPaymentModalVisible(false);
           navigation.pop(1);
@@ -355,6 +409,13 @@ const styles = StyleSheet.create({
     borderColor: Colors.black3,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  doneNotice: {
+    paddingHorizontal: 14,
+    paddingBottom: 4,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black3,
   },
   dollarCircleText: {
     color: Colors.black3,

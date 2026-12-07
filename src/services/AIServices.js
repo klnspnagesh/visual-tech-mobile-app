@@ -2,6 +2,7 @@ import { ninePackApi, middlewareApi } from './ApiClient';
 import Environment from '../config/Environment';
 import { replaceBackendAliases } from '../sqlDatabase/LocalDbComponents/DbAiAlias';
 import { getRolePermission } from '../utils/rolePermissions';
+import { renameText } from '../Hooks/usePageNames';
 
 // Canonical field name used by the backend `alias` table <-> mobile parser key.
 const FIELD_BACKEND_TO_MOBILE = {
@@ -270,7 +271,7 @@ export const diagnoseEquipmentProblem = async ({
     );
     return {
       success: false,
-      error: response?.data?.message || 'Failed to diagnose the equipment problem',
+      error: response?.data?.message || renameText('Failed to diagnose the equipment problem'),
     };
   } catch (err) {
     console.error(
@@ -396,7 +397,7 @@ export const createTroubleshootingWorkflow = async ({
     }
     return {
       success: false,
-      error: response?.data?.message || 'Failed to add the workflow to this work order',
+      error: response?.data?.message || renameText('Failed to add the workflow to this work order'),
     };
   } catch (err) {
     console.error(
@@ -640,9 +641,9 @@ export const suggestConversationParts = async (troubleshootSessionId, { workOrde
     if (response?.data?.success) {
       return { success: true, data: response?.data?.data };
     }
-    return { success: false, error: response?.data?.message || 'Could not pick parts right now.' };
+    return { success: false, error: response?.data?.message || renameText('Could not pick parts right now.') };
   } catch (err) {
-    return { success: false, error: err?.response?.data?.message || err?.message || 'Could not pick parts right now.' };
+    return { success: false, error: err?.response?.data?.message || err?.message || renameText('Could not pick parts right now.') };
   }
 };
 

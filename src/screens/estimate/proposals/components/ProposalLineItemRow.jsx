@@ -26,6 +26,7 @@ import EyeClosedIcon from '../../../../assets/Images/EyeClosed.svg';
 import menuStyles from './proposalMenu.styles';
 import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 import { ESTIMATE_EDIT_SECTIONS_TOUR_ID } from '../EstimateEditSectionsWalkthrough';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 // Figma "Proposal Line Item BASE" metrics.
@@ -47,8 +48,8 @@ const MANUAL_PLACEHOLDER = {
 /** "Part #: 123456   Mfr Part #: 454328", else the description. */
 const toDetailsText = lineItem => {
   const numbers = [
-    lineItem.partNumber ? `Part #: ${lineItem.partNumber}` : null,
-    lineItem.mfrPartNumber ? `Mfr Part #: ${lineItem.mfrPartNumber}` : null,
+    lineItem.partNumber ? `${renameText('Part #:')} ${lineItem.partNumber}` : null,
+    lineItem.mfrPartNumber ? `${renameText('Mfr Part #:')} ${lineItem.mfrPartNumber}` : null,
   ].filter(Boolean);
   return numbers.length ? numbers.join('   ') : lineItem.description ?? '';
 };
@@ -107,7 +108,7 @@ const ProposalLineItemRow = ({
       },
       {
         key: 'customer-view',
-        label: isCustomerVisible ? 'Remove Customer View' : 'Add Customer View',
+        label: renameText(isCustomerVisible ? 'Remove Customer View' : 'Add Customer View'),
         Icon: isCustomerVisible ? EyeClosedIcon : EyeIcon,
         visible: canEdit,
         onPress: () => onChange({ isCustomerVisible: !isCustomerVisible }),

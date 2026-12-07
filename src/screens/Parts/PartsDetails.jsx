@@ -35,6 +35,7 @@ import PartImage, { usePartImage } from './PartImage';
 import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { PARTS_DETAILS_TOUR_ID, PARTS_DETAILS_WALKTHROUGH_STEPS } from './PartsDetailsWalkthrough';
+import { renameText } from '../../Hooks/usePageNames';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -369,7 +370,7 @@ const PartsDetails = ({ navigation, route }) => {
             },
           ].map((field, index) => (
             <View key={index} style={styles.fieldRow}>
-              <Text style={styles.label}>{field.label}:</Text>
+              <Text style={styles.label}>{renameText(field.label)}:</Text>
               <Text style={styles.value}>{field.value || '-'}</Text>
             </View>
           ))}

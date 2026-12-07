@@ -53,11 +53,13 @@ import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../..
 import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { generateUuidV32 } from '../../../../services/Uuid';
 import { useAuthStore } from '../../../../store/globalStore';
+import TechnicianAvatar from '../../../../components/molecules/TechnicianAvatar';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import WoSignatureThumbnails from '../../../../components/signature/WoSignatureThumbnails';
 import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
 import { selectSignatureMissing, useWoSignatureEntry, useWoSignatureStore } from '../../../../store/WoSignatureStore';
 import {AddTagFace} from '../../../../components/molecules/AddTagChip';
+import { useNodeText } from '../../../../Hooks/usePageNames';
 import { getFieldLabel } from '../../../workorder/workorder/createWo/WorkOrderFields';
 
 // Renders nothing without an assignment. The check lives here, not in the
@@ -264,6 +266,9 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
   const canViewCommunication = getRolePermission('communication.view');
   const canCreateWoDetailsTag = getRolePermission('workOrders.details.tags.create');
   const canDeleteWoDetailsTag = getRolePermission('workOrders.details.tags.delete');
+  // Sponsor's name for the tags node (e.g. "Additional Info"): details node first, then the list node.
+  const nt = useNodeText();
+  const addTagLabel = nt('workOrders.details.tags', nt('workOrders.list.tags', 'Add Tag'));
 
   const isCustomerNameVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.CUSTOMERNAME] &&
@@ -339,8 +344,10 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     });
   }
 
+    const infoPhone = String(woDetails?.telephone || customerData?.phone || '').replace(/\D/g, '');
+
     const phoneLink = () => {
-        const phone = customerData?.phone;
+        const phone = infoPhone;
         const prefix = callingCode ? `+${callingCode}` : '';
         Linking.openURL(`tel:${prefix}${phone}`);
     }
@@ -517,11 +524,18 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     measure();
   }, []);
 
-  // Re-runs when a preview's downloaded assignment is swapped in, which can add technicians.
-  // getAllTechnicians is recreated every render; listing it would refetch on every render.
+  // Re-runs when a preview's downloaded assignment is swapped in, or when the work order's
+  // technicians change (e.g. added from another device and synced over the socket).
+  // Keyed on the codes, not TechData: that array is rebuilt whenever any work order in the
+  // store changes. getAllTechnicians is recreated every render; listing it would refetch
+  // on every render.
+  const techCodesKey = useMemo(
+    () => [...new Set((TechData || []).map(t => t?.technician_code).filter(Boolean))].sort().join(','),
+    [TechData],
+  );
   useEffect(() => {
     getAllTechnicians();
-  }, [assignmentId]);
+  }, [assignmentId, techCodesKey]);
 
   const addTagButton = canCreateWoDetailsTag ? (
     <Pressable
@@ -530,7 +544,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
      accessibilityLabel={work_order_test_ids.work_order_tag_add_button}
       onPress={addTagHandler}
     >
-      <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
+      <AddTagFace label={addTagLabel} style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
     </Pressable>
   ) : null;
 
@@ -638,9 +652,9 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     isWoNameVisible && { key: 'woName', text: `${woDetails?.name}` },
     // Shown only when customerData has a name, so fall back to it while the prop is empty.
     isCustomerNameVisible && { key: 'customerName', text: String(customerName || customerData.name) },
-    canViewCustomerTelephone && customerData?.phone && {
+    canViewCustomerTelephone && infoPhone && {
       key: 'phone',
-      text: `${callingCode ? `+${callingCode} ` : ''}${customerData.phone.replace(
+      text: `${callingCode ? `+${callingCode} ` : ''}${infoPhone.replace(
         /(\d{3})(\d{3})(\d{4})/,
         (_, areaCode, prefix, lineNumber) => `${areaCode}-${prefix}-${lineNumber}`,
       )}`,
@@ -867,7 +881,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
 
                     <View>
                       <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
-                        Info
+                        {nt('workOrders.details.tabs.info', 'Info')}
                       </Text>
                     </View>
                   </View>
@@ -929,7 +943,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
 
                     {subscribedPackages?.hasCommunications &&
                       canViewCustomerTelephone &&
-                      customerData?.phone && (
+                      !!infoPhone && (
                         <View>
                           <Pressable
                             testID={work_order_test_ids.work_order_details_phone_icon}
@@ -1176,7 +1190,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                       onPress={handleAllTechnicians}
                       style={WoDetailsStyles.touchWrapper}>
                       <AddTagFace
-                        label="Add Technician"
+                        label={nt('workOrders.list.allTechnicians', 'Add Technician')}
                         style={styles.addTagView}
                         textStyle={styles.tagText(fontSize)}
                       />
@@ -1204,12 +1218,22 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>
                             <View style={styles.avatarSubView}>
-                              {/* A light grey circle: its own surface, dark initials. */}
+                              {/* OLD: initials only.
                               <Surface color={Colors.tochableColor}>
                                 <Avatar.Text
                                   size={avatariconSizeValue}
                                   label={getNameInitials(item?.name)}
                                   style={styles.avatar}
+                                  labelStyle={styles.labelStyles}
+                                />
+                              </Surface> */}
+                              {/* The photo when there is one; else the same grey initials circle. */}
+                              <Surface color={Colors.tochableColor}>
+                                <TechnicianAvatar
+                                  technicianCode={item?.technician_code}
+                                  initials={getNameInitials(item?.name)}
+                                  size={avatariconSizeValue}
+                                  initialsStyle={styles.avatar}
                                   labelStyle={styles.labelStyles}
                                 />
                               </Surface>

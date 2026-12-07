@@ -12,6 +12,7 @@ import useLabourStore from "../../../../../components/TopDetailLabour/LabourStor
 import useWorkOrderDetailsStore from "../../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore";
 import { useWalkthroughTarget } from "../../../../../components/organisms/walkthrough/walkthroughRegistry";
 import { WORKFLOWS_TOUR_ID } from "../../../WorkFlowWalkthrough";
+import { useRenamedText } from "../../../../../Hooks/usePageNames";
 
 function WorkflowFooterSection({
   workflows,
@@ -29,6 +30,8 @@ function WorkflowFooterSection({
     const themeColors = useThemeColors();
     const [pressed, setPressed] = useState(false);
     const paint = buttonPaint(themeColors, pressed);
+    // Built-in text shows the sponsor's page names (display only).
+    const rt = useRenamedText();
     if (!workflows || workflows.length === 0) return null;
     const statusPreference =
               showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
@@ -70,7 +73,7 @@ function WorkflowFooterSection({
                 { color: paint.text },
               ]}
             >
-              Update Work Order Status
+              {rt('Update Work Order Status')}
             </Text>
 
               <Image

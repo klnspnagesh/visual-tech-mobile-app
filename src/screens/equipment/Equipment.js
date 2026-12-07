@@ -66,6 +66,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import {useWalkthroughTarget} from '../../components/organisms/walkthrough/walkthroughRegistry';
 import {EQUIPMENT_TOUR_ID, EQUIPMENT_WALKTHROUGH_STEPS} from './EquipmentWalkthrough';
+import {useRenamedText} from '../../Hooks/usePageNames';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName, refreshCustomerEquipments, isCustEquipRefreshing}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
@@ -84,6 +85,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
   const searchTourRef = useWalkthroughTarget(equipmentTourId, 'search');
   const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachments);
   const {fontSize, iconSize} = useFontSize();
+  const rt = useRenamedText();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const woId = route?.params?.woId
     ? route?.params.woId
@@ -584,7 +586,7 @@ const closeSyncErrorModal = () => {
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.5}>
-                    Equipments
+                    {rt('Equipments')}
                   </Text>
                 </View>
               </View>

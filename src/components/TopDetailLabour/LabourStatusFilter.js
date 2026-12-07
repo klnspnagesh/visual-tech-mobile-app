@@ -33,6 +33,7 @@ import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { areAllRequiredWorkflowsComplete, areAllWorkflowsComplete, getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { excludeViewOnlyWorkflows } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
@@ -44,7 +45,7 @@ import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageM
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
-import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
+import { requestWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
 import { WORK_ORDER_PARENT } from '../../screens/workflow/WorkflowParent';
 import { labor_test_ids } from '../../utils/AutomationTestId';
 // import ActionMenu from '../molecules/ActionMenu';
@@ -305,7 +306,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         : uiStatus;
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND' && uiStatus?.toUpperCase() !== 'UNDO TRAVEL') {
+      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && uiStatus !== 'Done' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND' && uiStatus?.toUpperCase() !== 'UNDO TRAVEL') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
 
@@ -334,7 +335,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
 
       // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
-        const wfEntries = await getWoWorkFlow(sono, WORK_ORDER_PARENT);
+        // View-only workflows (outside the user's teams) are never started.
+        const wfEntries = await excludeViewOnlyWorkflows(await getWoWorkFlow(sono, WORK_ORDER_PARENT), WORK_ORDER_PARENT);
         // const msg = (wfEntries?.length || 0) > 0
         //   ? Strings.TO_START_WKFL
         //   : Strings.TO_START_WKFL_NONE;
@@ -366,7 +368,9 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         // setStartedInfoModalVisible(true);
         return;
       }
-      // Done → navigate + emit (no API call as per current logic)
+      // Done → open workflows first if any are incomplete; otherwise go through the
+      // payment step (requestWoDoneStatus), which completes the WO once paid. The
+      // labour status is set to Done by completeWoDoneStatus only when it really completes.
       if (uiStatus === 'Done') {
 
         const areAllWfComplete = await areAllWorkflowsComplete(sono, WORK_ORDER_PARENT);
@@ -379,7 +383,13 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         }
 
         const doneParams = { sono, assignmentid, apiStatus, isManual, isLunchTask, interface_number, navigation };
-        return await completeWoDoneStatus(doneParams);
+        const { timeData } = await requestWoDoneStatus(doneParams, {
+          woObject: initialParams?.woObject,
+          customerName: initialParams?.customerName,
+          custNo: initialParams?.custNo,
+          interfacenumber: interface_number,
+        });
+        return timeData;
       }
 
       if (uiStatus === 'Departure') {
@@ -697,17 +707,12 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
     }
   };
 
-  console.log('[LabourStatusFilter] activity_visibility:', activityVisibility,
-    '| default_statuses:', defaultStatuses.length,
-    '| assignStatus:', assignStatus,
-    '| currentStatus:', currentStatus,
-    '| labour buttons:', listToShow.length);
+
 
   if (activityVisibility ? listToShow.length === 0 : defaultStatuses.length === 0) return null;
 
     return (
         <View style={{ width: '100%' }} onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}>
-          {console.log(activityVisibility,defaultStatuses,'ijdifjidhchndih')}
             {activityVisibility ? (
             <ScrollView
                 horizontal

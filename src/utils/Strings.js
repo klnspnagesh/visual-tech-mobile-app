@@ -99,6 +99,12 @@ export default {
   WOLISTIMAGEMODAL: 'WoListImageModal',
   WOLISTIMAGESCREEN: 'WoListImageScreen',
   THEREARENOWOTODISPLAY: 'There are no Work Orders to display',
+  TASKSTATUSDONE: 'Done',
+  TASKSTATUSSTARTED: 'Started',
+  TASKSTATUSARRIVED: 'Arrived',
+  TASKSTATUSTRAVELING: 'Traveling',
+  TASKSTATUSRECEIVED: 'Received',
+  TASKSTATUSOPEN: 'Open',
   DESCRIPTION:
     'This Work Order will be completed on an Ac uni located towards the back of the house',
   WONUMBER: 'Date',
@@ -301,6 +307,7 @@ export default {
   CALENDER: 'Calender',
   PHOTOSCREEN: 'Photoscreen',
   NOWORKFLOWS: 'No Workflows.',
+  WORKFLOW_NOT_IN_TEAM: "Read-only: this workflow isn't assigned to your team.",
   NOWORKFLOW: 'No workflows.',
   NOWORKFLOWSMATCH: 'There are no matching workflows',
   NORELATEDSTEPS: 'There are no Related Steps',
@@ -420,6 +427,8 @@ export default {
 
   //Library
   RECENTLYVIEWD: 'Recently Viewed Items',
+  RECENTLYVIEWED_WOS: 'Recently Viewed Work Orders',
+  SHOW_MORE: 'Show more',
   DOCUMENTS: 'Documents',
   PARTSMANUALS: 'Parts Manuals',
   USERMANUALS: 'User Manuals',
@@ -496,6 +505,7 @@ export default {
   CURRENT_MEMBER: 'Current_Member',
   CUSTOMER_EDIT: 'Customer_Edit',
   CREATE_WORKORDER_UI: 'CreateWorkOrderUi',
+  CREATE_TASK_UI: 'CreateTaskUi',
   ALL_CUSTOMERS: 'AllCustomers',
   CUSTOMER_CONTACT: 'CustomerContact',
   FULLSCREENWITHZOOM:"FullScreenWithZoom",
@@ -548,6 +558,7 @@ export default {
   WODESC: 'Select a workflow from below to duplicate a current work order.',
   DUPLICATEWODESC: 'Select a work order from below to duplicate a current work order.',
   CREATE_WO: 'Create Work Order',
+  CREATE_TASK: 'Create Task',
   CREATE_ESTIMATE: 'Create Estimate',
   CREATE_ESTIMATE_SCREEN: 'CreateEstimate',
   ESTIMATE_DETAILS: 'EstimateDetails',
@@ -717,6 +728,9 @@ export default {
   NO_MATCH_FOUND: 'No Match Found',
   ENTER_TEXT_TO_BROWSE_MODELS: 'Enter Text to Browse Models',
   NO_TABLES_FOUND: 'No Tables Found',
+  PAYMENT_REQUIRED_FOR_DONE: 'Collect payment to mark this work order Done.',
+  NO_BALANCE_MARK_DONE: 'There is no remaining balance to collect. Mark this work order as Done?',
+  MARK_DONE: 'Done',
   //............Modal header titles.............//
   CHANGE_STATUS: 'Change Status',
   SCAN_ERROR: 'Scan Error',
@@ -728,4 +742,21 @@ export default {
   DELETE_ATTACHMENT: 'Delete Attachment',
   REMOVE_ATTACHMENT: 'Remove Attachment',
   CONFIRM_DELETE: 'Confirm Delete',
+  // Work order status sync icon (tap to read)
+  STATUS_SYNC_TITLE: 'Status sync',
+  STATUS_SYNC_PENDING: 'Waiting to send the status to the ERP.',
+  STATUS_SYNC_SYNCED: 'Status synced with the ERP.',
+  STATUS_SYNC_FAILED: 'The ERP did not accept the status change.',
+
+  // Parts card elements (built-in names; Page Names wins). See
+  // screens/Parts/partsCardLayout.js.
+  PARTS_CARD_PART_NAME: 'Part name',
+  PARTS_CARD_IMAGE: 'Image',
+  PARTS_CARD_INFO: 'Info',
+  PARTS_CARD_PART_NUMBER: 'Part #',
+  PARTS_CARD_MANUFACTURER_NUMBER: 'Manufacture #',
+  PARTS_CARD_WAREHOUSE: 'Warehouse',
+  PARTS_CARD_PRICE: 'Price',
+  PARTS_CARD_STATUS: 'Status',
+  PARTS_CARD_STOCK: 'Stock',
 };

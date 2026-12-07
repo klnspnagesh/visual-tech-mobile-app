@@ -56,7 +56,7 @@ import ChatIcon from '../../../assets/Images/chat.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { toNationalDisplay } from '../../../utils/phoneFormat';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
@@ -74,6 +74,7 @@ import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {AddTagFace} from '../../../components/molecules/AddTagChip';
+import {useNodeText} from '../../../Hooks/usePageNames';
 import RecordLogsSection from '../../logs/RecordLogsSection';
 import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughScroller, useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
@@ -176,6 +177,8 @@ const CustInfo = ({ route, navigation, tourActive = false }) => {
   const canCreateContact = getRolePermission('customers.details.contacts.create');
   const canEditContacts = getRolePermission('customers.details.contacts.edit');
   const canDeleteContacts = getRolePermission('customers.details.contacts.delete');
+  // Sponsor's name for the contacts node (e.g. "Cust Parichayalu"), else "Contacts".
+  const nt = useNodeText();
   const canViewNotes = getRolePermission('customers.details.notes.view');
   const canCreateNote = getRolePermission('customers.details.notes.create');
   const collapseStates = useCustInfoStore(state => state.collapseStates);
@@ -563,6 +566,26 @@ const fetchFormattedPhone = async (contactList) => {
       if (touchesThisCustomer) {
         getCustomerInfo(false);
       }
+      // A memory board note added or removed for this customer on another device:
+      // re-check the header icon, and reload the row so the preview shows the new note.
+      // A DELETE may carry only recent_view_id, so any recent_view delete re-checks.
+      const memoryBoardRecords = socketRecords.filter(record => record?.tableName === 'recent_view');
+      const memoryBoardDeleted = memoryBoardRecords.some(record => record?.operation === 'DELETE');
+      const memoryBoardSaved = memoryBoardRecords.some(
+        record =>
+          record?.operation !== 'DELETE' &&
+          (record?.objects || []).some(
+            obj =>
+              Number(obj?.reference_type) === notesTagsTypes.customer &&
+              idVariants(obj?.reference_id)[0] === idVariants(custId)[0],
+          ),
+      );
+      if (memoryBoardSaved || memoryBoardDeleted) {
+        checkMemoryBoard();
+      }
+      if (memoryBoardSaved && !touchesThisCustomer) {
+        getCustomerInfo(false);
+      }
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
         if (
@@ -589,7 +612,7 @@ const fetchFormattedPhone = async (contactList) => {
         }
       }
     },
-    [handleCustomerSelectedNoteId, getCustomerInfo, route?.params?.custItem],
+    [handleCustomerSelectedNoteId, getCustomerInfo, checkMemoryBoard, route?.params?.custItem],
   );
 
   const setNewContact = item => {
@@ -1102,7 +1125,7 @@ const navigateToCommuncation = useCallback(() => {
                     accessibilityLabel={customer_test_ids.customer_contact_header_navigate}
                     style={styles.leftHeader}>
                     <PersonsIcon width={iconSizeValue} height={iconSizeValue} />
-                    <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Contacts</Text>
+                    <Text style={styles.headerInfoCustomerStyle(fontSize,)}>{nt('customers.details.contacts', 'Contacts')}</Text>
                   </Pressable>
 
                       {createCnctenable && canCreateContact && (

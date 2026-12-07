@@ -1,5 +1,6 @@
 import moment from 'moment';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { renameText } from '../../../../Hooks/usePageNames';
 
 /**
  * Values the estimate card shows that have no data source yet. Replace each
@@ -42,9 +43,9 @@ export const toEstimateCardModel = (row, children = EMPTY_ESTIMATE_CARD_CHILDREN
   id: row?.estimate_id,
   // Name and number render as two texts (like WoCardHeader) so a long name
   // ellipsizes while the number stays visible.
-  titleName: row?.name || 'Estimate',
+  titleName: row?.name || renameText('Estimate'),
   titleNumber: `#${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
-  title: `${row?.name || 'Estimate'} #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
+  title: `${row?.name || renameText('Estimate')} #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
   status: row?.status || '',
   customerName: row?.customer_name || '',
   date: formatDate(row?.estimate_date),

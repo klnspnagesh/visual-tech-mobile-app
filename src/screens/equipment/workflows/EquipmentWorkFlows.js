@@ -13,6 +13,7 @@ import {
   SearchDimensions,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
+import {renameText} from '../../../Hooks/usePageNames';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import {
   EquipmentWorkFlows_Values,
@@ -316,7 +317,7 @@ const EquipmentWorkFlows = ({
   const onlineWorkOrderPress = async (item) => {
     const assignments = Array.isArray(item?.assignments) ? item.assignments : [];
     if (!assignments.length) {
-      setShowMessage('No assignment found for this work order.');
+      setShowMessage(renameText('No assignment found for this work order.'));
       setMessageModalVisible(true);
       return;
     }

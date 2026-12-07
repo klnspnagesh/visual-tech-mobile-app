@@ -11,6 +11,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import Colors from "../../../utils/Colors";
 import {theme} from '../../../theme';
 import { labor_test_ids } from "../../../utils/AutomationTestId";
+import { useRenamedText } from "../../../Hooks/usePageNames";
 
 export const TYPE_OPTIONS = [
   { key: "time", label: "Time" },
@@ -20,6 +21,7 @@ export const TYPE_OPTIONS = [
 ];
 
 const LaborTimeSheetTypesModal = ({ visible, selectedType, anchorLayout, onSelect, onClose }) => {
+  const rt = useRenamedText();
   const top = anchorLayout ? anchorLayout.y + anchorLayout.height + 4 : 130;
   const left = anchorLayout ? anchorLayout.x : 12;
 
@@ -61,7 +63,7 @@ const LaborTimeSheetTypesModal = ({ visible, selectedType, anchorLayout, onSelec
                         isSelected && styles.optionTextSelected,
                       ]}
                     >
-                      {option.label}
+                      {rt(option.label)}
                     </Text>
                   
                   </Pressable>

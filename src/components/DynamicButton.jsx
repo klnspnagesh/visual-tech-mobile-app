@@ -8,6 +8,7 @@ import {
   alignProps,
 } from '../utils/Values';
 import {DynamicButtonGroupContext} from './molecules/DynamicButtonGroup';
+import {useRenamedText} from '../Hooks/usePageNames';
 
 
 const hasOwnBackground = style =>
@@ -30,6 +31,9 @@ const DynamicButton = ({
 }) => {
   const isDisabled = disabled || loading;
   const themeColors = useThemeColors();
+  // A string title shows the sponsor's page names ("Create Work Order" ->
+  // "Create Job"), so callers pass the built-in Strings.* text.
+  const rt = useRenamedText();
   const inButtonGroup = useContext(DynamicButtonGroupContext);
   const themed = !hasOwnBackground(style);
   // Fill and text colour for the current press state, or null when the caller
@@ -71,7 +75,7 @@ const DynamicButton = ({
                   loading && { opacity: 0 },
                 ]}
               >
-                {title}
+                {typeof title === 'string' ? rt(title) : title}
               </Text>
               {Icon && !loading && (
                 <Icon width={btnSizeValue} height={btnSizeValue} style={iconStyle} />

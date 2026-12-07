@@ -1,4 +1,5 @@
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { renameText } from '../../../Hooks/usePageNames';
 
 /**
  * Billing contact shown on Estimate Details. The estimate API / table has no
@@ -20,9 +21,9 @@ const formatAddress = row =>
 /** estimate table row -> what Estimate Details renders. */
 export const toEstimateDetailsModel = row => ({
   id: row?.estimate_id,
-  titleName: row?.name || 'Estimate',
+  titleName: row?.name || renameText('Estimate'),
   titleNumber: `#${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
-  title: `${row?.name || 'Estimate'} #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
+  title: `${row?.name || renameText('Estimate')} #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
   status: row?.status || '',
   customerId: row?.customer_id,
   primaryContactId: row?.contact_id,

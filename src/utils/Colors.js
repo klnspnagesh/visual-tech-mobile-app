@@ -59,6 +59,10 @@ export default {
   successText: '#00796B',
   // Error text on white: about 5.6:1, above AA 4.5:1 (red is about 3.6:1).
   errorText: '#C62828',
+  // Work order status sync icon: sending / queued, synced with the ERP, refused by the ERP.
+  statusSyncPending: '#F6A609',
+  statusSyncSynced: '#26A688',
+  statusSyncError: '#EB5757',
   customTxInpt: '#fff ',
   customTxInpts: '#fff',
   tochableColor: '#DDDDDD',

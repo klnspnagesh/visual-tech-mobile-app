@@ -3,6 +3,7 @@ import CatalogDetailsLayout from '../../../components/catalog/CatalogDetailsLayo
 import {labor_catalog_test_ids} from '../../../utils/AutomationTestId';
 import {serviceCatalogOfRoute} from '../catalogTypes';
 import {formatLaborHours, formatLaborPrice} from './laborCatalogModel';
+import {renameText} from '../../../Hooks/usePageNames';
 
 /**
  * Labor counterpart of Part Details, also the Miscellaneous Details page
@@ -17,7 +18,7 @@ const LaborCatalogDetailsScreen = ({navigation, route}) => {
   const fields = useMemo(
     () =>
       [
-        {key: 'name', label: serviceCatalog.nameLabel, value: labor.name},
+        {key: 'name', label: renameText(serviceCatalog.nameLabel), value: labor.name},
         {key: 'category', label: 'Service', value: labor.category},
         {key: 'description', label: 'Description', value: labor.description},
         {key: 'price', label: 'Rate', value: `US$${formatLaborPrice(labor.price ?? 0)}`},
@@ -31,7 +32,7 @@ const LaborCatalogDetailsScreen = ({navigation, route}) => {
 
   return (
     <CatalogDetailsLayout
-      title={serviceCatalog.detailsTitle}
+      title={renameText(serviceCatalog.detailsTitle)}
       sectionTitle="Service Information"
       fields={fields}
       onBack={handleBack}

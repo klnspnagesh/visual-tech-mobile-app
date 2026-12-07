@@ -16,6 +16,14 @@ export const work_order_test_ids = {
   work_order_list_calendar_apply: 'work_order_list_calendar_apply',
   work_order_list_filter_button: 'work_order_list_filter_button',
   work_order_list_filter_close: 'work_order_list_filter_close',
+  work_order_task_card: (taskId) => `work_order_task_card_${taskId}`,
+  work_order_task_number: (taskId) => `work_order_task_number_${taskId}`,
+  work_order_task_status: (taskId) => `work_order_task_status_${taskId}`,
+  work_order_task_details_modal: 'work_order_task_details_modal',
+  work_order_task_details_backdrop: 'work_order_task_details_backdrop',
+  work_order_task_details_close: 'work_order_task_details_close',
+  work_order_task_details_map: 'work_order_task_details_map_button',
+  work_order_task_details_field: (fieldKey) => `work_order_task_details_${fieldKey}`,
   work_order_list_download: (interfaceNumber) => `work_order_list_download_${interfaceNumber}`,
   work_order_list_view_toggle_list: 'work_order_list_view_toggle_list',
   work_order_list_view_toggle_grid: 'work_order_list_view_toggle_grid',
@@ -48,6 +56,9 @@ export const work_order_test_ids = {
   work_order_card_interface_number: 'work_order_card_interface_number',
   work_order_card_customer_name: 'work_order_card_customer_name',
   work_order_card_status_badge: 'work_order_card_status_badge',
+  // Status sync icon beside the status (card + details header): pending / synced / error
+  work_order_card_status_sync: 'work_order_card_status_sync',
+  work_order_header_status_sync: 'work_order_header_status_sync',
   work_order_card_address: 'work_order_card_address',
   work_order_card_schedule: 'work_order_card_schedule',
   work_order_card_contact_icon: 'work_order_card_contact_icon',
@@ -450,6 +461,7 @@ export const workflows_test_ids = {
   workflow_note_delete: (id) => `workflow_note_delete_${id}`,
   workflow_discard_overlay: 'workflow_discard_overlay',
   workflow_section_readonly_overlay: (id) => `workflow_section_readonly_overlay_${id}`,
+  workflow_not_in_team_text: (id) => `workflow_not_in_team_text_${id}`,
   workflow_note_item: (id) => `workflow_note_item_${id}`,
   workflow_note_item_delete: (id) => `workflow_note_item_delete_${id}`,
   workflow_error_alert_cancel: 'workflow_error_alert_cancel_button',
@@ -688,6 +700,8 @@ export const parts_test_ids = {
   parts_catalog_card_image: 'parts_catalog_card_image',
   parts_catalog_card_status: (partNumber) => `parts_catalog_card_status_${partNumber}`,
   parts_catalog_card_status_item: (partNumber, status) => `parts_catalog_card_status_item_${partNumber}_${status}`,
+  // One per parts card element (partName, manufacturerNumber, partNumber, warehouse, price, stock); see partsCardLayout.js.
+  parts_catalog_card_element: (key, partNumber) => `parts_catalog_card_${key}_${partNumber}`,
   parts_search_by: (value) => `parts_search_by_${value}`,
   parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
@@ -1150,6 +1164,11 @@ export const media_center_test_ids = {
   media_center_gallery_toggle: 'media_center_gallery_toggle',
   media_center_docs_item: (id) => `media_center_docs_item_${id}`,
   media_center_docs_toggle: 'media_center_docs_toggle',
+  media_center_recent_wo_item: (id) => `media_center_recent_wo_item_${id}`,
+  media_center_recent_wo_load_more: 'media_center_recent_wo_load_more',
+  media_center_recent_wo_empty: 'media_center_recent_wo_empty',
+  media_center_recent_wo_calendar: 'media_center_recent_wo_calendar',
+  media_center_recent_wo_date_clear: 'media_center_recent_wo_date_clear',
 };
 
 export const settings_modal_test_ids = {
@@ -1380,6 +1399,22 @@ export const create_estimate_test_ids = {
   additional_field: id => `create_estimate_additional_field_${id}`,
 };
 
+// Create Task (CreateTaskScreen / TaskScreenHeader / TaskFields). Technician, Date and
+// Time open a picker: the id is on the tap target, `_input` on the field showing the value.
+export const create_task_test_ids = {
+  back_button: 'create_task_back_button',
+  save_button: 'create_task_save_button',
+  technician: 'create_task_technician',
+  technician_input: 'create_task_technician_input',
+  task_name: 'create_task_name',
+  ettc: 'create_task_ettc',
+  date: 'create_task_date',
+  date_input: 'create_task_date_input',
+  time: 'create_task_time',
+  time_input: 'create_task_time_input',
+  description: 'create_task_description',
+};
+
 export const molecules_common_test_ids = {
   header_filter_assignment: 'header_filter_assignment',
   header_global_search_icon: 'header_global_search_icon',
@@ -1388,6 +1423,7 @@ export const molecules_common_test_ids = {
   header_title_toggle: 'header_title_toggle',
   header_file_room_search: 'header_file_room_search',
   create_menu_work_order: 'create_menu_work_order',
+  create_menu_task: 'create_menu_task',
   create_menu_estimate: 'create_menu_estimate',
   map_modal_type_button: (value) => `map_modal_type_button_${value}`,
   map_modal_search_button: 'map_modal_search_button',
@@ -1402,6 +1438,7 @@ export const molecules_common_test_ids = {
 
 export const payments_test_ids = {
   go_to_payment_button: 'go_to_payment_button',
+  done_payment_required_notice: 'done_payment_required_notice',
   show_items_toggle: 'payments_show_items_toggle',
   additional_charge_amount_input: (id) => `additional_charge_amount_input_${id}`,
   balance_current_amount_input: 'balance_current_amount_input',
@@ -1694,6 +1731,7 @@ export const user_profile_test_ids = {
   signature_image: 'user_profile_signature_image',
   address_field: 'user_profile_address_field',
   avatar_edit: 'user_profile_avatar_edit',
+  avatar_image: 'user_profile_avatar_image',
   change_image_button: 'user_profile_change_image_button',
   schedule_overlap_end_first: day => `user_profile_schedule_overlap_end_first_${day}`,
   schedule_overlap_merge: day => `user_profile_schedule_overlap_merge_${day}`,
