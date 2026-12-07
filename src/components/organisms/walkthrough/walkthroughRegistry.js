@@ -33,21 +33,28 @@ const stepsFor = tourId => {
  * Work Orders screen tours).
  */
 export function useWalkthroughTarget(tourId, stepId) {
-  const nodeRef = useRef(null);
+  // The element and the tour / step it was registered under, kept together so
+  // removing it undoes exactly that registration. Reading the ids from the
+  // current render instead left the element behind when they changed (a shared
+  // header moving to another tab's tour, a recycled list row): React runs the
+  // old effect cleanup after the new ref attaches, which cleared the ref.
+  const entryRef = useRef(null);
 
   const unregister = useCallback(() => {
-    if (!nodeRef.current || !tourId) return;
-    stepsFor(tourId).get(stepId)?.delete(nodeRef.current);
-    nodeRef.current = null;
-  }, [tourId, stepId]);
+    const entry = entryRef.current;
+    if (!entry) return;
+    targets.get(entry.tourId)?.get(entry.stepId)?.delete(entry.node);
+    entryRef.current = null;
+  }, []);
 
+  // Unmount only: id changes are handled by the callback ref below.
   useEffect(() => unregister, [unregister]);
 
   return useCallback(
     node => {
       unregister();
       if (!node || !tourId) return;
-      nodeRef.current = node;
+      entryRef.current = {node, tourId, stepId};
       const steps = stepsFor(tourId);
       if (!steps.has(stepId)) steps.set(stepId, new Set());
       steps.get(stepId).add(node);

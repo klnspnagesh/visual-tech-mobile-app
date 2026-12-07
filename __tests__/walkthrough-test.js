@@ -139,4 +139,30 @@ describe('registry', () => {
   it('copes with no steps', async () => {
     expect(await resolveSteps('none', undefined, VP)).toEqual([]);
   });
+
+  // A shared header moves to the open tab's tour while it stays mounted; the
+  // element must follow it and be gone from both tours once it unmounts.
+  it('moves an element between tours and forgets it on unmount', async () => {
+    const rect = {x: 10, y: 10, width: 50, height: 20};
+    const Target = ({tourId}) => {
+      const ref = useWalkthroughTarget(tourId, 'title');
+      // A plain host element, so the ref gets createNodeMock's node (the
+      // mocked View would hand it a component without a working measure).
+      return React.createElement('RCTView', {ref});
+    };
+    const options = {createNodeMock: () => node(rect)};
+    let tree;
+    act(() => {
+      tree = create(<Target tourId="tabA" />, options);
+    });
+    act(() => {
+      tree.update(<Target tourId="tabB" />);
+    });
+    expect(await measureStepTarget('tabA', 'title', VP)).toBeNull();
+    expect(await measureStepTarget('tabB', 'title', VP)).toEqual(rect);
+    act(() => {
+      tree.unmount();
+    });
+    expect(await measureStepTarget('tabB', 'title', VP)).toBeNull();
+  });
 });

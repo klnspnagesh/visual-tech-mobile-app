@@ -80,6 +80,10 @@ export default function Walkthrough({
   const overlaySizeRef = useRef(null);
   const autoStartedRef = useRef(false);
   const measureTokenRef = useRef(0);
+  // Bumped on every open and close; an async start / move that finishes after
+  // the tour was closed (X tapped while Next was resolving) is dropped, rather
+  // than opening the tour again.
+  const sessionRef = useRef(0);
   const savedScrollRef = useRef(null);
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
@@ -89,8 +93,9 @@ export default function Walkthrough({
   const isLast = isOpen && index === activeSteps.length - 1;
 
   const start = useCallback(async () => {
+    const session = ++sessionRef.current;
     const list = await resolveSteps(tourId, stepsRef.current, windowSize());
-    if (!list.length) return;
+    if (session !== sessionRef.current || !list.length) return;
     savedScrollRef.current = null;
     setDontShow(useWalkthroughStore.getState().dismissed.includes(tourId));
     setSpot(null);
@@ -100,6 +105,7 @@ export default function Walkthrough({
   }, [tourId]);
 
   const close = useCallback(() => {
+    sessionRef.current += 1;
     measureTokenRef.current += 1;
     setIndex(-1);
     setSpot(null);
@@ -124,7 +130,9 @@ export default function Walkthrough({
       const current = activeSteps[index];
       const order = (stepsRef.current || []).map(s => s.id);
       const pos = order.indexOf(current?.id);
+      const session = sessionRef.current;
       const fresh = await resolveSteps(tourId, stepsRef.current, windowSize());
+      if (session !== sessionRef.current) return;
       const target =
         dir > 0
           ? fresh.find(s => order.indexOf(s.id) > pos)
@@ -133,6 +141,8 @@ export default function Walkthrough({
         if (dir > 0) close();
         return;
       }
+      // The new card is laid out (and so sized) afresh for its own text.
+      setPopSize(null);
       setActiveSteps(fresh);
       setIndex(fresh.indexOf(target));
     },
@@ -184,8 +194,10 @@ export default function Walkthrough({
     if (!step) return;
     const token = ++measureTokenRef.current;
     const vp = overlaySizeRef.current ?? windowSize();
+    // The spot is stored with its step's id, so until this step is measured
+    // the previous step's ring isn't drawn under this step's card.
     if (!step.target) {
-      setSpot(null);
+      setSpot({id: step.id, rect: null});
       return;
     }
     let rect = await measureStepTarget(tourId, step.id, vp);
@@ -207,7 +219,7 @@ export default function Walkthrough({
       }
     }
     if (token !== measureTokenRef.current) return;
-    setSpot(rect);
+    setSpot({id: step.id, rect});
   }, [step, tourId]);
 
   useEffect(() => {
@@ -240,10 +252,14 @@ export default function Walkthrough({
 
   if (!enabled || !isOpen) return null;
 
+  // Until this step is measured the screen is just dimmed and the card hidden.
+  const measured = spot?.id === step.id;
+  const rect = measured ? spot.rect : null;
   const local =
-    spot && origin ? {...spot, x: spot.x - origin.x, y: spot.y - origin.y} : null;
+    rect && origin ? {...rect, x: rect.x - origin.x, y: rect.y - origin.y} : null;
   const ring = local ? spotlightRect(local, viewport) : null;
-  const position = popSize ? computePopoverPosition(ring, popSize, viewport, step.placement) : null;
+  const position =
+    popSize && measured ? computePopoverPosition(ring, popSize, viewport, step.placement) : null;
   const placement = position?.placement ?? 'center';
   const popWidth = Math.min(POPOVER_MAX_WIDTH, viewport.width - 24);
 
