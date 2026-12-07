@@ -731,6 +731,9 @@ export default {
   PAYMENT_REQUIRED_FOR_DONE: 'Collect payment to mark this work order Done.',
   NO_BALANCE_MARK_DONE: 'There is no remaining balance to collect. Mark this work order as Done?',
   MARK_DONE: 'Done',
+  PAYMENT_REQUIRED_FOR_STATUS: 'Collect payment to change this work order to {status}.',
+  NO_BALANCE_CHANGE_STATUS: 'There is no remaining balance to collect. Change this work order to {status}?',
+  CONTINUE_STATUS_CHANGE: 'Continue',
   //............Modal header titles.............//
   CHANGE_STATUS: 'Change Status',
   SCAN_ERROR: 'Scan Error',

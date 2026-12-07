@@ -82,7 +82,6 @@ const PaymentProcessModal = ({
   onPaymentComplete,
   onViewReceipt,
   onPaymentRecorded,
-  fromDone = false,
 }) => {
   const themeColors = useThemeColors();
 
@@ -306,9 +305,7 @@ const PaymentProcessModal = ({
                   disabled={saving || recordFailed}
                   onCashCheckDetailsChange={handleCashCheckDetailsChange}
                   onGatewayPaymentComplete={handleGatewayPaymentComplete}
-                  onMethodTypeChange={setActiveMethodType}
-                  fromDone={fromDone}
-                />
+                  onMethodTypeChange={setActiveMethodType}                />
               )}
             </ScrollView>
 
