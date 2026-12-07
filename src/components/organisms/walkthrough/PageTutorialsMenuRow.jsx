@@ -1,49 +1,55 @@
-import React, {useCallback} from 'react';
-import {StyleSheet, Switch, Text, View} from 'react-native';
+import React, {useCallback, useRef} from 'react';
+import {Platform, Pressable, StyleSheet, Text} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
 import {useWalkthroughStore} from '../../../store/walkthroughStore';
 import {walkthrough_test_ids} from '../../../utils/AutomationTestId';
 import {WALKTHROUGH_LABELS} from './walkthroughText';
 
 /**
- * "Page Tutorials" on/off row for a header ⋮ menu: the same switch as the
- * settings drawer's, saved in the user's settings (see store/walkthroughStore.js).
+ * "Tutorials" for a header ⋮ menu (a Modal): closes the menu and shows this
+ * screen's tour straight away (store/walkthroughStore.js requestTour), even if
+ * Page Tutorials is off in the settings drawer or the user ticked "Don't show
+ * this again". The tour is a Modal too: Android opens it at once, while the
+ * menu fades; iOS can't present a Modal while another is still dismissing, so
+ * there it is asked for from the menu's onDismiss - the moment the menu is gone.
  *
- * rowStyle / textStyle: the host menu's own row and label styles, so the row
- * matches the others. onTurnedOn: called after switching tutorials on, e.g. to
- * close the menu so the page's tour can open (a tour never opens over the menu).
+ *   const tutorials = useTutorialsMenuAction(closeMenu);
+ *   <Modal onDismiss={tutorials.onMenuDismiss} ...>
+ *     <PageTutorialsMenuRow onPress={tutorials.onPress} ... />
  */
-const PageTutorialsMenuRow = ({rowStyle, textStyle, iconSize, onTurnedOn}) => {
-  const tutorialsOn = useWalkthroughStore(state => state.enabled);
-  const setTutorialsOn = useWalkthroughStore(state => state.setEnabled);
+export const useTutorialsMenuAction = closeMenu => {
+  const requestTour = useWalkthroughStore(state => state.requestTour);
+  const askOnDismissRef = useRef(false);
 
-  const handleChange = useCallback(
-    value => {
-      setTutorialsOn(value);
-      if (value) onTurnedOn?.();
-    },
-    [setTutorialsOn, onTurnedOn],
-  );
+  const onPress = useCallback(() => {
+    closeMenu?.();
+    if (Platform.OS === 'ios') askOnDismissRef.current = true;
+    else requestTour();
+  }, [closeMenu, requestTour]);
 
+  const onMenuDismiss = useCallback(() => {
+    if (!askOnDismissRef.current) return;
+    askOnDismissRef.current = false;
+    requestTour();
+  }, [requestTour]);
+
+  return {onPress, onMenuDismiss};
+};
+
+/** rowStyle / textStyle: the host menu's own row and label styles, so the row matches the others. */
+const PageTutorialsMenuRow = ({rowStyle, textStyle, iconSize, onPress}) => {
   return (
-    <View style={[rowStyle, styles.row]}>
+    <Pressable
+      testID={walkthrough_test_ids.menu_tutorials}
+      accessible={true}
+      accessibilityLabel={walkthrough_test_ids.menu_tutorials}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[rowStyle, styles.row]}>
       <Icon name="help-circle-outline" size={iconSize} color={Colors.black3} />
-      {/* <Text style={[textStyle, styles.label]}>{WALKTHROUGH_LABELS.MENU_TITLE}</Text> */}
-      {/* <Text style={textStyle}>{WALKTHROUGH_LABELS.MENU_TITLE}</Text> */}
       <Text style={textStyle}>{WALKTHROUGH_LABELS.MENU_TITLE_SHORT}</Text>
-      <View style={styles.gap} />
-      <Switch
-        testID={walkthrough_test_ids.menu_switch}
-        accessible={true}
-        accessibilityLabel={walkthrough_test_ids.menu_switch}
-        value={tutorialsOn}
-        onValueChange={handleChange}
-        trackColor={{false: Colors.gray4, true: Colors.blue7}}
-        thumbColor={Colors.white}
-      />
-    </View>
+    </Pressable>
   );
 };
 
@@ -51,10 +57,4 @@ export default React.memo(PageTutorialsMenuRow);
 
 const styles = StyleSheet.create({
   row: {alignItems: 'center'},
-  // OLD: flex: 1 gave the label a zero basis, so in the menu's content-sized
-  // popover it got only the width the other rows left and broke mid-word.
-  // label: {flex: 1},
-  // The label keeps its own width (the menu widens to fit the row); this gap
-  // takes any spare width, so the switch sits at the end.
-  gap: {flexGrow: 1, minWidth: theme.spacing.md},
 });

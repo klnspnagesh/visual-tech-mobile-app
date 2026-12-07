@@ -40,6 +40,7 @@ import { useWoCompletionSignatureMissing, useWoSignatureMissing, useWoSignatureS
 import { WorkflowTabVisibleProvider } from '../screens/workflow/WorkflowContext';
 import { useSubscribedPackagesStore } from '../store/globalStore';
 import Walkthrough from '../components/organisms/walkthrough/Walkthrough';
+import { TabTourContext } from '../components/organisms/walkthrough/TabWalkthrough';
 import { useWalkthroughTarget } from '../components/organisms/walkthrough/walkthroughRegistry';
 import { WORK_ORDER_DETAILS_TOUR_ID, WORK_ORDER_DETAILS_WALKTHROUGH_STEPS } from '../screens/workorderdetails/WorkOrderDetailsWalkthrough';
 import { WORKFLOWS_TOUR_ID } from '../screens/workflow/WorkFlowWalkthrough';
@@ -69,7 +70,7 @@ const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadO
   </BodySurface>
 ));
 
-const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress, walkthroughEnabled }) => {
+const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
   const themeColors = useThemeColors();
   return (
     <View style={{marginTop:10,flex:1}}>
@@ -82,15 +83,14 @@ const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOn
           navigation={navigation}
           isReadOnly={isReadOnly}
           onReadOnlyPress={onReadOnlyPress}
-          walkthroughEnabled={walkthroughEnabled}
         />
       </BodySurface>
     </View>
   );
 });
 
-const LibraryComponent = ({ params, navigation, isReadOnly, onReadOnlyPress, walkthroughEnabled }) => (
-  <Library route={{params}} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress} walkthroughEnabled={walkthroughEnabled} />
+const LibraryComponent = ({ params, navigation, isReadOnly, onReadOnlyPress }) => (
+  <Library route={{params}} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress} />
 );
 
 // --------------------------------------------------
@@ -413,13 +413,15 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const laborTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'labor');
   const detailsTourReady = !isPreviewPending && signatureMissing !== true && !completionSignatureMissing;
   const detailsTourEnabled = !!params && !isLunchTask && index === 0;
-  // The other tabs mount their own tours (WorkFlow, Library, Registry); each
-  // runs only while its tab is the active one, and waits like Details does.
+  // The other tabs mount their own tours (WorkFlow, Library, Registry; see
+  // TabWalkthrough); each runs only while its tab is the active one, and waits
+  // like Details does. Passed through a context read only by those tours, not
+  // through renderScene, so switching tabs doesn't re-render the tab screens.
   const activeTabKey = routes[index]?.key;
-  const tabTourEnabled = key => detailsTourReady && !isLunchTask && activeTabKey === key;
-  const workflowTourEnabled = tabTourEnabled('workflow');
-  const mediaTourEnabled = tabTourEnabled('media');
-  const registryTourEnabled = tabTourEnabled('registry');
+  const tabTours = useMemo(
+    () => ({ activeTabKey, ready: detailsTourReady && !isLunchTask }),
+    [activeTabKey, detailsTourReady, isLunchTask],
+  );
   const headerTourId = TAB_TOUR_IDS[activeTabKey] ?? WORK_ORDER_DETAILS_TOUR_ID;
 
   const handleReadOnlyHalt = useCallback(() => {
@@ -525,13 +527,13 @@ const renderScene = useCallback(
           content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'workflow':
-          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={workflowTourEnabled} />;
+          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'media':
-          content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={mediaTourEnabled} />;
+          content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'registry':
-          content = <Registry route={{ params }} navigation={navigation} isReadOnly={LOCK_PARTS_WHEN_WO_LOCKED && isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={registryTourEnabled} />;
+          content = <Registry route={{ params }} navigation={navigation} isReadOnly={LOCK_PARTS_WHEN_WO_LOCKED && isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         default:
           return null;
@@ -544,7 +546,7 @@ const renderScene = useCallback(
       </View>
     );
   },
-  [params, navigation, isPreviewPending, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, isWoCompleted, workflowTourEnabled, mediaTourEnabled, registryTourEnabled]);
+  [params, navigation, isPreviewPending, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, isWoCompleted]);
 
   // ---------- title sync ----------
   useEffect(() => {
@@ -579,6 +581,7 @@ const renderScene = useCallback(
       />
 
       <WorkflowTabVisibleProvider value={routes[index]?.key === 'workflow'}>
+      <TabTourContext.Provider value={tabTours}>
       <TabView
         key={tabViewKey}
         navigationState={{ index, routes }}
@@ -641,6 +644,7 @@ const renderScene = useCallback(
         }}
         style={{ backgroundColor: Colors.white }}
       />
+      </TabTourContext.Provider>
       </WorkflowTabVisibleProvider>
 
       {params && !isPreviewPending && (

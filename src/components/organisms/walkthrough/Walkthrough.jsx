@@ -1,7 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Dimensions, Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
-// import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import {SvgTint, theme} from '../../../theme';
 // The same close icon as the app's modals (ModalHeader).
@@ -67,6 +66,7 @@ export default function Walkthrough({
   const tutorialsOn = useWalkthroughStore(s => s.enabled);
   const setDismissed = useWalkthroughStore(s => s.setDismissed);
   const drawerOpen = useWalkthroughStore(s => s.drawerOpen);
+  const tourRequest = useWalkthroughStore(s => s.tourRequest);
   // Step text in the sponsor's page names ("work order" -> "job" for
   // Service Fusion), as everywhere else in the app.
   const rt = useRenamedText();
@@ -79,6 +79,8 @@ export default function Walkthrough({
   const [origin, setOrigin] = useState(null);
   const [popSize, setPopSize] = useState(null);
   const [dontShow, setDontShow] = useState(false);
+  // Opened on request ("Tutorials" in the menu): stays open with tutorials off.
+  const [requested, setRequested] = useState(false);
 
   const rootRef = useRef(null);
   // The overlay's own laid-out size: the area the card can really use.
@@ -99,10 +101,14 @@ export default function Walkthrough({
   const step = isOpen ? activeSteps[index] : null;
   const isLast = isOpen && index === activeSteps.length - 1;
 
-  const start = useCallback(async () => {
+  // requested: asked for from the screen's menu (stays open with tutorials off).
+  // Set only once the tour really opens, so a request that found nothing to
+  // show doesn't leave a later automatic tour marked as asked for.
+  const start = useCallback(async ({requested: asked = false} = {}) => {
     const session = ++sessionRef.current;
     const list = await resolveSteps(tourId, stepsRef.current, windowSize());
     if (session !== sessionRef.current || !list.length) return;
+    setRequested(asked);
     savedScrollRef.current = null;
     setDontShow(useWalkthroughStore.getState().dismissed.includes(tourId));
     setSpot(null);
@@ -115,6 +121,7 @@ export default function Walkthrough({
     sessionRef.current += 1;
     measureTokenRef.current += 1;
     setIndex(-1);
+    setRequested(false);
     setSpot(null);
     // Put the screen back where the user left it, not wherever the last step
     // happened to scroll it.
@@ -176,12 +183,6 @@ export default function Walkthrough({
   // opted out of on another device doesn't flash open first.
   const startRef = useRef(start);
   startRef.current = start;
-  // OLD: Page Tutorials off counted as "not run yet" on every mounted screen, so
-  // switching it on from one screen re-queued the tours of all the other
-  // (still mounted) tabs, even ones the user had closed with X.
-  // useEffect(() => {
-  //   if (!tutorialsOn) autoStartedRef.current = false;
-  // }, [tutorialsOn]);
   // Switching Page Tutorials on starts again only the tour of the screen in
   // front (under the drawer or ⋮ menu it was switched on from). Other mounted
   // tabs keep their run; a screen mounted while tutorials were off never ran,
@@ -207,11 +208,30 @@ export default function Walkthrough({
     return () => clearTimeout(timer);
   }, [enabled, ready, settingsResolved, tutorialsOn, tourId, startDelay]);
 
-  // Leaving the screen (another tab, a pushed screen) or switching tutorials
-  // off from the drawer closes an open tour.
+  // "Tutorials" in a screen's menu: the tour of the screen on show (the one
+  // enabled now) runs from its first step right away, whatever the Page
+  // Tutorials switch or "Don't show this again" say. (The menu asks only once
+  // its own Modal can let another one open; see PageTutorialsMenuRow.) If the
+  // screen isn't ready yet it runs when it is; dropped if the user leaves first.
+  const seenRequestRef = useRef(tourRequest);
+  const pendingRequestRef = useRef(false);
   useEffect(() => {
-    if ((!enabled || !tutorialsOn) && isOpen) close();
-  }, [enabled, tutorialsOn, isOpen, close]);
+    if (tourRequest !== seenRequestRef.current) {
+      seenRequestRef.current = tourRequest;
+      pendingRequestRef.current = enabled;
+    }
+    if (!enabled) pendingRequestRef.current = false;
+    if (!pendingRequestRef.current || !ready) return;
+    pendingRequestRef.current = false;
+    autoStartedRef.current = true;
+    startRef.current({requested: true});
+  }, [tourRequest, enabled, ready]);
+
+  // Leaving the screen (another tab, a pushed screen) or switching tutorials
+  // off from the drawer closes an open tour (not one the user asked for).
+  useEffect(() => {
+    if ((!enabled || (!tutorialsOn && !requested)) && isOpen) close();
+  }, [enabled, tutorialsOn, requested, isOpen, close]);
 
   // Find, scroll to if needed, and measure the current step's target. Stale
   // results (the user already moved on) are dropped by the token.
@@ -366,7 +386,6 @@ export default function Walkthrough({
               accessibilityHint={WALKTHROUGH_LABELS.CLOSE}
               hitSlop={10}
               onPress={close}>
-              {/* <Icon name="close" size={theme.iconSize.sm} color={Colors.black3} /> */}
               {/* No tint, as in ModalHeader: a tour inside a tinted surface
                   would otherwise recolour the icon's own disc. */}
               <SvgTint color={null}>

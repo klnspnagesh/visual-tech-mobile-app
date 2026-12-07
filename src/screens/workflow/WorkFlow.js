@@ -57,7 +57,7 @@ import {refreshEstimateChildren} from '../estimate/data/estimateChildren';
 import { EventRegister } from 'react-native-event-listeners';
 import { AI_WORKFLOW_ADDED_EVENT } from '../../components/AiTroubleshoot/useAiTroubleshoot';
 import { WORKFLOW_SYNCED_EVENT } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import TabWalkthrough from '../../components/organisms/walkthrough/TabWalkthrough';
 import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { WORKFLOWS_TOUR_ID, WORKFLOWS_WALKTHROUGH_STEPS } from './WorkFlowWalkthrough';
 import useViewOnlyWorkflowStore from './WorkflowStore/stores/ViewOnlyWorkflowStore';
@@ -305,7 +305,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       />
     </KeyboardAvoidingView>
     <KeyboardDoneOverlay/>
-    <Walkthrough
+    <TabWalkthrough
+      tabKey="workflow"
       tourId={WORKFLOWS_TOUR_ID}
       steps={WORKFLOWS_WALKTHROUGH_STEPS}
       ready={!initialLoading}

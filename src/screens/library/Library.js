@@ -45,7 +45,7 @@ import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { WORK_ORDER_PARENT, mediaPermission } from '../workflow/WorkflowParent';
-import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import TabWalkthrough from '../../components/organisms/walkthrough/TabWalkthrough';
 import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { MEDIA_TOUR_ID, MEDIA_WALKTHROUGH_STEPS } from './LibraryWalkthrough';
 
@@ -95,8 +95,8 @@ const toMediaList = attachments => {
   );
 };
 
-// walkthroughEnabled: a host that shows this as one tab of several passes false
-// while another tab is active (the page tour only knows the stack screen).
+// walkthroughEnabled: false turns the page tour off. In work order details the
+// tour runs only while the Media tab is on show (TabWalkthrough).
 const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloadKey, walkthroughEnabled = true }) => {
   const woIdRef = useRef(route?.params?.sono);
   woIdRef.current = route?.params?.sono;
@@ -661,7 +661,8 @@ const overrideItemLayout = useCallback(
       )}
       <View style={LibraryStyles.bottomLine} />
     </View>
-    <Walkthrough
+    <TabWalkthrough
+      tabKey="media"
       tourId={MEDIA_TOUR_ID}
       steps={MEDIA_WALKTHROUGH_STEPS}
       ready={!loading}

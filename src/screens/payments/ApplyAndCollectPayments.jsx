@@ -74,11 +74,6 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const tourScrollYRef = useRef(0);
   useWalkthroughScroller(PAYMENTS_TOUR_ID, scrollRef, tourScrollYRef);
   const invoiceTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'invoice');
-  // The redesign (PaymentSummaryCard) dropped the Additional Charges, Balances and
-  // Total Charges sections; their steps have no target now and the tour skips them.
-  // const chargesTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'charges');
-  // const balancesTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'balances');
-  // const totalsTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'totals');
   const payTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'pay');
   // Cleared once the charges below have loaded (or there are none to load).
   const [chargesLoading, setChargesLoading] = useState(true);

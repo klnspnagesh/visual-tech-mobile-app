@@ -2,7 +2,7 @@
 // unit-tested apart from the component. Ported from visual-tech-web
 // (common/components/walkthrough/walkthrough_position.js); keep the two alike.
 
-export const SPOTLIGHT_PAD = 6; // breathing room between the target and its highlight ring
+const SPOTLIGHT_PAD = 6; // breathing room between the target and its highlight ring
 export const POPOVER_GAP = 14; // distance from the highlight ring to the popover (room for the arrow)
 export const VIEWPORT_MARGIN = 12; // closest the popover may sit to a screen edge
 const ARROW_INSET = 20; // keeps the arrow off the popover's rounded corners

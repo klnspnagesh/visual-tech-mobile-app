@@ -18,7 +18,6 @@ import {
   setDashboardDirty,
 } from './dashboardUnsavedChanges';
 import {reusable_component_test_ids} from '../../utils/AutomationTestId';
-// import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import {useWalkthroughTarget} from '../../components/organisms/walkthrough/walkthroughRegistry';
 import {DASHBOARD_TOUR_ID, DASHBOARD_WALKTHROUGH_STEPS} from './DashboardWalkthrough';
 import ProfileMenuWalkthrough from '../../components/organisms/walkthrough/ProfileMenuWalkthrough';

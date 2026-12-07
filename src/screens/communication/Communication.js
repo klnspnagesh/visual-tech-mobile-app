@@ -42,7 +42,6 @@ import {readMailsFromCust} from '../../services/AuthService';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 import {useIsFocused} from '@react-navigation/native';
-// import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import {useWalkthroughTarget} from '../../components/organisms/walkthrough/walkthroughRegistry';
 import {
   COMMUNICATION_TOUR_ID,

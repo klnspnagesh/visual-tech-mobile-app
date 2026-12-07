@@ -37,13 +37,13 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import TabWalkthrough from '../../components/organisms/walkthrough/TabWalkthrough';
 import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { REGISTRY_TOUR_ID, REGISTRY_WALKTHROUGH_STEPS } from './RegistryWalkthrough';
 
-// walkthroughEnabled: false while another work order tab is active (the page
-// tour only knows the stack screen).
-const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress, walkthroughEnabled = true }) => {
+// In work order details the page tour runs only while the Registry tab is on
+// show (TabWalkthrough).
+const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
   const canAddToCart = getRolePermission('parts.cart.add');
@@ -653,11 +653,11 @@ useEffect(() => {
           workOrderName={route?.params?.sono}
         />
 
-        <Walkthrough
+        <TabWalkthrough
+          tabKey="registry"
           tourId={REGISTRY_TOUR_ID}
           steps={REGISTRY_WALKTHROUGH_STEPS}
           ready={cartLoaded && !loading}
-          enabled={walkthroughEnabled}
         />
 
     </View>

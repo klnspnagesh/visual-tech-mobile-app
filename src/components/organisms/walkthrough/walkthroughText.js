@@ -96,7 +96,6 @@ export const WORK_ORDER_DETAILS_WALKTHROUGH = {
   WELCOME_BODY:
     'This screen holds everything about one work order: its details, workflows, equipment, media and parts. Tap Next to move through this tutorial, or the X to close it.',
   TITLE_TITLE: 'Work order',
-  // TITLE_BODY: 'The work order’s name and number. Press and hold to see the full title.',
   TITLE_BODY:
     'The work order’s name and number. Tap it to expand or collapse all the sections below. Press and hold to see the full title.',
   CUSTOMER_TITLE: 'Customer',

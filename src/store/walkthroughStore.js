@@ -83,6 +83,10 @@ export const useWalkthroughStore = create((set, get) => ({
   // "Your menu" step then goes by the connection, as that fetch needs one.
   drawerClockShown: null,
   setDrawerClockShown: shown => set({drawerClockShown: shown == null ? null : !!shown}),
+  // Bumped by "Tutorials" in a screen's menu: the tour of the screen on show
+  // runs now, even if tutorials are off or it was dismissed (Walkthrough.jsx).
+  tourRequest: 0,
+  requestTour: () => set(state => ({tourRequest: state.tourRequest + 1})),
 
   ensureLoaded: async () => {
     const userId = currentUserId();
@@ -159,6 +163,3 @@ export const useWalkthroughStore = create((set, get) => ({
   /** "Show all tutorials again": clears every "Don't show this again". */
   resetDismissed: () => get().saveChoice({dismissed: []}),
 }));
-
-export const isWalkthroughDismissed = tourId =>
-  useWalkthroughStore.getState().dismissed.includes(tourId);

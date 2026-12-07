@@ -22,9 +22,11 @@ const CreateMenuButton = ({navigation, hasAssignments, iconSize, style, tourRef}
     </ActionMenu>
   );
 
-  // tourRef: a page tour's target ref. The wrapper only exists while there is
-  // something to point at, so a role with no create option keeps its layout.
-  if (!tourRef || !items?.length) return menu;
+  // No option for this role: ActionMenu would draw nothing, and an empty wrapper
+  // would still take a slot (and a gap) in the header row, so render nothing.
+  if (!items.some(item => item.visible !== false)) return null;
+  // Always the same wrapper (tourRef: a page tour's target ref, which may be
+  // registered under no tour), so the menu isn't remounted when it changes.
   return (
     <View ref={tourRef} collapsable={false}>
       {menu}

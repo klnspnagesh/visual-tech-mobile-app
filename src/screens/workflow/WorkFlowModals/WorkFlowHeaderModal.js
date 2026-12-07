@@ -44,7 +44,7 @@ import useWorkflowDataStore from '../../../screens/workflow/WorkflowStore/stores
 import useWorkflowUIStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { createActivityLine } from '../../../services/StatusChangeService';
 import { ModalStrings, ModalActions } from './ModalStrings';
-import PageTutorialsMenuRow from '../../../components/organisms/walkthrough/PageTutorialsMenuRow';
+import PageTutorialsMenuRow, { useTutorialsMenuAction } from '../../../components/organisms/walkthrough/PageTutorialsMenuRow';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -221,7 +221,12 @@ const WorkFlowHeaderModal = ({
     }
   };
 
+  // Tutorials: closes this menu and opens the screen's tour (on iOS once this
+  // menu has dismissed, like Share).
+  const tutorials = useTutorialsMenuAction(handleWorkFlowHeaderModal);
+
   const handleHeaderModalDismiss = () => {
+    tutorials.onMenuDismiss();
     if (openShareOnDismissRef.current) {
       openShareOnDismissRef.current = false;
       setSharingModal(true);
@@ -360,7 +365,7 @@ const WorkFlowHeaderModal = ({
                   rowStyle={ToggleSwitchStyles.headerModal}
                   textStyle={styles.shareText(fontSize)}
                   iconSize={iconSizeValue}
-                  onTurnedOn={handleWorkFlowHeaderModal}
+                  onPress={tutorials.onPress}
                 />
 
                 {/* <View

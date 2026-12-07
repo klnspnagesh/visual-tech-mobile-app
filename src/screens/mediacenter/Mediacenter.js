@@ -46,7 +46,6 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getActivityLines } from '../../services/StatusChangeService';
 import { media_center_test_ids } from '../../utils/AutomationTestId';
-// import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
 import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 import { MEDIA_CENTER_TOUR_ID, MEDIA_CENTER_WALKTHROUGH_STEPS } from './MediacenterWalkthrough';
 import ProfileMenuWalkthrough from '../../components/organisms/walkthrough/ProfileMenuWalkthrough';

@@ -81,13 +81,24 @@ export function useWalkthroughScroller(tourId, scrollRef, offsetRef) {
 
 export const getScroller = tourId => scrollers.get(tourId) || null;
 
+// On the new architecture a view that unmounts while it is being measured may
+// never call back; such a target counts as not on screen after this long,
+// rather than leaving the tour waiting (it would never open, or Next would do
+// nothing).
+const MEASURE_TIMEOUT_MS = 500;
+
 const measureNode = node =>
   new Promise(resolve => {
+    const timer = setTimeout(() => resolve(null), MEASURE_TIMEOUT_MS);
+    const done = rect => {
+      clearTimeout(timer);
+      resolve(rect);
+    };
     try {
-      node.measureInWindow((x, y, width, height) => resolve({x, y, width, height}));
+      node.measureInWindow((x, y, width, height) => done({x, y, width, height}));
     } catch {
-      // Unmounted between registering and measuring.
-      resolve(null);
+      // Not measurable (unmounted, or not a native view).
+      done(null);
     }
   });
 
@@ -110,7 +121,7 @@ export async function measureStepTarget(tourId, stepId, viewport) {
   return topmost(onScreen.length ? onScreen : rects);
 }
 
-export const isRectOnScreen = (rect, viewport) =>
+const isRectOnScreen = (rect, viewport) =>
   isRectVisible(rect) &&
   rect.y + rect.height > 0 &&
   rect.y < viewport.height &&

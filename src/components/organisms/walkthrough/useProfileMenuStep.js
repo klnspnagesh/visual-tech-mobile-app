@@ -19,7 +19,6 @@ import {PROFILE_MENU_WALKTHROUGH as T, WALKTHROUGH_LABELS} from './walkthroughTe
  */
 export const profileMenuBody = ({clock = true, survey = false, ai = false} = {}) => {
   const items = [
-    // T.CLOCK,
     clock && T.CLOCK,
     Strings.CHANGEPSWD,
     Strings.TIMELOG,
@@ -49,7 +48,6 @@ export const useProfileMenuBody = () => {
   // online (the fetch needs a connection).
   const drawerClockShown = useWalkthroughStore(state => state.drawerClockShown);
   const clock = drawerClockShown ?? isConnected;
-  // return useMemo(() => profileMenuBody({survey: !!survey, ai}), [survey, ai]);
   return useMemo(() => profileMenuBody({clock: !!clock, survey: !!survey, ai}), [clock, survey, ai]);
 };
 
