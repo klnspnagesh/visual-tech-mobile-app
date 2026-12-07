@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import MediacenterStyles from './MediacenterStyles';
 import Strings from '../../utils/Strings';
-import { notesTagsTypes } from '../../utils/constants';
+import { notesTagsTypes, TIME_LOG_VIEW_PERMISSION } from '../../utils/constants';
+import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 import Colors from '../../utils/Colors';
 import Header from '../../components/molecules/Header';
 import { CommunicationsStyles } from '../communication/CommunicationStyles';
@@ -148,6 +149,8 @@ const Mediacenter = ({ navigation }) => {
   const [galleryAttachments, setgalleryAttachments] = useState([]);
   const [documentView, setdocumentView] = useState([]);
   const [timeLogData, setTimeLogData] = useState([]);
+  // Daily Time Log group: same key as web's File Room (workOrders.details.timeLog.view).
+  const canViewTimeLog = useRolePermission(TIME_LOG_VIEW_PERMISSION);
   const [recentWorkOrders, setRecentWorkOrders] = useState([]);
   const [recentTotal, setRecentTotal] = useState(0);
   const [recentPage, setRecentPage] = useState(1);
@@ -342,6 +345,11 @@ const Mediacenter = ({ navigation }) => {
   }, []);
 
   const getDailyTimeLog = useCallback(async () => {
+    // No time log permission: the section is hidden, so skip the activity-lines call.
+    if (!getRolePermission(TIME_LOG_VIEW_PERMISSION)) {
+      setTimeLogData([]);
+      return;
+    }
     const network = await InternetConnectionCheck();
     const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -804,9 +812,11 @@ const Mediacenter = ({ navigation }) => {
   const listData = useMemo(() => {
     const result = [];
 
-    result.push({ type: 'header', key: 'timelog_header', sectionKey: 'timelog', title: 'Daily Time Log', icon: TimeLogSvg });
-    if (expanded.timelog) {
-      result.push({ type: 'timelog', key: 'timelog_content' });
+    if (canViewTimeLog) {
+      result.push({ type: 'header', key: 'timelog_header', sectionKey: 'timelog', title: 'Daily Time Log', icon: TimeLogSvg });
+      if (expanded.timelog) {
+        result.push({ type: 'timelog', key: 'timelog_content' });
+      }
     }
 
     result.push({ type: 'header', key: 'memory_header', sectionKey: 'memory', title: 'Memory Board', icon: MboardIcon, count: memoryBoardNote?.length });
@@ -853,7 +863,7 @@ const Mediacenter = ({ navigation }) => {
     }
 
     return result;
-  }, [expanded, memoryBoardNote, galleryAttachments, documentView, recentWorkOrders, recentTotal, recentHasMore, recentLoading, isConnected]);
+  }, [expanded, memoryBoardNote, galleryAttachments, documentView, recentWorkOrders, recentTotal, recentHasMore, recentLoading, isConnected, canViewTimeLog]);
 
   const overrideItemLayout = useCallback((layout, item) => {
     if (item.type === 'header') {
