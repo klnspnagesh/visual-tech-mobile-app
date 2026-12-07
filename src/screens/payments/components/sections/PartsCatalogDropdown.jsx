@@ -38,6 +38,8 @@ import CartItemCounter from '../../../../components/CartItemCounter';
 import SerialCatalogCard from '../../../Parts/SerialCatalogCard';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { renameText } from '../../../../Hooks/usePageNames';
+import { addCatalogSelectionToCart } from '../../../estimate/data/proposalData';
+import { CATALOG_TYPE } from '../../../catalogs/catalogTypes';
 
 // Rows shown per search; the full catalog (paging, filters, serials) stays on the Parts screen.
 const MAX_RESULTS = 50;
@@ -227,6 +229,9 @@ const CatalogRow = React.memo(
 
 const PartsCatalogDropdown = ({
   sono,
+  // Set when Collect Payment was opened from an estimate: parts go on the
+  // estimate's cart, not on a work order (sono is the estimate's number then).
+  estimateId,
   custNo,
   onListTouch,
   onOverlayHeightChange,
@@ -500,8 +505,30 @@ const PartsCatalogDropdown = ({
     Object.values(p.serials || {}).some(s => s.errorMsg),
   );
 
+  // Same save as the estimate Registry tab's catalog hand-back.
+  const saveToEstimateCart = async () => {
+    setIsSaving(true);
+    try {
+      const result = await addCatalogSelectionToCart(estimateId, {
+        type: CATALOG_TYPE.PARTS,
+        items: toSave.map(({ item, count }) => ({ ...item, line_item_count: count })),
+      });
+      if (!result?.success) {
+        showGlobalToast(result?.message || renameText('Parts could not be added.'));
+        return;
+      }
+      closeDropdown();
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleSave = async () => {
     if (isSaving || hasCostError || toSave.length === 0) return;
+    if (estimateId != null) {
+      await saveToEstimateCart();
+      return;
+    }
     const userId =
       useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
 
