@@ -17,6 +17,7 @@ import { clearLicenseCache, removeAllLicenseKeys } from '../screens/login/pinSto
 import { clockInOut } from '../services/StatusChangeService';
 import { setPendingClockOut } from './TimesheetClockInStore';
 import { useWoSignatureStore } from './WoSignatureStore';
+import { clearWoStatusSync } from './WoStatusSyncStore';
 import { clearThemeColors } from './themeColorStore';
 
 export const useAuthStore = create((set) => ({
@@ -340,6 +341,8 @@ export const useGlobalSessionStore = create(
         })
         useWorkOrderListStore.getState().resetAllWorkOrdersFromStore();
         useWoSignatureStore.getState().resetWoSignatures();
+        // Status sync icons (red ones are persisted) belong to this user's work orders.
+        clearWoStatusSync();
         useEstimateStore.getState().resetEstimates();
         useProposalStore.getState().resetProposals();
         useEstimateCartStore.getState().resetEstimateCarts();

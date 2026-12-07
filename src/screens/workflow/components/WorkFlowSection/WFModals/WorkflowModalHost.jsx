@@ -44,6 +44,7 @@ import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderList
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
 import { workflowFeature } from '../../../WorkflowParent';
+import { DEPART_AFTER_PAYMENT_EVENT, needsPaymentStep, requestPaymentBeforeDepart } from "../../../../../services/WorkOrderDoneStatusService";
 import StatusUpdateFailedModal from "../../../WorkFlowModals/StatusUpdateFailedModal";
 
 const WORKFLOW_MODAL_REQUEST_TTL_MS = 30000;
@@ -214,6 +215,17 @@ export default function WorkflowModalHost({
     useWorkflowUIStore.getState().clearPendingStatusTrigger();
   }, [pendingStatusTrigger, setCompleteWoFun]);
 
+  // Departed status the ERP refused before payment: Apply & Collect Payments reports
+  // the recorded payment, and the regular Departed flow runs now.
+  const handleNewStatusPushRef = useRef(null);
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(DEPART_AFTER_PAYMENT_EVENT, data => {
+      if (!data || normalizeWoId(data.sono) !== normalizeWoId(sono)) return;
+      handleNewStatusPushRef.current?.(data.status, data.assignmentid || assignmentId, { afterPayment: true });
+    });
+    return () => EventRegister.removeEventListener(listener);
+  }, [sono, assignmentId]);
+
   React.useEffect(() => {
     const stepActionListener = EventRegister.addEventListener(
       'STEP_ACTION_IN_COMPLETED_WF',
@@ -330,17 +342,40 @@ export default function WorkflowModalHost({
   }
 
   forciblyCompletesAllRef.current = forciblyCompletesAll;
+  handleNewStatusPushRef.current = (...args) => handleNewStatusPush(...args);
   closeRequiredStepsExistAllModalRef.current = closeRequiredStepsExistAllModal;
 
-  const handleNewStatusPush = async (newstatus, assignmentId) => {
+  // `afterPayment`: called back by Apply & Collect Payments (DEPART_AFTER_PAYMENT_EVENT)
+  // once the payment is recorded — run the regular flow, no update-first check.
+  const handleNewStatusPush = async (newstatus, assignmentId, { afterPayment = false } = {}) => {
     const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    // Payments on: try /workorder/update first. Accepted (e.g. OPENU) → regular flow
+    // below without a second update. Refused (e.g. COMPL: "Open schedule record exists")
+    // → collect payment first; the payment screen calls back here once it is recorded.
+    let updatedFirst = null;
+    if (!afterPayment && (await needsPaymentStep(navigation))) {
+      const firstRes = await wostatusasync(sono, newstatus);
+      if (firstRes?.rejected) {
+        setStatusUpdateVisible(false);
+        requestPaymentBeforeDepart({
+          sono,
+          assignmentid: assignmentId || '',
+          status: newstatus,
+          navigation,
+          payment: { custNo: customerId, interfacenumber },
+        });
+        return { paymentOpened: true };
+      }
+      updatedFirst = firstRes;
+    }
     try {
       const isManual = getIsManualWorkflow();
       const apiObj = {
         workorder_id: numericIdOrRaw(sono),
-        laborstatus: workFlowStatus,
+        laborstatus: workFlowStatus || 'Departed',
         starttime: getRoundedHHMM(),
         stoptime: getRoundedHHMM(),
         reference_id: numericIdOrRaw(sono),
@@ -400,12 +435,20 @@ export default function WorkflowModalHost({
       }
 
       let res;
-      if (isConnected) {
+      if (updatedFirst) {
+        // Already accepted by the update-first call above.
+        res = updatedFirst;
+        updateOfflineStatus(sono, newstatus, assignmentId);
+      } else if (isConnected) {
         res = await wostatusasync(sono, newstatus).catch(error => {
           navigateToNextAssignment?.();
           throw error;
         });
-        if (res?.rejected) return res;
+        if (res?.rejected) {
+          // No status overlay is open after the payment screen, so say why here.
+          if (afterPayment) setStatusRejection(res);
+          return res;
+        }
         updateOfflineStatus(sono, newstatus, assignmentId);
       } else {
         // Offline, wostatusasync queues the /workorder/update call; it syncs after the
@@ -598,6 +641,8 @@ const handleLunchStatusPush = async (status) => {
             status={workFlowStatus}
             navigation={navigation}
             assignmentId={assignmentId}
+            customerId={customerId}
+            interfacenumber={interfacenumber}
             incompleteWorkflowNames={incompleteWorkflowNames}
           />
         )}

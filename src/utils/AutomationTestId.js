@@ -56,6 +56,9 @@ export const work_order_test_ids = {
   work_order_card_interface_number: 'work_order_card_interface_number',
   work_order_card_customer_name: 'work_order_card_customer_name',
   work_order_card_status_badge: 'work_order_card_status_badge',
+  // Status sync icon beside the status (card + details header): pending / synced / error
+  work_order_card_status_sync: 'work_order_card_status_sync',
+  work_order_header_status_sync: 'work_order_header_status_sync',
   work_order_card_address: 'work_order_card_address',
   work_order_card_schedule: 'work_order_card_schedule',
   work_order_card_contact_icon: 'work_order_card_contact_icon',
@@ -1284,6 +1287,7 @@ export const estimate_details_test_ids = {
   contacts_search: 'estimate_details_contacts_search',
   contacts_add: 'estimate_details_contacts_add',
   registry_loading: 'estimate_details_registry_loading',
+  registry_collect_payment: 'estimate_details_registry_collect_payment',
   contacts_primary_card: 'estimate_details_contacts_primary_card',
   work_orders_section: 'estimate_details_work_orders_section',
   proposals_section: 'estimate_details_proposals_section',
@@ -1433,6 +1437,7 @@ export const molecules_common_test_ids = {
 
 export const payments_test_ids = {
   go_to_payment_button: 'go_to_payment_button',
+  done_payment_required_notice: 'done_payment_required_notice',
   show_items_toggle: 'payments_show_items_toggle',
   additional_charge_amount_input: (id) => `additional_charge_amount_input_${id}`,
   balance_current_amount_input: 'balance_current_amount_input',

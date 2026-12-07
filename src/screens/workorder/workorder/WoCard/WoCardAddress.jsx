@@ -11,10 +11,12 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { scale } from '../../../../utils/Responsive';
+import WoStatusSyncIcon from '../../../../components/molecules/WoStatusSyncIcon';
 
 const WoCardAddress = ({assignId, address, statusData }) => {
   const customerName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]?.name);
   const assignStatus = useWorkOrderListStore((state) => state.workOrdersById[assignId]?.assignStatus);
+  const workOrderId = useWorkOrderListStore((state) => state.assignments[assignId]?.woId);
   const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
   const bgColor =
@@ -35,7 +37,7 @@ const WoCardAddress = ({assignId, address, statusData }) => {
           />
         )}
 
-        <>
+        <View style={{ flexDirection: 'row', alignItems: alignProps.ITEMSCENTER }}>
 
           <View
           testID={work_order_test_ids.work_order_card_status_badge}
@@ -63,7 +65,12 @@ const WoCardAddress = ({assignId, address, statusData }) => {
               text={assignStatus || statusData?.status || ''}
             />
           </View>
-        </>
+          {/* yellow / green / red: the last status change sending, synced, refused by the ERP */}
+          <WoStatusSyncIcon
+            workOrderId={workOrderId}
+            testID={work_order_test_ids.work_order_card_status_sync}
+          />
+        </View>
       </View>
 
       {(

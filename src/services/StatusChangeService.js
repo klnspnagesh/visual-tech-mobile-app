@@ -6,7 +6,10 @@ import InternetConnectionCheck from "../components/molecules/InternetConnectionC
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
 import { useLoginDetailsStore } from "../store/globalStore";
-import { ALLOWED_STATUSES, BACKEND_TO_UI, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
+// OLD: import { ALLOWED_STATUSES, BACKEND_TO_UI, ... } -- ALLOWED_STATUSES was a hardcoded Departure list; Departure
+// statuses are now the local status rows with status_type = 'D'.
+import { BACKEND_TO_UI, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
+import { departureStatusLookup } from "../utils/statusReferenceTypes";
 import Strings from "../utils/Strings";
 import { generateUUID } from "./uuidOperations";
 import { middlewareApi, ninePackApi } from "./ApiClient";
@@ -250,10 +253,11 @@ export const ActivityLineUpdate = async (payload) => {
 // Prefer the assignment table's own status when it is a labour status in STATUS_FLOW;
 // activity_line can be missing for some assignments, so only fall back to it otherwise.
 // The server and the depart flow put the work order status (COMPL, ...) on a departed
-// assignment, so an assignment carrying one is Departure.
+// assignment, so an assignment carrying one is Departure. A Departure status is a local
+
 export const resolveLabourUiStatus = (labourTimeSheetRow) => {
   const assignmentStatus = labourTimeSheetRow?.assignment_status?.toUpperCase();
-  if (ALLOWED_STATUSES.includes(assignmentStatus)) return 'Departure';
+  if (labourTimeSheetRow?.is_departure_status) return 'Departure';
   const assignmentUiStatus = BACKEND_TO_UI[assignmentStatus];
   const isFlowStatus = assignmentUiStatus === 'Open' || Boolean(STATUS_FLOW[assignmentUiStatus]);
   return (isFlowStatus ? assignmentUiStatus : BACKEND_TO_UI[labourTimeSheetRow?.status?.toUpperCase()]) || 'Open';
@@ -282,28 +286,43 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
               [isLunchTaskLocal ? 0 : sono, assignmentId],
               (__, activityResults) => {
                 const activityRow = activityResults.rows.length > 0 ? activityResults.rows.item(0) : null;
-                const status = Object(ALLOWED_STATUSES).includes(assignmentRow.status.toUpperCase())
-                  ? activityRow?.status == 'Departed' ? activityRow.status : assignmentRow.status
-                  : assignmentRow.status;
-                resolve([{
-                  reference_id: assignmentRow.reference_id,
-                  status,
-                  assignment_status: assignmentRow.status,
-                  technician_code: assignmentRow.technician_code,
-                  manual_start_time: null,
-                  created_date: null,
-                  end_time: null,
-                  sponsor_id: assignmentRow.sponsor_id,
-                  manual_end_time: null,
-                  work_order_timesheet_id: null,
-                  reference_type: assignmentRow.reference_type,
-                  work_order_id: assignmentRow.work_order_id,
-                  uuid_id: assignmentRow.uuid_id,
-                  start_time: assignmentRow.scheduled_time,
-                  is_departed: null,
-                  assignment_id: assignmentRow.assignment_id,
-                  is_started_workflow: activityRow?.is_started_workflow ?? 0,
-                }]);
+                const departureLookup = departureStatusLookup(assignmentRow.status);
+                const resolveRow = (isDepartureStatus) => {
+                  const status = isDepartureStatus
+                    ? activityRow?.status == 'Departed' ? activityRow.status : assignmentRow.status
+                    : assignmentRow.status;
+                  resolve([{
+                    reference_id: assignmentRow.reference_id,
+                    status,
+                    assignment_status: assignmentRow.status,
+                    technician_code: assignmentRow.technician_code,
+                    manual_start_time: null,
+                    created_date: null,
+                    end_time: null,
+                    sponsor_id: assignmentRow.sponsor_id,
+                    manual_end_time: null,
+                    work_order_timesheet_id: null,
+                    reference_type: assignmentRow.reference_type,
+                    work_order_id: assignmentRow.work_order_id,
+                    uuid_id: assignmentRow.uuid_id,
+                    start_time: assignmentRow.scheduled_time,
+                    is_departed: null,
+                    assignment_id: assignmentRow.assignment_id,
+                    is_started_workflow: activityRow?.is_started_workflow ?? 0,
+                    is_departure_status: isDepartureStatus,
+                  }]);
+                };
+                // Departure = the assignment's status is a local status row with status_type = 'D'.
+                tx.executeSql(
+                  departureLookup.sql,
+                  departureLookup.params,
+                  (___, statusResults) => resolveRow(statusResults.rows.length > 0),
+                  // No status_type column yet (table not re-synced): not Departure.
+                  () => {
+                    resolveRow(false);
+                    return false;
+                  }
+                );
               },
               (error) => {
                 reject(error);

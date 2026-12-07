@@ -81,6 +81,7 @@ const PaymentProcessModal = ({
   charges = [],
   onPaymentComplete,
   onViewReceipt,
+  onPaymentRecorded,
 }) => {
   const themeColors = useThemeColors();
 
@@ -185,6 +186,8 @@ const PaymentProcessModal = ({
       setSaving(false);
     }
     details.markRecorded?.();
+    // Payment is on the work order (cash, check or gateway) — e.g. the Done flow completes the WO now.
+    onPaymentRecorded?.();
     showReceipt(fields, details);
   };
 
@@ -302,8 +305,7 @@ const PaymentProcessModal = ({
                   disabled={saving || recordFailed}
                   onCashCheckDetailsChange={handleCashCheckDetailsChange}
                   onGatewayPaymentComplete={handleGatewayPaymentComplete}
-                  onMethodTypeChange={setActiveMethodType}
-                />
+                  onMethodTypeChange={setActiveMethodType}                />
               )}
             </ScrollView>
 

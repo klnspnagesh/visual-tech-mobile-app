@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,9 @@ import Strings from '../../utils/Strings';
 import PaymentProcessModal from './PaymentModals/PaymentProcessModal';
 import { payments_test_ids } from '../../utils/AutomationTestId';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
+import { completeWoDoneStatus, DEPART_AFTER_PAYMENT_EVENT } from '../../services/WorkOrderDoneStatusService';
+import { EventRegister } from 'react-native-event-listeners';
+import { theme } from '../../theme';
 import usePartsStore from '../../store/PartsStore';
 import { scaleIconBox } from '../../utils/Values';
 import { useFontSize } from '../../components/FontSizeContext';
@@ -54,11 +57,20 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const woObject = route?.params?.woObject;
   const customerName = route?.params?.customerName;
   const custNo = route?.params?.custNo;
+  // Set when opened from an estimate's Registry tab: parts use the estimate's cart.
+  const estimateId = route?.params?.estimateId;
   const sono = woObject?.id;
   const assignmentId = woObject?.assignmentId;
   const interfacenumber = route?.params?.interfacenumber ?? woObject?.interfacenumber ?? woObject?.interface_number;
   const type = woObject?.work_order_type;
   const location = woObject?.woAdress;
+  // Set when opened from the Done status (requestWoDoneStatus): the work order is
+  // marked Done only after a payment is recorded here, or when nothing is due.
+  const completeDoneOnPayment = route?.params?.completeDoneOnPayment;
+  // Set when a Departed status change was refused by /workorder/update
+  // (requestPaymentBeforeDepart): the Departed flow resumes after payment.
+  const completeDepartOnPayment = route?.params?.completeDepartOnPayment;
+  const completesOnPayment = !!(completeDoneOnPayment || completeDepartOnPayment);
 
   const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
 
@@ -77,6 +89,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const [applyMultiple, setApplyMultiple] = useState(false);
   const [paymentSplits, setPaymentSplits] = useState([]);
   const [expandedLines, setExpandedLines] = useState({});
+  const [doneConfirmVisible, setDoneConfirmVisible] = useState(false);
+  const [completingDone, setCompletingDone] = useState(false);
+  const completingDoneRef = useRef(false);
   const [itemsVisible, setItemsVisible] = useState(false);
 
 
@@ -92,6 +107,24 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     if (data?.TotalDeposit1 != null) {
       setPreviousAmount(Number(data?.TotalDeposit1).toFixed(2));
     }
+  };
+
+  // Runs the deferred Done / Departed status change once. Returns false if it was already running.
+  const completeDoneStatus = async () => {
+    if (!completesOnPayment || completingDoneRef.current) return false;
+    completingDoneRef.current = true;
+    if (completeDepartOnPayment) {
+      // WorkflowModalHost runs Addlabourlines → /workorder/update → next assignment.
+      EventRegister.emit(DEPART_AFTER_PAYMENT_EVENT, completeDepartOnPayment);
+      return true;
+    }
+    setCompletingDone(true);
+    try {
+      await completeWoDoneStatus({ ...completeDoneOnPayment, navigation });
+    } finally {
+      setCompletingDone(false);
+    }
+    return true;
   };
 
   const handleChargesChange = list => {
@@ -160,6 +193,11 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           : 'Current Amount must be greater than $ 0.00.';
 
   const handleCollectPayment = () => {
+    // Opened from Done with nothing left to collect: ask before marking the WO Done.
+    if (completesOnPayment && toCents(balanceDue) <= 0) {
+      setDoneConfirmVisible(true);
+      return;
+    }
     if (amountError) {
       setShowMessage(amountError);
       setMessageModalVisible(true);
@@ -191,6 +229,16 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
         showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
 
+        {completesOnPayment && (
+          <Text
+            testID={payments_test_ids.done_payment_required_notice}
+            accessibilityLabel={payments_test_ids.done_payment_required_notice}
+            style={styles.doneNotice}>
+            {completeDepartOnPayment
+              ? Strings.PAYMENT_REQUIRED_FOR_STATUS.replace('{status}', completeDepartOnPayment.status)
+              : Strings.PAYMENT_REQUIRED_FOR_DONE}
+          </Text>
+        )}
 
 
         <PaymentSummaryCard
@@ -212,6 +260,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           <InvoiceCardData
             interfacenumber={interfacenumber}
             sono={sono}
+            estimateId={estimateId}
             type={type}
             location={location}
             navigation={navigation}
@@ -250,6 +299,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           // Icon={CreditCardIcon}
           Icon={DollarCircleIcon}
           onPress={handleCollectPayment}
+          loading={completingDone}
           style={styles.collectBtn}
         />
       </View>
@@ -261,6 +311,27 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           showMessage={showMessage}
           closeModal={() => setMessageModalVisible(false)}
           primaryResponseButton={Strings.BTNPOSITIVE}
+        />
+      )}
+
+      {doneConfirmVisible && (
+        <ShowMessageModal
+          messageModalVisible={doneConfirmVisible}
+          showMessage={
+            completeDepartOnPayment
+              ? Strings.NO_BALANCE_CHANGE_STATUS.replace('{status}', completeDepartOnPayment.status)
+              : Strings.NO_BALANCE_MARK_DONE
+          }
+          multipleActions
+          secondaryResponseButton={Strings.CANCEL}
+          primaryResponseButton={completeDepartOnPayment ? Strings.CONTINUE_STATUS_CHANGE : Strings.MARK_DONE}
+          isLoading={completingDone}
+          closeModal={() => setDoneConfirmVisible(false)}
+          handleMessageModal={async () => {
+            const ran = await completeDoneStatus();
+            setDoneConfirmVisible(false);
+            if (ran) navigation.goBack();
+          }}
         />
       )}
 
@@ -278,6 +349,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         previousAmount={previousAmount}
         amountError={amountError}
         charges={charges}
+        onPaymentRecorded={completesOnPayment ? completeDoneStatus : undefined}
         onPaymentComplete={() => {
           setPaymentModalVisible(false);
           navigation.pop(1);
@@ -318,6 +390,13 @@ const styles = StyleSheet.create({
     borderColor: Colors.black3,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  doneNotice: {
+    paddingHorizontal: 14,
+    paddingBottom: 4,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black3,
   },
   dollarCircleText: {
     color: Colors.black3,

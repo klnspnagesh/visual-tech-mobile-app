@@ -728,6 +728,12 @@ export default {
   NO_MATCH_FOUND: 'No Match Found',
   ENTER_TEXT_TO_BROWSE_MODELS: 'Enter Text to Browse Models',
   NO_TABLES_FOUND: 'No Tables Found',
+  PAYMENT_REQUIRED_FOR_DONE: 'Collect payment to mark this work order Done.',
+  NO_BALANCE_MARK_DONE: 'There is no remaining balance to collect. Mark this work order as Done?',
+  MARK_DONE: 'Done',
+  PAYMENT_REQUIRED_FOR_STATUS: 'Collect payment to change this work order to {status}.',
+  NO_BALANCE_CHANGE_STATUS: 'There is no remaining balance to collect. Change this work order to {status}?',
+  CONTINUE_STATUS_CHANGE: 'Continue',
   //............Modal header titles.............//
   CHANGE_STATUS: 'Change Status',
   SCAN_ERROR: 'Scan Error',
@@ -739,6 +745,11 @@ export default {
   DELETE_ATTACHMENT: 'Delete Attachment',
   REMOVE_ATTACHMENT: 'Remove Attachment',
   CONFIRM_DELETE: 'Confirm Delete',
+  // Work order status sync icon (tap to read)
+  STATUS_SYNC_TITLE: 'Status sync',
+  STATUS_SYNC_PENDING: 'Waiting to send the status to the ERP.',
+  STATUS_SYNC_SYNCED: 'Status synced with the ERP.',
+  STATUS_SYNC_FAILED: 'The ERP did not accept the status change.',
 
   // Parts card elements (built-in names; Page Names wins). See
   // screens/Parts/partsCardLayout.js.

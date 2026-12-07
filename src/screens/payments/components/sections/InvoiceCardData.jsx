@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../utils/Colors';
@@ -22,6 +22,20 @@ import usePartsStore from '../../../../store/PartsStore';
 import { useRolePermission } from '../../../../utils/rolePermissions';
 import { partsCostMethod } from '../../../../utils/constants';
 import { renameText } from '../../../../Hooks/usePageNames';
+import useEstimateCartStore from '../../../estimate/store/useEstimateCartStore';
+import { loadEstimateLineItems } from '../../../estimate/data/proposalData';
+import { CATALOG_TYPE } from '../../../catalogs/catalogTypes';
+
+// Estimate cart part entries -> the registry part shape InvoicePartRow renders.
+const toInvoiceParts = (entries = []) =>
+  entries
+    .filter(entry => entry.type === CATALOG_TYPE.PARTS && entry.item?.part_number)
+    .map(entry => ({
+      ...entry.item,
+      manufacturer_description: entry.item.description,
+      line_item_id: entry.lineItemId,
+      line_item_count: entry.quantity,
+    }));
 
 export const INVOICE_LINE_KEYS = ['parts', 'labor', 'misc'];
 
@@ -37,6 +51,7 @@ const checkedSerials = part =>
 const InvoiceCardData = ({
   interfacenumber,
   sono,
+  estimateId,
   charges = [],
   hideTitle = false,
   expandedLines: expandedLinesProp,
@@ -58,7 +73,16 @@ const InvoiceCardData = ({
   const [internalExpandedLines, setInternalExpandedLines] = useState({});
   const expandedLines = expandedLinesProp ?? internalExpandedLines;
   const setExpandedLines = onExpandedLinesChange ?? setInternalExpandedLines;
-  const [parts, setParts] = useState([]);
+  const [registryParts, setParts] = useState([]);
+  // Opened from an estimate: parts are the estimate cart's, not a work order registry's.
+  const estimateCart = useEstimateCartStore(state =>
+    estimateId != null ? state.cartByEstimateId[String(estimateId)] : undefined,
+  );
+  const estimateParts = useMemo(
+    () => (estimateId != null ? toInvoiceParts(estimateCart) : null),
+    [estimateId, estimateCart],
+  );
+  const parts = estimateParts ?? registryParts;
   const [timesheets, setTimesheets] = useState([]);
   // const [partslogo, setPartslogo] = useState(require('../../../../assets/Images/nlogo.png'));
   const [partslogo, setPartslogo] = useState(NINE_PACK_LOGO);
@@ -70,14 +94,18 @@ const InvoiceCardData = ({
 
   const loadParts = useCallback(
     () =>
-      getRegistryDataAync(interfacenumber)
+      estimateId != null
+        ? loadEstimateLineItems(estimateId).catch(err =>
+            console.warn('[InvoiceCardData] estimate cart error:', err),
+          )
+        : getRegistryDataAync(interfacenumber)
         .then(data => {
           const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
           setParts(list);
           // if (list.length > 0) setExpandedLines(prev => ({ ...prev, parts: true }));
         })
         .catch(err => console.warn('[InvoiceCardData] registry error:', err)),
-    [interfacenumber],
+    [interfacenumber, estimateId],
   );
 
   // Parts saved from the Parts screen (opened by the + below) send this signal; reload the list.
@@ -93,7 +121,7 @@ const InvoiceCardData = ({
 
 
   useEffect(() => {
-    if (!interfacenumber) return;
+    if (!interfacenumber && estimateId == null) return;
     loadParts();
     getCompanyLogoSource().then(setPartslogo);
     getTimeSheetServiceBySponser(sono)
@@ -103,7 +131,7 @@ const InvoiceCardData = ({
         // if (list.length > 0) setExpandedLines(prev => ({ ...prev, labor: true }));
       })
       .catch(err => console.warn('[InvoiceCardData] timesheet error:', err));
-  }, [interfacenumber, sono, loadParts]);
+  }, [interfacenumber, estimateId, sono, loadParts]);
 
   const partsCount = parts?.length;
   const partsSubtotal = parts?.reduce((sum, p) => {
@@ -274,6 +302,7 @@ const InvoiceCardData = ({
                 {canAddParts && canSaveCart ? (
                   <PartsCatalogDropdown
                     sono={sono}
+                    estimateId={estimateId}
                     custNo={custNo}
                     onListTouch={onCatalogListTouch}
                     onOverlayHeightChange={setCatalogOverlayHeight}
