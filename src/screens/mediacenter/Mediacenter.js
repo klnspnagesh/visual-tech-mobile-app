@@ -48,10 +48,10 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import { getActivityLines } from '../../services/StatusChangeService';
 import { media_center_test_ids } from '../../utils/AutomationTestId';
 import RecentIcon from '../../assets/Images/RecentOutline.svg';
-// Calendar date filter - commented out for now.
-// import CalendarIcon from '../../assets/Images/calendarFilled.svg';
-// import moment from 'moment';
-// import WoCalendarModal from '../workorder/modals/calendarmodal/WoCalendarModal';
+// Calendar date filter on Recently Viewed Work Orders.
+import CalendarIcon from '../../assets/Images/calendarFilled.svg';
+// import moment from 'moment'; // only the removed date label used it
+import WoCalendarModal from '../workorder/modals/calendarmodal/WoCalendarModal';
 import { getRecentViewWorkOrders } from '../../services/RecentViewService';
 import RecentWorkOrderRow, { LUNCH_REFERENCE_TYPE } from './RecentWorkOrderRow';
 import { useSubscribedPackagesStore } from '../../store/globalStore';
@@ -383,13 +383,12 @@ const Mediacenter = ({ navigation }) => {
     else {setTimeLogData([])}
   }, []);
 
-  // Calendar date filter - commented out for now.
-  // // Dates picked from the Recently Viewed calendar - the work order list's WoCalendarModal,
-  // // 'YYYY-MM-DD' strings ([] = all dates). The ref feeds the request so getRecentWorkOrders
-  // // stays stable; the state shows the selection in the header.
-  // const [recentDates, setRecentDates] = useState([]);
-  // const recentDatesRef = useRef([]);
-  // const [recentCalendarVisible, setRecentCalendarVisible] = useState(false);
+  // Dates picked from the Recently Viewed calendar - the work order list's WoCalendarModal,
+  // 'YYYY-MM-DD' strings ([] = all dates). The ref feeds the request so getRecentWorkOrders
+  // stays stable; the state shows the selection in the header.
+  const [recentDates, setRecentDates] = useState([]);
+  const recentDatesRef = useRef([]);
+  const [recentCalendarVisible, setRecentCalendarVisible] = useState(false);
 
   // Same paged list as the web File Room. Online only, like the Daily Time Log:
   // the views are recorded and kept on the server. page > 1 appends (scrolled to the end).
@@ -409,9 +408,7 @@ const Mediacenter = ({ navigation }) => {
     }
     if (!isFirstPage) setRecentLoadingMore(true);
     try {
-      // Strings, as the web sends them (its session storage returns strings) - the
-      // middleware does not bind a JSON number to SponsorId.
-      // Calendar date filter - commented out for now (the endpoint ignores TechDate).
+      // Per-date requests (one TechDate each, replies merged) - replaced by the Dates payload below.
       // // The endpoint filters on one TechDate ('' = every date), so each selected date is
       // // its own request for this page, newest date first, and the replies are merged.
       // // Nothing can have been viewed on a future date, so those dates are never sent (the
@@ -443,38 +440,42 @@ const Mediacenter = ({ navigation }) => {
       // if (requestSeq !== recentRequestRef.current || !okReplies.length) return;
       // let rows = [];
       // let total = 0;
-      // let hasMore = false;
       // okReplies.forEach(res => {
       //   const dateRows = Array.isArray(res?.data) ? res.data : [];
       //   const dateTotal = Number(res?.total_count ?? res?.total_records) || 0;
-      //   const loadedCount = (page - 1) * RECENT_WO_PAGE_SIZE + dateRows.length;
       //   rows = rows.concat(dateRows);
       //   total += dateTotal;
-      //   // No total in the reply: a full page means there may be more.
-      //   hasMore = hasMore || (dateTotal ? loadedCount < dateTotal : dateRows.length === RECENT_WO_PAGE_SIZE);
       // });
-      // setRecentWorkOrders(prev => (isFirstPage ? rows : [...prev, ...rows]));
-      // setRecentTotal(total);
-      // setRecentPage(page);
-      // setRecentHasMore(hasMore);
-      const res = await getRecentViewWorkOrders({
-        TechnicianCode: String(useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''),
-        TechDate: '',
-        SponsorId: String(useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? ''),
-        Page: page,
-        PageSize: RECENT_WO_PAGE_SIZE,
-      });
+      // rows = rows.slice(0, RECENT_WO_PAGE_SIZE);
+
+      // Dates picked in the calendar: one request with every date ('YYYY-MM-DD'), as
+      // { SponsorId, Dates, Page, PageSize }. No dates: the list for every date -
+      // strings, as the web sends them (its session storage returns strings); the
+      // middleware does not bind a JSON number to SponsorId there.
+      const pickedDates = recentDatesRef.current;
+      const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? '';
+      const payload = pickedDates.length
+        ? {
+            SponsorId: Number(sponsorId),
+            Dates: [...pickedDates].sort(),
+            Page: page,
+            PageSize: RECENT_WO_PAGE_SIZE,
+          }
+        : {
+            TechnicianCode: String(useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''),
+            TechDate: '',
+            SponsorId: String(sponsorId),
+            Page: page,
+            PageSize: RECENT_WO_PAGE_SIZE,
+          };
+      const res = await getRecentViewWorkOrders(payload);
       if (requestSeq !== recentRequestRef.current || !res?.success) return;
-      const rows = Array.isArray(res?.data) ? res.data : [];
+      const rows = (Array.isArray(res?.data) ? res.data : []).slice(0, RECENT_WO_PAGE_SIZE);
       const total = Number(res?.total_count ?? res?.total_records) || 0;
-      // const loadedCount = (page - 1) * RECENT_WO_PAGE_SIZE + rows.length;
       setRecentWorkOrders(prev => (isFirstPage ? rows : [...prev, ...rows]));
-      // setRecentTotal(total);
-      // Only the top RECENT_WO_PAGE_SIZE (10) records are shown: the count stops there.
+      // Only the top RECENT_WO_PAGE_SIZE (10) records are shown: the list and the count stop there.
       setRecentTotal(Math.min(total, RECENT_WO_PAGE_SIZE));
       setRecentPage(page);
-      // // No total in the reply: a full page means there may be more.
-      // setRecentHasMore(total ? loadedCount < total : rows.length === RECENT_WO_PAGE_SIZE);
       // Top 10 only: no next page, so scrolling to the end doesn't load more.
       setRecentHasMore(false);
     } catch (error) {
@@ -505,18 +506,18 @@ const Mediacenter = ({ navigation }) => {
     wasConnectedRef.current = isConnected;
   }, [isConnected, getRecentWorkOrders]);
 
-  // Calendar date filter - commented out for now.
-  // // New dates (or clearing them) reload the list from page 1.
-  // const applyRecentDates = useCallback(async (dates = []) => {
-  //   recentDatesRef.current = dates;
-  //   setRecentDates(dates);
-  //   setRecentCalendarVisible(false);
-  //   setRecentLoading(true);
-  //   await getRecentWorkOrders(1);
-  // }, [getRecentWorkOrders]);
-  //
-  // const openRecentCalendar = useCallback(() => setRecentCalendarVisible(true), []);
-  // const closeRecentCalendar = useCallback(() => setRecentCalendarVisible(false), []);
+  // New dates (or clearing them) reload the list from page 1.
+  const applyRecentDates = useCallback(async (dates = []) => {
+    recentDatesRef.current = dates;
+    setRecentDates(dates);
+    setRecentCalendarVisible(false);
+    setRecentLoading(true);
+    await getRecentWorkOrders(1);
+  }, [getRecentWorkOrders]);
+
+  const openRecentCalendar = useCallback(() => setRecentCalendarVisible(true), []);
+  const closeRecentCalendar = useCallback(() => setRecentCalendarVisible(false), []);
+  // Clear (x) removed from the header.
   // const clearRecentDates = useCallback(() => applyRecentDates([]), [applyRecentDates]);
 
   // Recently Viewed is the last section, so reaching the end of the list loads its next page.
@@ -895,41 +896,42 @@ const Mediacenter = ({ navigation }) => {
       if ((isGallery || isDocs) && item.count > 0) {
         rightContent = <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />;
       }
-      // Calendar date filter - commented out for now.
-      // else if (item.sectionKey === 'recent') {
-      //   // Calendar at the header's edge: filters Recently Viewed by the dates picked in the
-      //   // work order list's calendar; the selection shows beside it with a clear (x).
-      //   rightContent = (
-      //     <View style={styles.recentDateRow}>
-      //       {recentDates.length ? (
-      //         <>
-      //           <Text style={styles.recentDateText}>
-      //             {recentDates.length === 1
-      //               ? moment(recentDates[0], 'YYYY-MM-DD').format('MM/DD/YYYY')
-      //               : `${recentDates.length} dates`}
-      //           </Text>
-      //           <Pressable
-      //             testID={media_center_test_ids.media_center_recent_wo_date_clear}
-      //             accessible={true}
-      //             accessibilityLabel={media_center_test_ids.media_center_recent_wo_date_clear}
-      //             hitSlop={8}
-      //             onPress={clearRecentDates}>
-      //             <Icon name="close-circle" size={iconSizeValue} color={Colors.gray6} />
-      //           </Pressable>
-      //         </>
-      //       ) : null}
-      //       <Pressable
-      //         testID={media_center_test_ids.media_center_recent_wo_calendar}
-      //         accessible={true}
-      //         accessibilityLabel={media_center_test_ids.media_center_recent_wo_calendar}
-      //         style={styles.recentCalendarBtn}
-      //         hitSlop={8}
-      //         onPress={openRecentCalendar}>
-      //         <CalendarIcon width={iconSizeValue} height={iconSizeValue} />
-      //       </Pressable>
-      //     </View>
-      //   );
-      // }
+      else if (item.sectionKey === 'recent') {
+        // Calendar at the header's edge: filters Recently Viewed by the dates picked in the
+        // work order list's calendar.
+        rightContent = (
+          <View style={styles.recentDateRow}>
+            {/* Picked date label and clear (x) - removed from the header.
+            {recentDates.length ? (
+              <>
+                <Text style={styles.recentDateText}>
+                  {recentDates.length === 1
+                    ? moment(recentDates[0], 'YYYY-MM-DD').format('MM/DD/YYYY')
+                    : `${recentDates.length} dates`}
+                </Text>
+                <Pressable
+                  testID={media_center_test_ids.media_center_recent_wo_date_clear}
+                  accessible={true}
+                  accessibilityLabel={media_center_test_ids.media_center_recent_wo_date_clear}
+                  hitSlop={8}
+                  onPress={clearRecentDates}>
+                  <Icon name="close-circle" size={iconSizeValue} color={Colors.gray6} />
+                </Pressable>
+              </>
+            ) : null}
+            */}
+            <Pressable
+              testID={media_center_test_ids.media_center_recent_wo_calendar}
+              accessible={true}
+              accessibilityLabel={media_center_test_ids.media_center_recent_wo_calendar}
+              style={styles.recentCalendarBtn}
+              hitSlop={8}
+              onPress={openRecentCalendar}>
+              <CalendarIcon width={iconSizeValue} height={iconSizeValue} />
+            </Pressable>
+          </View>
+        );
+      }
 
       return (
         <AttachmentSectionHeader
@@ -985,7 +987,7 @@ const Mediacenter = ({ navigation }) => {
       default:
         return null;
     }
-  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem, recentLoadingMore, openRecentWorkOrder]);
+  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem, recentLoadingMore, openRecentWorkOrder, openRecentCalendar]);
 
   if (loading) {
     return (
@@ -1024,16 +1026,15 @@ const Mediacenter = ({ navigation }) => {
         }
       />
       <View style={MediacenterStyles.bottomLine} />
-      {/* Calendar date filter - commented out for now.
-          Same calendar as the work order list; mounted only while open, as it is there. */}
-      {/* {recentCalendarVisible && (
+      {/* Same calendar as the work order list; mounted only while open, as it is there. */}
+      {recentCalendarVisible && (
         <WoCalendarModal
           visible={recentCalendarVisible}
           initialDates={recentDates}
           onApply={applyRecentDates}
           onClose={closeRecentCalendar}
         />
-      )} */}
+      )}
     </View>
   );
 };
