@@ -767,4 +767,19 @@ export default {
   PARTS_CARD_PRICE: 'Price',
   PARTS_CARD_STATUS: 'Status',
   PARTS_CARD_STOCK: 'Stock',
+
+  //............Work Orders route in Google Maps.............//
+  WO_ROUTE_BUTTON_HINT: 'Open the route from your location to these work orders in Google Maps',
+  WO_ROUTE_TITLE: 'Route to work orders',
+  WO_ROUTE_CLOSE: 'Close',
+  WO_ROUTE_LOAD_FAILED: 'The work orders could not be loaded. Try again.',
+  WO_ROUTE_NO_LOCATIONS: 'No work orders with a location match the current filters.',
+  WO_ROUTE_OPEN_FAILED: 'Google Maps could not be opened. Try again.',
+  WO_ROUTE_ABROAD:
+    'You are outside the country of these work orders, so the route starts at the work order nearest to you.',
+  WO_ROUTE_ABROAD_DIVISION:
+    "You are outside the country of these work orders, so the route starts at your division's address.",
+  WO_ROUTE_TOO_MANY_STOPS:
+    'Google Maps shows up to {n} stops, so the route covers the {n} nearest of {total} work order locations.',
+  WO_ROUTE_NO_LOCATION_COUNT: '{n} work order(s) have no location and are not on the route.',
 };

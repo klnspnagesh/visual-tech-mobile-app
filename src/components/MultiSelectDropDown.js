@@ -61,6 +61,11 @@ const MultiSelectDropDown = forwardRef(
       maxLength,
       onPendingSelectionChange,
       hideActions,
+      // Inside another scroll view (e.g. a sheet), let the list scroll within its
+      // own height so every item can be reached (Android needs this). Off by default.
+      nestedScroll = false,
+      // Extra style for the open list (e.g. a gap below the input). Off by default.
+      listStyle,
     },
     ref,
   ) => {
@@ -102,7 +107,8 @@ const MultiSelectDropDown = forwardRef(
 
       const filtered = searchTerms.length > 0
         ? data.filter(item =>
-            searchTerms.some(term => item[dropdownNameLabel].toLowerCase().includes(term))
+            // An item without a name doesn't match (and doesn't crash the search).
+            searchTerms.some(term => String(item?.[dropdownNameLabel] ?? '').toLowerCase().includes(term))
           )
         : data;
       setFilteredData(filtered);
@@ -121,21 +127,22 @@ const MultiSelectDropDown = forwardRef(
       setFilteredData(data || []);
     }, [value, data]);
 
+    // The parent is told outside the state update: calling its setState from
+    // inside setSelectedItems' updater made React warn ("Cannot update a
+    // component while rendering a different component").
     const toggleSelectHandler = (item) => {
-      setSelectedItems(prev => {
-        const exists = prev.some(i => i[dropdownIdLabel] === item[dropdownIdLabel]);
-        const updated = exists
-          ? prev.filter(i => i[dropdownIdLabel] !== item[dropdownIdLabel])
-          : [...prev, item];
+      const exists = selectedItems.some(i => i[dropdownIdLabel] === item[dropdownIdLabel]);
+      const updated = exists
+        ? selectedItems.filter(i => i[dropdownIdLabel] !== item[dropdownIdLabel])
+        : [...selectedItems, item];
 
-        setTextInput(updated.map(i => i[dropdownNameLabel]).join(', '));
-        onPendingSelectionChange?.(updated);
-        if (hideActions) {
-          setSavedSelectedItems(updated);
-          onItemSelect && onItemSelect(updated);
-        }
-        return updated;
-      });
+      setSelectedItems(updated);
+      setTextInput(updated.map(i => i[dropdownNameLabel]).join(', '));
+      onPendingSelectionChange?.(updated);
+      if (hideActions) {
+        setSavedSelectedItems(updated);
+        onItemSelect && onItemSelect(updated);
+      }
     };
 
     const dropDownHandler = () => {
@@ -271,13 +278,16 @@ const MultiSelectDropDown = forwardRef(
                 )} */}
         {handleDropdown && (
           <View
-          style={styles.dropdownWrapper(
-  remainingHeight,
-  openAbove,
-  heightHandlerValues,
-  isLabelRequired,
-  orientation
-)}
+          style={[
+            styles.dropdownWrapper(
+              remainingHeight,
+              openAbove,
+              heightHandlerValues,
+              isLabelRequired,
+              orientation,
+            ),
+            listStyle,
+          ]}
           >
             <FlatList
               data={textInput ? filteredData : data}
@@ -331,7 +341,7 @@ const MultiSelectDropDown = forwardRef(
               }}
               keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
-              nestedScrollEnabled={false}
+              nestedScrollEnabled={nestedScroll}
               style={styles.dropdownList}
               maxToRenderPerBatch={20}
               keyboardShouldPersistTaps="handled"
