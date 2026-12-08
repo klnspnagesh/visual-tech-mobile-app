@@ -82,6 +82,13 @@ const toScheduledTime = stime => {
 const scheduleSortKey = ({wo, assignment}) =>
   `${String(assignment?.sdate ?? wo?.work_order_date ?? '').slice(0, 10)}T${toScheduledTime(assignment?.stime)}`;
 
+// An API row's date and time as the card shows them, for sorting it among the
+// local rows (woListItems.scheduleSortValue).
+export const remoteRowSchedule = ({wo, assignment}) => ({
+  scheduled: String(assignment?.sdate ?? wo?.work_order_date ?? '').slice(0, 10),
+  scheduled_time: toScheduledTime(assignment?.stime),
+});
+
 export const compareRemoteRowsBySchedule = (a, b) =>
   scheduleSortKey(a).localeCompare(scheduleSortKey(b)) ||
   (Number(a.assignment?.stime) || 0) - (Number(b.assignment?.stime) || 0);

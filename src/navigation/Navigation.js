@@ -4,6 +4,7 @@ import {useThemeColors} from '../theme';
 import {isOpaqueWhite} from '../theme/themeColors';
 import {navigationRef} from './NavigationRef';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import WoListReorderScreen from '../screens/workorder/workorder/WoListReorderScreen';
 import Login from '../screens/login/Login';
 import DrawerNavigation from './DrawerNavigation';
 import ForgetPassword from '../screens/login/ForgetPassword';
@@ -201,6 +202,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={Strings.FLAT_RATE_CATALOG_SCREEN} component={LaborCatalogScreen} />
       <ProtectedStack.Screen name={Strings.FLAT_RATE_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
       <ProtectedStack.Screen name={Strings.CREATE_TASK_UI} component={CreateTaskScreen} />
+      <ProtectedStack.Screen name={Strings.WO_LIST_REORDER_SCREEN} component={WoListReorderScreen} />
       <ProtectedStack.Screen name={Strings.CUSTOMER_CONTACT} component={CustomerContact} />
       <ProtectedStack.Screen name={Strings.ALL_CUSTOMERS} component={AllCustomers} />
       <ProtectedStack.Screen name={Strings.FULLSCREENWITHZOOM} component={FullScreenWithZoom} />

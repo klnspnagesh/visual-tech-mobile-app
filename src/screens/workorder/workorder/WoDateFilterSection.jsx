@@ -21,10 +21,26 @@ import {
   findDownloadedAssignmentKey,
   compareRemoteRowsBySchedule,
   remotePreviewKey,
+  remoteRowSchedule,
   seedRemotePreviews,
 } from './workOrderUtils/RemoteWorkOrderPreview';
 import {renameText} from '../../../Hooks/usePageNames';
-import {useRolePermission} from '../../../utils/rolePermissions';
+import {useRolePermission, useRolePermissionUnlessDenied} from '../../../utils/rolePermissions';
+import {defaultListWindowFilter} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {
+  applyListOrder,
+  estimateItemKey,
+  estimateSortValue,
+  scheduleSortValue,
+  taskItemKey,
+  woItemKey,
+} from '../Store/woListItems';
+import {useWoListOrderStore} from '../Store/WoListOrderStore';
+
+// Same time: work order, then task, then estimate (as the default list).
+const WO_RANK = 0;
+const TASK_RANK = 1;
+const ESTIMATE_RANK = 2;
 
 const getTodayDateString = () => moment().format('YYYY-MM-DD');
 
@@ -152,7 +168,9 @@ const WoDateFilterSection = ({
     latestSearchRef.current = searchText;
 
     if (!searchText) {
-      transformWorkOrders({network, filterFn: () => true});
+      // Back to the default list: only the view-limit window's days, not
+      // work orders downloaded from the calendar for other days.
+      transformWorkOrders({network, filterFn: defaultListWindowFilter()});
       setSearch(text);
       showResults(null);
       setDateFilterIncludesToday(false);
@@ -218,42 +236,64 @@ const WoDateFilterSection = ({
   }, [network, showResults]);
 
   const isDateFiltered = dateFilteredResults !== null;
+  const canReorder = useRolePermissionUnlessDenied('workOrders.list.reorder');
+  const savedOrder = useWoListOrderStore(state => state.order);
+  // The calendar's Reset selects today, so Reset + Apply is a date filter of
+  // today alone: today's rows, which the tech can still reorder (sort icon
+  // stays, and their saved order applies). Any other day, or a search, hides it.
+  const isTodayOnly =
+    isDateFiltered &&
+    !search.trim() &&
+    selectedDates.length === 1 &&
+    selectedDates[0] === getTodayDateString();
+
+  // The reorder screen works on the whole default list, so any search is cleared first.
+  const onReorderPress = useCallback(() => {
+    if (search) searchFilterFunction('');
+    navigation.navigate(Strings.WO_LIST_REORDER_SCREEN);
+  }, [navigation, search, searchFilterFunction]);
 
   const flattenedDateFilteredResults = useMemo(() => {
     if (!isDateFiltered) return null;
     const flattened = [];
 
-    // Estimates dated on a selected day (local estimate_date, the day the card shows),
-    // first as in the unfiltered list. Only for a date filter, not for search results.
+    // Every row carries sortAt (its scheduled date + time on one local clock) and
+    // a rank; the whole list is sorted by them at the end, so estimates, tasks,
+    // today's work orders and the API's work orders mix by schedule.
+
+    // Estimates dated on a selected day (local estimate_date, the day the card shows).
+    // Only for a date filter, not for search results.
     if (selectedDates.length > 0 && !search.trim()) {
       const days = new Set(selectedDates);
       estimateIds.forEach(estimateId => {
         const date = estimatesById[estimateId]?.estimate_date;
         const day = date ? moment(date).format('YYYY-MM-DD') : null;
         if (day && days.has(day)) {
-          flattened.push({estimateId, key: `estimate-${estimateId}`});
+          flattened.push({estimateId, key: `estimate-${estimateId}`, listKey: estimateItemKey(estimateId), sortAt: estimateSortValue(date), rank: ESTIMATE_RANK});
         }
       });
-      // Then tasks scheduled on a selected day (already in schedule order).
+      // Tasks scheduled on a selected day.
       visibleTaskIds.forEach(taskId => {
-        const day = String(tasksById[taskId]?.scheduled ?? '').slice(0, 10);
+        const task = tasksById[taskId];
+        const day = String(task?.scheduled ?? '').slice(0, 10);
         if (days.has(day)) {
-          flattened.push({taskId, key: `task-${taskId}`});
+          flattened.push({taskId, key: `task-${taskId}`, listKey: taskItemKey(taskId), sortAt: scheduleSortValue(task?.scheduled, task?.scheduled_time), rank: TASK_RANK});
         }
       });
     }
 
     // A search (here: a work order number sent to the API) also lists the
-    // tasks that match it locally, ahead of the work orders.
+    // tasks that match it locally.
     if (search.trim()) {
       visibleTaskIds.forEach(taskId => {
-        if (taskMatchesSearch(tasksById[taskId], search)) {
-          flattened.push({taskId, key: `task-${taskId}`});
+        const task = tasksById[taskId];
+        if (taskMatchesSearch(task, search)) {
+          flattened.push({taskId, key: `task-${taskId}`, sortAt: scheduleSortValue(task?.scheduled, task?.scheduled_time), rank: TASK_RANK});
         }
       });
     }
 
-    // Today's assignments from zustand first, already sorted by schedule.
+    // Today's assignments from zustand (today is never fetched from the API).
     if (dateFilterIncludesToday) {
       const today = getTodayDateString();
       (allWoAssignAndWoIdsMaster || [])
@@ -265,6 +305,9 @@ const WoDateFilterSection = ({
           flattened.push({
             assignmentId: item.assignmentId,
             key: `today-${item.assignmentId}`,
+            listKey: woItemKey(item.assignmentId),
+            sortAt: scheduleSortValue(item.scheduled, item.scheduled_time),
+            rank: WO_RANK,
           });
         });
     }
@@ -275,17 +318,30 @@ const WoDateFilterSection = ({
       const assignments = wo?.assignments?.length ? wo.assignments : [null];
       assignments.forEach((assignment, idx) => apiRows.push({wo, assignment, idx}));
     }
+    // compareRemoteRowsBySchedule first: it settles equal times by the raw stime,
+    // and the final sort keeps that order (Array.sort is stable).
     apiRows.sort(compareRemoteRowsBySchedule).forEach(({wo, assignment, idx}) => {
+      const schedule = remoteRowSchedule({wo, assignment});
       // Downloaded rows use their real assignment; the rest use the preview seedRemotePreviews stored.
       const downloadedKey = findDownloadedAssignmentKey(workOrdersById, wo?.interface_number, assignment?.assignment_id, techniciansById);
       flattened.push({
         assignmentId: downloadedKey ?? remotePreviewKey(wo, assignment),
         // Changes once the row is downloaded, so the card remounts on its real data.
         key: `wo-${wo?.interface_number}-${assignment?.assignment_id ?? idx}-${downloadedKey ? 'local' : 'remote'}`,
+        sortAt: scheduleSortValue(schedule.scheduled, schedule.scheduled_time),
+        rank: WO_RANK,
       });
     });
-    return flattened;
-  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById]);
+
+    // One timeline, earliest first; no date at the bottom.
+    const sorted = flattened.sort((a, b) => {
+      if (a.sortAt !== b.sortAt) return a.sortAt < b.sortAt ? -1 : 1;
+      return a.rank - b.rank;
+    });
+    if (!isTodayOnly || !canReorder) return sorted;
+    // Today alone: the tech's saved order on top, as in the default list.
+    return applyListOrder(sorted.map(row => ({key: row.listKey, row})), savedOrder).map(({row}) => row);
+  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById, isTodayOnly, canReorder, savedOrder]);
 
   return (
     <View style={styles.container}>
@@ -294,6 +350,7 @@ const WoDateFilterSection = ({
         onSearchChange={searchFilterFunction}
         onCalendarPress={onCalendarPress}
         onFilterPress={onFilterPress}
+        onReorderPress={canReorder && (!isDateFiltered || isTodayOnly) ? onReorderPress : undefined}
         isOnline={network}
       />
       { isDateFiltered ? (
