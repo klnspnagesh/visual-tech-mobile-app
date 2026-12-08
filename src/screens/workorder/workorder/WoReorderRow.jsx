@@ -1,46 +1,95 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
 import moment from 'moment';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import {work_order_test_ids} from '../../../utils/AutomationTestId';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
+import useEstimateStore from '../../estimate/store/useEstimateStore';
+import useTaskStore from '../../../store/UseTaskStore';
+import {formatTaskScheduled, getTaskTitle} from '../../task/components/list/WoTaskCard';
+import {MathTruncStringHandler} from '../../../components/MathTruncHandler';
+import {renameText} from '../../../Hooks/usePageNames';
+import {ESTIMATE_ITEM, TASK_ITEM} from '../Store/woListItems';
 import DragDotsIcon from '../../../assets/Images/DragDots.svg';
 
-// One compact row in reorder mode: enough to tell the work orders apart, small
-// enough that a day's list fits on screen while dragging. WoReorderList moves
-// it; every row is the same height (the date line is always there), which is
-// what lets the list place rows by index.
-const WoReorderRow = ({assignmentId, scheduled, scheduledTime, isActive}) => {
-  const item = useWorkOrderListStore(state => state.workOrdersById?.[assignmentId]);
-  const number = item?.interfacenumber || item?.id;
-  const when = [
-    scheduled ? moment(scheduled).format('MM/DD') : '',
-    scheduledTime ? moment(scheduledTime, 'HH:mm:ss').format('h:mm A') : '',
-  ].filter(Boolean).join(' ');
+// What one row shows: a name (gives way when space runs out), a number (always
+// shows), the type, and when it is scheduled.
+const useRowText = item => {
+  const wo = useWorkOrderListStore(state =>
+    item.type === TASK_ITEM || item.type === ESTIMATE_ITEM ? null : state.workOrdersById?.[item.assignmentId],
+  );
+  const task = useTaskStore(state => (item.type === TASK_ITEM ? state.tasksById?.[item.taskId] : null));
+  const estimate = useEstimateStore(state =>
+    item.type === ESTIMATE_ITEM ? state.estimatesById?.[item.estimateId] : null,
+  );
+
+  if (item.type === TASK_ITEM) {
+    return {name: getTaskTitle(task), number: '', type: renameText('Task'), when: formatTaskScheduled(task)};
+  }
+  if (item.type === ESTIMATE_ITEM) {
+    const date = estimate?.estimate_date ? moment(estimate.estimate_date) : null;
+    return {
+      name: estimate?.name || renameText('Estimate'),
+      number: MathTruncStringHandler(estimate?.interface_number || estimate?.estimate_id || ''),
+      type: renameText('Estimate'),
+      when: date?.isValid() ? date.local().format('MM/DD/YYYY h:mm A') : '',
+    };
+  }
+  const time = item.scheduled_time ? moment(String(item.scheduled_time).slice(0, 8), 'HH:mm:ss', true) : null;
+  return {
+    name: wo?.name,
+    number: wo?.interfacenumber || wo?.id,
+    type: renameText('Work Order'),
+    when: [
+      item.scheduled ? moment(item.scheduled).format('MM/DD/YYYY') : '',
+      time?.isValid() ? time.format('h:mm A') : '',
+    ].filter(Boolean).join(' '),
+  };
+};
+
+// Automation id: a work order keeps its assignment id alone (as before);
+// tasks and estimates carry their type, so ids never clash.
+const rowTestKey = item =>
+  item.type === TASK_ITEM
+    ? `task_${item.taskId}`
+    : item.type === ESTIMATE_ITEM
+      ? `estimate_${item.estimateId}`
+      : String(item.assignmentId);
+
+// One compact row on the reorder screen (WoListReorderScreen): enough to tell
+// the rows apart, small enough that a day's list fits on screen while
+// dragging. A long press anywhere on the row picks it up.
+const WoReorderRow = ({item, drag, isActive}) => {
+  const {name, number, type, when} = useRowText(item);
+  const testKey = rowTestKey(item);
 
   return (
-    <View
-      testID={work_order_test_ids.work_order_list_reorder_row(assignmentId)}
+    <Pressable
+      testID={work_order_test_ids.work_order_list_reorder_row(testKey)}
       accessible={true}
-      accessibilityLabel={work_order_test_ids.work_order_list_reorder_row(assignmentId)}
+      accessibilityLabel={work_order_test_ids.work_order_list_reorder_row(testKey)}
+      onLongPress={drag}
+      delayLongPress={150}
+      disabled={isActive}
       style={[styles.row, isActive && styles.rowActive]}>
       <View style={styles.textBlock}>
-        {/* The name gives way when space runs out; the number always shows. */}
         <View style={styles.titleRow}>
-          <Text style={[styles.title, styles.name]} numberOfLines={1}>{item?.name}</Text>
+          <Text style={[styles.title, styles.name]} numberOfLines={1}>{name}</Text>
           {!!number && <Text style={[styles.title, styles.number]}>#{number}</Text>}
         </View>
-        <Text style={styles.subtitle} numberOfLines={1}>{when || ' '}</Text>
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {[type, when].filter(Boolean).join(' · ')}
+        </Text>
       </View>
       <View
-        testID={work_order_test_ids.work_order_list_reorder_handle(assignmentId)}
+        testID={work_order_test_ids.work_order_list_reorder_handle(testKey)}
         accessible={true}
-        accessibilityLabel={work_order_test_ids.work_order_list_reorder_handle(assignmentId)}
+        accessibilityLabel={work_order_test_ids.work_order_list_reorder_handle(testKey)}
         style={styles.handle}>
         <DragDotsIcon width={theme.iconSize.base} height={theme.iconSize.base} />
       </View>
-    </View>
+    </Pressable>
   );
 };
 
@@ -50,6 +99,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: theme.spacing.sm,
     paddingVertical: theme.spacing.md,
     paddingLeft: theme.spacing.md,
     borderWidth: 1,

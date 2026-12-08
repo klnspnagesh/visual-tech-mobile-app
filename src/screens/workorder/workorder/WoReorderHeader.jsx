@@ -1,24 +1,20 @@
-import React, {useCallback} from 'react';
+import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import CustomText from '../../../components/atoms/CustomText';
 import {ScaleLimit, HEADER_SCALE_LIMIT} from '../../../theme/ScaleLimit';
 import {theme} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import {work_order_test_ids} from '../../../utils/AutomationTestId';
-import {useWoListOrderStore} from '../Store/WoListOrderStore';
 import BackIcon from '../../../assets/Images/HeaderBack.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 
 const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
 const ICON_SIZE = 26;
 
-// Stands in for the Work Orders header while the list is reordered: the back
-// arrow leaves without saving, Save keeps the new order. Laid out like Header
-// (same side columns and title) so the bar doesn't jump when it swaps in.
-const WoReorderHeader = ({title, headerStyle, textColor, textSize}) => {
-  const onCancel = useCallback(() => useWoListOrderStore.getState().stopReordering(), []);
-  const onSave = useCallback(() => useWoListOrderStore.getState().saveDraft(), []);
-
+// Header of the reorder screen (WoListReorderScreen): the back arrow leaves
+// without saving, Save keeps the new order. Laid out like Header (same side
+// columns and title) so it matches the Work Orders header.
+const WoReorderHeader = ({title, headerStyle, textColor, textSize, onCancel, onSave}) => {
   return (
     <View>
       <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>

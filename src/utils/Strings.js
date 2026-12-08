@@ -101,6 +101,8 @@ export default {
   THEREARENOWOTODISPLAY: 'There are no Work Orders to display',
   WO_REORDER_HINT: 'Drag items into the order you want',
   WO_REORDER_RESET: 'Reset',
+  WO_REORDER_TITLE: 'Reorder List',
+  WO_LIST_REORDER_SCREEN: 'WoListReorderScreen',
   TASKSTATUSDONE: 'Done',
   TASKSTATUSSTARTED: 'Started',
   TASKSTATUSARRIVED: 'Arrived',

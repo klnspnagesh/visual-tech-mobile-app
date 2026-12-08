@@ -19,6 +19,7 @@ export const work_order_test_ids = {
   work_order_list_reorder_cancel: 'work_order_list_reorder_cancel',
   work_order_list_reorder_save: 'work_order_list_reorder_save',
   work_order_list_reorder_reset: 'work_order_list_reorder_reset',
+  work_order_list_reorder_list: 'work_order_list_reorder_list',
   work_order_list_reorder_row: (assignmentId) => `work_order_list_reorder_row_${assignmentId}`,
   work_order_list_reorder_handle: (assignmentId) => `work_order_list_reorder_handle_${assignmentId}`,
   work_order_list_filter_close: 'work_order_list_filter_close',

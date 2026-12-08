@@ -1,7 +1,6 @@
 ﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
-import WoReorderHeader from './workorder/WoReorderHeader';
 import {
   getModifiedWoByDate,
   fetchRolePermissionBundleAsync,
@@ -29,7 +28,6 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderEquipment';
-import { useWoListOrderStore } from './Store/WoListOrderStore';
 import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
@@ -47,8 +45,6 @@ const REFRESH_WINDOW_OVERLAP_MS = 2 * 60 * 1000;
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
-  // Reordering swaps the header for back arrow + Save (WoReorderHeader).
-  const isReorderingList = useWoListOrderStore(state => state.isReordering);
   const { saveFlagForSocketRender } = useWebSocket();
   const { resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin } = UseAppContext();
@@ -212,14 +208,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   return (
     <View style={Workorderstyles.mainView}>
       <View style={Workorderstyles.mainView}>
-        {isReorderingList ? (
-          <WoReorderHeader
-            title={Strings.WORKORDERS}
-            headerStyle={Workorderstyles.headerStyle}
-            textColor={Colors.shadow}
-            textSize={theme.fontSize.xl}
-          />
-        ) : (
         <Header
           IconWidth={theme.iconSize.px23}
           IconHeight={theme.iconSize.px23}
@@ -232,7 +220,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
-        )}
         {!loading || !isFirstLoad.current ? (
           <>
             <WoDateFilterSection
