@@ -489,6 +489,7 @@ export default {
   ALLLOGS: 'All Logs',
   REPORTABUG:'Report a Bug',
   TIMELOG:'Time Log',
+  TIMELOG_NO_ACCESS: "You don't have permission to view the time log.",
   ACTIVEWORKORDER:'Active Work Order',
   LARGE: 'large',
   CHECKED: 'checked',

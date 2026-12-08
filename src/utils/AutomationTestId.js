@@ -775,6 +775,7 @@ export const labor_test_ids = {
   labor_time_sheet_lock_toggle: 'labor_time_sheet_lock_toggle',
   labor_time_sheet_save: 'labor_time_sheet_save_button',
   labor_time_sheet_total_lock_toggle: 'labor_time_sheet_total_lock_toggle',
+  labor_time_sheet_no_access: 'labor_time_sheet_no_access',
   labor_dropdown_clear_date: 'labor_dropdown_clear_date',
   labor_type_time_edit: (id) => `labor_type_time_edit_${id}`,
   labor_edit_time_back: 'labor_edit_time_back_button',
