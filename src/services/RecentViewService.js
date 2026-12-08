@@ -5,7 +5,8 @@ import { getWorkOrderMemoryBoardNote } from '../sqlDatabase/LocalDbComponents/Me
 import { APIMETHODS, notesTagsTypes, ViewType } from '../utils/constants';
 
 // File Room's "Recently Viewed Work Orders" - same paged POST the web's File Room
-// sends. Payload: { TechnicianCode, TechDate, SponsorId, Page, PageSize };
+// sends. Payload: { TechnicianCode, TechDate, SponsorId, Page, PageSize }, or with the
+// calendar's dates { SponsorId, Dates: ['YYYY-MM-DD', ...], Page, PageSize };
 // reply: { success, data: [...], total_count }. The server records the views.
 export const getRecentViewWorkOrders = async payload => {
   try {
