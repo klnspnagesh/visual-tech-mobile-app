@@ -68,6 +68,9 @@ const Search = ({
   onFocus,
   onFilterPress,
   isFilterActive,
+  // The filter button's automation id, for a screen whose Appium tests already
+  // use their own (e.g. the work order list's).
+  filterTestId = reusable_component_test_ids.search_filter_button,
 }) => {
   // See atoms/InputPlaceholder: Android otherwise clips a placeholder longer
   // than the field ("Please input search" at a large text size). Drawn over
@@ -155,9 +158,9 @@ const Search = ({
       )}
       {onFilterPress ? (
         <Pressable
-          testID={reusable_component_test_ids.search_filter_button}
+          testID={filterTestId}
           accessible={true}
-          accessibilityLabel={reusable_component_test_ids.search_filter_button}
+          accessibilityLabel={filterTestId}
           onPress={onFilterPress}
           style={styles.filterSlot}
           hitSlop={8}>

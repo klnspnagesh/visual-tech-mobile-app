@@ -86,6 +86,35 @@ describe('locateWorkOrders', () => {
     expect(geocodeChunk.mock.calls.map(([chunk]) => chunk.length)).toEqual([100, 50]);
   });
 
+  it('asks for every chunk at once, not one after another', async () => {
+    const many = Array.from({length: 250}, (_, i) => wo(String(i), {}, {address: `${i} Oak St`}));
+    const releases = [];
+    const geocodeChunk = jest.fn(
+      addresses => new Promise(resolve => releases.push(() => resolve(addresses.map(() => AUSTIN)))),
+    );
+    const run = locateWorkOrders(many, geocodeChunk);
+    await Promise.resolve();
+    // All three chunks asked for before any has answered.
+    expect(geocodeChunk).toHaveBeenCalledTimes(3);
+    releases.forEach(release => release());
+    const {located, missing} = await run;
+    expect(located).toHaveLength(250);
+    expect(missing).toBe(0);
+  });
+
+  it('failure: a failed chunk only loses its own addresses when the chunks run together', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const many = Array.from({length: 150}, (_, i) => wo(String(i), {}, {address: `${i} Oak St`}));
+    const geocodeChunk = jest.fn(async addresses => {
+      if (addresses.length === 100) throw new Error('vtapi down');
+      return addresses.map(() => AUSTIN);
+    });
+    const {located, missing} = await locateWorkOrders(many, geocodeChunk);
+    expect(located).toHaveLength(50);
+    expect(missing).toBe(100);
+    console.error.mockRestore();
+  });
+
   it('counts work orders with no location', async () => {
     const geocodeChunk = jest.fn(async addresses => addresses.map(() => null));
     const {located, missing} = await locateWorkOrders(

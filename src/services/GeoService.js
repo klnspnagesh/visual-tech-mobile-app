@@ -4,7 +4,11 @@ import {ninePackApi} from './ApiClient';
 
 // Geocoding goes through vtapi only, never a Google API directly.
 
-const POSITION_TIMEOUT_MS = 8000;
+// The route only orders stops nearest-first and checks the country, so a
+// recent or network-level fix is plenty: a cached one comes back at once,
+// where a fresh high-accuracy GPS fix took seconds before Maps opened.
+const POSITION_TIMEOUT_MS = 3000;
+const POSITION_MAX_AGE_MS = 10 * 60 * 1000;
 
 const pickCoordinates = row => ({
   latitude: row?.latitude ?? row?.lat,
@@ -50,8 +54,8 @@ const hasLocationPermission = async () => {
   return (await Geolocation.requestAuthorization('whenInUse')) === 'granted';
 };
 
-// The device position at high accuracy, or null when denied, unavailable or
-// not found within POSITION_TIMEOUT_MS. Never rejects.
+// The device position (a fix up to POSITION_MAX_AGE_MS old will do), or null
+// when denied, unavailable or not found within POSITION_TIMEOUT_MS. Never rejects.
 export const getDevicePosition = async () => {
   try {
     if (!(await hasLocationPermission())) return null;
@@ -65,7 +69,7 @@ export const getDevicePosition = async () => {
       Geolocation.getCurrentPosition(
         ({coords}) => done(coords ? {latitude: coords.latitude, longitude: coords.longitude} : null),
         () => done(null),
-        {enableHighAccuracy: true, timeout: POSITION_TIMEOUT_MS, maximumAge: 30000},
+        {enableHighAccuracy: false, timeout: POSITION_TIMEOUT_MS, maximumAge: POSITION_MAX_AGE_MS},
       );
     });
   } catch (error) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
 import Search from '../search/Search';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
@@ -7,13 +7,13 @@ import {theme} from '../../../theme';
 import {SearchDimensions} from '../../../utils/Values';
 import {scale} from '../../../utils/Responsive';
 import {work_order_test_ids} from '../../../utils/AutomationTestId';
-import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
-import FilterIcon from '../../../assets/Images/Filter.svg';
 import CarIcon from '../../../assets/Images/Car.svg';
-import SortIcon from '../../../assets/Images/SortList.svg';
 
 
-const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onVehiclePress, showRouteButton, routeLoading, onFilterPress, onReorderPress, isOnline}) => (
+// The list's search box with the Filters button inside it, and the car (route)
+// button. filterActive: statuses / call types are filtering the list (the filter
+// icon shows it). The calendar and Reorder List are in the Filters sheet.
+const WoListSearchHeader = ({search, onSearchChange, onVehiclePress, showRouteButton, routeLoading, onFilterPress, filterActive = false}) => (
   <View style={styles.listHeaderStyle}>
     <View style={styles.searchRow}>
       <Search
@@ -31,29 +31,11 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onVehicleP
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
         automationTestId={work_order_test_ids.work_order_list_search_input}
+        // Filter inside the search box, on its right (same Appium id as before).
+        onFilterPress={onFilterPress}
+        isFilterActive={filterActive}
+        filterTestId={work_order_test_ids.work_order_list_filter_button}
       />
-      {isOnline && (
-        <Pressable
-          testID={work_order_test_ids.work_order_list_calendar_button}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.work_order_list_calendar_button}
-          style={styles.headerIconButton}
-          hitSlop={8}
-          onPress={onCalendarPress}>
-          <CalendarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-        </Pressable>
-      )}
-      {!!onReorderPress && (
-        <Pressable
-          testID={work_order_test_ids.work_order_list_reorder_button}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.work_order_list_reorder_button}
-          style={styles.headerIconButton}
-          hitSlop={8}
-          onPress={onReorderPress}>
-          <SortIcon width={26} height={26} />
-        </Pressable>
-      )}
       {/* <Pressable
         testID={work_order_test_ids.work_order_list_vehicle_button}
         accessible={true}
@@ -72,21 +54,24 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onVehicleP
           accessibilityLabel={work_order_test_ids.wo_sidebar_show_map}
           accessibilityHint={Strings.WO_ROUTE_BUTTON_HINT}
           accessibilityState={{busy: routeLoading}}
-          style={[styles.headerIconButton, routeLoading && styles.headerIconBusy]}
+          style={styles.headerIconButton}
           hitSlop={8}
           onPress={onVehiclePress}>
-          <CarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          {/* While the route loads: a spinner in the car's place, so it's clear
+              something is happening (a second tap is ignored). */}
+          {routeLoading ? (
+            <View style={styles.routeSpinner}>
+              <ActivityIndicator
+                testID={work_order_test_ids.wo_route_loading}
+                size="small"
+                color={Colors.black3}
+              />
+            </View>
+          ) : (
+            <CarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          )}
         </Pressable>
       )}
-      <Pressable
-        testID={work_order_test_ids.work_order_list_filter_button}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.work_order_list_filter_button}
-        style={styles.headerIconButton}
-        hitSlop={8}
-        onPress={onFilterPress}>
-        <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.black3} />
-      </Pressable>
     </View>
   </View>
 );
@@ -120,8 +105,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // While the route loads; a second tap is ignored.
-  headerIconBusy: {
-    opacity: 0.4,
+  // The spinner takes the car icon's space, so the header doesn't shift.
+  routeSpinner: {
+    width: theme.iconSize.base,
+    height: theme.iconSize.base,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

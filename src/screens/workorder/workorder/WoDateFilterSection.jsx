@@ -3,7 +3,6 @@ import {Alert, FlatList, Linking, StyleSheet, View} from 'react-native';
 import moment from 'moment';
 import Strings from '../../../utils/Strings';
 import EmptyListView from '../../../components/molecules/EmptyListView';
-import WoCalendarModal from '../modals/calendarmodal/WoCalendarModal';
 import WoFilterModal from '../modals/wofiltermodal/WoFilterModal';
 import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
@@ -46,6 +45,7 @@ import {
   woItemKey,
 } from '../Store/woListItems';
 import {useWoListOrderStore} from '../Store/WoListOrderStore';
+import {arrangeListRows, hasListFilters, listRowFields} from './workOrderUtils/woListSort';
 
 const fillIn = (text, params) =>
   Object.entries(params).reduce((out, [key, value]) => out.split(`{${key}}`).join(String(value)), text);
@@ -90,6 +90,10 @@ const WoDateFilterSection = ({
   const {workOrdersById, techniciansById} = useWorkOrderListStore.getState();
   // Subscribed (not getState) so today's rows track downloads/status changes.
   const allWoAssignAndWoIdsMaster = useWorkOrderListStore(state => state.allWoAssignAndWoIdsMaster);
+  // The order picked in the Filters sheet (Sort by + ascending / descending).
+  const listSort = useWorkOrderListStore(state => state.listSort);
+  // And its filters (statuses, call types ticked).
+  const listFilters = useWorkOrderListStore(state => state.listFilters);
   const network = useIsConnected();
   const estimateIds = useEstimateStore(state => state.estimateIds);
   const estimatesById = useEstimateStore(state => state.estimatesById);
@@ -100,7 +104,6 @@ const WoDateFilterSection = ({
   const visibleTaskIds = useMemo(() => (canViewTasks ? taskIds : []), [canViewTasks, taskIds]);
 
   const [search, setSearch] = useState('');
-  const [datePickerStatus, setDatePickerStatus] = useState(false);
   const [selectedDates, setSelectedDates] = useState([]);
   const [dateFilteredResults, setDateFilteredResults] = useState(null);
   // Today is never fetched from the API - when it is part of the applied date
@@ -136,21 +139,12 @@ const WoDateFilterSection = ({
     },
   }), [showResults]);
 
-  const onCalendarPress = useCallback(() => {
-    setDatePickerStatus(true);
-  }, []);
-
-  const handleDatePickerModal = useCallback(() => {
-    setDatePickerStatus(prev => !prev);
-  }, []);
-
   const handleDatesApply = useCallback(async (dates) => {
     setSelectedDates(dates);
     remoteQueryRef.current = null;
     if (!dates?.length) {
       showResults(null);
       setDateFilterIncludesToday(false);
-      setDatePickerStatus(false);
       const assignmentFilterMode = useWorkOrderListStore.getState().assignmentFilterMode;
       await getAssaignmentViaOpen(assignmentFilterMode == 'open' ? true: false);
       return;
@@ -163,7 +157,6 @@ const WoDateFilterSection = ({
     // Only today selected - everything needed is already in zustand.
     if (!otherDates.length) {
       showResults([]);
-      setDatePickerStatus(false);
       return;
     }
 
@@ -194,8 +187,6 @@ const WoDateFilterSection = ({
       console.error('getFilteredWoByDatesAsync - error:', error);
       Alert.alert('Error', renameText('Failed to fetch work orders for the selected dates.'));
       showResults([]);
-    } finally {
-      setDatePickerStatus(false);
     }
   }, [showResults]);
 
@@ -203,8 +194,17 @@ const WoDateFilterSection = ({
     setFilterModalVisible(true);
   }, []);
 
+  // The Filters sheet's last Search (sort, statuses, call types): it opens as it was left.
+  const [sheetFilters, setSheetFilters] = useState(null);
+
+  // The Filters sheet's Search: the list's order (Sort by + direction) and only
+  // the cards with a ticked status / call type (none ticked: all). Both are kept
+  // in the store, so every rebuild of the list keeps them (woListSort: arrangeListRows).
   const handleFilterApply = useCallback((filters) => {
-    // TODO: wire up work order filtering with the selected filters
+    setSheetFilters(filters);
+    const {setListSort, setListFilters} = useWorkOrderListStore.getState();
+    setListSort({sort: filters?.sort, order: filters?.sortOrder});
+    setListFilters({statuses: filters?.status, callTypes: filters?.callTypeCodes});
   }, []);
 
   const searchFilterFunction = useCallback(async (text = '') => {
@@ -385,10 +385,22 @@ const WoDateFilterSection = ({
       if (a.sortAt !== b.sortAt) return a.sortAt < b.sortAt ? -1 : 1;
       return a.rank - b.rank;
     });
-    if (!isTodayOnly || !canReorder) return sorted;
     // Today alone: the tech's saved order on top, as in the default list.
-    return applyListOrder(sorted.map(row => ({key: row.listKey, row})), savedOrder).map(({row}) => row);
-  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById, isTodayOnly, canReorder, savedOrder]);
+    const ordered =
+      !isTodayOnly || !canReorder
+        ? sorted
+        : applyListOrder(sorted.map(row => ({key: row.listKey, row})), savedOrder).map(({row}) => row);
+    // Then the Filters sheet's filters (statuses, call types ticked) and sort
+    // (Sort by + direction) for every card; a sort starts from the scheduled
+    // timeline, the usual one (Date ascending) shows `ordered`.
+    return arrangeListRows({
+      scheduledRows: sorted,
+      usualRows: ordered,
+      listSort,
+      listFilters,
+      getFields: row => listRowFields(row, {workOrdersById, tasksById, estimatesById}),
+    });
+  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById, isTodayOnly, canReorder, savedOrder, listSort, listFilters]);
 
   // Car icon: route in Google Maps from the current location through the listed
   // work orders, in list order. Coordinates come from the customer; the work
@@ -466,13 +478,12 @@ const WoDateFilterSection = ({
       <WoListSearchHeader
         search={search}
         onSearchChange={searchFilterFunction}
-        onCalendarPress={onCalendarPress}
         onVehiclePress={onVehiclePress}
         showRouteButton={canShowRoute}
         routeLoading={routeLoading}
         onFilterPress={onFilterPress}
-        onReorderPress={canReorder && (!isDateFiltered || isTodayOnly) ? onReorderPress : undefined}
-        isOnline={network}
+        // The filter icon shows when statuses / call types are filtering the list.
+        filterActive={hasListFilters(listFilters)}
       />
       { isDateFiltered ? (
         <FlatList
@@ -512,20 +523,22 @@ const WoDateFilterSection = ({
         />
       )}
 
-      {datePickerStatus && (
-        <WoCalendarModal
-          visible={datePickerStatus}
-          initialDates={selectedDates}
-          onApply={handleDatesApply}
-          onClose={() => handleDatePickerModal()}
-        />
-      )}
-
       {filterModalVisible && (
         <WoFilterModal
           visible={filterModalVisible}
           onClose={() => setFilterModalVisible(false)}
           onApply={handleFilterApply}
+          // The list's date filter, picked in the sheet's calendar.
+          calendarDates={selectedDates}
+          onApplyDates={handleDatesApply}
+          isOnline={network}
+          initialFilters={sheetFilters}
+          // The list's search, also in the sheet (above the calendar).
+          searchText={search}
+          onSearchText={searchFilterFunction}
+          // Reorder List (drag the cards into an order), from the Filters sheet:
+          // when the role may reorder, and for the default list or today alone.
+          onReorderPress={canReorder && (!isDateFiltered || isTodayOnly) ? onReorderPress : undefined}
         />
       )}
 

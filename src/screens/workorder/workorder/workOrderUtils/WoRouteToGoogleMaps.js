@@ -74,10 +74,10 @@ export const fromApiWorkOrder = wo => ({
 });
 
 // Saved coordinates first; every other work order's address is geocoded, each
-// distinct address once, GEOCODE_CHUNK_SIZE per call. geocodeChunk(addresses)
-// resolves to [{ latitude, longitude } | null] in the same order. A failed
-// chunk only loses its own addresses. Returns the located rows in list order
-// and how many work orders have no location.
+// distinct address once, GEOCODE_CHUNK_SIZE per call, the calls at the same
+// time. geocodeChunk(addresses) resolves to [{ latitude, longitude } | null] in
+// the same order. A failed chunk only loses its own addresses. Returns the
+// located rows in list order and how many work orders have no location.
 export const locateWorkOrders = async (workOrders, geocodeChunk) => {
   const saved = workOrders.map(wo => toValidCoordinates(wo.latitude, wo.longitude));
   const addresses = [
@@ -86,19 +86,24 @@ export const locateWorkOrders = async (workOrders, geocodeChunk) => {
     ),
   ];
 
-  const geocoded = new Map();
+  const chunks = [];
   for (let i = 0; i < addresses.length; i += GEOCODE_CHUNK_SIZE) {
-    const chunk = addresses.slice(i, i + GEOCODE_CHUNK_SIZE);
-    try {
-      const results = (await geocodeChunk(chunk)) || [];
-      chunk.forEach((address, idx) => {
-        const coords = toValidCoordinates(results[idx]?.latitude, results[idx]?.longitude);
-        if (coords) geocoded.set(address, coords);
-      });
-    } catch (error) {
-      console.error('Route geocode error:', error);
-    }
+    chunks.push(addresses.slice(i, i + GEOCODE_CHUNK_SIZE));
   }
+  const geocoded = new Map();
+  await Promise.all(
+    chunks.map(async chunk => {
+      try {
+        const results = (await geocodeChunk(chunk)) || [];
+        chunk.forEach((address, idx) => {
+          const coords = toValidCoordinates(results[idx]?.latitude, results[idx]?.longitude);
+          if (coords) geocoded.set(address, coords);
+        });
+      } catch (error) {
+        console.error('Route geocode error:', error);
+      }
+    }),
+  );
 
   const located = [];
   let missing = 0;
