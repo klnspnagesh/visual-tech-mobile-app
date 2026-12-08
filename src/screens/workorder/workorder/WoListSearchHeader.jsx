@@ -10,9 +10,10 @@ import {work_order_test_ids} from '../../../utils/AutomationTestId';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
 import CarIcon from '../../../assets/Images/Car.svg';
+import SortIcon from '../../../assets/Images/SortList.svg';
 
 
-const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onVehiclePress, showRouteButton, routeLoading, onFilterPress, isOnline}) => (
+const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onVehiclePress, showRouteButton, routeLoading, onFilterPress, onReorderPress, isOnline}) => (
   <View style={styles.listHeaderStyle}>
     <View style={styles.searchRow}>
       <Search
@@ -40,6 +41,17 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onVehicleP
           hitSlop={8}
           onPress={onCalendarPress}>
           <CalendarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+        </Pressable>
+      )}
+      {!!onReorderPress && (
+        <Pressable
+          testID={work_order_test_ids.work_order_list_reorder_button}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_list_reorder_button}
+          style={styles.headerIconButton}
+          hitSlop={8}
+          onPress={onReorderPress}>
+          <SortIcon width={26} height={26} />
         </Pressable>
       )}
       {/* <Pressable
