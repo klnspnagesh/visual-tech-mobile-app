@@ -59,6 +59,21 @@ export const useRolePermissionUnlessDenied = (key) =>
 export const useRolePermissionsReady = () =>
   useRolePermissionsStore(state => state.rolePermissionsLoaded);
 
+/**
+ * For flags that default to granted: true unless the leaf is explicitly
+ * false, so a key the server doesn't send yet still allows the feature.
+ * False until permissions have loaded, so a denied user never sees it flash.
+ */
+export const useRolePermissionNotDenied = (key) =>
+  useRolePermissionsStore(state => {
+    if (!state.rolePermissionsLoaded) return false;
+    const value = key.split('.').reduce(
+      (node, segment) => (node === null || node === undefined ? undefined : node[segment]),
+      state.rolePermissions,
+    );
+    return value !== false;
+  });
+
 export const getIsManualWorkflow = () => {
   const canUseManualWorkflow = getRolePermission(workflowPermission('Manual'));
   const canUseAutomationWorkflow = getRolePermission(workflowPermission('Automation'));

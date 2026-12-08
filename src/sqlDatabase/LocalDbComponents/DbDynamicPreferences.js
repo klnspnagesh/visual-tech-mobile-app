@@ -55,6 +55,21 @@ export const fieldsShowHidePreference = (fields, type) => {
   return updatedFields;
 };
 
+// The logged-in division's row, or null. Its columns come from the server.
+export const fetchDivisionDetails = () => {
+  const division_id = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM division WHERE division_id = ? LIMIT 1',
+        [division_id || 0],
+        (_, {rows}) => resolve(rows.length ? rows.item(0) : null),
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
+
 export const upsertDivision = (data_object, preference_type) => {
   const columnMap = {
     workorder: PREFERENCES.WorkOrder,
