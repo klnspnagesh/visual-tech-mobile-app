@@ -27,7 +27,15 @@ import {
 import {renameText} from '../../../Hooks/usePageNames';
 import {useRolePermission, useRolePermissionUnlessDenied} from '../../../utils/rolePermissions';
 import {defaultListWindowFilter} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {estimateSortValue, scheduleSortValue} from '../Store/woListItems';
+import {
+  applyListOrder,
+  estimateItemKey,
+  estimateSortValue,
+  scheduleSortValue,
+  taskItemKey,
+  woItemKey,
+} from '../Store/woListItems';
+import {useWoListOrderStore} from '../Store/WoListOrderStore';
 
 // Same time: work order, then task, then estimate (as the default list).
 const WO_RANK = 0;
@@ -229,6 +237,15 @@ const WoDateFilterSection = ({
 
   const isDateFiltered = dateFilteredResults !== null;
   const canReorder = useRolePermissionUnlessDenied('workOrders.list.reorder');
+  const savedOrder = useWoListOrderStore(state => state.order);
+  // The calendar's Reset selects today, so Reset + Apply is a date filter of
+  // today alone: today's rows, which the tech can still reorder (sort icon
+  // stays, and their saved order applies). Any other day, or a search, hides it.
+  const isTodayOnly =
+    isDateFiltered &&
+    !search.trim() &&
+    selectedDates.length === 1 &&
+    selectedDates[0] === getTodayDateString();
 
   // The reorder screen works on the whole default list, so any search is cleared first.
   const onReorderPress = useCallback(() => {
@@ -252,7 +269,7 @@ const WoDateFilterSection = ({
         const date = estimatesById[estimateId]?.estimate_date;
         const day = date ? moment(date).format('YYYY-MM-DD') : null;
         if (day && days.has(day)) {
-          flattened.push({estimateId, key: `estimate-${estimateId}`, sortAt: estimateSortValue(date), rank: ESTIMATE_RANK});
+          flattened.push({estimateId, key: `estimate-${estimateId}`, listKey: estimateItemKey(estimateId), sortAt: estimateSortValue(date), rank: ESTIMATE_RANK});
         }
       });
       // Tasks scheduled on a selected day.
@@ -260,7 +277,7 @@ const WoDateFilterSection = ({
         const task = tasksById[taskId];
         const day = String(task?.scheduled ?? '').slice(0, 10);
         if (days.has(day)) {
-          flattened.push({taskId, key: `task-${taskId}`, sortAt: scheduleSortValue(task?.scheduled, task?.scheduled_time), rank: TASK_RANK});
+          flattened.push({taskId, key: `task-${taskId}`, listKey: taskItemKey(taskId), sortAt: scheduleSortValue(task?.scheduled, task?.scheduled_time), rank: TASK_RANK});
         }
       });
     }
@@ -288,6 +305,7 @@ const WoDateFilterSection = ({
           flattened.push({
             assignmentId: item.assignmentId,
             key: `today-${item.assignmentId}`,
+            listKey: woItemKey(item.assignmentId),
             sortAt: scheduleSortValue(item.scheduled, item.scheduled_time),
             rank: WO_RANK,
           });
@@ -316,11 +334,14 @@ const WoDateFilterSection = ({
     });
 
     // One timeline, earliest first; no date at the bottom.
-    return flattened.sort((a, b) => {
+    const sorted = flattened.sort((a, b) => {
       if (a.sortAt !== b.sortAt) return a.sortAt < b.sortAt ? -1 : 1;
       return a.rank - b.rank;
     });
-  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById]);
+    if (!isTodayOnly || !canReorder) return sorted;
+    // Today alone: the tech's saved order on top, as in the default list.
+    return applyListOrder(sorted.map(row => ({key: row.listKey, row})), savedOrder).map(({row}) => row);
+  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById, isTodayOnly, canReorder, savedOrder]);
 
   return (
     <View style={styles.container}>
@@ -329,7 +350,7 @@ const WoDateFilterSection = ({
         onSearchChange={searchFilterFunction}
         onCalendarPress={onCalendarPress}
         onFilterPress={onFilterPress}
-        onReorderPress={canReorder && !isDateFiltered ? onReorderPress : undefined}
+        onReorderPress={canReorder && (!isDateFiltered || isTodayOnly) ? onReorderPress : undefined}
         isOnline={network}
       />
       { isDateFiltered ? (
