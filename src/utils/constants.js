@@ -454,6 +454,10 @@ export const surveyThemeVars = palette => ({
 // Role permission leaf for the work order "Customer survey" action (kiosk).
 export const CUSTOMER_SURVEY_PERMISSION = 'workOrders.details.customerSurvey';
 export const TIME_LOG_EDIT_PERMISSION = 'workOrders.details.timeLog.edit';
+// Role permission leaf for seeing the time log at all (icon, drawer entry, file room group).
+export const TIME_LOG_VIEW_PERMISSION = 'workOrders.details.timeLog.view';
+// Role permission leaf for hand-adding a time line ("+" on the Time Log screen).
+export const TIME_LOG_CREATE_PERMISSION = 'workOrders.details.timeLog.create';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';

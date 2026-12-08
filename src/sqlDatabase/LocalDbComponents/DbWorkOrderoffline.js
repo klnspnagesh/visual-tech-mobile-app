@@ -841,6 +841,32 @@ export const getDateRange = view_limit_name => {
   return {startDate, endDate};
 };
 
+/**
+ * The days the default Work Orders list covers: the tech's view limit, plus
+ * one day back - the same window fetchWoListBasedOnTech / fetchOpenWoListBasedOnTech
+ * read from SQLite.
+ */
+export const getDefaultListWindow = () => {
+  const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
+  const range = getDateRange(getDateRelativeToToday(viewLimit));
+  return {startDate: shiftDateString(range.startDate, -1), endDate: range.endDate};
+};
+
+/**
+ * transformWorkOrders filter for the default list. A work order downloaded from
+ * the calendar for another day stays in the store (and SQLite), but the
+ * default list - no date filter, no search - only shows the window's days.
+ */
+export const defaultListWindowFilter = () => {
+  const {startDate, endDate} = getDefaultListWindow();
+  return row => {
+    const day = String(row?.scheduled ?? '').slice(0, 10);
+    // No date on the row (no Technician entry in its details): SQLite already
+    // picked it by date, so keep it.
+    return !day || (day >= startDate && day <= endDate);
+  };
+};
+
 export async function fetchWoList(techcode) {
   const {
     assignments,
@@ -884,7 +910,7 @@ export async function fetchWoList(techcode) {
       .forEach((wo) => {
         addAssignmentWithDetails(wo);
       });
-    transformWorkOrders({ network });
+    transformWorkOrders({ network, filterFn: defaultListWindowFilter() });
     // Filter out null work orders in case of any fetch failures
     return fetchedWorkOrders.filter(Boolean);
   } catch (error) {
@@ -931,7 +957,7 @@ export async function fetchOpenWoList() {
       .forEach((wo) => {
         addAssignmentWithDetails(wo);
       });
-    transformWorkOrders({ network });
+    transformWorkOrders({ network, filterFn: defaultListWindowFilter() });
   } catch (error) {
     throw error;
   } finally {
