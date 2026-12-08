@@ -305,6 +305,44 @@ describe('openWoRoute', () => {
     expect(notes).toEqual([{code: ROUTE_NOTES.ABROAD}]);
   });
 
+  it('abroad with a division address: the route starts at the division, stops nearest-first from it', async () => {
+    const getDivisionStart = jest.fn(async () => DALLAS);
+    const d = deps({
+      getPosition: jest.fn(async () => TORONTO),
+      reverseCountry: jest.fn(async p => (p.latitude === TORONTO.latitude ? 'CA' : 'US')),
+      getDivisionStart,
+    });
+    const {url, notes} = await openWoRoute(d);
+    const p = params(url);
+    // From Dallas, Austin is nearer than Houston.
+    expect(p.get('origin')).toBe(point(DALLAS));
+    expect(p.get('waypoints')).toBe(point(AUSTIN));
+    expect(p.get('destination')).toBe(point(HOUSTON));
+    expect(notes).toEqual([{code: ROUTE_NOTES.ABROAD_DIVISION}]);
+  });
+
+  it('abroad, the division has no location (or its lookup fails): the nearest work order starts it', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    for (const getDivisionStart of [jest.fn(async () => null), jest.fn().mockRejectedValue(new Error('offline'))]) {
+      const d = deps({
+        getPosition: jest.fn(async () => TORONTO),
+        reverseCountry: jest.fn(async p => (p.latitude === TORONTO.latitude ? 'CA' : 'US')),
+        getDivisionStart,
+      });
+      const {url, notes} = await openWoRoute(d);
+      expect(params(url).get('origin')).toBe(point(HOUSTON));
+      expect(notes).toEqual([{code: ROUTE_NOTES.ABROAD}]);
+    }
+    console.error.mockRestore();
+  });
+
+  it('in the same country: the division is not asked and the route starts where the user is', async () => {
+    const getDivisionStart = jest.fn(async () => DALLAS);
+    const {url} = await openWoRoute(deps({getDivisionStart}));
+    expect(getDivisionStart).not.toHaveBeenCalled();
+    expect(params(url).has('origin')).toBe(false);
+  });
+
   it('keeps the device start when a country lookup fails', async () => {
     const d = deps({
       getPosition: jest.fn(async () => TORONTO),

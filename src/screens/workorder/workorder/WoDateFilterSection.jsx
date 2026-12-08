@@ -26,6 +26,7 @@ import {
 import {renameText} from '../../../Hooks/usePageNames';
 import {useRolePermission, useRolePermissionNotDenied, useRolePermissionUnlessDenied} from '../../../utils/rolePermissions';
 // import {openRouteForStops} from '../../../components/molecules/MapUtil';
+import {loadDivisionLocation, resolveStopCoordinates} from '../../../components/molecules/MapUtil';
 import {
   ROUTE_NOTES,
   ROUTE_WO_COUNT,
@@ -50,6 +51,13 @@ import {arrangeListRows, hasListFilters, listRowFields} from './workOrderUtils/w
 const fillIn = (text, params) =>
   Object.entries(params).reduce((out, [key, value]) => out.split(`{${key}}`).join(String(value)), text);
 
+// The logged-in division's address as the route's start (its saved coordinates,
+// else its address geocoded); null when it has neither.
+const getDivisionStart = async () => {
+  const division = await loadDivisionLocation();
+  return division ? resolveStopCoordinates(division) : null;
+};
+
 // One modal body for everything openWoRoute reports.
 const routeNotesMessage = notes =>
   notes
@@ -59,6 +67,7 @@ const routeNotesMessage = notes =>
         case ROUTE_NOTES.NO_LOCATIONS: return Strings.WO_ROUTE_NO_LOCATIONS;
         case ROUTE_NOTES.OPEN_FAILED: return Strings.WO_ROUTE_OPEN_FAILED;
         case ROUTE_NOTES.ABROAD: return Strings.WO_ROUTE_ABROAD;
+        case ROUTE_NOTES.ABROAD_DIVISION: return Strings.WO_ROUTE_ABROAD_DIVISION;
         case ROUTE_NOTES.TOO_MANY_STOPS:
           return fillIn(Strings.WO_ROUTE_TOO_MANY_STOPS, {n: note.shown, total: note.total});
         case ROUTE_NOTES.NO_LOCATION_COUNT:
@@ -463,6 +472,7 @@ const WoDateFilterSection = ({
         getPosition: getDevicePosition,
         geocodeChunk: geocodeAddressChunk,
         reverseCountry: reverseGeocodeCountry,
+        getDivisionStart,
         openUrl: url => Linking.openURL(url),
       });
       const message = routeNotesMessage(notes);

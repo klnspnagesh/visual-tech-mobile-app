@@ -20,6 +20,8 @@ export const ROUTE_NOTES = {
   NO_LOCATIONS: 'no_locations',
   OPEN_FAILED: 'open_failed',
   ABROAD: 'abroad',
+  // Abroad, and the route starts at the division's address.
+  ABROAD_DIVISION: 'abroad_division',
   TOO_MANY_STOPS: 'too_many_stops',
   NO_LOCATION_COUNT: 'no_location_count',
 };
@@ -218,11 +220,17 @@ const settle = promise => promise.then(
  *   getPosition()              → { latitude, longitude } | null; never blocks for long
  *   geocodeChunk(addresses)    → [{ latitude, longitude } | null], same order
  *   reverseCountry(point)      → country code, '' when not found; throws on failure
+ *   getDivisionStart()         → the division's { latitude, longitude } | null;
+ *                                optional, asked only when the user is abroad
  *   openUrl(url)               → opens Google Maps; throws when it can't
+ *
+ * Abroad (the user's country isn't the work orders'), the route starts at the
+ * division's address, the stops nearest-first from there; without one, at the
+ * work order nearest the user.
  *
  * Resolves to { url, notes: [{ code, ...params }] }; url is null when nothing opened.
  */
-export const openWoRoute = async ({loadWorkOrders, getPosition, geocodeChunk, reverseCountry, openUrl}) => {
+export const openWoRoute = async ({loadWorkOrders, getPosition, geocodeChunk, reverseCountry, getDivisionStart, openUrl}) => {
   const [loaded, located] = await Promise.all([
     settle(Promise.resolve().then(loadWorkOrders)),
     settle(Promise.resolve().then(getPosition)),
@@ -233,7 +241,8 @@ export const openWoRoute = async ({loadWorkOrders, getPosition, geocodeChunk, re
   const position = located.ok ? toValidCoordinates(located.value?.latitude, located.value?.longitude) : null;
 
   const {located: placed, missing} = await locateWorkOrders(loaded.value, geocodeChunk);
-  const stops = orderNearestNext(mergeStops(placed), position);
+  const merged = mergeStops(placed);
+  let stops = orderNearestNext(merged, position);
   if (!stops.length) {
     return {url: null, notes: [{code: ROUTE_NOTES.NO_LOCATIONS}]};
   }
@@ -248,14 +257,24 @@ export const openWoRoute = async ({loadWorkOrders, getPosition, geocodeChunk, re
     abroad = userCountry.ok && woCountry.ok && isOutsideWoCountry(userCountry.value, woCountry.value);
   }
 
+  // Abroad: start at the division's address when there is one.
+  let divisionStart = null;
+  if (abroad && getDivisionStart) {
+    const division = await settle(Promise.resolve().then(getDivisionStart));
+    divisionStart = division.ok ? toValidCoordinates(division.value?.latitude, division.value?.longitude) : null;
+    if (divisionStart) stops = orderNearestNext(merged, divisionStart);
+  }
+
   const notes = [];
-  if (abroad) notes.push({code: ROUTE_NOTES.ABROAD});
+  if (abroad) notes.push({code: divisionStart ? ROUTE_NOTES.ABROAD_DIVISION : ROUTE_NOTES.ABROAD});
   if (stops.length > MAX_ROUTE_STOPS) {
     notes.push({code: ROUTE_NOTES.TOO_MANY_STOPS, shown: MAX_ROUTE_STOPS, total: stops.length});
   }
   if (missing) notes.push({code: ROUTE_NOTES.NO_LOCATION_COUNT, count: missing});
 
-  const url = buildRouteLink(stops, abroad);
+  const url = divisionStart
+    ? buildDirectionsUrl(stops.slice(0, MAX_ROUTE_STOPS), divisionStart)
+    : buildRouteLink(stops, abroad);
   try {
     await openUrl(url);
   } catch (error) {
