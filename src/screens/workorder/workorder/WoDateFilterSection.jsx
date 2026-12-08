@@ -1,5 +1,5 @@
 import React, {useCallback, useImperativeHandle, useMemo, useRef, useState} from 'react';
-import {Alert, FlatList, StyleSheet, View} from 'react-native';
+import {Alert, FlatList, Linking, StyleSheet, View} from 'react-native';
 import moment from 'moment';
 import Strings from '../../../utils/Strings';
 import EmptyListView from '../../../components/molecules/EmptyListView';
@@ -24,7 +24,40 @@ import {
   seedRemotePreviews,
 } from './workOrderUtils/RemoteWorkOrderPreview';
 import {renameText} from '../../../Hooks/usePageNames';
-import {useRolePermission} from '../../../utils/rolePermissions';
+import {useRolePermission, useRolePermissionNotDenied} from '../../../utils/rolePermissions';
+// import {openRouteForStops} from '../../../components/molecules/MapUtil';
+import {
+  ROUTE_NOTES,
+  ROUTE_WO_COUNT,
+  fromApiWorkOrder,
+  fromStoreWorkOrder,
+  openWoRoute,
+} from './workOrderUtils/WoRouteToGoogleMaps';
+import {geocodeAddressChunk, getDevicePosition, reverseGeocodeCountry} from '../../../services/GeoService';
+import WoRouteMessageModal from '../modals/routemapmodal/WoRouteMessageModal';
+
+const fillIn = (text, params) =>
+  Object.entries(params).reduce((out, [key, value]) => out.split(`{${key}}`).join(String(value)), text);
+
+// One modal body for everything openWoRoute reports.
+const routeNotesMessage = notes =>
+  notes
+    .map(note => {
+      switch (note.code) {
+        case ROUTE_NOTES.LOAD_FAILED: return Strings.WO_ROUTE_LOAD_FAILED;
+        case ROUTE_NOTES.NO_LOCATIONS: return Strings.WO_ROUTE_NO_LOCATIONS;
+        case ROUTE_NOTES.OPEN_FAILED: return Strings.WO_ROUTE_OPEN_FAILED;
+        case ROUTE_NOTES.ABROAD: return Strings.WO_ROUTE_ABROAD;
+        case ROUTE_NOTES.TOO_MANY_STOPS:
+          return fillIn(Strings.WO_ROUTE_TOO_MANY_STOPS, {n: note.shown, total: note.total});
+        case ROUTE_NOTES.NO_LOCATION_COUNT:
+          return fillIn(Strings.WO_ROUTE_NO_LOCATION_COUNT, {n: note.count});
+        default: return '';
+      }
+    })
+    .filter(Boolean)
+    .map(text => renameText(text))
+    .join('\n\n');
 
 const getTodayDateString = () => moment().format('YYYY-MM-DD');
 
@@ -59,6 +92,15 @@ const WoDateFilterSection = ({
   const [dateFilterIncludesToday, setDateFilterIncludesToday] = useState(false);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const latestSearchRef = useRef('');
+  // The API query behind the rows the list shows ({dates} or {search}), so the
+  // route can ask for every match, not just the list's page. null: local rows only.
+  const remoteQueryRef = useRef(null);
+  // Car icon: shown unless the role sets workOrders.list.locationMap to false.
+  // Every user of this app is a technician, and this is the Work Orders list.
+  const canShowRoute = useRolePermissionNotDenied('workOrders.list.locationMap');
+  const routeBusyRef = useRef(false);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [routeMessage, setRouteMessage] = useState('');
 
   // Every results change goes through here. Non-empty results were seeded (which replaced the old
   // previews); when the list stops showing API rows, their previews are dropped.
@@ -71,6 +113,7 @@ const WoDateFilterSection = ({
   // stale date-filter state that lives here, without owning it.
   useImperativeHandle(listRef, () => ({
     resetDateFilter: () => {
+      remoteQueryRef.current = null;
       showResults(null);
       setDateFilterIncludesToday(false);
       setSelectedDates([]);
@@ -87,6 +130,7 @@ const WoDateFilterSection = ({
 
   const handleDatesApply = useCallback(async (dates) => {
     setSelectedDates(dates);
+    remoteQueryRef.current = null;
     if (!dates?.length) {
       showResults(null);
       setDateFilterIncludesToday(false);
@@ -127,6 +171,7 @@ const WoDateFilterSection = ({
       const results = Array.isArray(res?.data) ? res.data : [];
       // Rows not on the device render through WoCard, so their store entries go in first.
       await seedRemotePreviews(results);
+      remoteQueryRef.current = {dates: otherDates};
       showResults(results);
 
     } catch (error) {
@@ -150,6 +195,7 @@ const WoDateFilterSection = ({
     const searchText = text.trim().toLowerCase();
     const {workOrdersById: currentWorkOrdersById, transformWorkOrders} = useWorkOrderListStore.getState();
     latestSearchRef.current = searchText;
+    remoteQueryRef.current = null;
 
     if (!searchText) {
       transformWorkOrders({network, filterFn: () => true});
@@ -210,6 +256,7 @@ const WoDateFilterSection = ({
       const results = Array.isArray(res?.data) ? res.data : [];
       await seedRemotePreviews(results, {isCurrent: () => latestSearchRef.current === searchText});
       if (latestSearchRef.current !== searchText) return;
+      remoteQueryRef.current = {search: searchText};
       showResults(results);
     } catch (error) {
       console.error('getSearchedWoByDatesAsync - error:', error);
@@ -287,12 +334,86 @@ const WoDateFilterSection = ({
     return flattened;
   }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById, visibleTaskIds, tasksById]);
 
+  // Car icon: route in Google Maps from the current location through the listed
+  // work orders, in list order. Coordinates come from the customer; the work
+  // order's address is used when they are missing.
+  // const onVehiclePress = useCallback(() => {
+  //   const state = useWorkOrderListStore.getState();
+  //   const assignmentIds = isDateFiltered
+  //     ? (flattenedDateFilteredResults || []).filter(item => item.assignmentId != null).map(item => item.assignmentId)
+  //     : state.allWoAssignAndWoIds.map(item => item.assignmentId);
+  //
+  //   const stops = assignmentIds.map(assignmentId => {
+  //     const address = state.workOrdersById[assignmentId]?.woAdress || {};
+  //     const customer = state.customersById[state.assignments[assignmentId]?.customerId];
+  //     return {
+  //       latitude: customer?.latitude,
+  //       longitude: customer?.longitude,
+  //       address: [address.street_1, address.city, address.state, address.zip, address.country].filter(Boolean).join(', '),
+  //     };
+  //   });
+  //   openRouteForStops(stops);
+  // }, [isDateFiltered, flattenedDateFilteredResults]);
+
+  // Every work order the current filters match: the downloaded rows the list
+  // shows, plus, when the list came from an API query, that query again with
+  // ROUTE_WO_COUNT rows instead of the list's page size.
+  const loadRouteWorkOrders = useCallback(async () => {
+    const state = useWorkOrderListStore.getState();
+    const localIds = isDateFiltered
+      ? (flattenedDateFilteredResults || [])
+          .map(item => item.assignmentId)
+          .filter(id => id != null && !state.workOrdersById[id]?.isRemotePreview)
+      : state.allWoAssignAndWoIds.map(item => item.assignmentId);
+    const rows = localIds.map(id => fromStoreWorkOrder(state.workOrdersById[id], id)).filter(Boolean);
+
+    const query = isDateFiltered ? remoteQueryRef.current : null;
+    if (query) {
+      const res = query.dates
+        ? await getFilteredWoByDatesAsync(query.dates, 1, ROUTE_WO_COUNT)
+        : await getSearchedWoByDatesAsync(query.search, 1, ROUTE_WO_COUNT);
+      if (!Array.isArray(res?.data)) throw new Error('Work orders for the route did not load');
+      res.data.forEach(wo => rows.push(fromApiWorkOrder(wo)));
+    }
+    // A work order with several assignments is one place on the route.
+    const byId = new Map();
+    rows.forEach(row => {
+      if (!byId.has(row.id)) byId.set(row.id, row);
+    });
+    return [...byId.values()];
+  }, [isDateFiltered, flattenedDateFilteredResults]);
+
+  // Google Maps (the app) shows the route; nothing is drawn here. Fix lead
+  // time: a change here reaches technicians ~2 days after store approval.
+  const onVehiclePress = useCallback(async () => {
+    if (routeBusyRef.current) return;
+    routeBusyRef.current = true;
+    setRouteLoading(true);
+    try {
+      const {notes} = await openWoRoute({
+        loadWorkOrders: loadRouteWorkOrders,
+        getPosition: getDevicePosition,
+        geocodeChunk: geocodeAddressChunk,
+        reverseCountry: reverseGeocodeCountry,
+        openUrl: url => Linking.openURL(url),
+      });
+      const message = routeNotesMessage(notes);
+      if (message) setRouteMessage(message);
+    } finally {
+      routeBusyRef.current = false;
+      setRouteLoading(false);
+    }
+  }, [loadRouteWorkOrders]);
+
   return (
     <View style={styles.container}>
       <WoListSearchHeader
         search={search}
         onSearchChange={searchFilterFunction}
         onCalendarPress={onCalendarPress}
+        onVehiclePress={onVehiclePress}
+        showRouteButton={canShowRoute}
+        routeLoading={routeLoading}
         onFilterPress={onFilterPress}
         isOnline={network}
       />
@@ -350,6 +471,8 @@ const WoDateFilterSection = ({
           onApply={handleFilterApply}
         />
       )}
+
+      <WoRouteMessageModal message={routeMessage} onClose={() => setRouteMessage('')} />
     </View>
   );
 };

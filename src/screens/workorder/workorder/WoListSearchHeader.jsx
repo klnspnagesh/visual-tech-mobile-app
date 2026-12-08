@@ -9,9 +9,10 @@ import {scale} from '../../../utils/Responsive';
 import {work_order_test_ids} from '../../../utils/AutomationTestId';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
+import CarIcon from '../../../assets/Images/Car.svg';
 
 
-const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress, isOnline}) => (
+const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onVehiclePress, showRouteButton, routeLoading, onFilterPress, isOnline}) => (
   <View style={styles.listHeaderStyle}>
     <View style={styles.searchRow}>
       <Search
@@ -38,18 +39,42 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPr
           style={styles.headerIconButton}
           hitSlop={8}
           onPress={onCalendarPress}>
-          <CalendarIcon width={24} height={24} />
+          <CalendarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
         </Pressable>
       )}
       {/* <Pressable
+        testID={work_order_test_ids.work_order_list_vehicle_button}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.work_order_list_vehicle_button}
+        style={styles.headerIconButton}
+        hitSlop={8}
+        onPress={onVehiclePress}>
+        <CarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+      </Pressable> */}
+      {/* Route to these work orders in Google Maps. The label stays the
+          automation id (Appium's ~selector); the hint is what a screen reader says. */}
+      {showRouteButton && (
+        <Pressable
+          testID={work_order_test_ids.wo_sidebar_show_map}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.wo_sidebar_show_map}
+          accessibilityHint={Strings.WO_ROUTE_BUTTON_HINT}
+          accessibilityState={{busy: routeLoading}}
+          style={[styles.headerIconButton, routeLoading && styles.headerIconBusy]}
+          hitSlop={8}
+          onPress={onVehiclePress}>
+          <CarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+        </Pressable>
+      )}
+      <Pressable
         testID={work_order_test_ids.work_order_list_filter_button}
         accessible={true}
         accessibilityLabel={work_order_test_ids.work_order_list_filter_button}
         style={styles.headerIconButton}
         hitSlop={8}
         onPress={onFilterPress}>
-        <FilterIcon width={20} height={20} color={Colors.black3} />
-      </Pressable> */}
+        <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.black3} />
+      </Pressable>
     </View>
   </View>
 );
@@ -78,9 +103,13 @@ const styles = StyleSheet.create({
     marginRight: scale(6),
   },
   headerIconButton: {
-    marginLeft: scale(4),
-    paddingHorizontal: scale(8),
+    marginLeft: scale(2),
+    paddingHorizontal: scale(4),
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  // While the route loads; a second tap is ignored.
+  headerIconBusy: {
+    opacity: 0.4,
   },
 });

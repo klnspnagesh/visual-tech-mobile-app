@@ -25,6 +25,7 @@ import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { useRenamedText } from '../../../../Hooks/usePageNames';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
+import {useThemeColors} from '../../../../theme';
 
 const SORT_OPTIONS = ['Date', 'Work Order Number', 'Status', 'Call Type'];
 
@@ -58,6 +59,7 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
   // Sort chips show the sponsor's page names; the selected value and testIDs
   // keep the built-in text.
   const rt = useRenamedText();
+  const themeColors = useThemeColors();
   const isLandscape = width > height;
 
   const [selectedSort, setSelectedSort] = useState('Date');
@@ -118,9 +120,10 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
               width: '100%',
             },
           ]}>
-          <View style={styles.grabber} />
+          {/* <View style={styles.grabber} /> */}
 
-          {/* HEADER */}
+          {/* HEADER: the bar is the sheet's top edge (same corners as the
+              sheet); the drag handle is drawn on it below. */}
           <ModalHeader
             title="Filters"
             onClose={onClose}
@@ -128,9 +131,15 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
             closeIcon={
               <Icon name="close" size={scale(20)} color={Colors.modalHeaderText} />
             }
-            inset={{top: 0, horizontal: scale(16)}}
-            radius={0}
+            // inset={{top: 0, horizontal: scale(16)}}
+            // radius={0}
+            inset={{top: scale(8), horizontal: scale(10)}}
+            radius={16}
             style={styles.modalHeaderBar}
+          />
+          <View
+            pointerEvents="none"
+            style={[styles.dragHandle, {backgroundColor: themeColors.headerText}]}
           />
 
           <ScrollView
@@ -302,12 +311,26 @@ const styles = StyleSheet.create({
   },
   modalHeaderBar: {
     marginBottom: scale(4),
+    // Room above the title for the drag handle.
+    paddingTop: scale(14),
+  },
+  // Sits on the header bar, in its text colour (set inline).
+  dragHandle: {
+    position: 'absolute',
+    top: scale(6),
+    left: '50%',
+    marginLeft: -20,
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    opacity: 0.6,
   },
   sheetContainer: {
     backgroundColor: Colors.white,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    paddingHorizontal: scale(16),
+    // paddingHorizontal: scale(16),
+    paddingHorizontal: scale(10),
     paddingTop: scale(8),
   },
   grabber: {

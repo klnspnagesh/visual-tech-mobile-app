@@ -39,6 +39,10 @@ export const secretKeys = {
 
 export const mapsNavigation = {
   locationUrl: `https://www.google.com/maps/dir/?api=1&destination=`,
+  // No origin: Google Maps starts the route from the device's current location.
+  routeUrl: `https://www.google.com/maps/dir/?api=1&travelmode=driving`,
+  // One place, no route (the Work Orders route when abroad with one stop).
+  placeSearchUrl: `https://www.google.com/maps/search/?api=1`,
 
   ios: {
     googleMaps: `comgooglemaps://?daddr=`,      
