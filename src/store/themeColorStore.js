@@ -15,18 +15,38 @@ import {
 // colour sources are persisted, so an offline relaunch keeps the tenant's
 // colours; the palette is always recomputed from them, never replayed - the
 // same self-healing web does in restoreSavedTheme.
-const paletteFor = sources => buildThemePalette(resolveThemeColors(sources));
+// softBody / softLayers: the Colors "Soft primary" and "Soft layers" switches
+// (see softenBodyColor, softLayers). Stored on this device only, like the
+// sources; they aren't part of the user's saved colours.
+const paletteFor = (sources, softBody = false, softLayers = false) =>
+  buildThemePalette(resolveThemeColors(sources), {softBody, softLayers});
 
 export const useThemeColorStore = create(
   persist(
     set => ({
       sources: {},
+      softBody: false,
+      softLayers: false,
       palette: DEFAULT_THEME_PALETTE,
 
       setThemeSources: sources =>
-        set(() => ({
+        set(state => ({
           sources: sources ?? {},
-          palette: paletteFor(sources),
+          palette: paletteFor(sources, state.softBody, state.softLayers),
+        })),
+
+      setSoftBody: softBody =>
+        set(state => ({
+          softBody: !!softBody,
+          palette: paletteFor(state.sources, !!softBody, state.softLayers),
+        })),
+
+      // Kept as chosen while Soft primary is off; the palette only uses it on
+      // top of Soft primary.
+      setSoftLayers: softLayers =>
+        set(state => ({
+          softLayers: !!softLayers,
+          palette: paletteFor(state.sources, state.softBody, !!softLayers),
         })),
 
       clearThemeColors: () =>
@@ -38,9 +58,15 @@ export const useThemeColorStore = create(
     {
       name: 'theme-colors-storage',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: state => ({ sources: state.sources }),
+      partialize: state => ({
+        sources: state.sources,
+        softBody: state.softBody,
+        softLayers: state.softLayers,
+      }),
       onRehydrateStorage: () => state => {
-        useThemeColorStore.setState({ palette: paletteFor(state?.sources) });
+        useThemeColorStore.setState({
+          palette: paletteFor(state?.sources, state?.softBody, state?.softLayers),
+        });
       },
     },
   ),
@@ -91,3 +117,15 @@ export const clearThemeColors = () => {
 export const useThemeColors = () => useThemeColorStore(state => state.palette);
 
 export const getThemeColors = () => useThemeColorStore.getState().palette;
+
+/** The Colors "Soft primary" switch: [on, setOn]. */
+export const useSoftBody = () => [
+  useThemeColorStore(state => state.softBody),
+  useThemeColorStore(state => state.setSoftBody),
+];
+
+/** The Colors "Soft layers" switch: [chosen, setChosen] (applies with Soft primary). */
+export const useSoftLayers = () => [
+  useThemeColorStore(state => state.softLayers),
+  useThemeColorStore(state => state.setSoftLayers),
+];

@@ -15,6 +15,7 @@ import {
 } from './scaleStore';
 import {
   BodyColorContext,
+  SoftLayersContext,
   SurfaceTintContext,
   paintFlatStyle,
   textInkOverride,
@@ -300,6 +301,8 @@ export const makeScaledText = BaseText => {
     // (SurfaceTint.js). Null everywhere else, which costs nothing.
     const surfaceTint = useContext(SurfaceTintContext);
     const body = useContext(BodyColorContext);
+    // Soft layers on: mid-grey text keeps a quieter tier (textInkOverride).
+    const soft = useContext(SoftLayersContext) != null;
 
     const scaledStyle = useMemo(() => {
       // const scale = s =>
@@ -320,14 +323,14 @@ export const makeScaledText = BaseText => {
       const painted = paintFlatStyle(style, flat, body);
       const own =
         painted.surface === undefined ? undefined : surfaceTintFor(painted.surface);
-      const ink = textInkOverride(flat?.color, own === undefined ? surfaceTint : own, insideText);
+      const ink = textInkOverride(flat?.color, own === undefined ? surfaceTint : own, insideText, soft);
       // const scaled = scale(painted.style);
       const scaled = scale(painted.style, flat);
       if (!ink) {
         return scaled;
       }
       return scaled == null ? ink : [scaled, ink];
-    }, [style, body, fontScale, iconScale, insideText, iosBoldText, surfaceTint]);
+    }, [style, body, fontScale, iconScale, insideText, iosBoldText, surfaceTint, soft]);
 
     // Spread last: React Native's own OS scaling stays off; osScaleFor has
     // already applied the device size the way the caller asked.

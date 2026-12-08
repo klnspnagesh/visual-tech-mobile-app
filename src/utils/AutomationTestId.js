@@ -1744,6 +1744,8 @@ export const user_profile_test_ids = {
   // User colours (Details tab) - key is primary / secondary / tertiary.
   colors_section: 'user_profile_colors_section',
   colors_reset_defaults: 'user_profile_colors_reset_defaults',
+  colors_soft_primary_toggle: 'user_profile_colors_soft_primary_toggle',
+  colors_soft_layers_toggle: 'user_profile_colors_soft_layers_toggle',
   color_card: key => `user_profile_color_card_${key}`,
   color_card_value: key => `user_profile_color_card_value_${key}`,
   color_picker_close: 'user_profile_color_picker_close',

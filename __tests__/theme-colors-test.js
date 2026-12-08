@@ -11,6 +11,8 @@ import {
   DEFAULT_THEME_PALETTE,
   buildThemePalette,
   getContrastTextColor,
+  getLinkColor,
+  softenBodyColor,
   getPlaceholderColor,
   getSafeErrorColor,
   resolveThemeColors,
@@ -175,6 +177,50 @@ describe('palette', () => {
     expect(buildThemePalette({color_primary: '#222222'}).tertiary50).toBe(
       'rgba(26, 96, 163, 0.5)',
     );
+  });
+
+  it('colours links with the secondary colour on the default theme', () => {
+    expect(DEFAULT_THEME_PALETTE.link).toBe('#4189CD');
+  });
+
+  it('keeps a secondary colour that reads on the body for links', () => {
+    expect(buildThemePalette({color_primary: '#1E1E1E', color_secondary: '#F2D16B'}).link).toBe('#F2D16B');
+  });
+
+  it('keeps the default tertiary for ink on the body', () => {
+    expect(DEFAULT_THEME_PALETTE.tertiaryInk).toBe(DEFAULT_THEME_PALETTE.tertiary);
+  });
+
+  it('tints a tertiary that would not read on the body for ink', () => {
+    // Dark blue tertiary on a dark grey body: a lighter blue, not the raw one or white.
+    const palette = buildThemePalette({color_primary: '#3A3A3A', color_tertiary: '#1A60A3'});
+    expect(palette.tertiary).toBe('#1A60A3');
+    expect(palette.tertiaryInk).not.toBe('#1A60A3');
+    expect(palette.tertiaryInk).not.toBe('#FFFFFF');
+    expect(palette.tertiaryInk).toBe(getLinkColor('#1A60A3', '#3A3A3A'));
+  });
+
+  it('tints the secondary colour until it reads when it would not', () => {
+    // Contrast against the body, WCAG formula.
+    const lum = hex => {
+      const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a, b) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    // Dark header on a dark body -> a lighter shade of it, not plain white.
+    const darkLink = buildThemePalette({color_primary: '#1E1E1E', color_secondary: '#222244'}).link;
+    expect(darkLink).not.toBe('#FFFFFF');
+    expect(ratio(darkLink, '#1E1E1E')).toBeGreaterThanOrEqual(3);
+    // Light header on a white body -> a darker shade of it, not plain black.
+    const lightLink = buildThemePalette({color_secondary: '#F2D16B'}).link;
+    expect(lightLink).not.toBe('#000000');
+    expect(ratio(lightLink, '#FFFFFF')).toBeGreaterThanOrEqual(3);
+    // Unparseable body -> the body text colour, as before.
+    expect(getLinkColor('#4189CD', 'nope')).toBe('#000000');
   });
 });
 
@@ -658,5 +704,36 @@ describe('app-wide body colour', () => {
       expect(modalEdgeStyle({borderWidth: 2, borderColor: '#D0021B'}, BODY)).toEqual({});
       expect(modalEdgeStyle({borderWidth: 1, borderColor: 'gray'}, BODY)).toEqual({borderColor: EDGE});
     });
+  });
+});
+
+describe('soft primary (softenBodyColor)', () => {
+  it('leaves white and an already calm colour as they are', () => {
+    expect(softenBodyColor('#FFFFFF')).toBe('#FFFFFF');
+    expect(softenBodyColor('#1E1E1E')).toBe('#1E1E1E');
+  });
+
+  it('turns a loud dark colour deep and muted, keeping its hue', () => {
+    // Bright blue takes white text, so it goes to the dark band.
+    const soft = softenBodyColor('#0000FF');
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(soft.slice(i, i + 2), 16));
+    expect(b).toBeGreaterThan(r);
+    expect(b).toBeGreaterThan(g);
+    expect(Math.max(r, g, b)).toBeLessThanOrEqual(0.2 * 2 * 255); // l <= 0.2
+  });
+
+  it('turns a loud light colour pale, keeping its hue', () => {
+    // Bright yellow takes black text, so it goes to the light band.
+    const soft = softenBodyColor('#FFE000');
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(soft.slice(i, i + 2), 16));
+    expect(Math.min(r, g, b)).toBeGreaterThanOrEqual(200);
+    expect(b).toBeLessThan(r);
+  });
+
+  it('only changes the body when switched on', () => {
+    const colors = {color_primary: '#0000FF'};
+    expect(buildThemePalette(colors).body).toBe('#0000FF');
+    expect(buildThemePalette(colors, {softBody: true}).body).toBe(softenBodyColor('#0000FF'));
+    expect(buildThemePalette({}, {softBody: true}).body).toBe(DEFAULT_THEME_PALETTE.body);
   });
 });

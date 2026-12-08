@@ -187,6 +187,56 @@ export const withAlpha = (color, opacity) => {
   return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${opacity})`;
 };
 
+// WCAG relative luminance / contrast ratio of two hex colours.
+const channelLuminance = n => {
+  const c = n / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+const relativeLuminance = ({r, g, b}) =>
+  0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+const contrastRatio = (a, b) => {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+// 3:1 is WCAG's floor for underlined link text against its surroundings; the
+// default secondary (#4189CD) on white is 3.7:1, so it keeps its colour.
+const LINK_MIN_CONTRAST = 3;
+
+// Mixing step when pulling a secondary colour toward black/white for links.
+const LINK_MIX_STEP = 0.05;
+
+/**
+ * Link text on the body: the secondary (header) colour, as on web. When it
+ * would not read on the body (e.g. a dark header on a dark body) it is mixed
+ * toward the body's own text colour (white on a dark body, black on a light
+ * one), a step at a time, until it reaches 3:1 - so it stays the tenant's hue
+ * instead of turning plain white/black. The default theme already passes, so
+ * it keeps #4189CD.
+ * OLD: below 3:1 it returned getContrastTextColor(bodyColor) outright.
+ */
+export const getLinkColor = (headerColor, bodyColor) => {
+  const header = toRgb(headerColor);
+  const body = toRgb(bodyColor);
+  if (!header || !body) {
+    return getContrastTextColor(bodyColor);
+  }
+  if (contrastRatio(header, body) >= LINK_MIN_CONTRAST) {
+    return headerColor;
+  }
+  const target = toRgb(getContrastTextColor(bodyColor));
+  for (let t = LINK_MIX_STEP; t < 1; t += LINK_MIX_STEP) {
+    const mixed = {
+      r: Math.round(header.r + (target.r - header.r) * t),
+      g: Math.round(header.g + (target.g - header.g) * t),
+      b: Math.round(header.b + (target.b - header.b) * t),
+    };
+    if (contrastRatio(mixed, body) >= LINK_MIN_CONTRAST) {
+      return toHex(mixed);
+    }
+  }
+  return getContrastTextColor(bodyColor);
+};
+
 const isShadeOfWhite = (color, threshold = 240) => {
   const rgb = toRgb(color);
   return !!rgb && rgb.r >= threshold && rgb.g >= threshold && rgb.b >= threshold;
@@ -321,8 +371,84 @@ export const surfaceTintFor = color => {
 };
 
 
-export const buildThemePalette = colors => {
-  const body = validThemeColor(colors?.color_primary) || DEFAULT_THEME_COLORS.color_primary;
+// "Soft primary" (Profile -> Colors switch): the body keeps the primary's
+// hue but is held in a calm band, the way YouTube Music tones down album-art
+// colours - deep and muted when it is dark, near-white and pale when it is
+// light. A colour already inside its band is unchanged, so white stays white.
+const SOFT_BODY_LIGHT = Object.freeze({minL: 0.93, maxL: 1, maxS: 0.3});
+const SOFT_BODY_DARK = Object.freeze({minL: 0.08, maxL: 0.2, maxS: 0.4});
+
+const rgbToHsl = ({r, g, b}) => {
+  const [rn, gn, bn] = [r / 255, g / 255, b / 255];
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) {
+    return {h: 0, s: 0, l};
+  }
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === rn) {
+    h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  } else if (max === gn) {
+    h = (bn - rn) / d + 2;
+  } else {
+    h = (rn - gn) / d + 4;
+  }
+  return {h: h / 6, s, l};
+};
+
+const hslToRgb = ({h, s, l}) => {
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return {r: v, g: v, b: v};
+  }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const channel = t => {
+    let x = t;
+    if (x < 0) x += 1;
+    if (x > 1) x -= 1;
+    if (x < 1 / 6) return p + (q - p) * 6 * x;
+    if (x < 1 / 2) return q;
+    if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+    return p;
+  };
+  return {
+    r: Math.round(channel(h + 1 / 3) * 255),
+    g: Math.round(channel(h) * 255),
+    b: Math.round(channel(h - 1 / 3) * 255),
+  };
+};
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+/**
+ * The primary colour softened for the body: same hue, lightness and
+ * saturation held in the light or dark band (by which text colour it takes).
+ * Unparseable input is returned as it came.
+ */
+export const softenBodyColor = color => {
+  const rgb = toRgb(color);
+  if (!rgb) {
+    return color;
+  }
+  const band = getContrastTextColor(color) === BLACK ? SOFT_BODY_LIGHT : SOFT_BODY_DARK;
+  const {h, s, l} = rgbToHsl(rgb);
+  const softened = {h, s: Math.min(s, band.maxS), l: clamp(l, band.minL, band.maxL)};
+  return toHex(hslToRgb(softened));
+};
+
+/**
+ * options.softBody: draw the body with softenBodyColor (Soft primary).
+ * options.softLayers: the YouTube-style layers app-wide (Soft layers). They
+ * only apply on top of Soft primary.
+ * Both off (the default): the primary is used exactly as picked.
+ */
+export const buildThemePalette = (colors, {softBody = false, softLayers: layersOn = false} = {}) => {
+  const picked = validThemeColor(colors?.color_primary) || DEFAULT_THEME_COLORS.color_primary;
+  const body = softBody ? softenBodyColor(picked) : picked;
   const header = validThemeColor(colors?.color_secondary) || DEFAULT_THEME_COLORS.color_secondary;
   const tertiary = validThemeColor(colors?.color_tertiary) || DEFAULT_THEME_COLORS.color_tertiary;
   // On a white body a half-strength tertiary washes out, so web swaps in a
@@ -334,20 +460,110 @@ export const buildThemePalette = colors => {
     bodyText: getContrastTextColor(body),
     header,
     headerText: getContrastTextColor(header),
+    // Hyperlink text on the body (secondary colour, kept readable).
+    link: getLinkColor(header, body),
     tertiary,
     tertiaryText: getContrastTextColor(tertiary),
+    // Tertiary drawn ON the body (active tab label / icon / underline, an
+    // active filter icon, spinners, accent lines): tinted like link until it
+    // reads at 3:1. As a fill, keep tertiary + tertiaryText.
+    tertiaryInk: getLinkColor(tertiary, body),
     tertiary15: withAlpha(tertiary, 0.15),
     tertiary50,
     tertiary50Text: getContrastTextColor(isShadeOfWhite(body) ? '#F0F0F0' : tertiary),
     error: getSafeErrorColor(body),
     placeholder: getPlaceholderColor(body),
+    // Soft primary + Soft layers on: the YouTube-style layers (see
+    // softLayers). Otherwise null, and every screen keeps its own colours.
+    soft: softBody && layersOn,
+    ...withGradientImage(softLayers(body, softBody && layersOn)),
   };
+};
+
+/** a mixed toward b by t (0..1), as #RRGGBB. Unparseable a is returned as is. */
+export const mixColors = (a, b, t) => {
+  const from = toRgb(a);
+  const to = toRgb(b);
+  if (!from || !to) {
+    return a;
+  }
+  return toHex({
+    r: Math.round(from.r + (to.r - from.r) * t),
+    g: Math.round(from.g + (to.g - from.g) * t),
+    b: Math.round(from.b + (to.b - from.b) * t),
+  });
+};
+
+/**
+ * With Soft primary on, everything on the body is built from the body and
+ * its text colour - no other greys - the way YouTube Music lays white at 10 /
+ * 20 / 30 % over its background and dims its text by opacity. Solid colours,
+ * not alpha, so a surface's own text colour can be worked out from it.
+ * - surface1 / surface2: cards; chips and nested cards.
+ * - outline: the few lines that stay (card and group edges).
+ * - track: progress tracks.
+ * - textSecondary / textMuted: secondary lines; dates and meta.
+ * - gradient: [top, bottom] for the screen background - lighter at the top on
+ *   a dark body, a touch darker at the bottom on a light one.
+ */
+const SOFT_LAYERS_OFF = Object.freeze({
+  surface1: null,
+  surface2: null,
+  outline: null,
+  track: null,
+  textSecondary: null,
+  textMuted: null,
+  gradient: null,
+  gradientImage: null,
+});
+const softLayers = (body, on) => {
+  if (!on) {
+    return SOFT_LAYERS_OFF;
+  }
+  const ink = getContrastTextColor(body);
+  const dark = ink === WHITE;
+  return {
+    surface1: mixColors(body, ink, dark ? 0.07 : 0.035),
+    surface2: mixColors(body, ink, dark ? 0.12 : 0.07),
+    outline: mixColors(body, ink, dark ? 0.16 : 0.12),
+    track: mixColors(body, ink, dark ? 0.22 : 0.16),
+    textSecondary: mixColors(ink, body, 0.15),
+    textMuted: mixColors(ink, body, 0.35),
+    gradient: dark
+      ? [mixColors(body, ink, 0.1), body]
+      : [body, mixColors(body, ink, 0.04)],
+  };
+};
+
+const withGradientImage = layers =>
+  layers.gradient
+    ? {...layers, gradientImage: `linear-gradient(180deg, ${layers.gradient[0]}, ${layers.gradient[1]})`}
+    : layers;
+
+// Mid-grey ink (a date, a hint): dark neutral but not near-black.
+const MID_GREY_MIN_BRIGHTNESS = 80;
+export const isMidGreyInk = color => {
+  if (neutralInkTone(color) !== 'dark') {
+    return false;
+  }
+  const rgb = parseInk(color);
+  return !!rgb && brightness(rgb) >= MID_GREY_MIN_BRIGHTNESS;
 };
 
 export const buttonPaint = (palette, pressed = false) =>
   pressed
     ? {fill: palette.tertiary, text: palette.tertiaryText}
     : {fill: palette.header, text: palette.headerText};
+
+/**
+ * Props for a react-native <Switch>: on, the tenant's tertiary (active-state)
+ * colour on the thumb over a faded track; off, undefined keeps the platform grey.
+ * Usage: <Switch value={v} {...switchPaint(themeColors, v)} />
+ */
+export const switchPaint = (palette, on) => ({
+  thumbColor: on ? palette.tertiary : undefined,
+  trackColor: {false: undefined, true: withAlpha(palette.tertiary, 0.5)},
+});
 
 export const DEFAULT_THEME_PALETTE = Object.freeze(
   buildThemePalette(DEFAULT_THEME_COLORS),

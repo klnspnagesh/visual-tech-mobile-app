@@ -154,3 +154,94 @@ describe('the body colour wrappers', () => {
     },
   );
 });
+
+describe('soft layers (app-wide)', () => {
+  const {ThemeSurfaceRoot} = require('../src/theme/BodySurface');
+  const {useThemeColorStore} = require('../src/store/themeColorStore');
+  const PRIMARY = '#1A60A3';
+
+  const setSwitches = (softBody, softLayers) => {
+    TestRenderer.act(() => {
+      useThemeColorStore.getState().setThemeSources({user: {color_primary: PRIMARY}});
+      useThemeColorStore.getState().setSoftBody(softBody);
+      useThemeColorStore.getState().setSoftLayers(softLayers);
+    });
+    return useThemeColorStore.getState().palette;
+  };
+
+  const renderApp = element => {
+    let tree;
+    TestRenderer.act(() => {
+      tree = TestRenderer.create(<ThemeSurfaceRoot>{element}</ThemeSurfaceRoot>);
+    });
+    const last = id => tree.root.findAll(n => n.props.testID === id).pop();
+    return id => RN.StyleSheet.flatten(last(id).props.style);
+  };
+
+  const screen = (
+    <RN.View testID="screen" style={{flex: 1, backgroundColor: '#fff'}}>
+      <RN.View testID="row" style={{backgroundColor: '#fff'}} />
+      <RN.View testID="card" style={{backgroundColor: '#fff', borderRadius: 8, borderWidth: 1, borderColor: '#CCCCCC'}}>
+        <RN.View testID="inCard" style={{backgroundColor: '#fff'}} />
+        <RN.View testID="status" style={{borderWidth: 1, borderColor: '#E53935'}} />
+        <RN.Text testID="date" style={{color: '#888888'}}>12/03/2026</RN.Text>
+        <RN.Text testID="name" style={{color: '#000000'}}>Name</RN.Text>
+      </RN.View>
+      <RN.View testID="menu" style={{backgroundColor: '#fff', position: 'absolute'}} />
+      <RN.Modal visible={true}>
+        <RN.View testID="dialogPage" style={{flex: 1, backgroundColor: '#fff'}} />
+      </RN.Modal>
+    </RN.View>
+  );
+
+  afterAll(() => {
+    TestRenderer.act(() => {
+      useThemeColorStore.getState().setSoftLayers(false);
+      useThemeColorStore.getState().setSoftBody(false);
+      useThemeColorStore.getState().clearThemeColors();
+    });
+  });
+
+  it('only applies on top of Soft primary', () => {
+    expect(setSwitches(false, true).soft).toBe(false);
+    expect(setSwitches(true, false).soft).toBe(false);
+    expect(setSwitches(true, true).soft).toBe(true);
+  });
+
+  it('paints the screen gradient, card layers, outlines and quieter text when on', () => {
+    const palette = setSwitches(true, true);
+    const flat = renderApp(screen);
+    // The first full-screen view: the body with the gradient behind it.
+    expect(flat('screen').backgroundColor).toBe(palette.body);
+    expect(flat('screen').experimental_backgroundImage).toBe(palette.gradientImage);
+    // A plain row under it lets the gradient through.
+    expect(flat('row').backgroundColor).toBe('transparent');
+    // A rounded / bordered one is a card layer with the soft outline.
+    expect(flat('card').backgroundColor).toBe(palette.surface1);
+    expect(flat('card').borderColor).toBe(palette.outline);
+    // Plain white inside the card shows the card.
+    expect(flat('inCard').backgroundColor).toBe('transparent');
+    // A coloured border means something: it keeps its colour.
+    expect(flat('status').borderColor).toBe('#E53935');
+    // Grey text keeps a quieter tier; black text takes the full colour.
+    expect(flat('date').color).not.toBe('#FFFFFF');
+    expect(flat('date').color).not.toBe('#888888');
+    expect(flat('name').color).toBe('#FFFFFF');
+    // Floating things stay solid so they still hide what is under them.
+    expect(flat('menu').backgroundColor).toBe(palette.body);
+    // A dialog starts again with its own gradient page, not see-through.
+    expect(flat('dialogPage').experimental_backgroundImage).toBe(palette.gradientImage);
+  });
+
+  it('leaves everything as it was when off', () => {
+    const palette = setSwitches(true, false);
+    const flat = renderApp(screen);
+    expect(palette.surface1).toBeNull();
+    expect(flat('screen').backgroundColor).toBe(palette.body);
+    expect(flat('screen').experimental_backgroundImage).toBeUndefined();
+    expect(flat('row').backgroundColor).toBe(palette.body);
+    expect(flat('card').backgroundColor).toBe(palette.body);
+    expect(flat('card').borderColor).toBe('#CCCCCC');
+    expect(flat('date').color).toBe('#FFFFFF');
+  });
+});
