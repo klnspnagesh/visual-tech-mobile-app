@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     columnGap: scale(8),
-    marginTop: scale(14),
+    marginTop: scale(4),
     marginBottom: scale(8),
   },
   sortAction: {
@@ -500,8 +500,9 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     textDecorationLine: 'underline',
   },
+  // "Sort by": close under the header.
   sectionTitle: {
-    marginTop: scale(14),
+    marginTop: scale(4),
     marginBottom: scale(8),
     fontSize: scale(14),
     fontWeight: '600',
@@ -544,11 +545,10 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   // Gaps between the sheet's sections (search, calendar, Status, Call Type),
-  // about the same whatever the chip order. The calendar card adds its own
-  // spacing.md on top of dateSection; the dropdown's label and its 4 add to
-  // dropdownSection.
+  // about the same whatever the chip order: the calendar card's own spacing.md
+  // above it; the dropdown's label and its 4 on top of dropdownSection.
   dateSection: {
-    marginTop: theme.spacing.sm,
+    marginTop: 0,
   },
   dropdownSection: {
     marginTop: theme.spacing.sm,
