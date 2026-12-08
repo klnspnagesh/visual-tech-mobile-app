@@ -17,6 +17,7 @@ import {
   LABORTIMESHEET,
   RESET_PASSWORD,
   SURVEY_FORMS,
+  TIME_LOG_VIEW_PERMISSION,
   TOP_TABS_NAVIGATION,
   USERSCREEN,
   notesTagsTypes,
@@ -115,6 +116,8 @@ const SettingsDrawerContent = props => {
   // const [userAvatar, setUserAvatar] = useState(null);
   const isConnected = useIsConnected();
   const canViewAi = useRolePermission('aiAssistant.view');
+  // Same key web checks for its profile Time Log section and the WO details icon.
+  const canViewTimeLog = useRolePermission(TIME_LOG_VIEW_PERMISSION);
 
   const showAiToggle = isConnected && !!subscribedPackages?.hasAI && canViewAi;
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
@@ -610,15 +613,17 @@ const SettingsDrawerContent = props => {
                   </Pressable>
                 )}
 
-                <Pressable
-                  testID={settings_modal_test_ids.settings_modal_time_log_icon}
-                  accessible={true}
-                  accessibilityLabel={settings_modal_test_ids.settings_modal_time_log_icon}
-                  style={styles.squareIconBtn}
-                  onPress={handleTimeLogPress}
-                >
-                  <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-                </Pressable>
+                {canViewTimeLog && (
+                  <Pressable
+                    testID={settings_modal_test_ids.settings_modal_time_log_icon}
+                    accessible={true}
+                    accessibilityLabel={settings_modal_test_ids.settings_modal_time_log_icon}
+                    style={styles.squareIconBtn}
+                    onPress={handleTimeLogPress}
+                  >
+                    <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                  </Pressable>
+                )}
 
                 <Pressable
                   testID={settings_modal_test_ids.settings_modal_lunch_icon}
@@ -658,15 +663,17 @@ const SettingsDrawerContent = props => {
                   </Text>
                 </Pressable>
 
-                <Pressable
-                  testID={settings_modal_test_ids.settings_modal_time_log_icon}
-                  accessible={true}
-                  accessibilityLabel={settings_modal_test_ids.settings_modal_time_log_icon}
-                  style={styles.squareIconBtn}
-                  onPress={handleTimeLogPress}
-                >
-                  <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-                </Pressable>
+                {canViewTimeLog && (
+                  <Pressable
+                    testID={settings_modal_test_ids.settings_modal_time_log_icon}
+                    accessible={true}
+                    accessibilityLabel={settings_modal_test_ids.settings_modal_time_log_icon}
+                    style={styles.squareIconBtn}
+                    onPress={handleTimeLogPress}
+                  >
+                    <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                  </Pressable>
+                )}
               </View>
             )
           )}
@@ -698,12 +705,13 @@ const SettingsDrawerContent = props => {
             },
           )}
 
-          {menuRow(
-            settings_modal_test_ids.settings_modal_time_log,
-            'time-outline',
-            Strings.TIMELOG,
-            handleTimeLogPress,
-          )}
+          {canViewTimeLog &&
+            menuRow(
+              settings_modal_test_ids.settings_modal_time_log,
+              'time-outline',
+              Strings.TIMELOG,
+              handleTimeLogPress,
+            )}
 
           {menuRow(
             settings_modal_test_ids.settings_modal_transaction_log,

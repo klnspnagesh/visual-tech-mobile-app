@@ -23,7 +23,7 @@ import {theme, Surface} from '../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
-import { BOTTOM_TAB_NAVIGATION, LABORTIMESHEET, notesTagsTypes, ORIGINALWOMASTERFIELDS, Varaitions, WINDOWWIDTH } from '../../../../utils/constants';
+import { BOTTOM_TAB_NAVIGATION, LABORTIMESHEET, notesTagsTypes, ORIGINALWOMASTERFIELDS, TIME_LOG_VIEW_PERMISSION, Varaitions, WINDOWWIDTH } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
 import { mapsNavigation } from '../../../../config/Environment';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
@@ -54,7 +54,7 @@ import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDataba
 import { generateUuidV32 } from '../../../../services/Uuid';
 import { useAuthStore } from '../../../../store/globalStore';
 import TechnicianAvatar from '../../../../components/molecules/TechnicianAvatar';
-import { getRolePermission } from '../../../../utils/rolePermissions';
+import { getRolePermission, useRolePermission } from '../../../../utils/rolePermissions';
 import WoSignatureThumbnails from '../../../../components/signature/WoSignatureThumbnails';
 import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
 import { selectSignatureMissing, useWoSignatureEntry, useWoSignatureStore } from '../../../../store/WoSignatureStore';
@@ -264,6 +264,8 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
   const canViewWoEmailPhone = getRolePermission('workOrders.details.fields.email_id.view') ?? true;
   const canViewCustomerTelephone = getRolePermission('workOrders.details.fields.telephone.view') ?? true;
   const canViewCommunication = getRolePermission('communication.view');
+  // Reactive so the icon appears once permissions finish loading after first paint.
+  const canViewTimeLog = useRolePermission(TIME_LOG_VIEW_PERMISSION);
   const canCreateWoDetailsTag = getRolePermission('workOrders.details.tags.create');
   const canDeleteWoDetailsTag = getRolePermission('workOrders.details.tags.delete');
   // Sponsor's name for the tags node (e.g. "Additional Info"): details node first, then the list node.
@@ -888,7 +890,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
 
                   <View style={WoDetailsStyles.servicedatenewView}>
 
-                  {subscribedPackages?.hasVisualTechLabor && (
+                  {subscribedPackages?.hasVisualTechLabor && canViewTimeLog && (
                     <View>
                       <Pressable
                         testID={work_order_test_ids.work_order_details_timesheet_icon}

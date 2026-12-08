@@ -9,11 +9,12 @@ import {scale} from '../../../utils/Responsive';
 import {work_order_test_ids} from '../../../utils/AutomationTestId';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
+import SortIcon from '../../../assets/Images/SortList.svg';
 import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
 import {WORK_ORDER_TOUR_ID} from './WorkOrderWalkthrough';
 
 
-const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress, isOnline}) => {
+const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress, onReorderPress, isOnline}) => {
   const searchTourRef = useWalkthroughTarget(WORK_ORDER_TOUR_ID, 'search');
   const calendarTourRef = useWalkthroughTarget(WORK_ORDER_TOUR_ID, 'calendar');
   return (
@@ -45,6 +46,17 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPr
           hitSlop={8}
           onPress={onCalendarPress}>
           <CalendarIcon width={24} height={24} />
+        </Pressable>
+      )}
+      {!!onReorderPress && (
+        <Pressable
+          testID={work_order_test_ids.work_order_list_reorder_button}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_list_reorder_button}
+          style={styles.headerIconButton}
+          hitSlop={8}
+          onPress={onReorderPress}>
+          <SortIcon width={26} height={26} />
         </Pressable>
       )}
       {/* <Pressable
