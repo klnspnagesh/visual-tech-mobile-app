@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
 import Search from '../search/Search';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
@@ -7,11 +7,13 @@ import {theme} from '../../../theme';
 import {SearchDimensions} from '../../../utils/Values';
 import {scale} from '../../../utils/Responsive';
 import {work_order_test_ids} from '../../../utils/AutomationTestId';
-import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
-import FilterIcon from '../../../assets/Images/Filter.svg';
+import CarIcon from '../../../assets/Images/Car.svg';
 
 
-const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress, isOnline}) => (
+// The list's search box with the Filters button inside it, and the car (route)
+// button. filterActive: statuses / call types are filtering the list (the filter
+// icon shows it). The calendar and Reorder List are in the Filters sheet.
+const WoListSearchHeader = ({search, onSearchChange, onVehiclePress, showRouteButton, routeLoading, onFilterPress, filterActive = false}) => (
   <View style={styles.listHeaderStyle}>
     <View style={styles.searchRow}>
       <Search
@@ -29,27 +31,47 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPr
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
         automationTestId={work_order_test_ids.work_order_list_search_input}
+        // Filter inside the search box, on its right (same Appium id as before).
+        onFilterPress={onFilterPress}
+        isFilterActive={filterActive}
+        filterTestId={work_order_test_ids.work_order_list_filter_button}
       />
-      {isOnline && (
-        <Pressable
-          testID={work_order_test_ids.work_order_list_calendar_button}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.work_order_list_calendar_button}
-          style={styles.headerIconButton}
-          hitSlop={8}
-          onPress={onCalendarPress}>
-          <CalendarIcon width={24} height={24} />
-        </Pressable>
-      )}
       {/* <Pressable
-        testID={work_order_test_ids.work_order_list_filter_button}
+        testID={work_order_test_ids.work_order_list_vehicle_button}
         accessible={true}
-        accessibilityLabel={work_order_test_ids.work_order_list_filter_button}
+        accessibilityLabel={work_order_test_ids.work_order_list_vehicle_button}
         style={styles.headerIconButton}
         hitSlop={8}
-        onPress={onFilterPress}>
-        <FilterIcon width={20} height={20} color={Colors.black3} />
+        onPress={onVehiclePress}>
+        <CarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
       </Pressable> */}
+      {/* Route to these work orders in Google Maps. The label stays the
+          automation id (Appium's ~selector); the hint is what a screen reader says. */}
+      {showRouteButton && (
+        <Pressable
+          testID={work_order_test_ids.wo_sidebar_show_map}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.wo_sidebar_show_map}
+          accessibilityHint={Strings.WO_ROUTE_BUTTON_HINT}
+          accessibilityState={{busy: routeLoading}}
+          style={styles.headerIconButton}
+          hitSlop={8}
+          onPress={onVehiclePress}>
+          {/* While the route loads: a spinner in the car's place, so it's clear
+              something is happening (a second tap is ignored). */}
+          {routeLoading ? (
+            <View style={styles.routeSpinner}>
+              <ActivityIndicator
+                testID={work_order_test_ids.wo_route_loading}
+                size="small"
+                color={Colors.black3}
+              />
+            </View>
+          ) : (
+            <CarIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          )}
+        </Pressable>
+      )}
     </View>
   </View>
 );
@@ -78,8 +100,15 @@ const styles = StyleSheet.create({
     marginRight: scale(6),
   },
   headerIconButton: {
-    marginLeft: scale(4),
-    paddingHorizontal: scale(8),
+    marginLeft: scale(2),
+    paddingHorizontal: scale(4),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // The spinner takes the car icon's space, so the header doesn't shift.
+  routeSpinner: {
+    width: theme.iconSize.base,
+    height: theme.iconSize.base,
     alignItems: 'center',
     justifyContent: 'center',
   },

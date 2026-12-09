@@ -29,8 +29,8 @@ import { renameText } from '../../../../Hooks/usePageNames';
 
 const COLLECTABLE_CATEGORIES = ['card', 'cash', 'check'];
 
-// Payment gateway certification is still pending: after choosing Done (fromDone), card / PayPal /
-// Venmo / Payra are shown dimmed and disabled, so only Cash or Check can be collected.
+// Payment gateway certification is still pending: card / PayPal / Venmo / Payra are shown
+// dimmed and disabled everywhere, so only Cash or Check can be collected.
 // Set to false once the gateways are live.
 const GATEWAY_PAYMENTS_PENDING = true;
 
@@ -91,11 +91,9 @@ const PaymentMethodsCard = ({
   disabled = false,
   onCashCheckDetailsChange,
   onGatewayPaymentComplete,
-  // True only when opened from the labour Done status (completeDoneOnPayment).
-  fromDone = false,
   onMethodTypeChange,
 }) => {
-  const gatewaysLocked = GATEWAY_PAYMENTS_PENDING && fromDone;
+  const gatewaysLocked = GATEWAY_PAYMENTS_PENDING;
   const permissionsReady = useRolePermissionsReady();
   const chargeCardPermission = useRolePermission('workOrders.details.paymentCollection.collect');
   const saveCardPermission = useRolePermission('customers.details.creditCard.create');

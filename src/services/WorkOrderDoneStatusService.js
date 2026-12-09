@@ -44,18 +44,38 @@ const isPaymentEnabled = () => {
 export const requestWoDoneStatus = async (doneParams, payment = {}) => {
   const { sono, assignmentid, apiStatus, isManual, isLunchTask = false, navigation } = doneParams;
 
-  const needsPayment =
-    !isLunchTask &&
-    isPaymentEnabled() &&
-    !!navigation &&
-    !!getRolePermission(PAYMENT_COLLECT_PERMISSION) &&
-    (await isOnline());
-
-  if (!needsPayment) {
+  if (isLunchTask || !(await needsPaymentStep(navigation))) {
     const timeData = await completeWoDoneStatus(doneParams);
     return { completed: true, timeData };
   }
 
+  openPaymentScreen({ sono, assignmentid, navigation, payment }, {
+    completeDoneOnPayment: { sono, assignmentid, apiStatus, isManual },
+  });
+  return { completed: false };
+};
+
+// Payment step applies: company has payments on (is_payment), the user may collect,
+// and the device is online.
+export const needsPaymentStep = async navigation =>
+  isPaymentEnabled() &&
+  !!navigation &&
+  !!getRolePermission(PAYMENT_COLLECT_PERMISSION) &&
+  (await isOnline());
+
+// Fired by Apply & Collect Payments once a payment is recorded for a Departed status
+// change that the ERP refused first (payload: completeDepartOnPayment). WorkflowModalHost
+// then runs the regular Departed flow (Addlabourlines → /workorder/update → next assignment).
+export const DEPART_AFTER_PAYMENT_EVENT = 'DEPART_AFTER_PAYMENT';
+
+// Departed → Change Status refused by /workorder/update (e.g. "Open schedule record
+// exists"): collect payment first.
+export const requestPaymentBeforeDepart = ({ sono, assignmentid, status, navigation, payment = {} }) =>
+  openPaymentScreen({ sono, assignmentid, navigation, payment }, {
+    completeDepartOnPayment: { sono: String(sono), assignmentid, status },
+  });
+
+const openPaymentScreen = ({ sono, assignmentid, navigation, payment }, completion) => {
   const { workOrdersById, assignments, customersById } = useWorkOrderListStore.getState();
   const storedWo = workOrdersById?.[assignmentid] || {};
   const customerId = payment.custNo ?? assignments?.[assignmentid]?.customerId;
@@ -75,9 +95,8 @@ export const requestWoDoneStatus = async (doneParams, payment = {}) => {
       storedWo?.interfacenumber ||
       storedWo?.interface_number,
     // Serializable only — the payment screen passes its own navigation.
-    completeDoneOnPayment: { sono, assignmentid, apiStatus, isManual },
+    ...completion,
   });
-  return { completed: false };
 };
 
 // Shared "Done" completion flow — status change API call, timesheet/timer bookkeeping,

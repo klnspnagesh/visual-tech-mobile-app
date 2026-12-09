@@ -25,8 +25,8 @@ import { generateTimeLogPdf } from "./generateTimeLogPdf";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
-import { EDITLABORTIMESHEET, TIME_LOG_EDIT_PERMISSION } from "../../utils/constants";
-import { useRolePermission } from "../../utils/rolePermissions";
+import { EDITLABORTIMESHEET, TIME_LOG_CREATE_PERMISSION, TIME_LOG_EDIT_PERMISSION, TIME_LOG_VIEW_PERMISSION } from "../../utils/constants";
+import { useRolePermission, useRolePermissionsReady } from "../../utils/rolePermissions";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
@@ -81,6 +81,14 @@ export default function LaborTimeSheet({ route, navigation }) {
      overlap can actually be fixed. */
   const [fixingOverlap, setFixingOverlap] = useState(false);
   const canEditTimes = canEditTimeLog || fixingOverlap;
+  // Without timeLog.create there is no "+" (hand-added line), as on web's TimeLogModal.
+  const canCreateTimeLog = useRolePermission(TIME_LOG_CREATE_PERMISSION);
+  // The entry points (WO details, drawer, file room) hide without timeLog.view; this
+  // covers the other ways in (labour strip, deep links). Wait for permissions to load
+  // so the pre-load state isn't shown as "denied".
+  const canViewTimeLog = useRolePermission(TIME_LOG_VIEW_PERMISSION);
+  const permissionsReady = useRolePermissionsReady();
+  const timeLogDenied = permissionsReady && !canViewTimeLog;
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -120,9 +128,10 @@ export default function LaborTimeSheet({ route, navigation }) {
   const isShareOpenRef = useRef(false);
   const [addLineVisible, setAddLineVisible] = useState(false);
 
+  // Fetch once the role can view the time log (also when permissions arrive after mount).
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (canViewTimeLog) fetchData();
+  }, [canViewTimeLog]);
 
   const fetchData = async ({ silent = false } = {}) => {
     try {
@@ -882,7 +891,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           </Pressable>
         )}
 
-        {selectedFilterType === "time" && canEditTimeLog && (
+        {selectedFilterType === "time" && canEditTimeLog && !timeLogDenied && (
           <Pressable
             testID={labor_test_ids.labor_time_sheet_lock_toggle}
             accessible={true}
@@ -916,7 +925,7 @@ export default function LaborTimeSheet({ route, navigation }) {
       <View style={styles.borderLine} />
 
       {/* Filters — hidden when loading or no data */}
-      {!loading && (
+      {!loading && permissionsReady && !timeLogDenied && (
         <LaborDropdownHeader
           timeBtnRef={timeBtnRef}
           selectedFilterType={selectedFilterType}
@@ -931,14 +940,19 @@ export default function LaborTimeSheet({ route, navigation }) {
           onClockIn={handleClockIn}
           clockText={clockText}
           isClockingIn={isClockingIn}
-          // hand-added lines only from the Time view
-          onAddLine={selectedFilterType === "time" ? openAddLine : undefined}
+          // hand-added lines only from the Time view, and only with timeLog.create
+          onAddLine={selectedFilterType === "time" && canCreateTimeLog ? openAddLine : undefined}
         />
       )}
 
       {/* Table */}
       <View style={[styles.tableWrapper, { flex: 1 }]}>
-        {loading ? (
+        {timeLogDenied ? (
+          <EmptyListView
+            message={Strings.TIMELOG_NO_ACCESS}
+            testID={labor_test_ids.labor_time_sheet_no_access}
+          />
+        ) : loading || !permissionsReady ? (
           <View style={WorkFlowStyles.loaderStyle}>
             <Loader />
           </View>
