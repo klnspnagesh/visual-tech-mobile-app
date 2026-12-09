@@ -11,7 +11,7 @@ import DynamicButton from '../../components/DynamicButton';
 import { APPLY_COLLECT_PAYMENTS, PDFCOMVIEW } from '../../utils/constants';
 import { replaceNavigation } from '../../navigation/SubNavigation';
 import InvoiceCardData from './components/sections/InvoiceCardData';
-import { buildChargesList } from './components/sections/AdditionalChargesTable';
+import { buildChargesList, isLaborCharge } from './components/sections/AdditionalChargesTable';
 import { getAdditionalChargeFields } from '../../services/PaymentService';
 import PaymentSummaryCard from './components/sections/PaymentSummaryCard';
 import PaymentDetailsSection from './components/sections/PaymentDetailsSection';
@@ -144,9 +144,14 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
 
   const handleChargesChange = list => {
     setCharges(list);
-    const laborCharge = list.find(c => c.label === 'Total Labor');
-    if (laborCharge && laborCharge.amount !== '') {
-      setLaborAmt(`$ ${laborCharge.amount}`);
+    // const laborCharge = list.find(c => c.label === 'Total Labor');
+    // if (laborCharge && laborCharge.amount !== '') {
+    //   setLaborAmt(`$ ${laborCharge.amount}`);
+    // }
+    const laborCharges = list.filter(c => isLaborCharge(c.label) && c.amount !== '');
+    if (laborCharges.length > 0) {
+      const laborTotal = laborCharges.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
+      setLaborAmt(`$ ${laborTotal.toFixed(2)}`);
     }
   };
 
@@ -170,7 +175,8 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const parseAmount = val => parseFloat(String(val).replace(/[$,]/g, '')) || 0;
 
   const computedAdditionalChargeTotal = charges
-    .filter(c => c.label !== '' && c.label !== 'Total Labor')
+    // .filter(c => c.label !== '' && c.label !== 'Total Labor')
+    .filter(c => c.label !== '' && !isLaborCharge(c.label))
     .reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0)
     .toFixed(2);
 
