@@ -11,10 +11,24 @@ export const work_order_test_ids = {
   work_order_edit: 'work_order_edit_button',
   work_order_list_search_input: 'work_order_list_search_input',
   work_order_list_calendar_button: 'work_order_list_calendar_button',
+  // The month calendar shown inside the Filters sheet (WoDateCalendar).
+  work_order_list_filter_calendar: 'work_order_list_filter_calendar',
   work_order_list_calendar_close: 'work_order_list_calendar_close',
   work_order_list_calendar_reset: 'work_order_list_calendar_reset',
   work_order_list_calendar_apply: 'work_order_list_calendar_apply',
   work_order_list_filter_button: 'work_order_list_filter_button',
+  work_order_list_vehicle_button: 'work_order_list_vehicle_button',
+  // Car icon: route to the listed work orders in Google Maps. Same ids as web.
+  wo_sidebar_show_map: 'woSidebarShowMap',
+  // The spinner in the car button's place while the route loads.
+  wo_route_loading: 'wo_route_loading',
+  wo_route_message: 'woRouteMessage',
+  wo_route_message_close: 'woRouteMessageClose',
+  work_order_route_map_close: 'work_order_route_map_close',
+  work_order_route_map_directions: 'work_order_route_map_directions',
+  work_order_route_map_summary: 'work_order_route_map_summary',
+  work_order_route_map_division_marker: 'work_order_route_map_division_marker',
+  work_order_route_map_wo_marker: (assignmentId) => `work_order_route_map_wo_marker_${assignmentId}`,
   work_order_list_reorder_button: 'work_order_list_reorder_button',
   work_order_list_reorder_cancel: 'work_order_list_reorder_cancel',
   work_order_list_reorder_save: 'work_order_list_reorder_save',
@@ -155,6 +169,10 @@ export const work_order_test_ids = {
   create_work_order_additional_fields_toggle: 'create_work_order_additional_fields_toggle',
   create_work_order_additional_field_input: (fieldId) => `create_work_order_additional_field_input_${fieldId}`,
   // WoFilterModal (work order list filters sheet)
+  // The chosen Sort by chip's direction arrow (tap the chip again to swap).
+  work_order_list_filter_sort_direction: 'work_order_list_filter_sort_direction',
+  // The Filters sheet's one Reset (beside Reorder): sort, dates, statuses, call types and search.
+  work_order_list_filter_reset: 'work_order_list_filter_reset',
   work_order_list_filter_sort_option: (option) => `work_order_list_filter_sort_option_${String(option).replace(/\s+/g, '_').toLowerCase()}`,
   work_order_list_filter_search_input: 'work_order_list_filter_search_input',
   work_order_list_filter_show_all_toggle: 'work_order_list_filter_show_all_toggle',

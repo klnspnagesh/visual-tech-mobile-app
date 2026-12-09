@@ -1227,6 +1227,9 @@ export async function fetchDetails(
           state: woDetailsObj?.state || '',
           zip: woDetailsObj?.zip_code || '',
           country: woDetailsObj?.country || '',
+          // Used by the work order list's route map (WoRouteMapModal).
+          latitude: woDetailsObj?.num_lat || '',
+          longitude: woDetailsObj?.num_lng || '',
       }
     };
     return serviceOrder;
