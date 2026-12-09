@@ -11,6 +11,7 @@ import WoTaskItem from '../../task/components/list/WoTaskItem';
 import useWoListItems from '../Store/useWoListItems';
 import {ESTIMATE_ITEM, TASK_ITEM} from '../Store/woListItems';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
+import {useWoListOrderStore} from '../Store/WoListOrderStore';
 import useEstimateStore from '../../estimate/store/useEstimateStore';
 import useTaskStore from '../../../store/UseTaskStore';
 import {arrangeListRows, hasListFilters, isDefaultListSort, listRowFields} from './workOrderUtils/woListSort';
@@ -26,7 +27,7 @@ const WoMainList = ({
   const reloadEstimates = useEstimateListLoader();
   const reloadTasks = useTaskListLoader();
   // The Filters sheet's sort (Sort by + direction) and filters (statuses, call types ticked).
-  const listSort = useWorkOrderListStore(state => state.listSort);
+  const listSort = useWoListOrderStore(state => state.listSort);
   const listFilters = useWorkOrderListStore(state => state.listFilters);
   // Their records, which the sort and filters read (a status change re-filters):
   // only listened to while a sort or filter is set, so the usual list doesn't

@@ -14,24 +14,36 @@ import WoReorderFooter from './WoReorderFooter';
 import useWoListItems, {getAllListKeys} from '../Store/useWoListItems';
 import {useWoListOrderStore} from '../Store/WoListOrderStore';
 import {mergeVisibleOrder} from '../Store/woListItems';
+import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
+import useEstimateStore from '../../estimate/store/useEstimateStore';
+import useTaskStore from '../../../store/UseTaskStore';
+import {DEFAULT_LIST_SORT, isDefaultListSort, listRowFields, sortListRows} from './workOrderUtils/woListSort';
 
 // Nothing moved, a drag, or Reset (back to the schedule order).
 const UNCHANGED = 'unchanged';
 const DRAGGED = 'dragged';
 const RESET = 'reset';
 
-/**
- * Reorder the Work Orders list: work orders, tasks and estimates, the same rows
- * the list shows (useWoListItems). The rows are copied once when the screen
- * opens, so a sync or a running timer doesn't move them mid-drag. Save writes
- * the order and goes back; the back arrow (or Android back) leaves without
- * saving.
- */
+// The rows' work order number / status / call type, for the Filters sheet's sort.
+const currentRowFields = row =>
+  listRowFields(row, {
+    workOrdersById: useWorkOrderListStore.getState().workOrdersById,
+    tasksById: useTaskStore.getState().tasksById,
+    estimatesById: useEstimateStore.getState().estimatesById,
+  });
+
+
 const WoListReorderScreen = ({navigation}) => {
   const {fontSize} = useFontSize();
-  const listRows = useWoListItems();
+  // The Sort by when the screen opened (read once: the screen's rows don't move after).
+  const [openSort] = useState(() => useWoListOrderStore.getState().listSort);
+  const sortedOnOpen = !isDefaultListSort(openSort);
+  // Any other sort starts from the plain schedule order, as the list does.
+  const listRows = useWoListItems('', {withSavedOrder: !sortedOnOpen});
   const scheduleRows = useWoListItems('', {withSavedOrder: false});
-  const [rows, setRows] = useState(listRows);
+  const [rows, setRows] = useState(() =>
+    sortedOnOpen ? sortListRows(listRows, openSort, currentRowFields) : listRows,
+  );
   const change = useRef(UNCHANGED);
 
   const onDragEnd = useCallback(({data}) => {
@@ -51,11 +63,15 @@ const WoListReorderScreen = ({navigation}) => {
     if (change.current === RESET) {
       // Back in schedule order: nothing to keep, so new rows follow the schedule.
       store.resetOrder();
-    } else if (change.current === DRAGGED) {
+      store.setListSort(DEFAULT_LIST_SORT);
+    } else if (change.current === DRAGGED || sortedOnOpen) {
+      // A drag, or Save on a sorted list: the rows on screen become the tech's
+      // order, shown by the usual sort.
       store.saveOrder(mergeVisibleOrder(getAllListKeys(), rows.map(row => row.key)));
+      store.setListSort(DEFAULT_LIST_SORT);
     }
     navigation.goBack();
-  }, [navigation, rows]);
+  }, [navigation, rows, sortedOnOpen]);
 
   const renderItem = useCallback(
     ({item, drag, isActive}) => (
