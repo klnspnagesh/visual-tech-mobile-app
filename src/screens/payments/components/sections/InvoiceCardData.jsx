@@ -8,6 +8,7 @@ import { getCompanyLogoSource } from '../../../../services/LocalDeviceStorage';
 import { NINE_PACK_LOGO } from '../../../../components/atoms/NinePackLogo';
 import { getTimeSheetServiceBySponser } from '../../../../services/StatusChangeService';
 import PartsCatalogDropdown from './PartsCatalogDropdown';
+import { isLaborCharge } from './AdditionalChargesTable';
 import InvoicePartRow from './InvoicePartRow';
 import SerialCatalogCard from '../../../Parts/SerialCatalogCard';
 import PartsOutlineIcon from '../../../../assets/Images/parts_Outline.svg';
@@ -140,22 +141,31 @@ const InvoiceCardData = ({
     return sum + qty * price;
   }, 0);
 
-  const miscItems = charges.filter(
-    c => c.label && c.label !== 'Total Labor' && (parseFloat(c.amount) || 0) !== 0,
-  );
+  // const miscItems = charges.filter(
+  //   c => c.label && c.label !== 'Total Labor' && (parseFloat(c.amount) || 0) !== 0,
+  // );
+  const nonZeroCharges = charges.filter(c => c.label && (parseFloat(c.amount) || 0) !== 0);
+  const miscItems = nonZeroCharges.filter(c => !isLaborCharge(c.label));
+  // Labor charge lines; shown under Labors when the work order has no timesheets.
+  const laborCharges = nonZeroCharges.filter(c => isLaborCharge(c.label));
+  const showLaborCharges = timesheets.length === 0 && laborCharges.length > 0;
   const miscSubtotal = miscItems.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
 
   // useEffect(() => {
   //   if (miscItems.length > 0) setExpandedLines(prev => ({ ...prev, misc: true }));
   // }, [charges]);
 
-  const laborSubtotal = timesheets.reduce((sum, t) => sum + (Number(t.charge_amount) || 0), 0);
+  // const laborSubtotal = timesheets.reduce((sum, t) => sum + (Number(t.charge_amount) || 0), 0);
+  const laborSubtotal = showLaborCharges
+    ? laborCharges.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0)
+    : timesheets.reduce((sum, t) => sum + (Number(t.charge_amount) || 0), 0);
+  const laborCount = showLaborCharges ? laborCharges.length : timesheets.length;
 
   const LINE_ITEMS = [
     { key: 'parts', label: 'Parts', count: partsCount, subtotal: `$${partsSubtotal.toFixed(2)}`, SvgIcon: PartsOutlineIcon },
     // { key: 'labor', label: 'Labor', count: timesheets.length, subtotal: `$${laborSubtotal.toFixed(2)}`, SvgIcon: TechnicianIcon },
     // { key: 'misc', label: 'Miscellaneous', count: miscItems.length, subtotal: `$${miscSubtotal.toFixed(2)}`, SvgIcon: MiscOutlineIcon },
-    { key: 'labor', label: 'Labors', count: timesheets.length, subtotal: `$${laborSubtotal.toFixed(2)}`, SvgIcon: TechnicianIcon },
+    { key: 'labor', label: 'Labors', count: laborCount, subtotal: `$${laborSubtotal.toFixed(2)}`, SvgIcon: TechnicianIcon },
     { key: 'misc', label: 'Additional', count: miscItems.length, subtotal: `$${miscSubtotal.toFixed(2)}`, SvgIcon: MiscOutlineIcon },
   ];
 
@@ -163,7 +173,10 @@ const InvoiceCardData = ({
   const [unchecked, setUnchecked] = useState({});
   const lineItemIds = {
     parts: parts.map(p => p?.line_item_id),
-    labor: timesheets.map(t => t?.work_order_timesheet_id),
+    // labor: timesheets.map(t => t?.work_order_timesheet_id),
+    labor: showLaborCharges
+      ? laborCharges.map(c => c?.id)
+      : timesheets.map(t => t?.work_order_timesheet_id),
     misc: miscItems.map(c => c?.id),
   };
   const isItemChecked = (line, id) => !unchecked[`${line}:${id}`];
@@ -407,6 +420,24 @@ const InvoiceCardData = ({
                       <Text style={styles.miscItemAmount}>$ {Number(t.charge_amount || 0).toFixed(2)}</Text>
                       <Text style={styles.laborHours}>{Number(t.work_hours || 0).toFixed(2)} hrs</Text>
                     </View>
+                  </View>
+                ))}
+              </View>
+            )}
+            {item.key === 'labor' && expandedLines.labor && showLaborCharges && (
+              <View style={styles.partsExpandedList}>
+                {laborCharges.map(c => (
+                  <View key={c.id} style={styles.miscCard}>
+                    <FormCheckbox
+                      checked={isItemChecked('labor', c.id)}
+                      onChange={() => toggleItem('labor', c.id)}
+                      testID={payments_test_ids.invoice_card_item_checkbox(woRef, 'labor', c.id)}
+                    />
+                    <View style={[styles.lineIconCircle, lineIconCircleSize]}>
+                      <Icon name="time-outline" size={theme.iconSize.px14} color={Colors.black3} />
+                    </View>
+                    <Text style={styles.miscItemLabel} numberOfLines={1}>{c.label}</Text>
+                    <Text style={styles.miscItemAmount}>$ {parseFloat(c.amount).toFixed(2)}</Text>
                   </View>
                 ))}
               </View>

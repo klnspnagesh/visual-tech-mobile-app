@@ -24,6 +24,9 @@ export const buildChargesList = data =>
     };
   });
 
+// A labor charge line ("Total Labor", "Labor", "Labour Charges", ...): counted under Labors, not Additional.
+export const isLaborCharge = label => /\blabou?rs?\b/i.test(String(label ?? ''));
+
 // onLoadingChange(loading): told when the charges start and stop loading
 // (success or not), e.g. so the page tour waits for them.
 const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesChange, onDataLoaded, onLoadingChange }) => {
