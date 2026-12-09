@@ -2,17 +2,28 @@
 
 // MMKV is a Nitro/TurboModule: importing it outside a running app throws
 // before any of our code gets a chance to guard the call. An in-memory stand-in
-// keeps the synchronous get/set contract the scale store relies on.
+// keeps the synchronous contract the stores rely on. As on a device, every
+// createMMKV call with the same id shares one store.
 jest.mock('react-native-mmkv', () => {
-  const store = new Map();
+  const stores = new Map();
+  const storeFor = id => {
+    if (!stores.has(id)) stores.set(id, new Map());
+    return stores.get(id);
+  };
   return {
-    createMMKV: () => ({
-      set: (key, value) => store.set(key, String(value)),
-      getString: key => (store.has(key) ? store.get(key) : undefined),
-      delete: key => store.delete(key),
-      contains: key => store.has(key),
-      clearAll: () => store.clear(),
-    }),
+    createMMKV: ({ id = 'mmkv.default' } = {}) => {
+      const store = storeFor(id);
+      const remove = key => store.delete(key);
+      return {
+        set: (key, value) => store.set(key, String(value)),
+        getString: key => (store.has(key) ? store.get(key) : undefined),
+        remove,
+        delete: remove,
+        contains: key => store.has(key),
+        getAllKeys: () => [...store.keys()],
+        clearAll: () => store.clear(),
+      };
+    },
   };
 });
 
@@ -34,30 +45,16 @@ jest.mock('react-native-orientation-locker', () => ({
   removeAllListeners: jest.fn(),
 }));
 
-// The local database opens at import (SqliteMainDb). A database whose
-// queries succeed with no rows.
-jest.mock('react-native-sqlite-storage', () => {
-  const emptyResult = { rows: { length: 0, item: () => null, raw: () => [] }, rowsAffected: 0 };
-  const tx = { executeSql: (sql, params, ok) => ok && ok(tx, emptyResult) };
-  const db = {
-    transaction: (fn, err, ok) => {
-      fn(tx);
-      ok && ok();
-    },
-    readTransaction: (fn, err, ok) => {
-      fn(tx);
-      ok && ok();
-    },
-    executeSql: (sql, params, ok) => (ok ? ok(emptyResult) : Promise.resolve([emptyResult])),
-    close: () => Promise.resolve(),
-  };
-  return {
-    enablePromise: jest.fn(),
-    DEBUG: jest.fn(),
-    openDatabase: jest.fn(() => db),
-    default: { enablePromise: jest.fn(), DEBUG: jest.fn(), openDatabase: jest.fn(() => db) },
-  };
-});
+// The local database opens at import (SqliteMainDb, through
+// SqliteStorageCompat). op-sqlite installs JSI bindings at import, so it is
+// replaced by a connection whose queries succeed with no rows.
+// __tests__/sqlite-storage-compat-test.js swaps in a real SQLite instead.
+jest.mock('@op-engineering/op-sqlite', () => ({
+  open: jest.fn(() => ({
+    execute: jest.fn(() => Promise.resolve({ rows: [], rowsAffected: 0 })),
+    close: jest.fn(),
+  })),
+}));
 
 jest.mock('react-native-device-info', () =>
   require('react-native-device-info/jest/react-native-device-info-mock'),
@@ -168,6 +165,12 @@ jest.mock('@shopify/react-native-skia', () =>
       },
     },
   ),
+);
+
+// Reanimated 4 runs worklets through react-native-worklets, whose native
+// module throws at import outside a device. Its shipped mock keeps the JS API.
+jest.mock('react-native-worklets', () =>
+  require('react-native-worklets/src/mock'),
 );
 
 // Hardware and SDK libraries the app imports at load: in Jest there is no

@@ -18,9 +18,19 @@ from React context.
   const { subscribedPackages } = useSubscribedPackagesStore.getState();
   ```
 - **State that must survive an app restart or a root remount** (Fast Refresh, a
-  theme change) is persisted with zustand `persist`: MMKV (`mmkvStorage`) when the
-  first render needs it synchronously, AsyncStorage otherwise. React context and
-  `useState` are reset by any remount of the tree above them.
+  theme change) is persisted with zustand `persist`, on MMKV:
+  - Tenant or user data that logout must clear: `persistStorage` from
+    `appStorage.js` (`createJSONStorage(() => persistStorage)`).
+  - State that must outlive logout (session flags, text size): `mmkvStorage` in
+    `globalStore.js` (the `visual-tech-storage` instance).
+
+  React context and `useState` are reset by any remount of the tree above them.
+- **Other key/value data** goes through `appStorage` (`import appStorage from
+  '../store/appStorage'`). It has AsyncStorage's API, runs on MMKV, and logout clears
+  everything in it except `APP_MODE`. Don't import
+  `@react-native-async-storage/async-storage` in new code: AsyncStorage is still
+  installed only so the first launch after the update can copy its old data across.
+  See `docs/app-storage-mmkv/README.md`.
 - **Session state is cleared in `logout()`** (`useGlobalSessionStore`). If you add a
   store that holds tenant or user data, clear it in `logout()` too.
 

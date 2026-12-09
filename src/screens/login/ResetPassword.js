@@ -35,7 +35,7 @@ import { scale } from '../../utils/Responsive';
 import {theme} from '../../theme';
 import { alignProps } from '../../utils/Values';
 import { VERSION } from '@env';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../store/appStorage';
 import { reset_password_test_ids } from '../../utils/AutomationTestId';
 
 const ResetPassword = ({ navigation }) => {
@@ -67,7 +67,7 @@ const logout = useGlobalSessionStore((state)=>state.logout)
   const [currentMode, setCurrentMode] = React.useState('');
 
     useEffect(() => {
-    AsyncStorage.getItem('APP_MODE').then(mode => {
+    appStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
   }, []);

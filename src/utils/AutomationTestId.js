@@ -452,6 +452,8 @@ export const reusable_component_test_ids = {
  
 export const workflows_test_ids = {
   ai_badge: id => `workflows_ai_badge_icon_${id}`,
+  radio_yes_no_choice: choiceId => `yesorno_button_${String(choiceId)}`,
+  radio_multi_choice: choiceId => `dropdown_button_${String(choiceId)}`,
   add_workflows_button: 'add_workflows_button',
   workflow_update_work_order_status: 'workflow_update_work_order_status',
   workflow_action_header_dots: 'workflow_action_header_dots',

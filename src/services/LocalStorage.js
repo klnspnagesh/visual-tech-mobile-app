@@ -1,15 +1,15 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../store/appStorage';
 
 export const saveUserInLocalStorageAsync = (user, key) =>
-  AsyncStorage.setItem(key, JSON.stringify(user));
+  appStorage.setItem(key, JSON.stringify(user));
 
 export const saveLoginTimeStampAsync = async (time, key) => {
-  AsyncStorage.setItem(key, JSON.stringify(time));
+  appStorage.setItem(key, JSON.stringify(time));
 };
 
 export const removeUserFromStorageAsync = async (key) => {
   try {
-    await AsyncStorage.removeItem(key);
+    await appStorage.removeItem(key);
     return true; 
   } catch (e) {
     return false;
@@ -18,7 +18,7 @@ export const removeUserFromStorageAsync = async (key) => {
 
 export const getUserFromStorageAsync = async key => {
   try {
-    const value = await AsyncStorage.getItem(key);
+    const value = await appStorage.getItem(key);
     if (value === null) {
       return;
     }
@@ -32,7 +32,7 @@ export const getUserFromStorageAsync = async key => {
 
 export const getLoginTimeStampStorageAsync = async key => {
   try {
-    const value = await AsyncStorage.getItem(key);
+    const value = await appStorage.getItem(key);
     if (value === null) {
       return;
     }
@@ -47,14 +47,14 @@ export const getLoginTimeStampStorageAsync = async key => {
 
 
 export const getSponsorCountry = async () => {
-  const country = await AsyncStorage.getItem('sponsorCountry');
-  const callingCode = await AsyncStorage.getItem('sponsorCallingCode');
+  const country = await appStorage.getItem('sponsorCountry');
+  const callingCode = await appStorage.getItem('sponsorCallingCode');
   return {country, callingCode};
 };
 
 export const setSponsorCountry = async (country, callingCode) => {
-  await AsyncStorage.setItem('sponsorCountry', country);
-  await AsyncStorage.setItem('sponsorCallingCode', callingCode);
+  await appStorage.setItem('sponsorCountry', country);
+  await appStorage.setItem('sponsorCallingCode', callingCode);
 };
 
 export const getCurrentTimeWithOffset = () => {

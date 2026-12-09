@@ -7,7 +7,7 @@ import {
   TouchableWithoutFeedback,
   Pressable,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../store/appStorage';
 import { setEnvironmentMode } from '../config/Environment';
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
@@ -41,7 +41,7 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
    const {handleResetAppContext} = UseAppContext()
 
   useEffect(() => {
-    AsyncStorage.getItem('APP_MODE').then(mode => {
+    appStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
   }, [visible]);

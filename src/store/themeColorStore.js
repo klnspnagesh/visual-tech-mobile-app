@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { persistStorage } from './appStorage';
 import {
   DEFAULT_THEME_PALETTE,
   buildThemePalette,
@@ -37,7 +37,7 @@ export const useThemeColorStore = create(
     }),
     {
       name: 'theme-colors-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => persistStorage),
       partialize: state => ({ sources: state.sources }),
       onRehydrateStorage: () => state => {
         useThemeColorStore.setState({ palette: paletteFor(state?.sources) });

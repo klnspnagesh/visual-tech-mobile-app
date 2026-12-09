@@ -94,7 +94,7 @@ import {
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../store/appStorage';
 import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
@@ -1495,7 +1495,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     try {
       let EquipmentImage = await getUserFromStorageAsync(Strings.EQUIPMENTIMAGE);
       if (EquipmentImage !== undefined) {
-        await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+        await appStorage.removeItem(Strings.EQUIPMENTIMAGE);
       }
       const uuidNo = await generateUuidGlobal();
       // Strip path characters (e.g. "COMBI STEAMER/OVEN ELECTRIC") so RNFS doesn't treat them as directories.

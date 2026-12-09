@@ -20,12 +20,16 @@ jest.mock('../src/utils/rolePermissions', () => ({
   getRolePermission: key => mockGranted.has(key),
 }));
 
-// The plugin's read-only check (react-native-sqlite-storage READ_ONLY_REGEX).
+// The database adapter's read-only check (READ_ONLY_REGEX in src/sqlDatabase/SqliteStorageCompat.js).
 const READ_ONLY_REGEX = /^(\s|;)*(?:alter|create|delete|drop|insert|reindex|replace|update)/i;
 const mockDb = { database: null };
 jest.mock('../src/sqlDatabase/SqliteMainDb', () => ({
   __esModule: true,
   default: {
+    // Modules pulled in through globalStore (e.g. DbRegistryCart) create their
+    // tables with a write transaction at import time. Not under test: no-ops.
+    transaction: () => {},
+    executeSql: () => {},
     readTransaction: (fn, onError) => {
       const tx = {
         executeSql: (sql, params, ok, fail) => {
@@ -49,6 +53,7 @@ jest.mock('../src/sqlDatabase/SqliteMainDb', () => ({
 jest.mock('../src/components/AiTroubleshoot/tools/actions', () => ({ ACTIONS: {} }));
 
 const { queryLocalData, describeLocalSchema } = require('../src/components/AiTroubleshoot/tools/localData');
+const { AI_DATA_PERMISSION } = require('../src/components/AiTroubleshoot/tools/localDataPolicy');
 const { runReadTool } = require('../src/components/AiTroubleshoot/tools');
 const { findConversationWorkOrders } = require('../src/components/AiTroubleshoot/tools/conversationWorkOrders');
 
@@ -71,7 +76,7 @@ describeWithSqlite('AI local data tools', () => {
     `);
     mockGranted.clear();
     [
-      'ai.assistant.data.query',
+      AI_DATA_PERMISSION,
       'workOrders.details.view',
       'customers.details.view',
       'workOrders.details.fields.description.view',
@@ -166,7 +171,7 @@ describeWithSqlite('AI local data tools', () => {
   });
 
   test('nothing without the assistant data permission', async () => {
-    mockGranted.delete('ai.assistant.data.query');
+    mockGranted.delete(AI_DATA_PERMISSION);
     await expect(queryLocalData({ sql: 'SELECT name FROM technician' })).rejects.toThrow(/may not view/);
     expect((await describeLocalSchema()).tables).toEqual([]);
   });
@@ -206,6 +211,8 @@ describeWithSqlite('AI local data tools', () => {
       CREATE TABLE work_order_equipment (work_order_id REAL, equipment_id INTEGER);
       CREATE TABLE equipment (equipment_id INTEGER, equipment_type TEXT, model_number TEXT, serial_number TEXT, location TEXT, note TEXT);
       ALTER TABLE work_order ADD COLUMN interface_number REAL;
+      ALTER TABLE work_order ADD COLUMN status TEXT;
+      ALTER TABLE work_order ADD COLUMN work_order_date TEXT;
       INSERT INTO work_order (work_order_id, name, interface_number) VALUES (84830.0, 'workorder', 401645.0);
       INSERT INTO work_order_equipment VALUES (84830.0, 38959);
       INSERT INTO equipment VALUES (38959, 'EqpAuto', 'wefe', '4tegrgt', NULL, NULL);

@@ -51,7 +51,7 @@ import { fetchDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoff
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { reusable_component_test_ids, settings_modal_test_ids } from '../../utils/AutomationTestId';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../store/appStorage';
 import { getPassCodePin } from '../../screens/login/pinStore';
 import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -97,7 +97,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const orientation = HandleModeChange();
 
   const getUserFromStorage = async () => {
-   const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
+   const appMode = await appStorage.getItem(Strings.APPMODE) ?? "production";
    setCurrentMode(appMode);
   };
 

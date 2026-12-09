@@ -34,9 +34,9 @@ export const getRolePermission = (key) =>
  * Reactive counterpart to getRolePermission. Subscribes the caller to the
  * permissions store, so a component re-renders when permissions arrive.
  * Needed wherever layout is derived from permissions: the store is persisted,
- * so both the AsyncStorage rehydration and the post-login fetch land after the
- * first paint, and a plain getState() read would stay stuck on the empty
- * pre-load value.
+ * and the post-login fetch (and, on the first launch after an update, the
+ * rehydration from storage) land after the first paint, so a plain getState()
+ * read would stay stuck on the empty pre-load value.
  */
 export const useRolePermission = (key) =>
   useRolePermissionsStore(state => readPermission(state.rolePermissions, key));

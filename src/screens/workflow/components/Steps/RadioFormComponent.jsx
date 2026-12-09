@@ -1,6 +1,7 @@
-import { View, Text, Pressable, Keyboard, StyleSheet, InteractionManager } from 'react-native'
+import { View, Text, Keyboard, StyleSheet, InteractionManager } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import RadioForm, { RadioButton, RadioButtonInput, RadioButtonLabel } from 'react-native-simple-radio-button';
+import RadioButton from '../../../../components/atoms/RadioButton';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
@@ -723,80 +724,59 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
   if (isMultiForm) {
     return (
-    <RadioForm formHorizontal={false} animation={true} style={WorkFlowStyles.topview}>
+    <View style={WorkFlowStyles.topview}>
       {item?.step_choice.map((obj, i) => (
-        <Pressable
+        <RadioButton
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
+          selected={obj.choice_id == selectedYesNoChoiceId}
           disabled={statusData?.complete_status == 1}
           onPress={() => handleRadioButtonPress(obj, item)}
-          testID={`dropdown_button_${String(obj.choice_id)}`}
-          accessible={true}
-          accessibilityLabel={`dropdown_button_${String(obj.choice_id)}`}
+          testID={workflows_test_ids.radio_multi_choice(obj.choice_id)}
+          color={Colors.black3}
+          outerSize={25}
+          innerSize={20}
+          style={styles.multiRow}
+          indicatorWrapStyle={WorkFlowStyles.btnWrap}
+          indicatorStyle={styles.multiIndicator}
           >
-          <View pointerEvents='none'>
-            <RadioButton labelVertical={true}>
-              <RadioButtonInput
-                obj={obj}
-                index={i}
-                isSelected={obj.choice_id == selectedYesNoChoiceId}
-                borderWidth={1}
-                buttonInnerColor={Colors.black3}
-                buttonOuterColor={Colors.black3}
-                buttonSize={20}
-                buttonOuterSize={25}
-                buttonStyle={WorkFlowStyles.btnstyle2}
-                buttonWrapStyle={WorkFlowStyles.btnWrap}
-              />
-              <RadioButtonLabel obj={obj} index={i} labelStyle={WorkFlowStyles.labelview} labelWrapStyle={{}} />
-              <Text style={WorkFlowStyles.res(fontSize)}>{obj.response}</Text>
-            </RadioButton>
-          </View>
-        </Pressable>
+          <Text style={[WorkFlowStyles.res(fontSize), styles.multiLabel]}>{obj.response}</Text>
+        </RadioButton>
       ))}
-    </RadioForm>
+    </View>
   );
 }
 
   return (
-    <RadioForm formHorizontal={true} animation={true} style={WorkFlowStyles.topradio}>
+    <View style={WorkFlowStyles.topradio}>
       {[...(item?.step_choice || [])]
         .sort((a, b) => {
           const order = { Yes: 1, No: 2, Other: 3 };
           return (order[a.response] || 99) - (order[b.response] || 99);
         })
         .map((obj, i) => (
-          <Pressable
+          <RadioButton
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
+            selected={obj.choice_id == selectedYesNoChoiceId}
             onPress={() => handleRadioButtonPress(obj, item)}
             disabled={statusData?.complete_status == 1}
-            testID={`yesorno_button_${String(obj.choice_id)}`}
-            accessible={true}
-            accessibilityLabel={`yesorno_button_${String(obj.choice_id)}`}
+            testID={workflows_test_ids.radio_yes_no_choice(obj.choice_id)}
+            color={Colors.black3}
+            outerSize={23}
+            innerSize={20}
+            style={WorkFlowStyles.yesRadiobtn(orientation)}
             >
-            <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
-              <RadioButtonInput
-                obj={obj}
-                index={i}
-                isSelected={obj.choice_id == selectedYesNoChoiceId}
-                borderWidth={1}
-                buttonInnerColor={Colors.black3}
-                buttonOuterColor={Colors.black3}
-                buttonSize={20}
-                buttonOuterSize={23}
-              />
-              <View style={styles.ml5}>
-                {orientation === Varaitions.LANDSCAPE ? (
-                  <Text style={WorkFlowStyles.onelineText(fontSize)}>{obj.response}</Text>
-                ) : (
-                  <View style={WorkFlowStyles.selectedView}>
-                    <Text style={WorkFlowStyles.yesSelected(fontSize)}>{obj.response}</Text>
-                  </View>
-                )}
-              </View>
+            <View style={styles.ml5}>
+              {orientation === Varaitions.LANDSCAPE ? (
+                <Text style={WorkFlowStyles.onelineText(fontSize)}>{obj.response}</Text>
+              ) : (
+                <View style={WorkFlowStyles.selectedView}>
+                  <Text style={WorkFlowStyles.yesSelected(fontSize)}>{obj.response}</Text>
+                </View>
+              )}
             </View>
-          </Pressable>
+          </RadioButton>
         ))}
-    </RadioForm>
+    </View>
   );
 };
 
@@ -804,4 +784,9 @@ export default React.memo(RadioFormComponent);
 
 const styles = StyleSheet.create({
   ml5: { marginLeft: 5 },
+  // Matches the old library layout: a row with 5px below, ring nudged down 3px,
+  // and 10px between ring and text (the library's empty label used to pad this).
+  multiRow: { alignItems: 'flex-start', marginBottom: 5 },
+  multiIndicator: { marginTop: 3 },
+  multiLabel: { marginLeft: 10, flexShrink: 1 },
 });

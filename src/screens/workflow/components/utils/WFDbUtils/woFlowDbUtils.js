@@ -1,4 +1,4 @@
-import SQLite from 'react-native-sqlite-storage';
+import SQLite from '../../../../../sqlDatabase/SqliteStorageCompat';
 import { workflowDb } from '../../../WorkflowParent';
 
 import Strings from '../../../../../utils/Strings';
