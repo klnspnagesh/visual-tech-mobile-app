@@ -64,7 +64,6 @@ import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, ge
 import { getEquipmentManuals } from '../../../services/AIServices';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { generateUuidGlobal } from '../../../services/Uuid';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Strings from '../../../utils/Strings';
 import {renameText, useRenamedText} from '../../../Hooks/usePageNames';
 import RNFS from 'react-native-fs';

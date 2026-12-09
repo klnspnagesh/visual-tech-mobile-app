@@ -29,7 +29,7 @@ import {
   UpdateWorkorderstep,
 } from '../../services/WorkFlowService';
 import { getFileTimestamp, uploadMediaToBlob } from '../../services/AttachmentServices';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../store/appStorage';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { createWorkflowEquipFun } from './workflows/workflowEquipUtils';
@@ -405,7 +405,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           if (route?.params?.pageName === LINKED_EQUIPMENT) {
             await route?.params?.handleEquipSelectionInAddWorkflow?.(item);
             clearAttachments();
-            await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+            await appStorage.removeItem(Strings.EQUIPMENTIMAGE);
             navigation.pop(2);
             return;
           }
@@ -442,7 +442,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             },
           });
 
-          await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+          await appStorage.removeItem(Strings.EQUIPMENTIMAGE);
         } else {
           enableBackButton(navigation);
           Alert.alert(resOfAddEquip?.reason || 'Failed to create equipment.');

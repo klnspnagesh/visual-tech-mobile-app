@@ -20,6 +20,8 @@ jest.mock('react-native-fs', () => ({
   CachesDirectoryPath: '/caches',
   DocumentDirectoryPath: '/documents',
   ExternalDirectoryPath: '/external',
+  // logout removes the cached company logo
+  unlink: jest.fn(() => Promise.resolve()),
 }));
 
 jest.mock('../src/screens/workorder/Store/WorkOrderListStore', () => ({

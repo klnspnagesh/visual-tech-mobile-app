@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import appStorage from '../store/appStorage';
 import {DASHBOARD_URL} from '@env';
 
 const ENV = {
@@ -69,12 +69,12 @@ export const mapsNavigation = {
 let currentMode = 'production'; // default
 
 export const initEnvironment = async () => {
-   const mode = await AsyncStorage.getItem('APP_MODE');
+   const mode = await appStorage.getItem('APP_MODE');
   currentMode = mode || 'production';
 };
 
 export const setEnvironmentMode = async (mode) => {
-  await AsyncStorage.setItem('APP_MODE', mode);
+  await appStorage.setItem('APP_MODE', mode);
   currentMode = mode;
 };
 

@@ -35,7 +35,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {theme} from '../../theme';
 import { alignProps, SearchDimensions } from '../../utils/Values';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../store/appStorage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 import { login_test_ids } from '../../utils/AutomationTestId';
@@ -108,10 +108,10 @@ const Login = ({ navigation }) => {
     if (!signInInFlight) {
       logout("Login UseEffect")
     }
-    AsyncStorage.getItem('APP_MODE').then(mode => {
+    appStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
-    AsyncStorage.getItem(API_LOGS_ENABLED_KEY).then(value => {
+    appStorage.getItem(API_LOGS_ENABLED_KEY).then(value => {
       setApiLogsEnabled(value === 'true');
     });
   }, []);
@@ -124,7 +124,7 @@ const Login = ({ navigation }) => {
       copyrightTapCountRef.current = 0;
       setApiLogsEnabled(prev => {
         const next = !prev;
-        AsyncStorage.setItem(API_LOGS_ENABLED_KEY, String(next));
+        appStorage.setItem(API_LOGS_ENABLED_KEY, String(next));
         showGlobalToast(next ? 'API logs enabled' : 'API logs disabled');
         return next;
       });

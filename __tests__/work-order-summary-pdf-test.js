@@ -1,5 +1,5 @@
 import RNFS from 'react-native-fs';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../src/store/appStorage';
 import NetInfo from '@react-native-community/netinfo';
 import {
   MASTER_FORM_FLAGS,
@@ -76,7 +76,7 @@ const localFlag = flag => getOne.mockResolvedValue({ master_form_id: 3245, name:
 
 beforeEach(async () => {
   jest.clearAllMocks();
-  await AsyncStorage.clear();
+  await appStorage.clear();
   RNFS.exists.mockResolvedValue(false);
   getOne.mockResolvedValue(null);
   getAll.mockResolvedValue([]);
@@ -112,13 +112,13 @@ describe('loadDivisionMasterForm', () => {
     getAll.mockResolvedValue([{ master_form_id: 999, name: 'other division form', flag: 1 }]);
     expect(await loadDivisionMasterForm(MASTER_FORM_FLAGS.WORK_ORDER)).toBeNull();
     expect(getAll).not.toHaveBeenCalled();
-    expect(await AsyncStorage.getItem('divisionMasterForm:788')).toBe('none');
+    expect(await appStorage.getItem('divisionMasterForm:788')).toBe('none');
   });
 
   it('caches the division form without its SAS url', async () => {
     online();
     await loadDivisionMasterForm(MASTER_FORM_FLAGS.WORK_ORDER);
-    const cached = JSON.parse(await AsyncStorage.getItem('divisionMasterForm:788'));
+    const cached = JSON.parse(await appStorage.getItem('divisionMasterForm:788'));
     expect(cached.master_form_id).toBe(3245);
     expect(cached.pdf_url).toBeUndefined();
   });
@@ -174,7 +174,7 @@ describe('generateWorkOrderSummaryPdf', () => {
         path: '/external/ninepack/work_order_1_work_order_92070.pdf',
       },
     });
-    expect(await AsyncStorage.getItem('summaryPdf:work_order_id:92070')).toBe('work_order_1_work_order_92070.pdf');
+    expect(await appStorage.getItem('summaryPdf:work_order_id:92070')).toBe('work_order_1_work_order_92070.pdf');
   });
 
   it('sends the work order id without the iOS ".0"', async () => {
@@ -263,7 +263,7 @@ describe('generateWorkOrderSummaryPdf', () => {
   it('keeps work order and estimate saved copies apart', async () => {
     online();
     await generateWorkOrderSummaryPdf({ sono: 500 });
-    expect(await AsyncStorage.getItem('summaryPdf:estimate_id:500')).toBeNull();
+    expect(await appStorage.getItem('summaryPdf:estimate_id:500')).toBeNull();
   });
 });
 
@@ -277,7 +277,7 @@ describe('generateEstimateSummaryPdf', () => {
     const result = await generateEstimateSummaryPdf({ estimateId: '77.0' });
     expect(getMasterFormFieldValues).toHaveBeenCalledWith({ master_form_id: 3245, estimate_id: 77 });
     expect(result.data.name).toBe('work_order_1_estimate_77.pdf');
-    expect(await AsyncStorage.getItem('summaryPdf:estimate_id:77')).toBe('work_order_1_estimate_77.pdf');
+    expect(await appStorage.getItem('summaryPdf:estimate_id:77')).toBe('work_order_1_estimate_77.pdf');
   });
 
   it('says no estimate form is set up when the flag is off', async () => {

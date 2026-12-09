@@ -9,7 +9,7 @@ import {NINE_PACK_LOGO_SVG_STRING} from '../components/atoms/NinePackLogoSvgStri
 // const DEFAULT_PARTS_LOGO = require('../assets/Images/nlogo.png');
 
 // The company logo is written once at login (PostLoginSync.storeLogo) and its
-// absolute path is kept in AsyncStorage. On iOS that path names the app's
+// absolute path is kept in app storage (store/appStorage.js). On iOS that path names the app's
 // data-container UUID, which changes on every install/update (and simulator
 // rebuild), so the stored path can point at a folder that no longer exists.
 // Try the stored path, its iOS re-homed form, then the current default

@@ -6,7 +6,7 @@
 import { useCallback } from 'react';
 import { create } from 'zustand';
 import { useFocusEffect } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from './appStorage';
 import { useLoginDetailsStore } from './globalStore';
 import Strings from '../utils/Strings';
 
@@ -27,7 +27,7 @@ const recentRecordOf = context => {
 
 const readRecentRecords = async () => {
   try {
-    const stored = JSON.parse((await AsyncStorage.getItem(RECENT_RECORDS_KEY)) || '[]');
+    const stored = JSON.parse((await appStorage.getItem(RECENT_RECORDS_KEY)) || '[]');
     return Array.isArray(stored) ? stored : [];
   } catch {
     return [];
@@ -44,7 +44,7 @@ const rememberRecentRecord = async context => {
   const others = kept.filter(r => r.user !== user);
   const next = [{ type: record.type, id, viewed_at: new Date().toISOString(), user }, ...mine, ...others];
   try {
-    await AsyncStorage.setItem(RECENT_RECORDS_KEY, JSON.stringify(next));
+    await appStorage.setItem(RECENT_RECORDS_KEY, JSON.stringify(next));
   } catch {}
 };
 

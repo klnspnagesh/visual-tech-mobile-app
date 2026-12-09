@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import appStorage from '../../store/appStorage';
 import {middlewareApi} from '../../services/ApiClient';
 import Environment from '../../config/Environment';
 
@@ -10,8 +10,8 @@ import Environment from '../../config/Environment';
 //
 // Same list the dashboard itself loads (the middleware's per-user grants).
 // The answer is cached per environment and returned at once when present,
-// then refreshed from the network; logout clears AsyncStorage, so the cache
-// with it.
+// then refreshed from the network; logout clears app storage
+// (store/appStorage.js), so the cache with it.
 
 const CHECK_TIMEOUT_MS = 3000;
 const cacheKey = () => `dashboard_has_mobile_boards_${Environment.mode}`;
@@ -49,7 +49,7 @@ export const useMobileDashboardAvailability = (enabled, online) => {
     };
 
     (async () => {
-      const cached = await AsyncStorage.getItem(cacheKey()).catch(() => null);
+      const cached = await appStorage.getItem(cacheKey()).catch(() => null);
       const cachedValue = cached === 'true';
       if (!online) {
         finish(cachedValue);
@@ -66,7 +66,7 @@ export const useMobileDashboardAvailability = (enabled, online) => {
         const res = await withTimeout(middlewareApi.get('/Dashboard/list/mobile'));
         const rows = res?.data?.data;
         const has = res?.data?.success !== false && Array.isArray(rows) && rows.length > 0;
-        AsyncStorage.setItem(cacheKey(), String(has)).catch(() => {});
+        appStorage.setItem(cacheKey(), String(has)).catch(() => {});
         finish(has);
       } catch {
         finish(cachedValue);

@@ -6,7 +6,9 @@ module.exports = {
       path: '.env',
       allowUndefined: false,
     }],
-    'react-native-reanimated/plugin',
+    // Reanimated 4 moved worklets into react-native-worklets; this plugin
+    // must stay last.
+    'react-native-worklets/plugin',
   ],
   env: {
     production: {

@@ -1,0 +1,188 @@
+diff --git a/node_modules/@op-engineering/op-sqlite/cpp/OPBridge.cpp b/node_modules/@op-engineering/op-sqlite/cpp/OPBridge.cpp
+index 88da179..d596a89 100644
+--- a/node_modules/@op-engineering/op-sqlite/cpp/OPBridge.cpp
++++ b/node_modules/@op-engineering/op-sqlite/cpp/OPBridge.cpp
+@@ -92,7 +92,8 @@ inline void opsqlite_bind_statement(sqlite3_stmt *statement,
+           } else if constexpr (std::is_same_v<T, int>) {
+             sqlite3_bind_int(statement, stmt_index, v);
+           } else if constexpr (std::is_same_v<T, long long>) {
+-            sqlite3_bind_double(statement, stmt_index, static_cast<double>(v));
++            // VTM patch: int64 (see to_variant in OPUtils.cpp)
++            sqlite3_bind_int64(statement, stmt_index, v);
+           } else if constexpr (std::is_same_v<T, double>) {
+             sqlite3_bind_double(statement, stmt_index, v);
+           } else if constexpr (std::is_same_v<T, std::string>) {
+diff --git a/node_modules/@op-engineering/op-sqlite/cpp/OPDatabase.cpp b/node_modules/@op-engineering/op-sqlite/cpp/OPDatabase.cpp
+index 35d316c..63da125 100644
+--- a/node_modules/@op-engineering/op-sqlite/cpp/OPDatabase.cpp
++++ b/node_modules/@op-engineering/op-sqlite/cpp/OPDatabase.cpp
+@@ -615,6 +615,85 @@ void OPDatabase::create_jsi_functions(jsi::Runtime &rt,
+         });
+   }));
+ 
++  // VTM patch: executeMany([[sql, params], ...]) runs the statements one after
++  // another on the worker thread in a single round trip, without opening a
++  // transaction of its own, and stops at the first failure. It resolves with
++  // { results, error? }: results[i] has the same shape as execute()'s result,
++  // one per statement that ran, and error (a JS Error with code/extendedCode)
++  // is set when statement results.length failed. Used by the app's
++  // react-native-sqlite-storage adapter so a batch costs one JS <-> native
++  // hop instead of one per statement.
++  js_object.setProperty(rt, "executeMany", HFN(this) {
++    throw_if_closed("executeMany");
++
++    if (count < 1 || !args[0].isObject() || !args[0].asObject(rt).isArray(rt)) {
++      throw std::runtime_error(
++          "[op-sqlite][executeMany] an array of [sql, params] is needed");
++    }
++
++    const jsi::Array list = args[0].asObject(rt).asArray(rt);
++    const size_t list_length = list.length(rt);
++    std::vector<BatchArguments> commands;
++    commands.reserve(list_length);
++    for (size_t i = 0; i < list_length; i++) {
++      const jsi::Array tuple =
++          list.getValueAtIndex(rt, i).asObject(rt).asArray(rt);
++      std::string sql = tuple.getValueAtIndex(rt, 0).asString(rt).utf8(rt);
++      std::vector<JSVariant> params;
++      if (tuple.length(rt) > 1) {
++        const jsi::Value tuple_params = tuple.getValueAtIndex(rt, 1);
++        if (tuple_params.isObject()) {
++          params = to_variant_vec(rt, tuple_params);
++        }
++      }
++      commands.push_back({std::move(sql), std::move(params)});
++    }
++
++    return promisify(
++        rt, "executeMany", worker_thread,
++        [this, commands]() {
++          std::vector<BridgeResult> results;
++          std::optional<SQLiteError> failure;
++          results.reserve(commands.size());
++          for (const auto &command : commands) {
++            try {
++#ifdef OP_SQLITE_USE_LIBSQL
++              results.push_back(
++                  opsqlite_libsql_execute(db, command.sql, &command.params));
++#else
++              results.push_back(
++                  opsqlite_execute(db, command.sql, &command.params));
++#endif
++            } catch (const SQLiteError &e) {
++              failure = e;
++              break;
++            }
++          }
++          return std::make_tuple(std::move(results), std::move(failure));
++        },
++        [](jsi::Runtime &rt, std::any prev) {
++          auto tuple = std::any_cast<std::tuple<std::vector<BridgeResult>,
++                                                std::optional<SQLiteError>>>(
++              std::move(prev));
++          const auto &results = std::get<0>(tuple);
++          const auto &failure = std::get<1>(tuple);
++
++          auto js_results = jsi::Array(rt, results.size());
++          for (size_t i = 0; i < results.size(); i++) {
++            js_results.setValueAtIndex(rt, i, create_js_rows(rt, results[i]));
++          }
++
++          auto res = jsi::Object(rt);
++          res.setProperty(rt, "results", std::move(js_results));
++          if (failure.has_value()) {
++            res.setProperty(rt, "error",
++                            create_js_error(rt, failure->what(), failure->code,
++                                            failure->extended_code));
++          }
++          return res;
++        });
++  }));
++
+ #if defined(OP_SQLITE_USE_LIBSQL) || defined(OP_SQLITE_USE_TURSO)
+   js_object.setProperty(rt, "sync", HFN(this) {
+     throw_if_closed("sync");
+diff --git a/node_modules/@op-engineering/op-sqlite/cpp/OPUtils.cpp b/node_modules/@op-engineering/op-sqlite/cpp/OPUtils.cpp
+index f4bdbcc..04877da 100644
+--- a/node_modules/@op-engineering/op-sqlite/cpp/OPUtils.cpp
++++ b/node_modules/@op-engineering/op-sqlite/cpp/OPUtils.cpp
+@@ -83,17 +83,22 @@ JSVariant to_variant(jsi::Runtime &rt, const jsi::Value &value) {
+   } else if (value.isBool()) {
+     return JSVariant(value.getBool());
+   } else if (value.isNumber()) {
+-    // Binding only ever emits sqlite3_bind_int (below) or sqlite3_bind_double
+-    // (see opsqlite_bind_statement) — the long long alternative always fell
+-    // through to sqlite3_bind_double anyway, so it added a redundant cast
+-    // and comparison here for no behavioral difference.
++    // VTM patch: on both platforms, whole numbers in the int64 range are bound
++    // as int64 and every other number as a double (what
++    // react-native-sqlite-storage did on Android), so an id stored in a TEXT
++    // column reads back as "123", never "123.0". Upstream bound only whole
++    // numbers in the int32 range as int, so larger ones (millisecond
++    // timestamps, ids past 2^31) landed in TEXT columns as "N.0".
++    // The old iOS module bound every number as a double ("123.0"); iOS
++    // devices start from an empty database with this build (reinstall or
++    // logout clears it), so that spelling is no longer kept.
+     double doubleVal = value.asNumber();
+-    int intVal = (int)doubleVal;
+-    if (intVal == doubleVal) {
+-      return JSVariant(intVal);
+-    } else {
+-      return JSVariant(doubleVal);
++    if (doubleVal >= -9223372036854775808.0 &&
++        doubleVal < 9223372036854775808.0 &&
++        doubleVal == static_cast<double>(static_cast<long long>(doubleVal))) {
++      return JSVariant(static_cast<long long>(doubleVal));
+     }
++    return JSVariant(doubleVal);
+   } else if (value.isString()) {
+     std::string strVal = value.asString(rt).utf8(rt);
+     return JSVariant(std::move(strVal));
+diff --git a/node_modules/@op-engineering/op-sqlite/lib/module/functions.js b/node_modules/@op-engineering/op-sqlite/lib/module/functions.js
+index db751df..c7a5af5 100644
+--- a/node_modules/@op-engineering/op-sqlite/lib/module/functions.js
++++ b/node_modules/@op-engineering/op-sqlite/lib/module/functions.js
+@@ -64,6 +64,8 @@ function enhanceDB(db, options) {
+     close: db.close,
+     interrupt: db.interrupt,
+     executeSync: db.executeSync,
++    // VTM patch: see executeMany in cpp/OPDatabase.cpp.
++    executeMany: db.executeMany,
+     closeAsync: async () => {
+       db.close();
+     },
+diff --git a/node_modules/@op-engineering/op-sqlite/src/functions.ts b/node_modules/@op-engineering/op-sqlite/src/functions.ts
+index d26722e..0122557 100644
+--- a/node_modules/@op-engineering/op-sqlite/src/functions.ts
++++ b/node_modules/@op-engineering/op-sqlite/src/functions.ts
+@@ -90,6 +90,8 @@ function enhanceDB(db: _InternalDB, options: DBParams): DB {
+     close: db.close,
+     interrupt: db.interrupt,
+     executeSync: db.executeSync,
++    // VTM patch: see executeMany in cpp/OPDatabase.cpp.
++    executeMany: db.executeMany,
+     closeAsync: async () => {
+       db.close();
+     },
+diff --git a/node_modules/@op-engineering/op-sqlite/src/types.ts b/node_modules/@op-engineering/op-sqlite/src/types.ts
+index 93e2509..00c0399 100644
+--- a/node_modules/@op-engineering/op-sqlite/src/types.ts
++++ b/node_modules/@op-engineering/op-sqlite/src/types.ts
+@@ -174,6 +174,8 @@ export type _InternalDB = {
+   detach: (alias: string) => void;
+   transaction: (fn: (tx: Transaction) => Promise<void>) => Promise<void>;
+   executeSync: (query: string, params?: Scalar[]) => QueryResult;
++  // VTM patch: see executeMany in cpp/OPDatabase.cpp.
++  executeMany: (commands: [string, Scalar[]?][]) => Promise<{ results: QueryResult[]; error?: Error }>;
+   execute: (query: string, params?: Scalar[]) => Promise<QueryResult>;
+   executeWithHostObjects: (query: string, params?: Scalar[]) => Promise<QueryResult>;
+   executeBatch: (commands: SQLBatchTuple[]) => Promise<BatchQueryResult>;
+@@ -255,6 +257,8 @@ export type DB = {
+    * @returns QueryResult
+    */
+   executeSync: (query: string, params?: Scalar[]) => QueryResult;
++  // VTM patch: see executeMany in cpp/OPDatabase.cpp.
++  executeMany: (commands: [string, Scalar[]?][]) => Promise<{ results: QueryResult[]; error?: Error }>;
+   /**
+    * Basic query execution function, it is async don't forget to await it
+    *

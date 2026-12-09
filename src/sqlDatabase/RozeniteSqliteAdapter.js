@@ -35,7 +35,7 @@ const normalizeResultSet = (resultSet) => {
 };
 
 export const rozeniteSqliteAdapter = createSqliteAdapter({
-  adapterName: 'react-native-sqlite-storage',
+  adapterName: 'op-sqlite',
   databases: {
     main: {
       name: '9packapp.db',

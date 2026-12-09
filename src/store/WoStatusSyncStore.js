@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { persistStorage } from './appStorage';
 
 // Sync state of each work order's LAST status change, for the sync icon beside its status:
 //   pending (yellow) - being sent to the ERP, or queued offline until the next sync
@@ -84,7 +84,7 @@ export const useWoStatusSyncStore = create(
     }),
     {
       name: 'wo-status-sync-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => persistStorage),
       // Only red survives a restart. Green is short-lived by design, and yellow is re-set by
       // TransactionUploader when the queued change is sent.
       partialize: state => ({
