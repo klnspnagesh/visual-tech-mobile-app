@@ -6,7 +6,7 @@ import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { normalizeId } from '../../../components/molecules/AttachmentUtils';
 import { notesTagsTypes } from '../../../utils/constants';
-import { DEFAULT_LIST_FILTERS, DEFAULT_LIST_SORT } from '../workorder/workOrderUtils/woListSort';
+import { DEFAULT_LIST_FILTERS } from '../workorder/workOrderUtils/woListSort';
 
 
 // A date-filter / search preview lives under its own key in each of these maps.
@@ -39,9 +39,6 @@ export const useWorkOrderListStore = create(
 
     assignmentFilterMode: 'open',
 
-    // The list's order from the Filters sheet (Sort by chip + ascending /
-    // descending); the lists sort every row by it (woListSort: arrangeListRows).
-    listSort: DEFAULT_LIST_SORT,
     // The list's filters from the Filters sheet (statuses, call types ticked);
     // the lists show only the matching rows (woListSort: arrangeListRows).
     listFilters: DEFAULT_LIST_FILTERS,
@@ -50,14 +47,6 @@ export const useWorkOrderListStore = create(
         state.listFilters = {
           statuses: [...(filters?.statuses || [])].filter(Boolean),
           callTypes: [...(filters?.callTypes || [])].filter(Boolean),
-        };
-      }),
-    setListSort: (listSort) =>
-      set((state) => {
-        // A missing sort or direction falls back to the usual (Date, ascending).
-        state.listSort = {
-          sort: listSort?.sort || DEFAULT_LIST_SORT.sort,
-          order: listSort?.order || DEFAULT_LIST_SORT.order,
         };
       }),
 

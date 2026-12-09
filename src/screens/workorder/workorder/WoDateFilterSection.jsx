@@ -101,7 +101,7 @@ const WoDateFilterSection = ({
   // Subscribed (not getState) so today's rows track downloads/status changes.
   const allWoAssignAndWoIdsMaster = useWorkOrderListStore(state => state.allWoAssignAndWoIdsMaster);
   // The order picked in the Filters sheet (Sort by + ascending / descending).
-  const listSort = useWorkOrderListStore(state => state.listSort);
+  const listSort = useWoListOrderStore(state => state.listSort);
   // And its filters (statuses, call types ticked).
   const listFilters = useWorkOrderListStore(state => state.listFilters);
   const network = useIsConnected();
@@ -206,14 +206,20 @@ const WoDateFilterSection = ({
 
   // The Filters sheet's last Search (sort, statuses, call types): it opens as it was left.
   const [sheetFilters, setSheetFilters] = useState(null);
+  // ...except the sort, read from the store: it is kept across app restarts,
+  // and saving a reorder puts it back to the usual (Date ascending).
+  const sheetInitialFilters = useMemo(
+    () => ({...(sheetFilters || {}), sort: listSort.sort, sortOrder: listSort.order}),
+    [sheetFilters, listSort],
+  );
 
   // The Filters sheet's Search: the list's order (Sort by + direction) and only
   // the cards with a ticked status / call type (none ticked: all). Both are kept
   // in the store, so every rebuild of the list keeps them (woListSort: arrangeListRows).
   const handleFilterApply = useCallback((filters) => {
     setSheetFilters(filters);
-    const {setListSort, setListFilters} = useWorkOrderListStore.getState();
-    setListSort({sort: filters?.sort, order: filters?.sortOrder});
+    const {setListFilters} = useWorkOrderListStore.getState();
+    useWoListOrderStore.getState().setListSort({sort: filters?.sort, order: filters?.sortOrder});
     setListFilters({statuses: filters?.status, callTypes: filters?.callTypeCodes});
   }, []);
 
@@ -544,7 +550,7 @@ const WoDateFilterSection = ({
           calendarDates={selectedDates}
           onApplyDates={handleDatesApply}
           isOnline={network}
-          initialFilters={sheetFilters}
+          initialFilters={sheetInitialFilters}
           // The list's search, also in the sheet (above the calendar).
           searchText={search}
           onSearchText={searchFilterFunction}
