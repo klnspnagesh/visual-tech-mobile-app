@@ -1,6 +1,7 @@
 import { Alert, Linking, Platform } from 'react-native';
 import { mapsNavigation } from '../../config/Environment';
 import { fetchSponsorDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
+import { fetchDivisionDetails } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { middlewareApi } from '../../services/ApiClient';
 
 // ─── Cache ────────────────────────────────────────────────────────────────────
@@ -65,6 +66,51 @@ export const openMapWithDestination = async (fullAddress) => {
   }
 };
 
+// Google Maps URLs take at most 9 waypoints plus the destination.
+const MAX_ROUTE_STOPS = 10;
+
+// lat,lng when the stop has coordinates, otherwise its address text.
+const toRouteStop = ({ latitude, longitude, address }) => {
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (lat && lng) return `${lat},${lng}`;
+  return address || null;
+};
+
+// Opens Google Maps with a driving route through every stop in order, starting at
+// origin ({ latitude, longitude, address }) or, without one, the device's current
+// location. stops: [{ latitude, longitude, address }]
+export const openRouteForStops = (stops = [], origin = null) => {
+  const points = [...new Set(stops.map(toRouteStop).filter(Boolean))];
+  if (!points.length) {
+    Alert.alert('No Location', 'No addresses found to show on the map');
+    return;
+  }
+
+  const route = points.slice(0, MAX_ROUTE_STOPS);
+  const destination = route.pop();
+  const start = origin ? toRouteStop(origin) : null;
+  let url = `${mapsNavigation.routeUrl}&destination=${encodeURIComponent(destination)}`;
+  if (start) url += `&origin=${encodeURIComponent(start)}`;
+  if (route.length) url += `&waypoints=${encodeURIComponent(route.join('|'))}`;
+
+  const open = () =>
+    Linking.openURL(url).catch(error => {
+      console.error('Route map open error:', error);
+      Alert.alert('Error', 'Unable to open maps');
+    });
+
+  if (points.length > MAX_ROUTE_STOPS) {
+    Alert.alert(
+      'Route',
+      `Google Maps shows up to ${MAX_ROUTE_STOPS} stops. The first ${MAX_ROUTE_STOPS} of ${points.length} will be shown.`,
+      [{ text: 'Cancel', style: 'cancel' }, { text: 'OK', onPress: open }],
+    );
+    return;
+  }
+  open();
+};
+
 export const getMapsFromLatitudeLongitude = async (lat, lon) => {
   try {
     return await fetchWithCache(`/Maintenance/api/maps/geocode?lat=${lat}&lng=${lon}`);
@@ -80,6 +126,51 @@ export const getMapsFromAddress = async (address) => {
     return await fetchWithCache(`/Maintenance/geocode/json?address=${encodeURIComponent(address)}`);
   } catch (error) {
     console.error('No address', error);
+    return null;
+  }
+};
+
+// { latitude, longitude } for a stop: its own coordinates, else its address
+// geocoded through the middleware (online only). null when neither works.
+export const resolveStopCoordinates = async ({ latitude, longitude, address }, online = true) => {
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (lat && lng) return { latitude: lat, longitude: lng };
+  if (!address || !online) return null;
+  const geo = await getMapsFromAddress(address);
+  const geoLat = Number(geo?.results?.[0]?.geometry?.location?.lat ?? geo?.latitude);
+  const geoLng = Number(geo?.results?.[0]?.geometry?.location?.lng ?? geo?.longitude);
+  return geoLat && geoLng ? { latitude: geoLat, longitude: geoLng } : null;
+};
+
+// The division table's schema comes from the server, so match its columns by
+// name pattern instead of hard-coding one spelling.
+const pickDivisionField = (row, re) => {
+  const key = Object.keys(row || {}).find(k => re.test(k) && row[k] != null && String(row[k]).trim() !== '');
+  return key ? row[key] : undefined;
+};
+
+// The logged-in division as a route start: { name, latitude, longitude, address },
+// or null when the division has no address or coordinates on the device.
+export const loadDivisionLocation = async () => {
+  try {
+    const division = await fetchDivisionDetails();
+    if (!division) return null;
+    const location = {
+      name: division.division_name ?? division.name,
+      latitude: pickDivisionField(division, /^(division_|num_)?(lat|latitude)$/i),
+      longitude: pickDivisionField(division, /^(division_|num_)?(lng|long|longitude)$/i),
+      address: buildAddress([
+        pickDivisionField(division, /^(division_)?(address|street_?1)$/i),
+        pickDivisionField(division, /^(division_)?city$/i),
+        pickDivisionField(division, /^(division_)?state$/i),
+        pickDivisionField(division, /^(division_)?zip(_code)?$/i),
+        pickDivisionField(division, /^(division_)?country$/i),
+      ]),
+    };
+    return location.address || (Number(location.latitude) && Number(location.longitude)) ? location : null;
+  } catch (error) {
+    console.error('Division location error:', error);
     return null;
   }
 };
