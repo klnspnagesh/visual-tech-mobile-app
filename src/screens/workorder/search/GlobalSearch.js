@@ -74,6 +74,9 @@ import GlobalSearchAssignmentPickerModal from './GlobalSearchAssignmentPickerMod
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
 import ArrowUpIcon from '../../../assets/Images/ArrowUp.svg';
 import ArrowDownIcon from '../../../assets/Images/ArrowDown.svg';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {GLOBAL_SEARCH_TOUR_ID, GLOBAL_SEARCH_WALKTHROUGH_STEPS} from './GlobalSearchWalkthrough';
 
 const normalizeWorkOrderItem = (item, recordIndex) => {
   return {
@@ -132,6 +135,8 @@ const GlobalSearch = ({navigation, route}) => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const isConnected = useIsConnected();
+  const searchTourRef = useWalkthroughTarget(GLOBAL_SEARCH_TOUR_ID, 'search');
+  const recentTourRef = useWalkthroughTarget(GLOBAL_SEARCH_TOUR_ID, 'recent');
   const searchDebounceRef = useRef(null);
   const loadingMoreRef = useRef(false);
   // Synchronous mirror of downloadingKeys, so a double tap can't start the same
@@ -988,7 +993,10 @@ const GlobalSearch = ({navigation, route}) => {
         onTitlePress={toggleAllSections}
       />
 
-      <View style={hasResults || hasHistory ? styles.searchTop : styles.searchCenter}>
+      <View
+        ref={searchTourRef}
+        collapsable={false}
+        style={hasResults || hasHistory ? styles.searchTop : styles.searchCenter}>
         <Search
           onChangeText={handleSearch}
           onSubmitEditing={handleSubmitSearch}
@@ -1010,6 +1018,7 @@ const GlobalSearch = ({navigation, route}) => {
       {(hasHistory || hasRecentlyOpened) && (
         <View style={[styles.recentSection, isRecentSearchOpen && styles.recentSectionExpanded]}>
           <Pressable
+            ref={recentTourRef}
             testID={global_search_test_ids.global_search_recent_toggle}
             accessible={true}
             accessibilityLabel={global_search_test_ids.global_search_recent_toggle}
@@ -1119,6 +1128,11 @@ const GlobalSearch = ({navigation, route}) => {
           contactData={contactModalData}
         />
       )}
+      <Walkthrough
+        tourId={GLOBAL_SEARCH_TOUR_ID}
+        steps={GLOBAL_SEARCH_WALKTHROUGH_STEPS}
+        ready={!loading}
+      />
     </View>
   );
 };

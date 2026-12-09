@@ -69,6 +69,8 @@ import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore, useSubscribedPackagesStore } from '../../store/globalStore';
+import { useWalkthroughStore } from '../../store/walkthroughStore';
+import { WALKTHROUGH_LABELS } from './walkthrough/walkthroughText';
 import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
 import { useRolePermission } from '../../utils/rolePermissions';
@@ -119,6 +121,15 @@ const SettingsDrawerContent = props => {
 
   const showAiToggle = isConnected && !!subscribedPackages?.hasAI && canViewAi;
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
+  // Page Tutorials: the user's own switch for every page tour, saved in their
+  // settings and shared with the web (see store/walkthroughStore.js).
+  const tutorialsOn = useWalkthroughStore(state => state.enabled);
+  const hasDismissedTutorials = useWalkthroughStore(state => state.dismissed.length > 0);
+  const setTutorialsOn = useWalkthroughStore(state => state.setEnabled);
+  const resetDismissedTutorials = useWalkthroughStore(state => state.resetDismissed);
+  const ensureTutorialsLoaded = useWalkthroughStore(state => state.ensureLoaded);
+  const setTourDrawerOpen = useWalkthroughStore(state => state.setDrawerOpen);
+  const setTourClockShown = useWalkthroughStore(state => state.setDrawerClockShown);
 
   const getUserFromStorage = async () => {
    const appMode = await appStorage.getItem(Strings.APPMODE) ?? "production";
@@ -279,6 +290,21 @@ const SettingsDrawerContent = props => {
     }
   }, [isDrawerOpen, isConnected]);
 
+  useEffect(() => {
+    if (isDrawerOpen) ensureTutorialsLoaded();
+    setTourDrawerOpen(isDrawerOpen);
+  }, [isDrawerOpen, ensureTutorialsLoaded, setTourDrawerOpen]);
+
+  // Unmounting while open (e.g. Log Out from the drawer) never reports the
+  // close, which would keep every tour waiting; the clock row is per user.
+  useEffect(
+    () => () => {
+      setTourDrawerOpen(false);
+      setTourClockShown(null);
+    },
+    [setTourDrawerOpen, setTourClockShown],
+  );
+
   const fetchActiveWo = async () => {
     setActiveWoLoading(true);
     try {
@@ -296,6 +322,8 @@ const SettingsDrawerContent = props => {
     try {
       const res = await getActivityLines();
       setClockText(res?.Clock || '');
+      // The "Your menu" tour step lists Clock In / Clock Out only when this row shows.
+      useWalkthroughStore.getState().setDrawerClockShown(!!res?.Clock);
       setActivityLines(res?.data || []);
     } catch (err) {
       console.error('fetchClockText error:', err);
@@ -772,6 +800,32 @@ const SettingsDrawerContent = props => {
             'text-outline',
             Strings.TEXT_ICON_SETTING,
             handleOpenTextManagerModal,
+          )}
+
+          <View style={styles.firstView}>
+            <View style={styles.menuRowLeft}>
+              <Icon name="help-circle-outline" size={theme.iconSize.sm} color={Colors.black3} />
+              <CustomText txtStyle={styles.innerTextView(fontSize)} text={WALKTHROUGH_LABELS.MENU_TITLE} />
+            </View>
+            <Switch
+              testID={settings_modal_test_ids.settings_modal_page_tutorials_switch}
+              accessible={true}
+              accessibilityLabel={settings_modal_test_ids.settings_modal_page_tutorials_switch}
+              value={tutorialsOn}
+              onValueChange={setTutorialsOn}
+              trackColor={{ false: Colors.gray4, true: Colors.blue7 }}
+              thumbColor={Colors.white}
+            />
+          </View>
+
+          {tutorialsOn && hasDismissedTutorials && menuRow(
+            settings_modal_test_ids.settings_modal_page_tutorials_reset,
+            'refresh-outline',
+            WALKTHROUGH_LABELS.MENU_RESET,
+            () => {
+              resetDismissedTutorials();
+              showToast(WALKTHROUGH_LABELS.MENU_RESET_DONE);
+            },
           )}
 
           {/* Brings back the AI button after it was dragged onto its X. */}

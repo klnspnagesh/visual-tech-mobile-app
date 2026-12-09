@@ -47,6 +47,8 @@ import useDataplateScanStore from './DataplateScanStore';
 import { saveConfirmedDataplateResult } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { getRolePermission } from '../../utils/rolePermissions';
 import useWorkflowParentClaim from '../workflow/useWorkflowParentClaim';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { CREATE_EQUIPMENT_TOUR_ID, CREATE_EQUIPMENT_WALKTHROUGH_STEPS } from './CreateEquipmentWalkthrough';
 import { useRenamedText, renameText } from '../../Hooks/usePageNames';
 
 const CreateEquipment = ({ route, navigation }) => {
@@ -577,6 +579,11 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           />
         </>
       </TouchableWithoutFeedback>
+      <Walkthrough
+        tourId={CREATE_EQUIPMENT_TOUR_ID}
+        steps={CREATE_EQUIPMENT_WALKTHROUGH_STEPS}
+        ready={!spinnerSave}
+      />
     </View>
 
   );

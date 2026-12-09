@@ -6,6 +6,8 @@ import {getContactsAsync} from '../../../../services/AuthService';
 import {Telephone_Link, WO} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import { communication_test_ids } from '../../../../utils/AutomationTestId';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {CHAT_TOUR_ID} from './ChatScreenWalkthrough';
 
 const BACK_ARROW = require('../../../../assets/Images/Backimg.png');
 const CALL_ICON = require('../../../../assets/Images/Call.png');
@@ -14,6 +16,7 @@ const ELLIPSE = require('../../../../assets/Images/Ellipse.png');
 const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
   const {fontSize, iconSize} = useFontSize();
   const [participantList, setParticipantList] = useState([]);
+  const headerTourRef = useWalkthroughTarget(CHAT_TOUR_ID, 'header');
   const getMembersList = useCallback(async () => {
     const res = await getContactsAsync();
     const technicianList = res.filter(item => item.name !== userId);
@@ -50,7 +53,10 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
             style={ChatScreenHeaderStyle.backImageStyle(iconSize)}
           />
         </Pressable>
-        <View style={ChatScreenHeaderStyle.middleView}>
+        <View
+          ref={headerTourRef}
+          collapsable={false}
+          style={ChatScreenHeaderStyle.middleView}>
           <Text
             style={ChatScreenHeaderStyle.headerTxt(fontSize)}
             numberOfLines={1}

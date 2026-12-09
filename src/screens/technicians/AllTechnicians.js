@@ -32,6 +32,9 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 import EmptyListView from '../../components/molecules/EmptyListView';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { ALL_TECHNICIANS_TOUR_ID, ALL_TECHNICIANS_WALKTHROUGH_STEPS } from './AllTechniciansWalkthrough';
 import { useNodeText } from '../../Hooks/usePageNames';
 
 const AllTechnicians = ({route, navigation}) => {
@@ -49,6 +52,10 @@ const AllTechnicians = ({route, navigation}) => {
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   let orientation = HandleModeChange();
+  // Page tour: save, search and the first technician row.
+  const saveTourRef = useWalkthroughTarget(ALL_TECHNICIANS_TOUR_ID, 'save');
+  const searchTourRef = useWalkthroughTarget(ALL_TECHNICIANS_TOUR_ID, 'search');
+  const techTourRef = useWalkthroughTarget(ALL_TECHNICIANS_TOUR_ID, 'tech');
 
   const getTechniciansList = useCallback(async () => {
     setLoading(true);
@@ -229,6 +236,7 @@ return (
         </View>
         <View style={{ width: '5%', alignItems: 'flex-end' }}>
           <Pressable
+             ref={saveTourRef}
              testID={technicians_test_ids.all_technicians_save}
              accessible={true}
              accessibilityLabel={technicians_test_ids.all_technicians_save}
@@ -254,7 +262,7 @@ return (
 
       {/* Search Bar */}
       {technicianList?.length > 0 && (
-        <View style={{ marginTop: 10, backgroundColor: Colors.white }}>
+        <View ref={searchTourRef} collapsable={false} style={{ marginTop: 10, backgroundColor: Colors.white }}>
           <Search
             onChangeText={filterTechnicians}
             placeholder={Strings.SEARCHCUSTOMER}
@@ -283,8 +291,12 @@ return (
     <FlatList
       data={dataToRender}
       keyExtractor={item => item?.technician_id?.toString()}
-      renderItem={({ item }) => (
-        <View key={item?.technician_id} style={styles.main}>
+      renderItem={({ item, index }) => (
+        <View
+          key={item?.technician_id}
+          ref={index === 0 ? techTourRef : undefined}
+          collapsable={false}
+          style={styles.main}>
           <TechsUi it={item} handlerClick={handleCustomerPress} />
         </View>
       )}
@@ -310,6 +322,12 @@ return (
         primaryButtonIcon={CheckRing}
       />
     )}
+
+    <Walkthrough
+      tourId={ALL_TECHNICIANS_TOUR_ID}
+      steps={ALL_TECHNICIANS_WALKTHROUGH_STEPS}
+      ready={!loading}
+    />
   </View>
 );
 

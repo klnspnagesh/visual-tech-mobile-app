@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
@@ -22,6 +22,15 @@ import {generateEstimateProposalsPdf} from '../../proposals/EstimateProposalsPdf
 import {estimate_details_test_ids} from '../../../../utils/AutomationTestId';
 import EstimateDetailProposalsSection from '../sections/EstimateDetailProposalsSection';
 import EstimateDetailCartSection from '../sections/EstimateDetailCartSection';
+import Walkthrough from '../../../../components/organisms/walkthrough/Walkthrough';
+import {
+  useWalkthroughScroller,
+  useWalkthroughTarget,
+} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {
+  ESTIMATE_REGISTRY_TOUR_ID,
+  ESTIMATE_REGISTRY_WALKTHROUGH_STEPS,
+} from '../EstimateRegistryWalkthrough';
 
 const EMPTY_LIST = [];
 
@@ -31,8 +40,10 @@ const EMPTY_LIST = [];
  * proposal's plus its own). The cart's catalogs hand their picks back to
  * Estimate Details as route.params.catalogSelection; they are saved on the
  * estimate itself (outside any proposal) and the cart reloads.
+ *
+ * isActive: this tab is the open one; its page tour only runs then.
  */
-const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
+const EstimateRegistryTab = ({estimateId, catalogSelection, navigation, isActive = false}) => {
   const sections = useProposalStore(
     state => state.proposalsByEstimateId[toProposalStoreId(estimateId)]?.sections ?? EMPTY_LIST,
   );
@@ -147,9 +158,26 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
     [navigation],
   );
 
+  // Page tour: this ScrollView, so the tour can scroll to the cart; the
+  // proposals section here, the rest register in the sections.
+  const scrollRef = useRef(null);
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(ESTIMATE_REGISTRY_TOUR_ID, scrollRef, tourScrollYRef);
+  const proposalsTourRef = useWalkthroughTarget(ESTIMATE_REGISTRY_TOUR_ID, 'proposals');
+  const handleScroll = useCallback(event => {
+    tourScrollYRef.current = event.nativeEvent.contentOffset.y;
+  }, []);
+  const isFirstLoad = loading && !loadedCart && sections.length === 0;
+
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      {loading && !loadedCart && sections.length === 0 ? (
+    <>
+    <ScrollView
+      ref={scrollRef}
+      onScroll={handleScroll}
+      scrollEventThrottle={16}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
+      {isFirstLoad ? (
         <ActivityIndicator
           style={styles.loader}
           color={Colors.blue7}
@@ -175,12 +203,14 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
           </Pressable>
         </View>
       )}
-      <EstimateDetailProposalsSection
-        sections={sections}
-        onAdd={canCreateProposalSection ? openNewSection : undefined}
-        onEdit={openSection}
-        onGeneratePdf={generateSectionPdf}
-      />
+      <View ref={proposalsTourRef} collapsable={false}>
+        <EstimateDetailProposalsSection
+          sections={sections}
+          onAdd={canCreateProposalSection ? openNewSection : undefined}
+          onEdit={openSection}
+          onGeneratePdf={generateSectionPdf}
+        />
+      </View>
       <EstimateDetailCartSection
         entries={cartEntries}
         partsLogo={partsLogo}
@@ -188,6 +218,13 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
         onOpenItem={openCartItem}
       />
     </ScrollView>
+    <Walkthrough
+      tourId={ESTIMATE_REGISTRY_TOUR_ID}
+      steps={ESTIMATE_REGISTRY_WALKTHROUGH_STEPS}
+      ready={!isFirstLoad}
+      enabled={isActive}
+    />
+    </>
   );
 };
 

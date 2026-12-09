@@ -58,6 +58,9 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getCustOriginalEquip } from '../../../services/AuthService';
 import { getLinkedEquipmentsBySource } from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import { ADD_EQUIPMENT_TOUR_ID, ADD_EQUIPMENT_WALKTHROUGH_STEPS } from './AddEquipmentWalkthrough';
 
 // const SEARCH_DEBOUNCE_DELAY = 1100;
 
@@ -78,6 +81,11 @@ const AddEquipment = ({route, navigation}) => {
   useWorkflowParentClaim(route?.params?.parent);
   const {sono, assignmentId} = route?.params;
   const {fontSize} = useFontSize();
+  const createTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'create');
+  const currentTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'current');
+  const customerTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'customer');
+  const searchTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'search');
+  const refreshTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'refresh');
   const rt = useRenamedText();
   const [equipList, setEquipList] = useState([]);
   const [filteredEquipments, setFilteredEquipments] = useState([]);
@@ -1004,6 +1012,7 @@ const RenderCurrentEquipment = () => {
 const RenderRefreshIcon = () =>
   (isConnected && erpSearch) ? (
     <Pressable
+      ref={refreshTourRef}
       testID={equipment_test_ids.add_equipment_customer_equipments_refresh}
       accessible={true}
       accessibilityLabel={equipment_test_ids.add_equipment_customer_equipments_refresh}
@@ -1029,7 +1038,7 @@ const RenderCustomerEquipment = () => {
     )}
 
     {equipList?.length > 5 && (
-      <View style={{  marginTop: 8, }}>
+      <View ref={searchTourRef} collapsable={false} style={{  marginTop: 8, }}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
           placeholder={Strings.SEARCH}
@@ -1095,6 +1104,7 @@ const RenderCustomerEquipment = () => {
         {/* Painted like web's buttons: the tenant's button colour with its
             contrast text, tertiary while pressed (ThemedPressable). */}
         <ThemedPressable
+          ref={createTourRef}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={equipment_test_ids.create_new_equipment_button}
           accessible={true}
@@ -1162,11 +1172,11 @@ const RenderCustomerEquipment = () => {
       <View style={styles.currentCustomerView(orientation)}>
        {![ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(pageName) &&
         route?.params.creation_type !== 'Duplicate' && (
-        <View style={styles.currentEqptStyle(orientation, height, currentCount)}>
+        <View ref={currentTourRef} collapsable={false} style={styles.currentEqptStyle(orientation, height, currentCount)}>
           {RenderCurrentEquipment()}
         </View>
         )}
-        <View style={styles.flexContainer(orientation)}>
+        <View ref={customerTourRef} collapsable={false} style={styles.flexContainer(orientation)}>
           {RenderCustomerEquipment()}
         </View>
       </View>
@@ -1191,6 +1201,11 @@ const RenderCustomerEquipment = () => {
         primaryButtonImageUrl={require('../../../assets/Images/trash.png')}
         secondaryButtonIcon={CloseRoundIcon}
       />)}
+      <Walkthrough
+        tourId={ADD_EQUIPMENT_TOUR_ID}
+        steps={ADD_EQUIPMENT_WALKTHROUGH_STEPS}
+        ready={!!pageName && !isCustEquipLoading && !isCustEquipRefreshing}
+      />
     </View>
   );
 };

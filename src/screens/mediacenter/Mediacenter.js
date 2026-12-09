@@ -47,6 +47,9 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { getActivityLines } from '../../services/StatusChangeService';
 import { media_center_test_ids } from '../../utils/AutomationTestId';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { MEDIA_CENTER_TOUR_ID, MEDIA_CENTER_WALKTHROUGH_STEPS } from './MediacenterWalkthrough';
+import ProfileMenuWalkthrough from '../../components/organisms/walkthrough/ProfileMenuWalkthrough';
 import RecentIcon from '../../assets/Images/RecentOutline.svg';
 // Calendar date filter on Recently Viewed Work Orders.
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';
@@ -173,6 +176,16 @@ const Mediacenter = ({ navigation }) => {
   });
   const [galleryViewMode, setGalleryViewMode] = useState('grid');
   const [docsViewMode, setDocsViewMode] = useState('grid');
+
+  // Page tour targets: one per section header, keyed by its sectionKey.
+  const timelogTourRef = useWalkthroughTarget(MEDIA_CENTER_TOUR_ID, 'timelog');
+  const memoryTourRef = useWalkthroughTarget(MEDIA_CENTER_TOUR_ID, 'memory');
+  const galleryTourRef = useWalkthroughTarget(MEDIA_CENTER_TOUR_ID, 'gallery');
+  const docsTourRef = useWalkthroughTarget(MEDIA_CENTER_TOUR_ID, 'docs');
+  const sectionTourRefs = useMemo(
+    () => ({ timelog: timelogTourRef, memory: memoryTourRef, gallery: galleryTourRef, docs: docsTourRef }),
+    [timelogTourRef, memoryTourRef, galleryTourRef, docsTourRef],
+  );
 
   const { width } = useWindowDimensions();
 
@@ -933,18 +946,21 @@ const Mediacenter = ({ navigation }) => {
         );
       }
 
+      // The wrapper takes the header's flex: 1, so the header lays out as before.
       return (
-        <AttachmentSectionHeader
-          testID={media_center_test_ids.media_center_section_toggle(item.sectionKey)}
-          onPress={() => toggleSection(item.sectionKey)}
-          renderIcon={() => <SectionIcon width={iconSizeValue} height={iconSizeValue} />}
-          title={item.title}
-          count={item.count > 0 ? item.count : undefined}
-          containerStyle={{ backgroundColor: 'transparent', paddingLeft: 5, paddingRight: 5, paddingVertical: 2, minHeight: 34 }}
-          iconWrapStyle={{ width: iconSizeValue, height: iconSizeValue }}
-          titleStyle={MediacenterStyles.typeText(fontSize)}
-          rightContent={rightContent}
-        />
+        <View ref={sectionTourRefs[item.sectionKey]} collapsable={false} style={styles.sectionTourWrap}>
+          <AttachmentSectionHeader
+            testID={media_center_test_ids.media_center_section_toggle(item.sectionKey)}
+            onPress={() => toggleSection(item.sectionKey)}
+            renderIcon={() => <SectionIcon width={iconSizeValue} height={iconSizeValue} />}
+            title={item.title}
+            count={item.count > 0 ? item.count : undefined}
+            containerStyle={{ backgroundColor: 'transparent', paddingLeft: 5, paddingRight: 5, paddingVertical: 2, minHeight: 34 }}
+            iconWrapStyle={{ width: iconSizeValue, height: iconSizeValue }}
+            titleStyle={MediacenterStyles.typeText(fontSize)}
+            rightContent={rightContent}
+          />
+        </View>
       );
     }
     switch (item.type) {
@@ -987,7 +1003,7 @@ const Mediacenter = ({ navigation }) => {
       default:
         return null;
     }
-  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem, recentLoadingMore, openRecentWorkOrder, openRecentCalendar]);
+  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem, sectionTourRefs, recentLoadingMore, openRecentWorkOrder, openRecentCalendar]);
 
   if (loading) {
     return (
@@ -1008,6 +1024,7 @@ const Mediacenter = ({ navigation }) => {
         textSize={theme.fontSize.xl}
         navigation={navigation}
         onTitlePress={toggleAllSections}
+        walkthroughTourId={MEDIA_CENTER_TOUR_ID}
       />
       <FlashList
         data={listData}
@@ -1026,6 +1043,12 @@ const Mediacenter = ({ navigation }) => {
         }
       />
       <View style={MediacenterStyles.bottomLine} />
+      {/* ProfileMenuWalkthrough: "Your menu" lists this user's settings drawer. */}
+      <ProfileMenuWalkthrough
+        tourId={MEDIA_CENTER_TOUR_ID}
+        steps={MEDIA_CENTER_WALKTHROUGH_STEPS}
+        ready={!loading}
+      />
       {/* Same calendar as the work order list; mounted only while open, as it is there. */}
       {recentCalendarVisible && (
         <WoCalendarModal
@@ -1041,6 +1064,9 @@ const Mediacenter = ({ navigation }) => {
 export default React.memo(Mediacenter);
 
 const styles = StyleSheet.create({
+  sectionTourWrap: {
+    flex: 1,
+  },
   ellipsisText: {
     fontSize: theme.fontSize.xl,
     fontWeight: 'bold',

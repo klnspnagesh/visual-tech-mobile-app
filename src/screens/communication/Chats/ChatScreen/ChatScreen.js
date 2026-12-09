@@ -47,6 +47,9 @@ import {
 import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
+import Walkthrough from '../../../../components/organisms/walkthrough/Walkthrough';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {CHAT_TOUR_ID, CHAT_WALKTHROUGH_STEPS} from './ChatScreenWalkthrough';
 
 const ChatScreen = ({route, navigation}) => {
   const FlatListRef = useRef(null);
@@ -61,6 +64,9 @@ const ChatScreen = ({route, navigation}) => {
 
   const [msgLoading, setMsgLoading] = useState(false);
   const [search, setSearch] = useState('');
+  const searchTourRef = useWalkthroughTarget(CHAT_TOUR_ID, 'search');
+  const messagesTourRef = useWalkthroughTarget(CHAT_TOUR_ID, 'messages');
+  const composeTourRef = useWalkthroughTarget(CHAT_TOUR_ID, 'compose');
 
   const getMessages = useCallback(async () => {
     try {
@@ -304,23 +310,26 @@ const ChatScreen = ({route, navigation}) => {
         navigation={navigation}
         wono={route?.params?.wono}
       />
-      <Search
-        onChangeText={text => searchFilterFunction(text)}
-        placeholder={Strings.NAME}
-        value={search}
-        width={SearchDimensions.WIDTH}
-        height={SearchDimensions.HEIGHT}
-        backgroundColor={Colors.searchbgColor}
-        inputStyle={{fontFamily: theme.fontFamily.medium}}
-        borderBottomWidth={2}
-        borderBottomColor={Colors.shadowColor}
-      />
+      {/* Block wrapper in the screen's column, for the page tour only. */}
+      <View ref={searchTourRef} collapsable={false}>
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          placeholder={Strings.NAME}
+          value={search}
+          width={SearchDimensions.WIDTH}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.searchbgColor}
+          inputStyle={{fontFamily: theme.fontFamily.medium}}
+          borderBottomWidth={2}
+          borderBottomColor={Colors.shadowColor}
+        />
+      </View>
       <View style={ChatScreenStyle.BorderLine} />
       <KeyboardAvoidingView
         style={{flex: 1, justifyContent: 'center'}}
         behavior={Platform.OS === 'ios' ? 'padding' : null}>
         {!loading ? (
-          <View style={ChatScreenStyle.flatListView}>
+          <View ref={messagesTourRef} collapsable={false} style={ChatScreenStyle.flatListView}>
             <FlatList
               ref={FlatListRef}
               data={messagesArr}
@@ -339,7 +348,7 @@ const ChatScreen = ({route, navigation}) => {
         ) : (
           <Loader />
         )}
-        <View style={ChatScreenStyle.footerView}>
+        <View ref={composeTourRef} collapsable={false} style={ChatScreenStyle.footerView}>
           {!attachLoading ? (
             <CustomButton
               btnStyle={ChatScreenStyle.attachButtonView}
@@ -376,6 +385,11 @@ const ChatScreen = ({route, navigation}) => {
           )}
         </View>
       </KeyboardAvoidingView>
+      <Walkthrough
+        tourId={CHAT_TOUR_ID}
+        steps={CHAT_WALKTHROUGH_STEPS}
+        ready={!loading}
+      />
     </View>
   );
 };

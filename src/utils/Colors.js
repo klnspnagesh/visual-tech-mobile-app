@@ -1,5 +1,7 @@
 export default {
   G979797: '#979797',
+  // Page tour: the dimmed page around the highlighted element.
+  tourBackdrop: 'rgba(0, 0, 0, 0.6)',
   inred: 'red',
   blue: 'blue',
   eaeaea: '#eaeaea',

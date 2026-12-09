@@ -157,6 +157,9 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { openMapsWithPriority } from '../../../../components/molecules/MapUtil';
 import MapModal from '../../../../components/molecules/MapModal';
 import { WORK_ORDER_PARENT } from '../../../workflow/WorkflowParent';
+import Walkthrough from '../../../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import { CREATE_WORK_ORDER_FORM_TOUR_ID, CREATE_WORK_ORDER_FORM_WALKTHROUGH_STEPS } from './CreateWorkOrderFormWalkthrough';
 
 let previousDate = new Date();
 
@@ -338,6 +341,27 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   };
 
   const isConnected = useIsConnected();
+
+  // Page tour: the header controls, and the sections inside the scroll view,
+  // which the tour scrolls to. The AI icon only registers while it is shown
+  // (online, with the AI package), since its slot is there either way.
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(CREATE_WORK_ORDER_FORM_TOUR_ID, scrollRef, tourScrollYRef);
+  const syncTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_FORM_TOUR_ID, 'sync');
+  const titleTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_FORM_TOUR_ID, 'title');
+  const aiTourRef = useWalkthroughTarget(
+    isConnected && subscribedPackages?.hasAI ? CREATE_WORK_ORDER_FORM_TOUR_ID : null,
+    'ai',
+  );
+  const saveTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_FORM_TOUR_ID, 'save');
+  const infoTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_FORM_TOUR_ID, 'info');
+  const addressTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_FORM_TOUR_ID, 'address');
+  const techniciansTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_FORM_TOUR_ID, 'technicians');
+  const contactsTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_FORM_TOUR_ID, 'contacts');
+  const additionalFieldsTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_FORM_TOUR_ID, 'additionalFields');
+  const handleTourScroll = React.useCallback(e => {
+    tourScrollYRef.current = e.nativeEvent.contentOffset.y;
+  }, []);
 
   const showWorkOrderSectionsHandle = React.useCallback(async () => {
     setInfoViewExpanded(!InfoViewExpanded);
@@ -2635,11 +2659,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             </View>
 
           </Pressable>
-          {!isConnected && <CommonSyncIcon
+          {!isConnected && <View ref={syncTourRef} collapsable={false}><CommonSyncIcon
             SyncErrorMsgModal={handleSyncPress}
-          />}
+          /></View>}
           <View style={CreateWoUiStyles.woNumView}>
             <Pressable
+              ref={titleTourRef}
               testID={work_order_test_ids.work_order_name_on_header}
               accessible={true}
               accessibilityLabel={work_order_test_ids.work_order_name_on_header}
@@ -2658,7 +2683,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             </Pressable>
           </View>
 
-          <View style={CreateWoUiStyles.moleculeIcon}>
+          <View ref={aiTourRef} collapsable={false} style={CreateWoUiStyles.moleculeIcon}>
             <AiEnableDisableHandler
               isConnected={isConnected}
               aiLoading={aiLoading}
@@ -2668,7 +2693,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             />
           </View>
 
-          <View style={CreateWoUiStyles.savebtn}>
+          <View ref={saveTourRef} collapsable={false} style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
               <Pressable
                 testID={work_order_test_ids.create_work_order_save}
@@ -2692,11 +2717,13 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           scrollEnabled={!dropdownScrollDisable}
           style={CreateWoUiStyles.scrollTopView}
           nestedScrollEnabled={!dropdownScrollDisable}
+          onScroll={handleTourScroll}
           ref={scrollRef}>
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}
             accessible={false}>
             <View style={styles.marginParentView}>
               <Pressable
+                ref={infoTourRef}
                 testID={work_order_test_ids.create_work_order_info_toggle}
                 accessible={true}
                 accessibilityLabel={work_order_test_ids.create_work_order_info_toggle}
@@ -2729,6 +2756,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
                   {/* address View */}
                   <Pressable
+                    ref={addressTourRef}
                     testID={work_order_test_ids.create_work_order_address_input}
                     accessible={true}
                     accessibilityLabel={work_order_test_ids.create_work_order_address_input}
@@ -2863,6 +2891,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
                   {/* technician err */}
                   <Pressable
+                    ref={techniciansTourRef}
                     onPress={handleAllTechnicians}
                     disabled={Boolean(activeDropdownId) || handleDisabledField(ORIGINALWOMASTERFIELDS.WOTECHNICIAN)}
                   >
@@ -2914,7 +2943,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                       fieldRefs.current[workorderErrorModal.CONTACT] =
                         event.nativeEvent.layout;
                     }}>
-                    <View style={CreateWoUiStyles.InfoView1}>
+                    <View ref={contactsTourRef} collapsable={false} style={CreateWoUiStyles.InfoView1}>
                       <Pressable
                         testID={work_order_test_ids.create_work_order_contacts_toggle}
                         accessible={true}
@@ -3034,6 +3063,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
               {filteredAdditionalFields?.length > 0 && (
                 <Pressable
+                  ref={additionalFieldsTourRef}
                   testID={work_order_test_ids.create_work_order_additional_fields_toggle}
                   accessible={true}
                   accessibilityLabel={work_order_test_ids.create_work_order_additional_fields_toggle}
@@ -3199,6 +3229,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
+      {/* Starts once the work order preferences (which fields show) have loaded. */}
+      <Walkthrough
+        tourId={CREATE_WORK_ORDER_FORM_TOUR_ID}
+        steps={CREATE_WORK_ORDER_FORM_WALKTHROUGH_STEPS}
+        ready={showHideWoFields?.length > 0}
+      />
     </>
   );
 };

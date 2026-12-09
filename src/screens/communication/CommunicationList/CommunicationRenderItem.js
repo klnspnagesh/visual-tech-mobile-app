@@ -19,12 +19,15 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import {YEARMONTHDATE} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { communication_test_ids } from '../../../utils/AutomationTestId';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {COMMUNICATION_TOUR_ID} from '../CommunicationWalkthrough';
 
 
 const CommunicationRenderItem = ({navigation, item, page}) => {
   const {fontSize, iconSize} = useFontSize();
   const [author, setAuthor] = React.useState('');
   const [lastMsg, setLastMsg] = React.useState('');
+  const conversationTourRef = useWalkthroughTarget(COMMUNICATION_TOUR_ID, 'conversation');
   const getlastMessageOfConv = React.useCallback(messages => {
     let lastmessage = messages.items[0];
     if (messages.items.length > 0) {
@@ -89,7 +92,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
     });
   };
   return (
-    <View>
+    <View ref={conversationTourRef} collapsable={false}>
       {item?.from !== undefined ? (
         <Pressable
         testID={communication_test_ids.communication_list_email_item}

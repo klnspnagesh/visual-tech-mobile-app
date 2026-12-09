@@ -1,4 +1,5 @@
 import React from 'react';
+import {View} from 'react-native';
 import {
   FormDateInput,
   FormField,
@@ -10,6 +11,8 @@ import {estimateFieldKey} from '../../estimateConstants';
 import {ADDITIONAL_FIELD_CONTROL} from '../config/estimateAdditionalFields';
 import {create_estimate_test_ids} from '../../../../utils/AutomationTestId';
 import AdditionalFieldsIcon from '../../../../assets/Images/addFields.svg';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {CREATE_ESTIMATE_TOUR_ID} from '../CreateEstimateWalkthrough';
 
 const EMPTY_OPTIONS = [];
 
@@ -72,11 +75,13 @@ const EstimateFormAdditionalFieldsSection = ({
   registerField,
   onChange,
 }) => {
+  const tourRef = useWalkthroughTarget(CREATE_ESTIMATE_TOUR_ID, 'additionalFields');
   if (fields.length === 0) {
     return null;
   }
 
   return (
+    <View ref={tourRef} collapsable={false}>
     <FormSection
       title="Additional Fields"
       Icon={AdditionalFieldsIcon}
@@ -102,6 +107,7 @@ const EstimateFormAdditionalFieldsSection = ({
         );
       })}
     </FormSection>
+    </View>
   );
 };
 

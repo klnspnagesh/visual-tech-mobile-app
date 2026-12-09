@@ -11,9 +11,11 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { scale } from '../../../../utils/Responsive';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 import WoStatusSyncIcon from '../../../../components/molecules/WoStatusSyncIcon';
 
-const WoCardAddress = ({assignId, address, statusData }) => {
+const WoCardAddress = ({assignId, address, statusData, walkthroughTourId = null }) => {
+  const statusTourRef = useWalkthroughTarget(walkthroughTourId, 'status');
   const customerName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]?.name);
   const assignStatus = useWorkOrderListStore((state) => state.workOrdersById[assignId]?.assignStatus);
   const workOrderId = useWorkOrderListStore((state) => state.assignments[assignId]?.woId);
@@ -40,6 +42,7 @@ const WoCardAddress = ({assignId, address, statusData }) => {
         <View style={{ flexDirection: 'row', alignItems: alignProps.ITEMSCENTER }}>
 
           <View
+          ref={statusTourRef}
           testID={work_order_test_ids.work_order_card_status_badge}
           accessible={true}
           accessibilityLabel={work_order_test_ids.work_order_card_status_badge}

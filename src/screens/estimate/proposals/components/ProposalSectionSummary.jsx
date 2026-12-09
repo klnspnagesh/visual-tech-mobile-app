@@ -6,10 +6,14 @@ import {scale} from '../../../../utils/Responsive';
 import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestId';
 import textStyles from '../../details/estimateDetails.styles';
 import {formatMoney} from '../proposalTotals';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {ESTIMATE_EDIT_SECTIONS_TOUR_ID} from '../EstimateEditSectionsWalkthrough';
 
 /** Figma "Total + Check": section total and Mark as Optional. */
-const ProposalSectionSummary = ({total, isOptional, onToggleOptional, canEdit = true}) => (
-  <View style={styles.row}>
+const ProposalSectionSummary = ({total, isOptional, onToggleOptional, canEdit = true}) => {
+  const tourRef = useWalkthroughTarget(ESTIMATE_EDIT_SECTIONS_TOUR_ID, 'summary');
+  return (
+  <View ref={tourRef} collapsable={false} style={styles.row}>
     <Text style={[textStyles.secondaryText, styles.total]}>
       <Text style={textStyles.boldText}>Total: </Text>
       {formatMoney(total)}
@@ -25,7 +29,8 @@ const ProposalSectionSummary = ({total, isOptional, onToggleOptional, canEdit = 
       </View>
     )}
   </View>
-);
+  );
+};
 
 export default React.memo(ProposalSectionSummary);
 

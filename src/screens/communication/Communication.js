@@ -42,6 +42,12 @@ import {readMailsFromCust} from '../../services/AuthService';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 import {useIsFocused} from '@react-navigation/native';
+import {useWalkthroughTarget} from '../../components/organisms/walkthrough/walkthroughRegistry';
+import {
+  COMMUNICATION_TOUR_ID,
+  COMMUNICATION_WALKTHROUGH_STEPS,
+} from './CommunicationWalkthrough';
+import ProfileMenuWalkthrough from '../../components/organisms/walkthrough/ProfileMenuWalkthrough';
 
 const Communication = ({route, navigation}) => {
   const [search, setSearch] = useState('');
@@ -60,6 +66,7 @@ const Communication = ({route, navigation}) => {
   const [emailListArr, setEmailListArr] = useState([]);
   const [converListArr, setConverListArr] = useState([]);
   const isFocused = useIsFocused();
+  const searchTourRef = useWalkthroughTarget(COMMUNICATION_TOUR_ID, 'search');
 
   const sortByDateList = list => {
     setLoading(true);
@@ -287,8 +294,9 @@ const Communication = ({route, navigation}) => {
         cummunication={true}
         backArrowButton={route?.params?.backArrowButton}
         isFocused={isFocused}
+        walkthroughTourId={COMMUNICATION_TOUR_ID}
       />
-      <View style={{marginTop:5}}>
+      <View ref={searchTourRef} collapsable={false} style={{marginTop:5}}>
       <Search
         value={search}
         placeholder={Strings.SEARCH}
@@ -348,6 +356,12 @@ const Communication = ({route, navigation}) => {
         closeModal={callConfirmationFun}
         Visible={callConfirmation}
         addTechnicianCallFun={navToAddTechnicianCall}
+      />
+      {/* ProfileMenuWalkthrough: "Your menu" lists this user's settings drawer. */}
+      <ProfileMenuWalkthrough
+        tourId={COMMUNICATION_TOUR_ID}
+        steps={COMMUNICATION_WALKTHROUGH_STEPS}
+        ready={!loading}
       />
     </View>
   );

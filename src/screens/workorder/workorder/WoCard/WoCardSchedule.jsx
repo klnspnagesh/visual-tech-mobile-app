@@ -22,8 +22,10 @@ import { getSharePin } from '../../../login/pinStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import Strings from '../../../../utils/Strings';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 
-const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item, isRemotePreview = false}) => {
+const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item, isRemotePreview = false, walkthroughTourId = null}) => {
+  const actionsTourRef = useWalkthroughTarget(walkthroughTourId, 'actions');
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
 
   const customerData = useAssignmentCustomer(assignId);
@@ -198,7 +200,7 @@ const handleOpenMap = () => {
               )}
               </View>
 
-              <View style={Workorderstyles.iconsView}>
+              <View ref={actionsTourRef} collapsable={false} style={Workorderstyles.iconsView}>
                 {contactPreference?.view &&
                 // A preview has no local customer/contact rows to open yet.
                 ((!isRemotePreview && Object.keys(customerData || {})?.length) ? (

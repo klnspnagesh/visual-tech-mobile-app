@@ -55,6 +55,7 @@ import Strings from '../../../utils/Strings';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import { renameText } from '../../../Hooks/usePageNames';
+import PageTutorialsMenuRow, { useTutorialsMenuAction } from '../../../components/organisms/walkthrough/PageTutorialsMenuRow';
 
 
 const DetailHeaderModal = ({
@@ -534,7 +535,12 @@ const DetailHeaderModal = ({
    }
 };
 
+  // Tutorials: closes this menu and opens the screen's tour (on iOS once this
+  // menu has dismissed, like Share).
+  const tutorials = useTutorialsMenuAction(handleWorkFlowHeaderModal);
+
   const handleHeaderModalDismiss = () => {
+    tutorials.onMenuDismiss();
     if (openShareOnDismissRef.current) {
       openShareOnDismissRef.current = false;
       setSharingModal(true);
@@ -618,6 +624,13 @@ return (
                     </Text>
                   </Pressable>
                 )}
+
+                <PageTutorialsMenuRow
+                  rowStyle={DetailModalStyles.headerModal}
+                  textStyle={DetailModalStyles.sharetxt(fontSize)}
+                  iconSize={iconSizeValue}
+                  onPress={tutorials.onPress}
+                />
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({

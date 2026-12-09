@@ -39,6 +39,22 @@ import WoSignatureHost from '../components/signature/WoSignatureHost';
 import { useWoCompletionSignatureMissing, useWoSignatureMissing, useWoSignatureStore } from '../store/WoSignatureStore';
 import { WorkflowTabVisibleProvider } from '../screens/workflow/WorkflowContext';
 import { useSubscribedPackagesStore } from '../store/globalStore';
+import Walkthrough from '../components/organisms/walkthrough/Walkthrough';
+import { TabTourContext } from '../components/organisms/walkthrough/TabWalkthrough';
+import { useWalkthroughTarget } from '../components/organisms/walkthrough/walkthroughRegistry';
+import { WORK_ORDER_DETAILS_TOUR_ID, WORK_ORDER_DETAILS_WALKTHROUGH_STEPS } from '../screens/workorderdetails/WorkOrderDetailsWalkthrough';
+import { WORKFLOWS_TOUR_ID } from '../screens/workflow/WorkFlowWalkthrough';
+import { MEDIA_TOUR_ID } from '../screens/library/LibraryWalkthrough';
+import { REGISTRY_TOUR_ID } from '../screens/Registry/RegistryWalkthrough';
+
+// The page tour each tab runs; the header (DynamicHeader) registers its title
+// and actions for the active tab's tour, since they change with the tab.
+const TAB_TOUR_IDS = {
+  details: WORK_ORDER_DETAILS_TOUR_ID,
+  workflow: WORKFLOWS_TOUR_ID,
+  media: MEDIA_TOUR_ID,
+  registry: REGISTRY_TOUR_ID,
+};
 import { renameText } from '../Hooks/usePageNames';
 
 const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
@@ -390,6 +406,24 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // Completed (e.g. COMPL from an ERP refresh) without the signature its completing status needs.
   const completionSignatureMissing = useWoCompletionSignatureMissing(params?.sono);
 
+  // Page tour of the Details tab. It waits until the work order is on the
+  // device and no signature prompt is due (WoSignatureHost opens one itself),
+  // and closes if the user moves to another tab.
+  const tabsTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'tabs');
+  const laborTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'labor');
+  const detailsTourReady = !isPreviewPending && signatureMissing !== true && !completionSignatureMissing;
+  const detailsTourEnabled = !!params && !isLunchTask && index === 0;
+  // The other tabs mount their own tours (WorkFlow, Library, Registry; see
+  // TabWalkthrough); each runs only while its tab is the active one, and waits
+  // like Details does. Passed through a context read only by those tours, not
+  // through renderScene, so switching tabs doesn't re-render the tab screens.
+  const activeTabKey = routes[index]?.key;
+  const tabTours = useMemo(
+    () => ({ activeTabKey, ready: detailsTourReady && !isLunchTask }),
+    [activeTabKey, detailsTourReady, isLunchTask],
+  );
+  const headerTourId = TAB_TOUR_IDS[activeTabKey] ?? WORK_ORDER_DETAILS_TOUR_ID;
+
   const handleReadOnlyHalt = useCallback(() => {
     if (signatureLocked || completionSignatureMissing) {
       useWoSignatureStore.getState().promptWoSignatureRequired(params?.sono);
@@ -543,9 +577,11 @@ const renderScene = useCallback(
         isReadOnly={isGeneralLockdown || isPreviewPending}
         isWorkflowLocked={signatureLocked}
         onReadOnlyPress={isPreviewPending ? undefined : handleReadOnlyHalt}
+        walkthroughTourId={headerTourId}
       />
 
       <WorkflowTabVisibleProvider value={routes[index]?.key === 'workflow'}>
+      <TabTourContext.Provider value={tabTours}>
       <TabView
         key={tabViewKey}
         navigationState={{ index, routes }}
@@ -567,7 +603,7 @@ const renderScene = useCallback(
           return (
           <View>
            {!isLunchTask && (
-            <View style={[styles.tabBarShadowParent, { backgroundColor: themeColors.body }]}>
+            <View ref={tabsTourRef} collapsable={false} style={[styles.tabBarShadowParent, { backgroundColor: themeColors.body }]}>
               <CustomTabBar
                 {...props}
                 jumpTo={guardedJumpTo}
@@ -581,7 +617,7 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View style={[styles.statusBox, { backgroundColor: themeColors.body }, isPreviewPending && styles.statusBoxPending]} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
+                <View ref={laborTourRef} collapsable={false} style={[styles.statusBox, { backgroundColor: themeColors.body }, isPreviewPending && styles.statusBoxPending]} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
                   <BodySurface>
                     <LabourStatusFilter
                       initialParams={route?.params?.params ?? route?.params}
@@ -608,6 +644,7 @@ const renderScene = useCallback(
         }}
         style={{ backgroundColor: Colors.white }}
       />
+      </TabTourContext.Provider>
       </WorkflowTabVisibleProvider>
 
       {params && !isPreviewPending && (
@@ -648,6 +685,13 @@ const renderScene = useCallback(
       />
 
       <Toast visible={toastVisible} message={toastMessage} duration={30000} />
+
+      <Walkthrough
+        tourId={WORK_ORDER_DETAILS_TOUR_ID}
+        steps={WORK_ORDER_DETAILS_WALKTHROUGH_STEPS}
+        ready={detailsTourReady}
+        enabled={detailsTourEnabled}
+      />
 
       {/* Transparent: Info still shows the preview and the details spinner, but nothing on the
           screen (header included) takes a tap until the download lands. */}

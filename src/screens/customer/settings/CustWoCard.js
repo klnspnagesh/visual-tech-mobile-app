@@ -7,17 +7,22 @@ import {scale} from '../../../utils/Responsive';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {customer_test_ids} from '../../../utils/AutomationTestId';
 import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
 
 const formatAddress = item =>
   [item.address, item.city, item.state, item.country, item.zip_code]
     .filter(Boolean)
     .join(', ');
 
-const CustWoCard = ({item, fontSize, isFetching, custName, onPress}) => {
+// walkthroughTourId: the page tour whose 'card' and 'assignments' steps this
+// card registers for (the customer Work Orders tab passes its tour). Null registers nothing.
+const CustWoCard = ({item, fontSize, isFetching, custName, onPress, walkthroughTourId = null}) => {
   const testID = customer_test_ids.customer_settings_wo_card(item?.work_order_id);
+  const cardTourRef = useWalkthroughTarget(walkthroughTourId, 'card');
+  const assignmentsTourRef = useWalkthroughTarget(walkthroughTourId, 'assignments');
 
   return (
-    <View style={Workorderstyles.listPageMainView}>
+    <View ref={cardTourRef} collapsable={false} style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
         testID={testID}
         accessible={true}
@@ -103,7 +108,9 @@ const CustWoCard = ({item, fontSize, isFetching, custName, onPress}) => {
         </View>
       </TouchableHighlight>
 
-      <WoAssignmentsRow assignments={item?.assignments} />
+      <View ref={assignmentsTourRef} collapsable={false}>
+        <WoAssignmentsRow assignments={item?.assignments} />
+      </View>
     </View>
   );
 };

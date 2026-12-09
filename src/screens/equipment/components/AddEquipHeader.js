@@ -23,6 +23,8 @@ import CommonSyncIcon from '../../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../../components/organisms/DataSyncModal';
 import { scale } from '../../../utils/Responsive';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import { ADD_EQUIPMENT_TOUR_ID } from './AddEquipmentWalkthrough';
 import { useRenamedText } from '../../../Hooks/usePageNames';
 const AddEquipHeader = ({
   uiBackHandler,
@@ -33,6 +35,7 @@ const AddEquipHeader = ({
   creation_type,
 }) => {
   const {fontSize} = useFontSize();
+  const saveTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'save');
   const rt = useRenamedText();
   const iconSizeValue = 24;
   // Pages whose changes are staged on this screen and applied with the Save icon.
@@ -95,6 +98,7 @@ const closeSyncErrorModal = () => {
               </Pressable> */}
 
               <Pressable
+                ref={saveTourRef}
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 testID={equipment_test_ids.equipment_save}
                 accessible={true}
