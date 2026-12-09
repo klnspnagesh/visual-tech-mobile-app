@@ -16,6 +16,7 @@ import {
 } from '../src/screens/workorder/workorder/workOrderUtils/woListSort';
 import {applyListOrder, buildScheduleList} from '../src/screens/workorder/Store/woListItems';
 import {useWorkOrderListStore} from '../src/screens/workorder/Store/WorkOrderListStore';
+import {useWoListOrderStore} from '../src/screens/workorder/Store/WoListOrderStore';
 
 // Dummy records, as the stores hold them.
 const STORES = {
@@ -157,16 +158,17 @@ it('the usual sort with no filters hands back the same rows (same array), so the
   expect(arrangeListRows({scheduledRows: SCHEDULED, usualRows: usual, listSort: DEFAULT_LIST_SORT, listFilters: DEFAULT_LIST_FILTERS, getFields})).toBe(usual);
 });
 
-describe('the list store keeps the choice', () => {
+describe('the list stores keep the choice', () => {
   beforeEach(() => {
     act(() => {
-      useWorkOrderListStore.setState({listSort: DEFAULT_LIST_SORT, listFilters: DEFAULT_LIST_FILTERS});
+      useWorkOrderListStore.setState({listFilters: DEFAULT_LIST_FILTERS});
+      useWoListOrderStore.setState({listSort: DEFAULT_LIST_SORT});
     });
   });
 
   it('keeps the chosen sort and direction', () => {
-    act(() => useWorkOrderListStore.getState().setListSort({sort: 'Work Order Number', order: 'desc'}));
-    expect(useWorkOrderListStore.getState().listSort).toEqual({sort: 'Work Order Number', order: 'desc'});
+    act(() => useWoListOrderStore.getState().setListSort({sort: 'Work Order Number', order: 'desc'}));
+    expect(useWoListOrderStore.getState().listSort).toEqual({sort: 'Work Order Number', order: 'desc'});
   });
 
   it('keeps the ticked statuses and call types; none ticked clears them', () => {
@@ -177,9 +179,16 @@ describe('the list store keeps the choice', () => {
   });
 
   it('failure: an empty or missing pick falls back to the usual order', () => {
-    act(() => useWorkOrderListStore.getState().setListSort(null));
-    expect(useWorkOrderListStore.getState().listSort).toEqual(DEFAULT_LIST_SORT);
-    act(() => useWorkOrderListStore.getState().setListSort({sort: undefined, order: undefined}));
-    expect(useWorkOrderListStore.getState().listSort).toEqual(DEFAULT_LIST_SORT);
+    act(() => useWoListOrderStore.getState().setListSort(null));
+    expect(useWoListOrderStore.getState().listSort).toEqual(DEFAULT_LIST_SORT);
+    act(() => useWoListOrderStore.getState().setListSort({sort: undefined, order: undefined}));
+    expect(useWoListOrderStore.getState().listSort).toEqual(DEFAULT_LIST_SORT);
+  });
+
+  it('failure: a sort or direction that is not an option falls back to the usual order', () => {
+    act(() => useWoListOrderStore.getState().setListSort({sort: 'Priority', order: 'asc'}));
+    expect(useWoListOrderStore.getState().listSort).toEqual(DEFAULT_LIST_SORT);
+    act(() => useWoListOrderStore.getState().setListSort({sort: 'Work Order Number', order: 'sideways'}));
+    expect(useWoListOrderStore.getState().listSort).toEqual(DEFAULT_LIST_SORT);
   });
 });
