@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useRef} from 'react';
+import React, {useCallback, useEffect, useState, useRef} from 'react';
 import {
   View,
   Text,
@@ -76,6 +76,9 @@ import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import { useAuthStore, useLoginDetailsStore } from '../../../store/globalStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import { CUSTOMER_EDIT_TOUR_ID, CUSTOMER_EDIT_WALKTHROUGH_STEPS } from './CustomerEditWalkthrough';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const canViewNameField = getRolePermission('customers.details.fields.name.view');
@@ -141,6 +144,19 @@ const CustomerEditScreen = ({route, navigation}) => {
     const [dynamicFieldErrors, setDynamicFieldErrors] = useState({});
 
   const scrollRef = useRef(null);
+  // Page tour: header buttons and form sections, plus the scroll view so the
+  // tour can bring a section into view.
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(CUSTOMER_EDIT_TOUR_ID, scrollRef, tourScrollYRef);
+  const backTourRef = useWalkthroughTarget(CUSTOMER_EDIT_TOUR_ID, 'back');
+  const saveTourRef = useWalkthroughTarget(CUSTOMER_EDIT_TOUR_ID, 'save');
+  const infoTourRef = useWalkthroughTarget(CUSTOMER_EDIT_TOUR_ID, 'info');
+  const addressTourRef = useWalkthroughTarget(CUSTOMER_EDIT_TOUR_ID, 'address');
+  const contactsTourRef = useWalkthroughTarget(CUSTOMER_EDIT_TOUR_ID, 'contacts');
+  const additionalTourRef = useWalkthroughTarget(CUSTOMER_EDIT_TOUR_ID, 'additional');
+  const handleTourScroll = useCallback(e => {
+    tourScrollYRef.current = e.nativeEvent.contentOffset.y;
+  }, []);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
       country:useRef(null),
@@ -1021,6 +1037,7 @@ const fetchFormattedPhone = async (contactList) => {
       }}>
          <View style={[CreateWoUiStyles.custEditmainView, styles.headerRowGrow]}>
         <Pressable
+          ref={backTourRef}
           testID={customer_test_ids.customer_edit_back_button}
           accessible={true}
           accessibilityLabel={customer_test_ids.customer_edit_back_button}
@@ -1049,7 +1066,7 @@ const fetchFormattedPhone = async (contactList) => {
           </View>
         </View>
 
-        <View style={CreateWoUiStyles.savebtncust}>
+        <View ref={saveTourRef} collapsable={false} style={CreateWoUiStyles.savebtncust}>
           {!spinnerSave ? (
             <Pressable
               testID={customer_test_ids.customer_save_button}
@@ -1074,6 +1091,7 @@ const fetchFormattedPhone = async (contactList) => {
         automaticallyAdjustKeyboardInsets={true}
         scrollEnabled={!dropdownScrollDisable}
         nestedScrollEnabled={!dropdownScrollDisable}
+        onScroll={handleTourScroll}
         ref={scrollRef} >
         {/* <KeyboardAwareScrollView style={{flex:1}} behavior={Platform.OS ==='ios' ? "padding" :'height'} keyboardVerticalOffset={0}
         //  scrollEnabled={!dropdownScrollDisable}
@@ -1094,6 +1112,8 @@ const fetchFormattedPhone = async (contactList) => {
           </Pressable>
           {InfoViewExpanded === true && (
             <View
+              ref={infoTourRef}
+              collapsable={false}
               style={[
                 {width: '100%'},
                 Platform.OS === 'ios' && {zIndex: dropdownZIndex ? 0 : 999},
@@ -1172,6 +1192,8 @@ const fetchFormattedPhone = async (contactList) => {
                 {/* Address */}
                 {isAddressFieldVisible && (
                   <Pressable
+                    // Only a tour step when tapping it opens the map.
+                    ref={canEditAddressField ? addressTourRef : undefined}
                     testID={customer_test_ids.customer_edit_address_field}
                     accessible={true}
                     accessibilityLabel={customer_test_ids.customer_edit_address_field}
@@ -1299,7 +1321,7 @@ const fetchFormattedPhone = async (contactList) => {
 
           {isContactFieldVisible && (
             <>
-                <View style={styles.contactView}>
+                <View ref={contactsTourRef} collapsable={false} style={styles.contactView}>
                   <Pressable
                     testID={customer_test_ids.customer_edit_contacts_toggle}
                     accessible={true}
@@ -1362,6 +1384,7 @@ const fetchFormattedPhone = async (contactList) => {
           )}
 
           {filteredAdditionalFields?.length > 0 && (<Pressable
+            ref={additionalTourRef}
             testID={customer_test_ids.customer_edit_additional_fields_toggle}
             accessible={true}
             accessibilityLabel={customer_test_ids.customer_edit_additional_fields_toggle}
@@ -1462,6 +1485,11 @@ const fetchFormattedPhone = async (contactList) => {
           />
         )}
       </KeyboardAwareScrollView>
+      <Walkthrough
+        tourId={CUSTOMER_EDIT_TOUR_ID}
+        steps={CUSTOMER_EDIT_WALKTHROUGH_STEPS}
+        ready={customerData?.customer_id != null}
+      />
     </View>
   );
 };

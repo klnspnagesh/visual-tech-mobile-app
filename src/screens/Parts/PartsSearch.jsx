@@ -21,14 +21,19 @@ import FilterIcon from '../../assets/Images/Filter.svg';
 
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
 
-const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress, isOffline, searchBy = '', onSearchByChange, searchByLabel }) => {
+// walkthroughTourId: the page tour that points at the view toggle and filter
+// button; null registers nothing.
+const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress, isOffline, searchBy = '', onSearchByChange, searchByLabel, walkthroughTourId = null }) => {
   const canFilterPartsList = getRolePermission('parts.list.filters') && !isOffline;
+  const viewTourRef = useWalkthroughTarget(walkthroughTourId, 'view');
+  const filterTourRef = useWalkthroughTarget(walkthroughTourId, 'filter');
   // Re-renders on an icon size change so the button boxes grow with their icons.
   useFontSize();
 
   const renderViewToggle = () => (
-    <View style={styles.viewToggle}>
+    <View ref={viewTourRef} collapsable={false} style={styles.viewToggle}>
       <Pressable
         onPress={() => setViewMode('list')}
         testID={parts_test_ids.parts_list_toggle}
@@ -126,6 +131,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
       {/* Filter */}
       {canFilterPartsList && (
         <Pressable
+          ref={filterTourRef}
           testID={parts_test_ids.parts_filter_button}
           accessible={true}
           accessibilityLabel={parts_test_ids.parts_filter_button}

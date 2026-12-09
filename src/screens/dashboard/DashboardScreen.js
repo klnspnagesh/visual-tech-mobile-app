@@ -18,6 +18,13 @@ import {
   setDashboardDirty,
 } from './dashboardUnsavedChanges';
 import {reusable_component_test_ids} from '../../utils/AutomationTestId';
+import {useWalkthroughTarget} from '../../components/organisms/walkthrough/walkthroughRegistry';
+import {DASHBOARD_TOUR_ID, DASHBOARD_WALKTHROUGH_STEPS} from './DashboardWalkthrough';
+import ProfileMenuWalkthrough from '../../components/organisms/walkthrough/ProfileMenuWalkthrough';
+
+// The layout step only for a role that can change the layout.
+const STEPS_WITH_EDIT = DASHBOARD_WALKTHROUGH_STEPS;
+const STEPS_VIEW_ONLY = DASHBOARD_WALKTHROUGH_STEPS.filter(step => step.id !== 'edit');
 
 // Hosts the 9pack-dashboard app - the same deployment visual-tech-web embeds
 // in an iframe - in a WebView. The dashboard detects window.ReactNativeWebView
@@ -73,6 +80,7 @@ const DashboardScreen = ({navigation}) => {
   const canEditRef = useRef(canEdit);
   canEditRef.current = canEdit;
   const themeColors = useThemeColors();
+  const boardTourRef = useWalkthroughTarget(DASHBOARD_TOUR_ID, 'board');
 
   // 'loading' until the dashboard asks for auth, then 'ready'. 'error' covers
   // load failures and builds that never ask.
@@ -316,8 +324,9 @@ const DashboardScreen = ({navigation}) => {
         // screen, and the title tap would expand the work order list.
         showActions={false}
         onTitlePress={() => {}}
+        walkthroughTourId={DASHBOARD_TOUR_ID}
       />
-      <View style={styles.body}>
+      <View ref={boardTourRef} collapsable={false} style={styles.body}>
         <WebView
           key={reloadKey}
           ref={webViewRef}
@@ -343,6 +352,13 @@ const DashboardScreen = ({navigation}) => {
         />
         {renderOverlay()}
       </View>
+      {/* Starts right away (the landing tab after login), not after the
+          board loads: the steps point at the board area, not into it. */}
+      {/* ProfileMenuWalkthrough: "Your menu" lists this user's settings drawer. */}
+      <ProfileMenuWalkthrough
+        tourId={DASHBOARD_TOUR_ID}
+        steps={canEdit ? STEPS_WITH_EDIT : STEPS_VIEW_ONLY}
+      />
     </View>
   );
 };

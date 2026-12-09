@@ -26,6 +26,8 @@ import PartsIcon from '../../../../assets/Images/parts_Outline.svg';
 import LaborIcon from '../../../../assets/Images/Technician.svg';
 import MiscIcon from '../../../../assets/Images/miscoutline.svg';
 import FlatRateIcon from '../../../../assets/Images/BoxOpen.svg';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import { ESTIMATE_REGISTRY_TOUR_ID } from '../EstimateRegistryWalkthrough';
 import { renameText } from '../../../../Hooks/usePageNames';
 
 const ICON_SIZE = theme.iconSize.sm;
@@ -112,6 +114,10 @@ const EstimateDetailCartSection = ({
   const ViewIcon = view === CART_VIEW.ROWS ? RowViewIcon : CategoriesViewIcon;
   useAppScaleStore(selectIconScale); // re-render so the view toggle box tracks the icon size
   const viewToggleSize = scaleIconBox(scale(VIEW_TOGGLE_SIZE));
+  // Page tour (EstimateRegistryWalkthrough) targets.
+  const cartTourRef = useWalkthroughTarget(ESTIMATE_REGISTRY_TOUR_ID, 'cart');
+  const catalogTourRef = useWalkthroughTarget(ESTIMATE_REGISTRY_TOUR_ID, 'catalog');
+  const cartViewTourRef = useWalkthroughTarget(ESTIMATE_REGISTRY_TOUR_ID, 'cartView');
 
   const toggleView = useCallback(
     () =>
@@ -186,6 +192,7 @@ const EstimateDetailCartSection = ({
       testID={estimate_details_test_ids.cart_section}
     >
       <Pressable
+        ref={cartTourRef}
         style={styles.title}
         testID={estimate_details_test_ids.cart_header}
         accessible={true}
@@ -224,6 +231,7 @@ const EstimateDetailCartSection = ({
             </Pressable>
             <View style={styles.catalogIcons}>
               <Pressable
+                ref={catalogTourRef}
                 testID={estimate_details_test_ids.cart_open_catalog}
                 accessible={true}
                 accessibilityLabel={estimate_details_test_ids.cart_open_catalog}
@@ -234,6 +242,7 @@ const EstimateDetailCartSection = ({
                 <AddCatalogIcon width={ICON_SIZE} height={ICON_SIZE} />
               </Pressable>
               <Pressable
+                ref={cartViewTourRef}
                 style={[
                   styles.viewToggle,
                   { width: viewToggleSize, height: viewToggleSize },

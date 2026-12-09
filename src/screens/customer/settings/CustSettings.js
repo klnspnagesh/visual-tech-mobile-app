@@ -47,6 +47,9 @@ import CustWoCard from './CustWoCard';
 import WoTableView from '../../../components/molecules/WoTableView';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {CUST_WORK_ORDERS_TOUR_ID, CUST_WORK_ORDERS_WALKTHROUGH_STEPS} from './CustWorkOrdersWalkthrough';
 
 const SEARCH_DEBOUNCE_DELAY = 1200;
 
@@ -72,8 +75,11 @@ const getWoTableTestId = item => customer_test_ids.customer_settings_wo_card(ite
 const getWoTableItemId = item => item.work_order_id;
 const getWoTableRowKey = (item, index) => item?.assignment_id || item?.work_order_id || index;
 
-const CustSettings = ({route, navigation}) => {
+// tourActive: TopCustTabsNavigation sets it while Work Orders is the open tab,
+// so the page tour only runs there.
+const CustSettings = ({route, navigation, tourActive = false}) => {
   const {fontSize} = useFontSize();
+  const searchTourRef = useWalkthroughTarget(CUST_WORK_ORDERS_TOUR_ID, 'search');
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -486,6 +492,7 @@ const CustSettings = ({route, navigation}) => {
       isFetching={fetchingKeys.has(item.work_order_id)}
       custName={route?.params?.custName}
       onPress={handleCardPress}
+      walkthroughTourId={CUST_WORK_ORDERS_TOUR_ID}
     />
   );
 
@@ -511,7 +518,7 @@ const CustSettings = ({route, navigation}) => {
         <>
             <View style={{marginTop: 8}}>
               <View style={styles.toolsRow}>
-                <View style={styles.searchWrapper}>
+                <View ref={searchTourRef} collapsable={false} style={styles.searchWrapper}>
                   <Search
                     onChangeText={text => searchFilterFunction(text)}
                     placeholder={'Search'}
@@ -588,6 +595,13 @@ const CustSettings = ({route, navigation}) => {
         messageModalVisible={fetchingKeys.size > 0}
         showMessage="Fetching data..."
         isLoading
+      />
+
+      <Walkthrough
+        tourId={CUST_WORK_ORDERS_TOUR_ID}
+        steps={CUST_WORK_ORDERS_WALKTHROUGH_STEPS}
+        ready={!isInitialLoading}
+        enabled={tourActive}
       />
     </View>
   );

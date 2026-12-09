@@ -63,6 +63,9 @@ import ViewToggle from '../../components/molecules/ViewToggle';
 import EquipmentTableView from '../../components/molecules/EquipmentTableView';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
 import Icon from 'react-native-vector-icons/Ionicons';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import {useWalkthroughTarget} from '../../components/organisms/walkthrough/walkthroughRegistry';
+import {EQUIPMENT_TOUR_ID, EQUIPMENT_WALKTHROUGH_STEPS} from './EquipmentWalkthrough';
 import {useRenamedText} from '../../Hooks/usePageNames';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName, refreshCustomerEquipments, isCustEquipRefreshing}) => {
@@ -74,6 +77,12 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
   const canDeleteEquipmentTag = getRolePermission('equipment.list.tags.delete');
   const canDeleteEquipmentRecord = getRolePermission('equipment.list.delete');
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
+  // Page tour of the work order Equipment screen only; inside the customer's
+  // tabs (dynamicHeader) this list registers nothing.
+  const equipmentTourId = dynamicHeader ? null : EQUIPMENT_TOUR_ID;
+  const customerTourRef = useWalkthroughTarget(equipmentTourId, 'customer');
+  const addTourRef = useWalkthroughTarget(equipmentTourId, 'add');
+  const searchTourRef = useWalkthroughTarget(equipmentTourId, 'search');
   const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachments);
   const {fontSize, iconSize} = useFontSize();
   const rt = useRenamedText();
@@ -507,6 +516,7 @@ const closeSyncErrorModal = () => {
         canCreateTag={canCreateEquipmentTag}
         canDeleteTag={canDeleteEquipmentTag}
         canDeleteEquipment={canDeleteEquipmentRecord}
+        walkthroughTourId={equipmentTourId}
       />
     ),
     [
@@ -521,6 +531,7 @@ const closeSyncErrorModal = () => {
       pageName,
       listMBoardProps,
       equipmentUpdate,
+      equipmentTourId,
       canCreateEquipmentTag,
       canDeleteEquipmentTag,
       canDeleteEquipmentRecord,
@@ -584,6 +595,7 @@ const closeSyncErrorModal = () => {
               <View>
                 {canCreateEquipment && (
                   <Pressable
+                    ref={addTourRef}
                     style={({ pressed }) => ({
                       opacity: pressed ? 0.4 : 1,
                     })}
@@ -599,6 +611,7 @@ const closeSyncErrorModal = () => {
           </View>
           <View style={styles.eqinfoDetails}>
             <Pressable
+              ref={canViewCustomerDetails ? customerTourRef : undefined}
               testID={equipment_test_ids.equipment_header_customer_name}
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_header_customer_name}
@@ -632,7 +645,7 @@ const closeSyncErrorModal = () => {
       )}
 
       {canViewEquipmentList && woListforFilter?.length > 0 && (
-        <View style={styles.toolsRow}>
+        <View ref={searchTourRef} collapsable={false} style={styles.toolsRow}>
           <View style={styles.searchWrapper}>
             <Search
               onChangeText={text => searchFilterFunction(text)}
@@ -675,6 +688,7 @@ const closeSyncErrorModal = () => {
           handleWOnumberfilter={handleSnoFilter} //for filtering ids
           handleWODatefilter={handleModelfilter} //for filtering types
           handleStatusFilter={handleEqTypeFilter} //for filtering modal numbers
+          walkthroughTourId={equipmentTourId}
         />
       )}
       <View style={EquipmentStyles.mainView}>
@@ -779,6 +793,13 @@ const closeSyncErrorModal = () => {
         handleModal={DataSyncModalVisible}
       />}
       </View>
+      {equipmentTourId && (
+        <Walkthrough
+          tourId={equipmentTourId}
+          steps={EQUIPMENT_WALKTHROUGH_STEPS}
+          ready={!showSkeleton && !isCustEquipRefreshing}
+        />
+      )}
     </View>
   );
 };

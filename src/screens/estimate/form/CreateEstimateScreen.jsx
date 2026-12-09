@@ -29,6 +29,12 @@ import usePhoneRegion from '../../../Hooks/usePhoneRegion';
 import {formatPhone, isBlank} from '../../../utils/formValidators';
 import {EMPTY_ESTIMATE, CREATE_ESTIMATE_MODE, estimateFieldKey} from '../estimateConstants';
 import {getAdditionalFieldDefaults} from './config/estimateAdditionalFields';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {
+  useWalkthroughScroller,
+  useWalkthroughTarget,
+} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {CREATE_ESTIMATE_TOUR_ID, CREATE_ESTIMATE_WALKTHROUGH_STEPS} from './CreateEstimateWalkthrough';
 
 const TITLES = {
   [CREATE_ESTIMATE_MODE.CREATE]: 'Create Estimate',
@@ -86,6 +92,15 @@ const CreateEstimateScreen = ({route, navigation}) => {
   } = useCreateEstimateState(initialValuesRef.current);
   const formScroll = useFormFieldScroll();
   const {scrollRef, contentRef, registerField, scrollToField} = formScroll;
+
+  // Page tour: the header here, the fields in the sections (inside this scroll
+  // view, which the tour scrolls to reach them).
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(CREATE_ESTIMATE_TOUR_ID, scrollRef, tourScrollYRef);
+  const headerTourRef = useWalkthroughTarget(CREATE_ESTIMATE_TOUR_ID, 'header');
+  const handleTourScroll = useCallback(event => {
+    tourScrollYRef.current = event.nativeEvent.contentOffset.y;
+  }, []);
 
   // Lets stable callbacks read the latest values without re-creating on
   // every keystroke (which would re-render every memoised section).
@@ -282,14 +297,16 @@ const CreateEstimateScreen = ({route, navigation}) => {
     // SafeAreaView is not a body-colour wrapper: painted here, or a dark body
     // leaves the screen white under body-coloured text.
     <SafeAreaView style={[styles.screen, {backgroundColor: themeColors.body}]} edges={['bottom']}>
-      <FormScreenHeader
-        title={TITLES[mode]}
-        onClose={handleClose}
-        onSave={handleSave}
-        isSaving={isSaving}
-        closeTestID={create_estimate_test_ids.close_button}
-        saveTestID={create_estimate_test_ids.save_button}
-      />
+      <View ref={headerTourRef} collapsable={false}>
+        <FormScreenHeader
+          title={TITLES[mode]}
+          onClose={handleClose}
+          onSave={handleSave}
+          isSaving={isSaving}
+          closeTestID={create_estimate_test_ids.close_button}
+          saveTestID={create_estimate_test_ids.save_button}
+        />
+      </View>
 
       {/* Lets dropdowns scroll themselves to the top when opened. */}
       <FormScrollContext.Provider value={formScroll}>
@@ -297,6 +314,7 @@ const CreateEstimateScreen = ({route, navigation}) => {
         ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         bottomOffset={scale(theme.spacing.base)}
+        onScroll={handleTourScroll}
         contentContainerStyle={styles.content}>
         <View ref={contentRef} collapsable={false} style={styles.sections}>
           <EstimateFormInfoSection
@@ -350,6 +368,12 @@ const CreateEstimateScreen = ({route, navigation}) => {
           onCancel={() => setPendingLeaveAction(null)}
         />
       )}
+
+      <Walkthrough
+        tourId={CREATE_ESTIMATE_TOUR_ID}
+        steps={CREATE_ESTIMATE_WALKTHROUGH_STEPS}
+        ready={!isOptionsLoading}
+      />
     </SafeAreaView>
   );
 };

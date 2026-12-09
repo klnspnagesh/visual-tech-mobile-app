@@ -55,6 +55,9 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
 import SaveSVGIcon from '../../../assets/Images/AddIcon.svg';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import { ALL_CUSTOMERS_TOUR_ID, ALL_CUSTOMERS_WALKTHROUGH_STEPS } from './AllCustomersWalkthrough';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize } = useFontSize();
@@ -79,6 +82,12 @@ const [hasSearched, setHasSearched] = useState(false);
   const orientation = HandleModeChange();
   const [defaultCustomer, setDefaultCustomer] = useState(null);
     const closeIconSize = 22;
+
+  // Page tour targets; 'customer' is the first row of the list.
+  const backTourRef = useWalkthroughTarget(ALL_CUSTOMERS_TOUR_ID, 'back');
+  const searchTourRef = useWalkthroughTarget(ALL_CUSTOMERS_TOUR_ID, 'search');
+  const newTourRef = useWalkthroughTarget(ALL_CUSTOMERS_TOUR_ID, 'new');
+  const customerTourRef = useWalkthroughTarget(ALL_CUSTOMERS_TOUR_ID, 'customer');
 
   const searchDebounceRef = React.useRef(null);
 const DEBOUNCE_DELAY = 1200; // ms
@@ -368,8 +377,8 @@ const loadMoreCustomers = async () => {
   }
 };
 
-  const renderCustomer = ({ item }) => (
-    <View style={styles.main}>
+  const renderCustomer = ({ item, index }) => (
+    <View ref={index === 0 ? customerTourRef : undefined} collapsable={false} style={styles.main}>
       <Pressable
         testID={customer_test_ids.customer_list_item(item?.customer_id)}
         accessible={true}
@@ -485,6 +494,7 @@ const loadMoreCustomers = async () => {
     <View style={styles.safeView} pointerEvents={(custSearchLoad || onCustomerPress) ? 'none' : 'auto'}>
       <View style={styles.secondView}>
         <Pressable
+          ref={backTourRef}
           testID={customer_test_ids.all_customers_back}
           accessible={true}
           accessibilityLabel={customer_test_ids.all_customers_back}
@@ -511,6 +521,7 @@ const loadMoreCustomers = async () => {
         </View>
         {/* <View style={styles.preogressIndicator} /> */}
         <Pressable
+          ref={newTourRef}
           testID={customer_test_ids.all_customers_add}
           accessible={true}
           accessibilityLabel={customer_test_ids.all_customers_add}
@@ -530,7 +541,7 @@ const loadMoreCustomers = async () => {
 
    <View style={styles.searchView}>
   {/* Search input - should EXPAND */}
-  <View style={styles.searchInputWrapper}>
+  <View ref={searchTourRef} collapsable={false} style={styles.searchInputWrapper}>
     <Search
       onChangeText={handleSearchChange}
       placeholder={getSearchPlaceholder()}
@@ -617,6 +628,11 @@ ListFooterComponent={
           route?.params?.getUserFromStorage(customerObj);
           navigation.goBack();
         }}
+      />
+      <Walkthrough
+        tourId={ALL_CUSTOMERS_TOUR_ID}
+        steps={ALL_CUSTOMERS_WALKTHROUGH_STEPS}
+        ready={!loading && !custSearchLoad}
       />
     </View>
   );

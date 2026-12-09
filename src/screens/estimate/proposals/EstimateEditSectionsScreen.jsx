@@ -40,6 +40,15 @@ import ProposalMediaStrip from './components/ProposalMediaStrip';
 import ProposalMediaPicker from './components/ProposalMediaPicker';
 import useProposalMedia from './useProposalMedia';
 import menuStyles from './components/proposalMenu.styles';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {
+  useWalkthroughScroller,
+  useWalkthroughTarget,
+} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {
+  ESTIMATE_EDIT_SECTIONS_TOUR_ID,
+  ESTIMATE_EDIT_SECTIONS_WALKTHROUGH_STEPS,
+} from './EstimateEditSectionsWalkthrough';
 // import AiChipIcon from '../../../assets/Images/AiChip.svg';
 import FilterIcon from '../../../assets/Images/FilterAlt.svg';
 import PlusIcon from '../../../assets/Images/PlusMain.svg';
@@ -114,6 +123,17 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
   const [leaveReason, setLeaveReason] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+
+  // Page tour: the header here, the rest in components/Proposal* (inside this
+  // ScrollView, which the tour scrolls to reach them).
+  const scrollRef = useRef(null);
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(ESTIMATE_EDIT_SECTIONS_TOUR_ID, scrollRef, tourScrollYRef);
+  const headerTourRef = useWalkthroughTarget(ESTIMATE_EDIT_SECTIONS_TOUR_ID, 'header');
+  const showAsTourRef = useWalkthroughTarget(ESTIMATE_EDIT_SECTIONS_TOUR_ID, 'showAs');
+  const handleScroll = useCallback(event => {
+    tourScrollYRef.current = event.nativeEvent.contentOffset.y;
+  }, []);
 
   // Section that opened a catalog; its picks come back via route params.
   const catalogTargetKeyRef = useRef(null);
@@ -381,30 +401,39 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
     // SafeAreaView is not a body-colour wrapper: painted here, or a dark body
     // leaves the screen white under body-coloured text.
     <SafeAreaView style={[styles.screen, {backgroundColor: themeColors.body}]} edges={['bottom']}>
-      <FormScreenHeader
-        title="Edit Proposals"
-        onClose={() => navigation.goBack()}
-        onSave={handleSave}
-        saveDisabled={!draft.isDirty || isSaving}
-        isSaving={isSaving}
-        // Figma "AiChipIcon" - no AI action yet, shown as in the design.
-        // leadingActions={<AiChipIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
-        actions={
-          <ActionMenu
-            items={viewMenuItems}
-            triggerStyle={styles.headerMenuTrigger(iconSize)}
-            openTriggerStyle={menuStyles.openTrigger}
-            itemLabelStyle={menuStyles.itemLabel}
-            itemStyle={menuStyles.item}
-            triggerTestID={estimate_edit_sections_test_ids.show_as}>
-            <FilterIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-          </ActionMenu>
-        }
-        closeTestID={estimate_edit_sections_test_ids.close_button}
-        saveTestID={estimate_edit_sections_test_ids.save_button}
-      />
+      <View ref={headerTourRef} collapsable={false}>
+        <FormScreenHeader
+          title="Edit Proposals"
+          onClose={() => navigation.goBack()}
+          onSave={handleSave}
+          saveDisabled={!draft.isDirty || isSaving}
+          isSaving={isSaving}
+          // Figma "AiChipIcon" - no AI action yet, shown as in the design.
+          // leadingActions={<AiChipIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
+          actions={
+            <View ref={showAsTourRef} collapsable={false}>
+              <ActionMenu
+                items={viewMenuItems}
+                triggerStyle={styles.headerMenuTrigger(iconSize)}
+                openTriggerStyle={menuStyles.openTrigger}
+                itemLabelStyle={menuStyles.itemLabel}
+                itemStyle={menuStyles.item}
+                triggerTestID={estimate_edit_sections_test_ids.show_as}>
+                <FilterIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+              </ActionMenu>
+            </View>
+          }
+          closeTestID={estimate_edit_sections_test_ids.close_button}
+          saveTestID={estimate_edit_sections_test_ids.save_button}
+        />
+      </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scrollRef}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled">
         <ProposalAcceptBar
           acceptInFull={draft.acceptInFull}
           onAcceptInFullChange={setAcceptInFull}
@@ -478,6 +507,11 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
           onDiscard={() => setLeaveReason(LEAVE.DISCARD)}
         />
       ) : null}
+
+      <Walkthrough
+        tourId={ESTIMATE_EDIT_SECTIONS_TOUR_ID}
+        steps={ESTIMATE_EDIT_SECTIONS_WALKTHROUGH_STEPS}
+      />
     </SafeAreaView>
   );
 };

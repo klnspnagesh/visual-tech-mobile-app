@@ -49,6 +49,7 @@ import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderLi
 import { getRolePermission } from '../../utils/rolePermissions';
 import { usePageTitle } from '../../Hooks/usePageNames';
 import { hasAnyAssignmentsForTech } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { useWalkthroughTarget } from '../organisms/walkthrough/walkthroughRegistry';
 
 const Header = ({
   IconWidth,
@@ -61,6 +62,9 @@ const Header = ({
   isSearch,
   getAssaignmentViaOpen,
   onTitlePress,
+  // Page tour that points at this header's controls; only the screen running
+  // that tour passes it, so other screens' headers register nothing.
+  walkthroughTourId = null,
   showActions = true,
   // Permission-tree key of the page ('workOrders', 'fileRoom', ...): the
   // title shows the sponsor's page name. headerText stays the built-in text
@@ -88,6 +92,11 @@ const Header = ({
   const userImageUri = useUserProfileImage();
   const headerPhotoUri = userImageUri || techPhoto?.uri;
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
+  const profileTourRef = useWalkthroughTarget(walkthroughTourId, 'profile');
+  const openAllTourRef = useWalkthroughTarget(walkthroughTourId, 'openAll');
+  const createTourRef = useWalkthroughTarget(walkthroughTourId, 'create');
+  const globalSearchTourRef = useWalkthroughTarget(walkthroughTourId, 'globalSearch');
+  const titleTourRef = useWalkthroughTarget(walkthroughTourId, 'title');
 
 
   useEffect(() => {
@@ -167,6 +176,7 @@ const Header = ({
         {canFilterWorkOrdersList && subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
           <View>
             <Pressable
+              ref={openAllTourRef}
               testID={molecules_common_test_ids.header_filter_assignment}
               accessible={true}
               accessibilityLabel={molecules_common_test_ids.header_filter_assignment}
@@ -191,10 +201,12 @@ const Header = ({
           hasAssignments={woListLenth > 0}
           iconSize={avatariconSizeValue}
           style={styles.touchWrapper}
+          tourRef={createTourRef}
         />
 
         {IsConnected && (
           <Pressable
+            ref={globalSearchTourRef}
             testID={molecules_common_test_ids.header_global_search_icon}
             accessible={true}
             accessibilityLabel={molecules_common_test_ids.header_global_search_icon}
@@ -248,6 +260,7 @@ const closeSyncErrorModal = () => {
         <View style={styles.backbtnIconStyle}>
             <View style={styles.mainView}>
               <Pressable
+               ref={profileTourRef}
                hitSlop={styles.hitSlopAvatar}
                testID={reusable_component_test_ids.home_technician_icon}
                accessible={true}
@@ -304,6 +317,7 @@ const closeSyncErrorModal = () => {
         <View
           style={styles.headerVTStyle}>
           <Pressable
+           ref={titleTourRef}
            testID={molecules_common_test_ids.header_title_toggle}
            accessible={true}
            accessibilityLabel={molecules_common_test_ids.header_title_toggle}

@@ -7,6 +7,8 @@ import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestI
 import textStyles from '../../details/estimateDetails.styles';
 import {DEFAULT_SECTION_NAME} from '../useProposalDraft';
 import PlusIcon from '../../../../assets/Images/PlusMain.svg';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {ESTIMATE_EDIT_SECTIONS_TOUR_ID} from '../EstimateEditSectionsWalkthrough';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 
@@ -14,8 +16,10 @@ const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
  * Figma "Tags" / "Hzt Scroller": one chip per proposal (selected one filled),
  * scrolling sideways, with "+" for a new proposal at the end.
  */
-const ProposalSectionChips = ({sections, selectedKey, onSelect, onAdd}) => (
-  <View style={styles.card}>
+const ProposalSectionChips = ({sections, selectedKey, onSelect, onAdd}) => {
+  const tourRef = useWalkthroughTarget(ESTIMATE_EDIT_SECTIONS_TOUR_ID, 'chips');
+  return (
+  <View ref={tourRef} collapsable={false} style={styles.card}>
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
@@ -56,7 +60,8 @@ const ProposalSectionChips = ({sections, selectedKey, onSelect, onAdd}) => (
       )}
     </ScrollView>
   </View>
-);
+  );
+};
 
 export default React.memo(ProposalSectionChips);
 

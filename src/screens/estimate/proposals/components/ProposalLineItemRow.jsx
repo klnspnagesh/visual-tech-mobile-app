@@ -24,6 +24,8 @@ import InfoIcon from '../../../../assets/Images/InfoMain.svg';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import EyeClosedIcon from '../../../../assets/Images/EyeClosed.svg';
 import menuStyles from './proposalMenu.styles';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import { ESTIMATE_EDIT_SECTIONS_TOUR_ID } from '../EstimateEditSectionsWalkthrough';
 import { renameText } from '../../../../Hooks/usePageNames';
 
 const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
@@ -73,6 +75,8 @@ const ProposalLineItemRow = ({
   const detailsText = showDetails ? toDetailsText(lineItem) : '';
   const testID = estimate_edit_sections_test_ids.line_item(lineItem.key);
   const { iconSize } = useFontSize();
+  // Every line registers; the tour points at the topmost one on screen.
+  const tourRef = useWalkthroughTarget(ESTIMATE_EDIT_SECTIONS_TOUR_ID, 'lineItem');
   const namePlaceholder = MANUAL_PLACEHOLDER[lineItem.type];
   const showNameOverlay = showsPlaceholderOverlay({
     placeholder: namePlaceholder,
@@ -114,7 +118,7 @@ const ProposalLineItemRow = ({
   );
 
   return (
-    <View style={styles.lineItem}>
+    <View ref={tourRef} collapsable={false} style={styles.lineItem}>
       <View style={[styles.row, !isCustomerVisible && styles.hiddenFromCustomer]}>
         {/* Figma "Drag Icon" - reordering is not wired up yet. */}
         <View style={styles.dragSlot}>

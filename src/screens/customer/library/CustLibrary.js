@@ -33,8 +33,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { syncCustomerAttachmentsFromServer } from '../../../services/AttachmentServices';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import { CUST_LIBRARY_TOUR_ID, CUST_LIBRARY_WALKTHROUGH_STEPS } from './CustLibraryWalkthrough';
 
-const CustLibrary = ({ route, navigation }) => {
+// tourActive: TopCustTabsNavigation sets it while Library is the open tab, so
+// the page tour only runs there.
+const CustLibrary = ({ route, navigation, tourActive = false }) => {
 
   const { iconSize } = useFontSize();
   const ContextData = WorkOrderUseContext();
@@ -62,6 +67,11 @@ const CustLibrary = ({ route, navigation }) => {
   const [isItLongPress, setisItLongPress] = useState(false);
   const [galleryViewMode, setGalleryViewMode] = useState('list');
   const [docsViewMode, setDocsViewMode] = useState('list');
+
+  // Page tour targets: the two section headers and the first file in the list.
+  const galleryTourRef = useWalkthroughTarget(CUST_LIBRARY_TOUR_ID, 'gallery');
+  const docsTourRef = useWalkthroughTarget(CUST_LIBRARY_TOUR_ID, 'documents');
+  const fileTourRef = useWalkthroughTarget(CUST_LIBRARY_TOUR_ID, 'file');
 
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -568,33 +578,55 @@ const CustLibrary = ({ route, navigation }) => {
     [ITEM_SIZE, GRID_ITEM_WIDTH]
   );
 
-  const renderItem = useCallback(({ item }) => (
-    <AttachmentRenderItem
-      item={item}
-      galleryViewMode={galleryViewMode}
-      docsViewMode={docsViewMode}
-      setGalleryViewMode={setGalleryViewMode}
-      setDocsViewMode={setDocsViewMode}
-      onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
-      onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
-      renderDocsIcon={() => (
-        <Image
-          source={DocFilled}
-          resizeMode="contain"
-          // A PNG icon: sized like the gallery header's .svg icon beside it.
-          style={{ width: scaleIconBox(theme.iconSize.px25), height: scaleIconBox(theme.iconSize.px25) }}
-        />
-      )}
-      gridItemWidth={GRID_ITEM_WIDTH}
-      gridColumns={GRID_COLUMNS}
-      thumbSize={THUMB_SIZE}
-      onPress={NavigateToImage}
-      onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
-      logTag="CustLibrary"
-      headerContainerStyle={styles.compactHeaderContainer}
-    />
-  ), [
+  const firstFileKey = useMemo(
+    () => listData.find(entry => entry.type !== 'header')?.key,
+    [listData],
+  );
+
+  // Every row sits in a plain block View (the same tree for every cell, so
+  // FlashList recycling isn't affected); the headers and the first file's
+  // register with the page tour.
+  const getTourRef = useCallback(item => {
+    if (item?.type === 'header') {
+      return item.key === 'media_header' ? galleryTourRef : docsTourRef;
+    }
+    return item?.key === firstFileKey ? fileTourRef : null;
+  }, [galleryTourRef, docsTourRef, fileTourRef, firstFileKey]);
+
+  const renderItem = useCallback(({ item }) => {
+    const tourRef = getTourRef(item);
+    const content = (
+      <AttachmentRenderItem
+        item={item}
+        galleryViewMode={galleryViewMode}
+        docsViewMode={docsViewMode}
+        setGalleryViewMode={setGalleryViewMode}
+        setDocsViewMode={setDocsViewMode}
+        onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
+        onDocsHeaderPress={() => setdExpanded(prev => !prev)}
+        renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
+        renderDocsIcon={() => (
+          <Image
+            source={DocFilled}
+            resizeMode="contain"
+            // A PNG icon: sized like the gallery header's .svg icon beside it.
+            style={{ width: scaleIconBox(theme.iconSize.px25), height: scaleIconBox(theme.iconSize.px25) }}
+          />
+        )}
+        gridItemWidth={GRID_ITEM_WIDTH}
+        gridColumns={GRID_COLUMNS}
+        thumbSize={THUMB_SIZE}
+        onPress={NavigateToImage}
+        onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
+        logTag="CustLibrary"
+        headerContainerStyle={styles.compactHeaderContainer}
+      />
+    );
+    return (
+      <View ref={tourRef ?? undefined} collapsable={false}>{content}</View>
+    );
+  }, [
+    getTourRef,
     galleryViewMode,
     docsViewMode,
     iconSize,
@@ -655,6 +687,12 @@ const CustLibrary = ({ route, navigation }) => {
         specificStepItem={attachmentItem?.reference_id}
         FromLibrary = {true}
       />}
+      <Walkthrough
+        tourId={CUST_LIBRARY_TOUR_ID}
+        steps={CUST_LIBRARY_WALKTHROUGH_STEPS}
+        ready={!loading}
+        enabled={tourActive}
+      />
     </View>
   );
 };

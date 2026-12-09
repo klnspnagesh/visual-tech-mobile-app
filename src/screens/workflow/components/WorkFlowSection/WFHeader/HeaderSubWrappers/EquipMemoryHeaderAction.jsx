@@ -23,6 +23,8 @@ import { gateStepAction } from '../../../utils/CompletionUtils/wfCompleteEvaluat
 import { getRolePermission } from '../../../../../../utils/rolePermissions';
 import useIsConnected from '../../../../../../components/atoms/useIsConnected';
 import { workflowPermission, getActiveWorkflowParent, workflowFeature } from '../../../../WorkflowParent';
+import { useWalkthroughTarget } from '../../../../../../components/organisms/walkthrough/walkthroughRegistry';
+import { WORKFLOWS_TOUR_ID } from '../../../../WorkFlowWalkthrough';
 
 
 const EquipMemoryHeaderAction = ({
@@ -50,6 +52,8 @@ const EquipMemoryHeaderAction = ({
     const canCreateWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.create'));
     const erpSearch = useLoginDetailsStore(state => state.erp_search);
     const isConnected = useIsConnected();
+    // Page tour: the whole icon group (skipped when no icon applies).
+    const shortcutsTourRef = useWalkthroughTarget(WORKFLOWS_TOUR_ID, 'shortcuts');
 
     
 
@@ -155,6 +159,8 @@ const EquipMemoryHeaderAction = ({
 
     return (
         <View
+            ref={shortcutsTourRef}
+            collapsable={false}
             pointerEvents={isCompleted ? Status.NONE : Status.AUTO}
             style={styles.headerSideActionsView}
         >

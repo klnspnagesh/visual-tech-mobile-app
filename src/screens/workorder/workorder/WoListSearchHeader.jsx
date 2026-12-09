@@ -8,14 +8,18 @@ import {SearchDimensions} from '../../../utils/Values';
 import {scale} from '../../../utils/Responsive';
 import {work_order_test_ids} from '../../../utils/AutomationTestId';
 import CarIcon from '../../../assets/Images/Car.svg';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {WORK_ORDER_TOUR_ID} from './WorkOrderWalkthrough';
 
 
 // The list's search box with the Filters button inside it, and the car (route)
 // button. filterActive: statuses / call types are filtering the list (the filter
 // icon shows it). The calendar and Reorder List are in the Filters sheet.
-const WoListSearchHeader = ({search, onSearchChange, onVehiclePress, showRouteButton, routeLoading, onFilterPress, filterActive = false}) => (
+const WoListSearchHeader = ({search, onSearchChange, onVehiclePress, showRouteButton, routeLoading, onFilterPress, filterActive = false}) => {
+  const searchTourRef = useWalkthroughTarget(WORK_ORDER_TOUR_ID, 'search');
+  return (
   <View style={styles.listHeaderStyle}>
-    <View style={styles.searchRow}>
+    <View ref={searchTourRef} collapsable={false} style={styles.searchRow}>
       <Search
         onChangeText={onSearchChange}
         placeholder={Strings.SEARCH}
@@ -74,7 +78,8 @@ const WoListSearchHeader = ({search, onSearchChange, onVehiclePress, showRouteBu
       )}
     </View>
   </View>
-);
+  );
+};
 
 export default React.memo(WoListSearchHeader);
 

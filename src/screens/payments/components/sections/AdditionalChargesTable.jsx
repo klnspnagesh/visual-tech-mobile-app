@@ -24,16 +24,20 @@ export const buildChargesList = data =>
     };
   });
 
-const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesChange, onDataLoaded }) => {
+// onLoadingChange(loading): told when the charges start and stop loading
+// (success or not), e.g. so the page tour waits for them.
+const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesChange, onDataLoaded, onLoadingChange }) => {
   const [loading, setLoading] = useState(true);
   const [charges, setCharges] = useState([]);
 
   useEffect(() => {
     if (!interfacenumber) {
       setLoading(false);
+      onLoadingChange?.(false);
       return;
     }
     setLoading(true);
+    onLoadingChange?.(true);
     getAdditionalChargeFields(interfacenumber)
       .then(data => {
         const list = buildChargesList(data);
@@ -42,7 +46,10 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
         onDataLoaded?.(data);
       })
       .catch(err => console.error('getAdditionalChargeFields error:', err))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setLoading(false);
+        onLoadingChange?.(false);
+      });
   }, [interfacenumber]);
 
   const updateAmount = (id, value) => {

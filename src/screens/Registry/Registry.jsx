@@ -37,7 +37,12 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import TabWalkthrough from '../../components/organisms/walkthrough/TabWalkthrough';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { REGISTRY_TOUR_ID, REGISTRY_WALKTHROUGH_STEPS } from './RegistryWalkthrough';
 
+// In work order details the page tour runs only while the Registry tab is on
+// show (TabWalkthrough).
 const Registry = ({ navigation, route /* , isReadOnly, onReadOnlyPress */ }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
@@ -60,6 +65,14 @@ const Registry = ({ navigation, route /* , isReadOnly, onReadOnlyPress */ }) => 
   const [hideSaveIcon, setHideSaveIcon] = useState(false)
   const [navWarningModalVisible, setNavWarningModalVisible] = useState(false);
   const [qrModalVisible, setQrModalVisible] = useState(false);
+  // The page tour waits for the first cart load (loading starts false, so it
+  // can't tell on its own).
+  const [cartLoaded, setCartLoaded] = useState(false);
+  const paymentTourRef = useWalkthroughTarget(REGISTRY_TOUR_ID, 'payment');
+  const cartTourRef = useWalkthroughTarget(REGISTRY_TOUR_ID, 'cart');
+  const viewTourRef = useWalkthroughTarget(REGISTRY_TOUR_ID, 'view');
+  const saveTourRef = useWalkthroughTarget(REGISTRY_TOUR_ID, 'save');
+  const addPartsTourRef = useWalkthroughTarget(REGISTRY_TOUR_ID, 'addParts');
   const viewMode = partsViewMode;
   const setViewMode = setPartsViewMode;
 
@@ -199,6 +212,7 @@ const prepopulateCart = (apiData) => {
     }
     finally {
       setLoading(false);
+      setCartLoaded(true);
     }
   };
 
@@ -438,7 +452,7 @@ const handleSerialPartdata = (lineItemId, item) => {
 }
 
   const renderViewToggle = () => (
-    <View style={styles.viewToggle}>
+    <View ref={viewTourRef} collapsable={false} style={styles.viewToggle}>
       <Pressable 
         testID={registry_test_ids.registry_list}
         accessible={true}
@@ -509,6 +523,7 @@ useEffect(() => {
             </Pressable> */}
             {/* !isWoCompleted && */ isConnected && (
               <Pressable
+                ref={paymentTourRef}
                 testID={registry_test_ids.registry_collect_payment}
                 accessible={true}
                 accessibilityLabel={registry_test_ids.registry_collect_payment}
@@ -544,6 +559,7 @@ useEffect(() => {
     <View style={styles.header}>
    
       <Pressable
+        ref={cartTourRef}
         testID={registry_test_ids.registry_cart_header}
         accessible={true}
         accessibilityLabel={registry_test_ids.registry_cart_header}
@@ -568,6 +584,7 @@ useEffect(() => {
           {renderViewToggle()}
           {hideSaveIcon && canSaveCart && (
             <Pressable
+              ref={saveTourRef}
               testID={registry_test_ids.registry_save}
               accessible={true}
               accessibilityLabel={registry_test_ids.registry_save}
@@ -577,6 +594,7 @@ useEffect(() => {
           )}
           {canAddToCart && (
             <Pressable
+              ref={addPartsTourRef}
               testID={registry_test_ids.registry_add_parts}
               accessible={true}
               accessibilityLabel={registry_test_ids.registry_add_parts}
@@ -633,6 +651,13 @@ useEffect(() => {
           visible={qrModalVisible}
           onClose={() => setQrModalVisible(false)}
           workOrderName={route?.params?.sono}
+        />
+
+        <TabWalkthrough
+          tabKey="registry"
+          tourId={REGISTRY_TOUR_ID}
+          steps={REGISTRY_WALKTHROUGH_STEPS}
+          ready={cartLoaded && !loading}
         />
 
     </View>

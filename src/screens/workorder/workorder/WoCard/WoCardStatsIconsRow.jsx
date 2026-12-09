@@ -31,6 +31,7 @@ const WoCardStatsIconsRow = ({
   onWorkflowPress,
   onEquipmentPress,
   onMediaPress,
+  tourRef, // optional page-tour target ref (Work Orders list only)
   // Permission prefix of the matching detail tabs; estimates pass 'estimates.details.tabs'.
   tabsLabelPrefix = 'workOrders.details.tabs',
 }) => {
@@ -67,7 +68,7 @@ const WoCardStatsIconsRow = ({
   ];
 
   return (
-    <View style={styles.statsGroup}>
+    <View ref={tourRef} collapsable={false} style={styles.statsGroup}>
       {stats.map(({ key, testID, Icon, label, labelPath, count, onPress }) => (
         <Pressable
           key={key}

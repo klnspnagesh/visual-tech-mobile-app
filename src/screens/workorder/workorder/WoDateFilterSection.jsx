@@ -7,6 +7,7 @@ import WoFilterModal from '../modals/wofiltermodal/WoFilterModal';
 import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
 import WoMainList from './WoMainList';
+import {WORK_ORDER_TOUR_ID} from './WorkOrderWalkthrough';
 import WoTaskItem from '../../task/components/list/WoTaskItem';
 import {taskMatchesSearch} from '../../task/components/list/WoTaskCard';
 import useTaskStore from '../../../store/UseTaskStore';
@@ -514,6 +515,7 @@ const WoDateFilterSection = ({
                 assignmentId={item.assignmentId}
                 navigation={navigation}
                 openModal={openModal}
+                walkthroughTourId={WORK_ORDER_TOUR_ID}
               />
             )
           }

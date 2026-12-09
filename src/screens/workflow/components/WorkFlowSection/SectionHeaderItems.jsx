@@ -32,6 +32,8 @@ import { getRolePermission } from '../../../../utils/rolePermissions';
 import { workflowReferenceTypes } from '../../WorkflowParent';
 import { workflowPermission } from '../../WorkflowParent';
 import {AddTagFace} from '../../../../components/molecules/AddTagChip';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import { WORKFLOWS_TOUR_ID } from '../../WorkFlowWalkthrough';
 import { useRenamedText } from '../../../../Hooks/usePageNames';
 import { useIsViewOnlyWorkflow } from '../../WorkflowStore/stores/ViewOnlyWorkflowStore';
 
@@ -75,6 +77,13 @@ const SectionHeaderItems = ({
     const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
     const canCreateWorkflowTag = getRolePermission(workflowPermission('tags.create'));
     const canDeleteWorkflowTag = getRolePermission(workflowPermission('tags.delete'));
+    // Page tour targets: the in-list card only (the pinned overlay is a copy of
+    // it), and its tag row only when it has tags or the Add Tag button.
+    const cardTourRef = useWalkthroughTarget(inStickyOverlay ? null : WORKFLOWS_TOUR_ID, 'card');
+    const tagsTourRef = useWalkthroughTarget(
+        !inStickyOverlay && (canCreateWorkflowTag || section?.tags?.length > 0) ? WORKFLOWS_TOUR_ID : null,
+        'tags',
+    );
 
     const [DeleteTag, SetDeleteTag] = useState({});
     const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
@@ -248,6 +257,7 @@ const compactEquipmentMeta = [
 
     return (
         <View
+            ref={cardTourRef}
             testID="workflow-card"
             accessible={true}
             accessibilityLabel={"workflow-card"}
@@ -349,6 +359,10 @@ const compactEquipmentMeta = [
                         </View>
                     }
 
+                    {/* Plain block wrapper for the page tour (the row is full
+                        width either way); a ref on the Add Tag button itself
+                        would land on DynamicTagRow's hidden measuring copy. */}
+                    <View ref={tagsTourRef} collapsable={false}>
                     <DynamicTagRow
                         tags={section?.tags}
                         expanded={expanded}
@@ -361,6 +375,7 @@ const compactEquipmentMeta = [
                         leadingComponent={addTagButton}
                         instanceId={sectionWfId}
                     />
+                    </View>
                     {hasEquipment && (
                         <View style={styles.paddingH8} pointerEvents={isViewOnly ? Status.NONE : Status.AUTO}>
                             <EquipmentCard

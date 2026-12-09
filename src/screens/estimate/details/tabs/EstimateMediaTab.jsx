@@ -10,14 +10,21 @@ import {ESTIMATE_PARENT} from '../../../workflow/WorkflowParent';
  * Shown with estimates.details.tabs.mediaCenter.view (EstimateDetailsScreen);
  * deleting needs estimates.details.tabs.mediaCenter.delete. Adding is the header menu's
  * "Add media" (EstimateDetailsScreen), which bumps reloadKey after each upload.
+ * isActive: this tab is the open one. Library's page tour only runs then.
  */
-const EstimateMediaTab = ({estimateId, navigation, reloadKey}) => {
+const EstimateMediaTab = ({estimateId, navigation, reloadKey, isActive = false}) => {
   const route = useMemo(
     () => ({params: {sono: String(estimateId), parent: ESTIMATE_PARENT}}),
     [estimateId],
   );
   return (
-    <Library route={route} navigation={navigation} parent={ESTIMATE_PARENT} reloadKey={reloadKey} />
+    <Library
+      route={route}
+      navigation={navigation}
+      parent={ESTIMATE_PARENT}
+      reloadKey={reloadKey}
+      walkthroughEnabled={isActive}
+    />
   );
 };
 

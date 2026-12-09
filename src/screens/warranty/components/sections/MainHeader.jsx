@@ -9,6 +9,7 @@ import { scaleIconBox } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 import { styles } from '../../WarrantyStyles';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 import { renameText } from '../../../../Hooks/usePageNames';
 
 // The 40 / 38 boxes at the default size, growing by as much as the 26px icons
@@ -34,13 +35,18 @@ const MainHeader = React.memo(function MainHeader({
   onEditPress,
   // Defaults to leaving the screen; editing a saved claim goes back to its view instead.
   onBackPress,
+  // Page tour that points at the save / edit button; null registers nothing.
+  walkthroughTourId = null,
 }) {
   // Re-renders on an icon size change so the button boxes keep fitting their icons.
   useFontSize();
+  const saveTourRef = useWalkthroughTarget(walkthroughTourId, 'save');
+  const editTourRef = useWalkthroughTarget(walkthroughTourId, 'edit');
   const boxSizes = headerBoxSizes();
   const rightButton = isViewMode ? (
     canEditWarranty ? (
       <Pressable
+        ref={editTourRef}
         onPress={onEditPress}
         disabled={Boolean(activeDropdownId)}
         hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
@@ -78,6 +84,7 @@ const MainHeader = React.memo(function MainHeader({
       </Text>
       {rightButton ?? (canSaveWarranty ? (
         <Pressable
+          ref={saveTourRef}
           onPress={handlePostClaims}
           disabled={submittingClaim || Boolean(activeDropdownId)}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}

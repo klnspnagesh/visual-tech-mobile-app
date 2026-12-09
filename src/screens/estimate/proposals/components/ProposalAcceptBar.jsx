@@ -7,6 +7,8 @@ import {scale} from '../../../../utils/Responsive';
 import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestId';
 import textStyles from '../../details/estimateDetails.styles';
 import {formatMoney} from '../proposalTotals';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {ESTIMATE_EDIT_SECTIONS_TOUR_ID} from '../EstimateEditSectionsWalkthrough';
 import {renameText} from '../../../../Hooks/usePageNames';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
@@ -17,8 +19,10 @@ const ACCEPT_IN_FULL_HINT = 'Click to enable the estimate to be partially accept
  * Figma "Top": Accept in Full switch (with its info tooltip) and the
  * Estimate Total link that opens the totals breakdown.
  */
-const ProposalAcceptBar = ({acceptInFull, onAcceptInFullChange, total, onTotalPress}) => (
-  <View style={styles.bar}>
+const ProposalAcceptBar = ({acceptInFull, onAcceptInFullChange, total, onTotalPress}) => {
+  const tourRef = useWalkthroughTarget(ESTIMATE_EDIT_SECTIONS_TOUR_ID, 'acceptInFull');
+  return (
+  <View ref={tourRef} collapsable={false} style={styles.bar}>
     <View style={styles.acceptInFull}>
       <Text style={textStyles.secondaryText}>Accept in Full</Text>
       <FormSwitch
@@ -46,7 +50,8 @@ const ProposalAcceptBar = ({acceptInFull, onAcceptInFullChange, total, onTotalPr
       </Text>
     </Pressable>
   </View>
-);
+  );
+};
 
 export default React.memo(ProposalAcceptBar);
 

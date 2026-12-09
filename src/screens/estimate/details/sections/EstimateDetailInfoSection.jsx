@@ -11,6 +11,8 @@ import {useEstimateChildren} from '../../data/estimateChildren';
 import {useRolePermission} from '../../../../utils/rolePermissions';
 import EstimateTagRow from '../../components/EstimateTagRow';
 import EstimateMemoryBoardButton from '../../components/EstimateMemoryBoardButton';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {ESTIMATE_DETAILS_TOUR_ID} from '../EstimateDetailsWalkthrough';
 
 /** One contact column: name, address (map), phone (dial), email (mail). */
 const ContactColumn = ({contact, align, testPrefix}) => {
@@ -68,6 +70,10 @@ const EstimateDetailInfoSection = ({row, details, navigation}) => {
   const canDeleteTag = useRolePermission('estimates.details.tags.delete');
   // Tags on the estimate (reference_type 110), from the cache the card filled
   const {tags} = useEstimateChildren(details.id);
+  // Page tour (EstimateDetailsWalkthrough) targets.
+  const infoTourRef = useWalkthroughTarget(ESTIMATE_DETAILS_TOUR_ID, 'info');
+  const memoryBoardTourRef = useWalkthroughTarget(ESTIMATE_DETAILS_TOUR_ID, 'memoryBoard');
+  const tagsTourRef = useWalkthroughTarget(ESTIMATE_DETAILS_TOUR_ID, 'tags');
 
   return (
     <FormSection
@@ -80,9 +86,10 @@ const EstimateDetailInfoSection = ({row, details, navigation}) => {
           row={row}
           navigation={navigation}
           testID={estimate_details_test_ids.memory_board}
+          tourRef={memoryBoardTourRef}
         />
       }>
-      <View style={styles.columns}>
+      <View ref={infoTourRef} collapsable={false} style={styles.columns}>
         <View style={styles.column}>
           <ContactColumn contact={details.site} testPrefix={estimate_details_test_ids.site} />
           <View style={{flex:1}}>
@@ -97,15 +104,17 @@ const EstimateDetailInfoSection = ({row, details, navigation}) => {
         />
       </View>
 
-      <EstimateTagRow
-        estimateId={details.id}
-        tags={tags}
-        navigation={navigation}
-        canCreate={canCreateTag}
-        canDelete={canDeleteTag}
-        addTagTestID={estimate_details_test_ids.add_tag}
-        instanceId={`estimate-details-${details.id}`}
-      />
+      <View ref={tagsTourRef} collapsable={false}>
+        <EstimateTagRow
+          estimateId={details.id}
+          tags={tags}
+          navigation={navigation}
+          canCreate={canCreateTag}
+          canDelete={canDeleteTag}
+          addTagTestID={estimate_details_test_ids.add_tag}
+          instanceId={`estimate-details-${details.id}`}
+        />
+      </View>
 
       {details.description ? (
         <Text style={textStyles.text}>

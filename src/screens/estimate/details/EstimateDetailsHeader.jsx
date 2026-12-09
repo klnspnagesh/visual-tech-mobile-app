@@ -12,11 +12,34 @@ import PlusIcon from '../../../assets/Images/PlusMain.svg';
 import ChevronDownSmallIcon from '../../../assets/Images/ChevronDownSmall.svg';
 import ActionMenu from '../../../components/molecules/ActionMenu';
 import TitleTooltipModal from '../../../components/molecules/TitleTooltipModal';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
 
 const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
 
-
-const EstimateDetailsHeader = ({title, titleName, titleNumber, customerName, status, onBack, menuItems, addAction}) => {
+/**
+ * Figma "Mobile Navigation" on Estimate / Details: back, title, menu, then the
+ * customer link and status.
+ * titleName / titleNumber: the title in two parts, so the name ellipsizes and the
+ * number never does (title is the fallback, and the long-press tooltip's text).
+ * menuItems: the ⋮ menu for the current tab (ActionMenu items, e.g. the Media tab's
+ * Add media / Customer View / Share / Search); without any it stays display-only.
+ * addAction: optional { onPress, testID } - a "+" before the ⋮ (Workflows tab: add a
+ * workflow, as on the work order Workflows tab).
+ * walkthroughTourId: the page tour of the open tab, if it has one; the status
+ * row and the menu register as its 'status' and 'menu' steps. null registers nothing.
+ * TODO: customer link and status change are display-only for now.
+ */
+const EstimateDetailsHeader = ({
+  title,
+  titleName,
+  titleNumber,
+  customerName,
+  status,
+  onBack,
+  menuItems,
+  addAction,
+  walkthroughTourId = null,
+}) => {
   // Long-press the title to see it in full, as on the work order header (DynamicHeader).
   const [showTitleTooltip, setShowTitleTooltip] = useState(false);
   useEffect(() => {
@@ -27,6 +50,9 @@ const EstimateDetailsHeader = ({title, titleName, titleNumber, customerName, sta
     return () => clearTimeout(timer);
   }, [showTitleTooltip]);
   const titleTooltipText = (title ?? `${titleName ?? ''} ${titleNumber ?? ''}`).trim();
+
+  const statusTourRef = useWalkthroughTarget(walkthroughTourId, 'status');
+  const menuTourRef = useWalkthroughTarget(walkthroughTourId, 'menu');
 
   return (
   <View>
@@ -71,18 +97,20 @@ const EstimateDetailsHeader = ({title, titleName, titleNumber, customerName, sta
         </Pressable>
       ) : null}
       {menuItems?.some(item => item.visible !== false) ? (
-        <ActionMenu
-          items={menuItems}
-          triggerTestID={estimate_details_test_ids.header_menu}
-          hitSlop={HIT_SLOP}>
-          <KebabIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-        </ActionMenu>
+        <View ref={menuTourRef} collapsable={false}>
+          <ActionMenu
+            items={menuItems}
+            triggerTestID={estimate_details_test_ids.header_menu}
+            hitSlop={HIT_SLOP}>
+            <KebabIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          </ActionMenu>
+        </View>
       ) : (
         <KebabIcon width={theme.iconSize.base} height={theme.iconSize.base} />
       )}
     </View>
 
-    <View style={styles.statusRow}>
+    <View ref={statusTourRef} collapsable={false} style={styles.statusRow}>
       <Text style={[textStyles.link, styles.customer]} numberOfLines={1}>
         {customerName}
       </Text>

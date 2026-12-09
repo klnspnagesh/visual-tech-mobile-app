@@ -48,6 +48,9 @@ import WarrantyMainHeader from './components/sections/MainHeader';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { updateStepComplete } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { CREATE_WARRANTY_TOUR_ID, CREATE_WARRANTY_WALKTHROUGH_STEPS } from './CreateWarrantyWalkthrough';
 import { renameText } from '../../Hooks/usePageNames';
 
 const CUSTOMER_KEY_SET = new Set(CUSTOMER_FIELDS.map(f => f.key));
@@ -73,6 +76,20 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const canRemoveWarrantyEquipment = getRolePermission('warranty.details.equipment.remove');
   const canEditWarrantyInfo = getRolePermission('warranty.details.warrantyInfo.edit');
   const canEditWarranty = getRolePermission('warranty.details.edit');
+
+  // Page tour: the sections it points at, and the ScrollView it scrolls to
+  // reach them. Save / edit register in MainHeader.
+  const tourScrollRef = useRef(null);
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(CREATE_WARRANTY_TOUR_ID, tourScrollRef, tourScrollYRef);
+  const customerTourRef = useWalkthroughTarget(CREATE_WARRANTY_TOUR_ID, 'customer');
+  const equipmentTourRef = useWalkthroughTarget(CREATE_WARRANTY_TOUR_ID, 'equipment');
+  const infoTourRef = useWalkthroughTarget(CREATE_WARRANTY_TOUR_ID, 'info');
+  const registryTourRef = useWalkthroughTarget(CREATE_WARRANTY_TOUR_ID, 'registry');
+  const laborTourRef = useWalkthroughTarget(CREATE_WARRANTY_TOUR_ID, 'labor');
+  const handleTourScroll = useCallback(e => {
+    tourScrollYRef.current = e.nativeEvent.contentOffset.y;
+  }, []);
 
   const infoFields = React.useMemo(() => getInfoFields(warrantyName), [warrantyName]);
   const isWelbilt = isWelbiltWarranty(warrantyName);
@@ -142,7 +159,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [customerRaw, setCustomerRaw] = useState(() => viewData?.customerRecord ?? {});
   const [selectedEquipment, setSelectedEquipment] = useState(() => viewData?.selectedEquipment || linkedEquipment || {});
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-  const scrollRef = useRef(null);
+  // const scrollRef = useRef(null);
+  // The same ScrollView the page tour scrolls (tourScrollRef, above), so the KeyboardAwareScrollView
+  // takes one ref for both.
+  const scrollRef = tourScrollRef;
 
   // Page scroll is locked while a dropdown is open, so bring the field to the
   // top first; otherwise a list opened near the bottom runs off-screen.
@@ -155,7 +175,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         err => console.warn('measureLayout error', err),
       );
     });
-  }, []);
+  }, [scrollRef]);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [activeDateField, setActiveDateField] = useState(null);
   const [activeDateFieldMode, setActiveDateFieldMode] = useState('date');
@@ -1066,10 +1086,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             ? handleDiscardEdit
             : editingSavedClaim ? handleDiscardSavedClaimEdit : undefined
         }
+        walkthroughTourId={CREATE_WARRANTY_TOUR_ID}
       />
 
       <KeyboardAwareScrollView
+        // scrollRef is tourScrollRef: one view for both the dropdown scroll and the page tour.
         ref={scrollRef}
+        onScroll={handleTourScroll}
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -1078,75 +1101,86 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         scrollEnabled={!activeDropdownId}
         nestedScrollEnabled={!activeDropdownId}
       >
-        <WarrantyCustomerSection
-          canAddWarrantyCustomer={canAddWarrantyCustomer && !isViewMode}
-          customerExpanded={customerExpanded}
-          onToggleExpand={toggleCustomerExpanded}
-          activeDropdownId={activeDropdownId}
-          customerValues={customerValues}
-          onChange={handleChange}
-          highlightedFields={highlightedFields}
-          primaryContact={primaryContact}
-          onAddCustomer={handleAddCustomer}
-        />
+        <View ref={customerTourRef} collapsable={false}>
+          <WarrantyCustomerSection
+            canAddWarrantyCustomer={canAddWarrantyCustomer && !isViewMode}
+            customerExpanded={customerExpanded}
+            onToggleExpand={toggleCustomerExpanded}
+            activeDropdownId={activeDropdownId}
+            customerValues={customerValues}
+            onChange={handleChange}
+            highlightedFields={highlightedFields}
+            primaryContact={primaryContact}
+            onAddCustomer={handleAddCustomer}
+          />
+        </View>
 
-        <WarrantyEquipmentSection
-          selectedEquipment={selectedEquipment}
-          canAddWarrantyEquipment={canAddWarrantyEquipment && !isViewMode}
-          canRemoveWarrantyEquipment={canRemoveWarrantyEquipment && !isViewMode}
-          equipmentExpanded={equipmentExpanded}
-          onToggleExpand={toggleEquipmentExpanded}
-          activeDropdownId={activeDropdownId}
-          onAddEquipment={HandleAddEquipment}
-          onRemoveEquipment={handleRemoveEquipment}
-        />
+        <View ref={equipmentTourRef} collapsable={false}>
+          <WarrantyEquipmentSection
+            selectedEquipment={selectedEquipment}
+            canAddWarrantyEquipment={canAddWarrantyEquipment && !isViewMode}
+            canRemoveWarrantyEquipment={canRemoveWarrantyEquipment && !isViewMode}
+            equipmentExpanded={equipmentExpanded}
+            onToggleExpand={toggleEquipmentExpanded}
+            activeDropdownId={activeDropdownId}
+            onAddEquipment={HandleAddEquipment}
+            onRemoveEquipment={handleRemoveEquipment}
+          />
+        </View>
 
-        <WarrantyInfoFieldsSection
-          infoFields={infoFields}
-          infoExpanded={infoExpanded}
-          onToggleExpand={toggleInfoExpanded}
-          activeDropdownId={activeDropdownId}
-          setActiveDropdownId={setActiveDropdownId}
-          onDropdownOpen={scrollToDropdown}
-          infoValues={infoValues}
-          onChange={handleChange}
-          highlightedFields={highlightedFields}
-          canEditWarrantyInfo={canEditWarrantyInfo && !isViewMode && !submittingClaim}
-          manufacturerOptions={manufacturerOptions}
-          accountOptions={accountOptions}
-          warrantyTypeOptions={warrantyTypeOptions}
-          loadingManufacturerData={loadingManufacturerData}
-          onManufacturerSelect={handleManufacturerSelect}
-          onDatePress={handleDatePress}
-          fieldErrors={infoFieldErrors}
-          fieldStatuses={infoFieldStatuses}
-          onFieldBlur={handleInfoFieldBlur}
-        />
+        <View ref={infoTourRef} collapsable={false}>
+          <WarrantyInfoFieldsSection
+            infoFields={infoFields}
+            infoExpanded={infoExpanded}
+            onToggleExpand={toggleInfoExpanded}
+            activeDropdownId={activeDropdownId}
+            setActiveDropdownId={setActiveDropdownId}
+            onDropdownOpen={scrollToDropdown}
+            infoValues={infoValues}
+            onChange={handleChange}
+            highlightedFields={highlightedFields}
+            canEditWarrantyInfo={canEditWarrantyInfo && !isViewMode && !submittingClaim}
+            manufacturerOptions={manufacturerOptions}
+            accountOptions={accountOptions}
+            warrantyTypeOptions={warrantyTypeOptions}
+            loadingManufacturerData={loadingManufacturerData}
+            onManufacturerSelect={handleManufacturerSelect}
+            onDatePress={handleDatePress}
+            // infoFieldErrors is welbiltDateErrors plus the serial number error.
+            fieldErrors={infoFieldErrors}
+            fieldStatuses={infoFieldStatuses}
+            onFieldBlur={handleInfoFieldBlur}
+          />
+        </View>
 
-        <WarrantyRegistrySection
-          registryParts={registryParts}
-          partsExpanded={partsExpanded}
-          onToggleExpand={togglePartsExpanded}
-          activeDropdownId={activeDropdownId}
-          partslogo={partslogo}
-          navigation={navigation}
-          registryOpenSerialParts={registryOpenSerialParts}
-          onAddParts={handleAddRegistryParts}
-          onDelete={handleRemoveRegistryPart}
-          onToggleSerial={handleToggleSerialPart}
-          readOnly={isViewMode}
-        />
+        <View ref={registryTourRef} collapsable={false}>
+          <WarrantyRegistrySection
+            registryParts={registryParts}
+            partsExpanded={partsExpanded}
+            onToggleExpand={togglePartsExpanded}
+            activeDropdownId={activeDropdownId}
+            partslogo={partslogo}
+            navigation={navigation}
+            registryOpenSerialParts={registryOpenSerialParts}
+            onAddParts={handleAddRegistryParts}
+            onDelete={handleRemoveRegistryPart}
+            onToggleSerial={handleToggleSerialPart}
+            readOnly={isViewMode}
+          />
+        </View>
 
-        <WarrantyLaborSection
-          laborLines={laborLines}
-          laborExpanded={laborExpanded}
-          onToggleExpand={toggleLaborExpanded}
-          activeDropdownId={activeDropdownId}
-          canEditWarrantyInfo={canEditWarrantyInfo && !isViewMode}
-          onAddLabor={openLaborModal}
-          onRemove={handleRemoveLaborLine}
-          readOnly={isViewMode}
-        />
+        <View ref={laborTourRef} collapsable={false}>
+          <WarrantyLaborSection
+            laborLines={laborLines}
+            laborExpanded={laborExpanded}
+            onToggleExpand={toggleLaborExpanded}
+            activeDropdownId={activeDropdownId}
+            canEditWarrantyInfo={canEditWarrantyInfo && !isViewMode}
+            onAddLabor={openLaborModal}
+            onRemove={handleRemoveLaborLine}
+            readOnly={isViewMode}
+          />
+        </View>
       </KeyboardAwareScrollView>
 
       <DateTimePickerModal
@@ -1184,6 +1218,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         onClose={closeLaborModal}
         onSave={handleSaveLaborLine}
       />
+
+      <Walkthrough tourId={CREATE_WARRANTY_TOUR_ID} steps={CREATE_WARRANTY_WALKTHROUGH_STEPS} />
     </View>
   );
 };

@@ -78,7 +78,11 @@ export const DetailModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
    marginTop:Platform.OS === 'ios' || isTablet() ? 50 : 0,
     // paddingVertical: '2%',
-    width: '50%',
+    // width: '50%',
+    // At least the old half width, growing (up to 90%) to fit its widest row,
+    // e.g. the Page Tutorials switch, which didn't fit in a fixed half width.
+    minWidth: '50%',
+    maxWidth: '90%',
     padding: 7,
     // paddingHorizontal: '3%',
     borderRadius: 10,

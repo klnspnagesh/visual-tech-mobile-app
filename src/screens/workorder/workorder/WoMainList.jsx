@@ -6,6 +6,7 @@ import WoAssignmentCard from './WoAssignmentCard';
 import {useFontSize} from '../../../components/FontSizeContext';
 import EstimateCard from '../../estimate/list/EstimateCard';
 import useEstimateListLoader from '../../estimate/list/useEstimateListLoader';
+import {WORK_ORDER_TOUR_ID} from './WorkOrderWalkthrough';
 import {useTaskListLoader} from '../../task/utils/taskLocalData';
 import WoTaskItem from '../../task/components/list/WoTaskItem';
 import useWoListItems from '../Store/useWoListItems';
@@ -76,6 +77,7 @@ const WoMainList = ({
               assignmentId={item?.assignmentId}
               navigation={navigation}
               openModal={openModal}
+              walkthroughTourId={WORK_ORDER_TOUR_ID}
             />
           )
         }

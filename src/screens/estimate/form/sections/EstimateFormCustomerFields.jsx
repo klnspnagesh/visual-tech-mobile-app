@@ -13,6 +13,8 @@ import LocationPinIcon from '../../../../assets/Images/LocationPin.svg';
  * Customer / address / telephone / email block. Rendered once for the site
  * customer and once for the billing customer; `readOnly` locks it while
  * billing mirrors site.
+ * customerRef: replaces the customer field's registerField ref (it must still
+ * call it), e.g. to also mark the field for the page tour.
  */
 const EstimateFormCustomerFields = ({
   customerType,
@@ -20,6 +22,7 @@ const EstimateFormCustomerFields = ({
   errors,
   readOnly = false,
   registerField,
+  customerRef,
   onPickCustomer,
   onPickAddress,
   onChangeField,
@@ -34,7 +37,7 @@ const EstimateFormCustomerFields = ({
   return (
     <>
       <FormField
-        ref={registerField(keyOf('customer'))}
+        ref={customerRef ?? registerField(keyOf('customer'))}
         label={labels.customerLabel}
         labelBold={labels.boldLabels.customer}
         required={required.customer}>
