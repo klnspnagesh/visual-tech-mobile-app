@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../utils/Colors';
-import {theme} from '../../../../../theme';
+import {theme, useThemeColors} from '../../../../../theme';
 import { IconNames } from '../../../../../utils/Values';
 import {  ContentTypes,Status, } from '../../../../../utils/constants';
 import { WorkFlowStyles } from '../../../WorkFlowStyles';
@@ -83,6 +83,7 @@ const SectionHeaderMainRow = ({
     const [isAllRequiredStepsAreDone, setIsAllRequiredStepsAreDone] = useState(false);
     const [isAllNonRequiredStepsAreDone, setIsAllNonRequiredStepsAreDone] = useState(false);
     const [allStepsChecked, setAllStepsChecked] = useState(false);
+    const themeColors = useThemeColors();
     const fetchIncompleteWorkflowsSteps = useWorkflowAsyncStore(state => state.fetchIncompleteWorkflowsSteps);
     const loadIncompleteWorkflowSteps = useWorkflowAsyncStore(state => state.loadIncompleteWorkflowSteps);
     const fetchNonCompletedWorkflows = useWorkflowAsyncStore(state => state.fetchNonCompletedWorkflows);
@@ -521,18 +522,22 @@ const safePressIn = useCallback((action) => {
                                 pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
 
                             >
-                                <View style={[WorkFlowStyles.checkmarkView, WorkFlowStyles.checkmarkBox()]}>
+                                {/* Border, tick and the empty fill follow the body: the fixed black
+                                    border and white STOP square showed as a white block on a dark body. */}
+                                <View style={[WorkFlowStyles.checkmarkView, WorkFlowStyles.checkmarkBox(), { borderColor: themeColors.bodyText }]}>
                                     {section?.workflow_complete ? (
                                         <Icon
                                             name={IconNames.CHECKMARK}
                                             size={theme.iconSize.sm}
+                                            color={themeColors.bodyText}
                                             style={WorkFlowStyles.checkMark}
                                         />
                                     ) : (
                                         <Icon
                                             name={IconNames.STOP}
                                             size={theme.iconSize.sm}
-                                            color={Colors.white}
+                                            // color={Colors.white}
+                                            color={themeColors.body}
                                             style={WorkFlowStyles.checkMark}
                                         />
                                     )}

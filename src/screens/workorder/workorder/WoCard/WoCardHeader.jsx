@@ -2,7 +2,9 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import Workorderstyles from '../WorkorderStyles';
 import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../../../../components/atoms/BlueMemoryBoardIcon';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import {theme} from '../../../../theme';

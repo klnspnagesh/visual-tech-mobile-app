@@ -571,7 +571,12 @@ const SettingsDrawerContent = props => {
                     Active
                   </Text>
                   <Text
-                    style={styles.innerWOView(fontSize)}
+                    style={[
+                      styles.innerWOView(fontSize),
+                      // Fixed blue7 vanished on a blue body. tertiaryInk is blue7 on the
+                      // default theme and is kept readable on any other body.
+                      { color: themeColors.tertiaryInk },
+                    ]}
                     numberOfLines={1}
                     ellipsizeMode="tail">
                     {`WO#${activeWo.interface_number}`}

@@ -45,7 +45,9 @@ import { alignProps, equipmentDeleteProp, FlexProps, scaleIconBox, JustifyConten
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../../../components/atoms/BlueMemoryBoardIcon';
 import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
 import EquipInfoModal from '../modals/EquipInfoModal'; 

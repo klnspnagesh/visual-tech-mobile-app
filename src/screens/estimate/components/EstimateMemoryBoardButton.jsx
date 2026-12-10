@@ -6,7 +6,9 @@ import {refreshEstimateChildren, useEstimateChildren} from '../data/estimateChil
 import {notesTagsTypes} from '../../../utils/constants';
 import {theme} from '../../../theme';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../../../components/atoms/BlueMemoryBoardIcon';
 
 /**
  * The "M" memory board icon for an estimate, as on the work order card / details:

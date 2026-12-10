@@ -15,7 +15,9 @@ import ChatIcon from '../../../../assets/Images/chat.svg';
 import TimeLogIcon from '../../../../assets/Images/TimeLog.svg';
 import SignatureIcon from '../../../../assets/Images/signature.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
-import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../../../../components/atoms/BlueMemoryBoardIcon';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';

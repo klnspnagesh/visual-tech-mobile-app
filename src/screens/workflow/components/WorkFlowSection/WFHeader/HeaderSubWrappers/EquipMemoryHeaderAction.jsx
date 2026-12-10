@@ -4,7 +4,9 @@ import { View, Image, Pressable, Text, ActivityIndicator, Alert } from 'react-na
 // Icons
 import EquipmentAddIcon from '../../../../../../assets/Images/EquipAdd.svg';
 import EquipAddRed from '../../../../../../assets/Images/EquipAddRed.svg';
-import BlueMemoryBoardIcon from '../../../../../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../../../../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../../../../../../components/atoms/BlueMemoryBoardIcon';
 import MemoryBoardIcon from '../../../../../../assets/Images/MemoryBoard.svg';
 import ViewFormIconButton from '../../../../WorkFlowUtils/ViewFormModals/ViewFormModal';
 import { WorkFlowStyles } from '../../../../WorkFlowStyles';

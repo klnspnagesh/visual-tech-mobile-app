@@ -257,10 +257,12 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const dynamicSize = 25;
   const iconSizeValue = {width: dynamicSize, height: dynamicSize}
   // The focused tab is the active nav state, which web paints in the tenant's
-  // tertiary colour; the tab bar itself stays white.
+  // tertiary colour; the tab bar itself is painted with the body. tertiaryTabInk
+  // keeps it readable when the tenant's tertiary is close to the body (e.g. the
+  // same blue), as in the top tabs (see TopTabsTabBar).
   const themeColors = useThemeColors();
   const renderActiveTabIcon = Icon => (
-    <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+    <SvgTint color={themeColors.tertiaryTabInk} surface={themeColors.body}>
       <Icon {...iconSizeValue} />
     </SvgTint>
   );
