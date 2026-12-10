@@ -100,6 +100,8 @@ const WoDateFilterSection = ({
   const {workOrdersById, techniciansById} = useWorkOrderListStore.getState();
   // Subscribed (not getState) so today's rows track downloads/status changes.
   const allWoAssignAndWoIdsMaster = useWorkOrderListStore(state => state.allWoAssignAndWoIdsMaster);
+  // Whether the default (unfiltered) list has any work orders, for the car icon.
+  const hasMainListWorkOrders = useWorkOrderListStore(state => (state.allWoAssignAndWoIds?.length ?? 0) > 0);
   // The order picked in the Filters sheet (Sort by + ascending / descending).
   const listSort = useWoListOrderStore(state => state.listSort);
   // And its filters (statuses, call types ticked).
@@ -439,6 +441,12 @@ const WoDateFilterSection = ({
   //   openRouteForStops(stops);
   // }, [isDateFiltered, flattenedDateFilteredResults]);
 
+  // The car icon hides when the list shows no work orders: no stops to route.
+  // Tasks and estimates aren't route stops, so only assignment rows count.
+  const hasRouteStops = isDateFiltered
+    ? (flattenedDateFilteredResults || []).some(item => item?.assignmentId != null)
+    : hasMainListWorkOrders;
+
   // Every work order the current filters match: the downloaded rows the list
   // shows, plus, when the list came from an API query, that query again with
   // ROUTE_WO_COUNT rows instead of the list's page size.
@@ -496,7 +504,7 @@ const WoDateFilterSection = ({
         search={search}
         onSearchChange={searchFilterFunction}
         onVehiclePress={onVehiclePress}
-        showRouteButton={canShowRoute}
+        showRouteButton={canShowRoute && hasRouteStops}
         routeLoading={routeLoading}
         onFilterPress={onFilterPress}
         // The filter icon shows when statuses / call types are filtering the list.

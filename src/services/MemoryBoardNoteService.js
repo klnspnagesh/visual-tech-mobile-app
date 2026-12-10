@@ -101,9 +101,11 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) =>
 
             db.transaction(txInsert => {
               if (InpObj.recent_view_id === 0) {
-                // Insert the record
+                // Insert the record. OR REPLACE: the socket upsert for this
+                // note can land before the API call returns, so a plain INSERT
+                // would hit the recent_view_id key and reject a saved note.
                 txInsert.executeSql(
-                  'INSERT INTO recent_view (recent_view_id, created_date, modified_date, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, user_id, sponsor_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?,?,?,?)',
+                  'INSERT OR REPLACE INTO recent_view (recent_view_id, created_date, modified_date, view_type, reference_type, reference_id, resolve, note, work_order_id , uuid_id, user_id, sponsor_id) VALUES (?, ?, ?, ?, ?, ?, ? , ?, ?,?,?,?)',
                   [
                     offlineData.recent_view_id,
                     response?.data?.recentview?.created_date,
