@@ -94,7 +94,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
           height: 2,
           width: tabWidth,
           bottom: 0,
-          backgroundColor: themeColors.tertiary,
+          backgroundColor: themeColors.tertiaryTabInk,
           transform: [{ translateX }],
         }}
       />
@@ -115,7 +115,8 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
             ]}
           >
             {focused ? (
-              <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+              // OLD: <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+              <SvgTint color={themeColors.tertiaryTabInk} surface={themeColors.body}>
                 {getIcon(route.key, focused)}
               </SvgTint>
             ) : (
@@ -132,7 +133,8 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTour
                 styles.detailsText(focused, fontSize),
                 { marginLeft: IS_LARGE_SCREEN ? 6 : 0 },
                 // The active label takes the active icon's colour.
-                focused && { color: themeColors.tertiary },
+                // OLD: focused && { color: themeColors.tertiary },
+                focused && { color: themeColors.tertiaryTabInk },
               ]}
             >
               {rt(route?.title)}

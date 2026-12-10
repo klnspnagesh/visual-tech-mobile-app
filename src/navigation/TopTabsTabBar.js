@@ -68,7 +68,7 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
           style={[
             styles.indicator,
             {
-              backgroundColor: themeColors.tertiary,
+              backgroundColor: themeColors.tertiaryTabInk,
               width: tabWidth,
               transform: [{ translateX }],
             },
@@ -92,7 +92,8 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
             ]}
           >
             {focused ? (
-              <SvgTint color={themeColors.tertiary} surface={themeColors.body}>
+              // OLD: <SvgTint color={themeColors.tertiary} ...>
+              <SvgTint color={themeColors.tertiaryTabInk} surface={themeColors.body}>
                 <Icon {...iconProps} />
               </SvgTint>
             ) : (
@@ -111,7 +112,8 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
                 styles.label,
                 // { color: focused ? '#050709' : '#ccc' },
                 // The active label takes the active icon's colour.
-                { color: focused ? themeColors.tertiary : '#ccc' },
+                // OLD: { color: focused ? themeColors.tertiary : '#ccc' },
+                { color: focused ? themeColors.tertiaryTabInk : '#ccc' },
               ]}
             >
               {nt(route.labelPath, route.title)}

@@ -7,7 +7,7 @@ import ContactCard from '../../workorder/workorder/createWo/CustomCreateUICompon
 import CreateContactModal from '../../workorder/workorder/createWo/CreateContactModal';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import { ScaleLimit, HEADER_SCALE_LIMIT } from '../../../theme/ScaleLimit';
-import { theme } from '../../../theme';
+import { theme, useThemeColors } from '../../../theme';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import { ContactDisplayFields, getCountryCodeFromName } from '../../../utils/constants';
@@ -37,6 +37,7 @@ const contactKey = contact => String(contact?.contact_id ?? contact?.uuid_id ?? 
 // icon on an Added Contacts card unties it. The header's add icon opens
 // CreateContactModal; the contact it saves is tied to the step the same way.
 const WorkflowAddContact = ({ navigation, route }) => {
+  const themeColors = useThemeColors();
   const sono = route?.params?.sono;
   const woWfId = route?.params?.work_order_workflow_id;
   const workorderStepId = route?.params?.workorder_step_id;
@@ -224,7 +225,7 @@ const WorkflowAddContact = ({ navigation, route }) => {
           borderColor={Colors.gray4}
           borderBottomColor={Colors.gray4}
           isIconVisible={true}
-          iconColor={Colors.iconColor}
+          iconColor={themeColors.bodyText}
         />
         <FlatList
           data={filteredContacts}

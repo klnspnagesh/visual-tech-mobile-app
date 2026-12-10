@@ -13,7 +13,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import EmptyListView from '../../../../components/molecules/EmptyListView';
 import Colors from '../../../../utils/Colors';
-import {theme} from '../../../../theme';
+import {theme, useThemeColors} from '../../../../theme';
 import {
   FlexProps,
   JustifyContentProps,
@@ -48,6 +48,7 @@ const SEARCH_DEBOUNCE_DELAY = 1100;
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize } = useFontSize();
+  const themeColors = useThemeColors();
   // Reached from Customer Info / Customer Edit when handleCustPrimaryContact is passed;
   // reached from the Work Order create/details flow otherwise - branch to the matching
   // permission tree either way.
@@ -397,7 +398,7 @@ const fetchFormattedPhone = async (contactList) => {
           borderBottomColor={Colors.gray4}
           borderColor={Colors.gray4}
           isIconVisible={true}
-          iconColor={Colors.iconColor}
+          iconColor={themeColors.bodyText}
         />
       </View>
       <FlatList

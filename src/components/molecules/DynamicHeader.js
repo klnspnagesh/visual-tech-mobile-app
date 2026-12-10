@@ -9,7 +9,7 @@ import {
   PixelRatio,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {theme} from '../../theme';
+import {theme, SvgTint, useThemeColors} from '../../theme';
 import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   paddingValues,
@@ -111,6 +111,7 @@ const DynamicHeader = ({
   walkthroughTourId = null,
 }) => {
   const {fontSize} = useFontSize();
+  const themeColors = useThemeColors();
   const titleTourRef = useWalkthroughTarget(walkthroughTourId, 'title');
   const customerTourRef = useWalkthroughTarget(walkthroughTourId, 'customer');
   const statusTourRef = useWalkthroughTarget(walkthroughTourId, 'status');
@@ -755,7 +756,9 @@ const navigateToCustomerScreen = () => {
              accessible={true}
              accessibilityLabel={work_order_test_ids.work_order_header_attachment_add_icon}
               onPress={handleAttachModal}>
-              <GalleryAddIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />
+              <SvgTint color={themeColors.bodyText} surface={themeColors.body}>
+                <GalleryAddIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />
+              </SvgTint>
             </Pressable>
           </View>
         );
@@ -976,7 +979,7 @@ const closeSyncErrorModal = () => {
           onPress={navigateToCustomerScreen}>
             <Text
               numberOfLines={1}
-              style={styles.custName(orientation, fontSize)}>
+              style={[styles.custName(orientation, fontSize), { color: themeColors.link }]}>
               {route?.customerName || route?.custName}
             </Text>
           </Pressable>

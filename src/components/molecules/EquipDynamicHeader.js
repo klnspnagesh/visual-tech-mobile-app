@@ -8,7 +8,7 @@ import {
   Platform,
   PixelRatio,
 } from 'react-native';
-import {theme, useThemeColors} from '../../theme';
+import {theme, SvgTint, useThemeColors} from '../../theme';
 import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
@@ -705,7 +705,9 @@ const handleimgChange = async (
                   accessibilityLabel={equipment_test_ids.equipment_header_attachment_add_icon}
                   style={styles.iconBg}
                   onPress={handleAttachModal}>
-                  <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
+                  <SvgTint color={themeColors.bodyText} surface={themeColors.body}>
+                    <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
+                  </SvgTint>
                 </Pressable>
               )}
             </View>
@@ -731,7 +733,9 @@ const handleimgChange = async (
                 from_screen: 'equipment',
               });
             }}>
-            <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
+            <Text
+              numberOfLines={1}
+              style={[styles.eqinfoDetailsText(fontSize), { color: themeColors.link }]}>
               {route?.customerName ||
                 route?.params?.route?.customerName ||
                 route?.custName ||

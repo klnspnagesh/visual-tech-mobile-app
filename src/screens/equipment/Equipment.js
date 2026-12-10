@@ -22,7 +22,7 @@ import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 import {
   SearchDimensions,
   FlexProps,
@@ -69,6 +69,7 @@ import {EQUIPMENT_TOUR_ID, EQUIPMENT_WALKTHROUGH_STEPS} from './EquipmentWalkthr
 import {useRenamedText} from '../../Hooks/usePageNames';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName, refreshCustomerEquipments, isCustEquipRefreshing}) => {
+  const themeColors = useThemeColors();
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentList = getRolePermission('equipment.list.view');
   const canCreateEquipment = getRolePermission('equipment.list.create');
@@ -630,7 +631,7 @@ const closeSyncErrorModal = () => {
               }}>
               <Text
                 numberOfLines={1}
-                style={styles.eqinfoDetailsText(fontSize)}>
+                style={[styles.eqinfoDetailsText(fontSize), { color: themeColors.link }]}>
                 {route?.customerName ||
                   route?.params?.route?.customerName ||
                   route?.custName ||

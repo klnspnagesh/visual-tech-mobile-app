@@ -201,6 +201,8 @@ const contrastRatio = (a, b) => {
 // 3:1 is WCAG's floor for underlined link text against its surroundings; the
 // default secondary (#4189CD) on white is 3.7:1, so it keeps its colour.
 const LINK_MIN_CONTRAST = 3;
+// WCAG AA for normal-size text: the active top tab label.
+const TAB_MIN_CONTRAST = 4.5;
 
 // Mixing step when pulling a secondary colour toward black/white for links.
 const LINK_MIX_STEP = 0.05;
@@ -214,13 +216,15 @@ const LINK_MIX_STEP = 0.05;
  * it keeps #4189CD.
  * OLD: below 3:1 it returned getContrastTextColor(bodyColor) outright.
  */
-export const getLinkColor = (headerColor, bodyColor) => {
+// minContrast: 3 (links) by default; text that must read at a glance (the
+// active top tab) asks for 4.5.
+export const getLinkColor = (headerColor, bodyColor, minContrast = LINK_MIN_CONTRAST) => {
   const header = toRgb(headerColor);
   const body = toRgb(bodyColor);
   if (!header || !body) {
     return getContrastTextColor(bodyColor);
   }
-  if (contrastRatio(header, body) >= LINK_MIN_CONTRAST) {
+  if (contrastRatio(header, body) >= minContrast) {
     return headerColor;
   }
   const target = toRgb(getContrastTextColor(bodyColor));
@@ -230,7 +234,7 @@ export const getLinkColor = (headerColor, bodyColor) => {
       g: Math.round(header.g + (target.g - header.g) * t),
       b: Math.round(header.b + (target.b - header.b) * t),
     };
-    if (contrastRatio(mixed, body) >= LINK_MIN_CONTRAST) {
+    if (contrastRatio(mixed, body) >= minContrast) {
       return toHex(mixed);
     }
   }
@@ -468,6 +472,10 @@ export const buildThemePalette = (colors, {softBody = false, softLayers: layersO
     // active filter icon, spinners, accent lines): tinted like link until it
     // reads at 3:1. As a fill, keep tertiary + tertiaryText.
     tertiaryInk: getLinkColor(tertiary, body),
+    // The active top tab (label, icon, underline): like tertiaryInk but at
+    // 4.5:1, so a dark tertiary on a mid-tone body (navy on blue) doesn't
+    // pass at 3:1 and still look unreadable.
+    tertiaryTabInk: getLinkColor(tertiary, body, TAB_MIN_CONTRAST),
     tertiary15: withAlpha(tertiary, 0.15),
     tertiary50,
     tertiary50Text: getContrastTextColor(isShadeOfWhite(body) ? '#F0F0F0' : tertiary),

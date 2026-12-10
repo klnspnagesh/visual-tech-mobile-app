@@ -13,7 +13,7 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
 import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import {
   SearchDimensions,
@@ -64,6 +64,7 @@ const noteMatchesSearch = (item, text) => {
 };
 
 const Notes = ({route, navigation}) => {
+  const themeColors = useThemeColors();
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const {
     sono,
@@ -538,7 +539,10 @@ const Notes = ({route, navigation}) => {
                 <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                   <Text
                     numberOfLines={isLandscape ? undefined : 1}
-                    style={styles.custname(fontSize, isCustomerNotes, isLandscape)}>{`${customerName} `}</Text>
+                    style={[
+                      styles.custname(fontSize, isCustomerNotes, isLandscape),
+                      !isCustomerNotes && { color: themeColors.link },
+                    ]}>{`${customerName} `}</Text>
 
                   {isCustomerNotes && (<Text
                     style={styles.workOrderText(

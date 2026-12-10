@@ -2,7 +2,7 @@ import React from 'react';
 import {Linking, Pressable, StyleSheet, Text, View} from 'react-native';
 import {FormSection} from '../../../../components/form';
 import {openMapWithDestination} from '../../../../components/molecules/MapUtil';
-import {theme} from '../../../../theme';
+import {theme, useThemeColors} from '../../../../theme';
 import {scale} from '../../../../utils/Responsive';
 import {estimate_details_test_ids} from '../../../../utils/AutomationTestId';
 import textStyles from '../estimateDetails.styles';
@@ -17,6 +17,8 @@ import {ESTIMATE_DETAILS_TOUR_ID} from '../EstimateDetailsWalkthrough';
 /** One contact column: name, address (map), phone (dial), email (mail). */
 const ContactColumn = ({contact, align, testPrefix}) => {
   const textAlign = align === 'right' ? styles.right : null;
+  const themeColors = useThemeColors();
+  const linkStyle = [textStyles.link, {color: themeColors.link}, textAlign];
   return (
     <View style={[styles.column, align === 'right' && styles.columnRight]}>
       <Text style={[textStyles.text, textAlign]} numberOfLines={1}>
@@ -28,7 +30,7 @@ const ContactColumn = ({contact, align, testPrefix}) => {
           accessible={true}
           accessibilityLabel={`${testPrefix}_address`}
           onPress={() => openMapWithDestination(contact.address)}>
-          <Text style={[textStyles.link, textAlign]} numberOfLines={2}>
+          <Text style={linkStyle} numberOfLines={2}>
             {contact.address}
           </Text>
         </Pressable>
@@ -39,7 +41,7 @@ const ContactColumn = ({contact, align, testPrefix}) => {
           accessible={true}
           accessibilityLabel={`${testPrefix}_phone`}
           onPress={() => Linking.openURL(`tel:${contact.telephone}`)}>
-          <Text style={[textStyles.link, textAlign]} numberOfLines={1}>
+          <Text style={linkStyle} numberOfLines={1}>
             {contact.telephone}
           </Text>
         </Pressable>
@@ -50,7 +52,7 @@ const ContactColumn = ({contact, align, testPrefix}) => {
           accessible={true}
           accessibilityLabel={`${testPrefix}_email`}
           onPress={() => Linking.openURL(`mailto:${contact.email}`)}>
-          <Text style={[textStyles.link, textAlign]} numberOfLines={1}>
+          <Text style={linkStyle} numberOfLines={1}>
             {contact.email}
           </Text>
         </Pressable>
