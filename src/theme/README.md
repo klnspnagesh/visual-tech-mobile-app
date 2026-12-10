@@ -370,6 +370,13 @@ Each has a computed text colour (`bodyText`, `headerText`, `tertiaryText`):
 black or white, whichever reads on it. Never pair a tenant colour with a fixed
 text colour.
 
+Hyperlink text on the body (underlined "Workflows(8)", a customer phone, a
+manual name) uses `link`: the secondary (`header`) colour, mixed toward
+`bodyText` until it has 3:1 contrast with the body. Tertiary drawn on the body
+(an active tab label, an accent line) uses `tertiaryInk`, built the same way;
+as a fill keep `tertiary` + `tertiaryText`. Don't use `Colors.LINK`,
+`Colors.LibText` or `Colors.blue7` for link text.
+
 ```js
 const themeColors = useThemeColors();
 <View style={{backgroundColor: themeColors.header}}>
@@ -486,6 +493,42 @@ add a case to `__tests__/theme-body-surface-test.js`.
 
 About 150 files still use `Colors.blue7`, which is the tertiary default. Move a
 screen to `useThemeColors()` when you are working on it.
+
+### Soft primary and Soft layers (Profile -> Details -> Colors)
+
+Two device-only switches under the Colors title (`themeColorStore`'s
+`softBody` / `softLayers`, persisted with the colour sources; not part of the
+Details Save, not on web yet). Off, nothing on this page applies. Both switches
+use `switchPaint(themeColors, on)`: the tertiary thumb over a faded track.
+
+- **Soft primary** (`softenBodyColor`): the body keeps the primary's hue but is
+  held in a calm band - lightness 93-100 % and saturation <= 30 % when it takes
+  black text, lightness 8-20 % and saturation <= 40 % when it takes white text.
+  A colour already in its band is unchanged (white stays white).
+- **Soft layers** (only on top of Soft primary; greyed out without it): the
+  YouTube Music look app-wide, built from the body and its text colour only.
+  The palette gains `soft: true` and `surface1`, `surface2`, `outline`, `track`,
+  `textSecondary`, `textMuted`, `gradient`, `gradientImage` (all `null` when
+  off). `ThemeSurfaceRoot` provides them to the painters (`SoftLayersContext`,
+  `SoftOutlineContext`), which then treat a white (or body-coloured) background
+  by its shape:
+
+  | Shape | Painted |
+  |---|---|
+  | rounded corners or a border | `surface1` (a card layer) |
+  | `position: 'absolute'`, `zIndex`, `elevation` | the body, solid |
+  | first `flex` / `flexGrow` / `height: '100%'` down a branch | the body + `experimental_backgroundImage` gradient |
+  | anything else under a gradient or a card | `transparent` |
+  | anything else | the body (as before) |
+
+  Neutral grey borders take `outline`; coloured borders keep theirs. On a dark
+  surface, mid-grey text (`isMidGreyInk`) takes a quieter tier instead of full
+  white. A `<Modal>` starts again (its page gets its own gradient). The element
+  tree is the same with the switch on or off, so flipping it never remounts.
+- Screens that set colours by hand still win: a `themeColors.body` fill counts
+  as white, but any other fill or text colour is left alone. Use
+  `themeColors.soft ? themeColors.surface1 : ...` when a screen needs to opt in
+  by hand.
 
 ## Files
 

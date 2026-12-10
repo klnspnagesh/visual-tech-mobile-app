@@ -71,6 +71,7 @@ export {
   DEFAULT_THEME_PALETTE,
   buttonPaint,
   getContrastTextColor,
+  switchPaint,
 } from './themeColors';
 export {SvgTint, SvgTintReset} from './SvgTint';
 export {Surface, SurfaceTintReset} from './SurfaceTint';

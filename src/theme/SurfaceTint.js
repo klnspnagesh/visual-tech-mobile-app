@@ -3,7 +3,9 @@ import React, {createContext, useContext, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
 import {
   getContrastTextColor,
+  isMidGreyInk,
   isOpaqueWhite,
+  mixColors,
   neutralInkTone,
   surfaceTintFor,
   withAlpha,
@@ -16,6 +18,60 @@ export const SurfaceTintContext = createContext(null);
 export const BodyColorContext = createContext(null);
 
 export const useSurfaceTint = () => useContext(SurfaceTintContext);
+
+/*
+ * Soft layers (Profile -> Colors, on top of Soft primary): the YouTube Music
+ * look app-wide. ThemeSurfaceRoot provides SoftLayersContext while it is on:
+ *   { card, muted, gradientImage }
+ * and every painted View then follows these rules for a white (or
+ * body-coloured) background:
+ * - card-like (rounded corners or a border): the `card` layer;
+ * - floating (absolute, zIndex, elevation): the body, solid, so it still hides
+ *   what scrolls under it;
+ * - the first full-screen one down a branch: the body with the screen
+ *   gradient as its background image;
+ * - any other one under a gradient or a card: see-through, so the gradient /
+ *   card shows;
+ * - anything else: the body, as before.
+ * Neutral grey borders take the outline (SoftOutlineContext), and mid-grey
+ * text takes `muted` on a dark surface instead of full white. Null (off)
+ * keeps every painter exactly as it was.
+ */
+export const SoftLayersContext = createContext(null);
+// True below a soft gradient or card: plain white views there go see-through.
+export const SoftSeeThroughContext = createContext(false);
+// The neutral-border colour (Soft layers' outline), else null.
+export const SoftOutlineContext = createContext(null);
+
+const BORDER_COLOR_KEYS = [
+  'borderColor',
+  'borderTopColor',
+  'borderBottomColor',
+  'borderLeftColor',
+  'borderRightColor',
+];
+// One override object per outline colour + set of keys.
+const outlineStyles = new Map();
+/** style with its neutral grey border colours set to `outline` (or itself). */
+const softenBorders = (style, outline) => {
+  if (!outline || style == null) {
+    return style;
+  }
+  const flat = StyleSheet.flatten(style);
+  const keys = BORDER_COLOR_KEYS.filter(
+    key => flat?.[key] != null && neutralInkTone(flat[key]) !== null,
+  );
+  if (keys.length === 0) {
+    return style;
+  }
+  const cacheKey = `${outline}|${keys.join(',')}`;
+  let override = outlineStyles.get(cacheKey);
+  if (!override) {
+    override = Object.fromEntries(keys.map(key => [key, outline]));
+    outlineStyles.set(cacheKey, override);
+  }
+  return [style, override];
+};
 
 // True inside a dialog until its card (the first white surface down the
 // branch) has been outlined. See "Dialog edges" in the header.
@@ -88,11 +144,15 @@ export const SurfaceTintReset = ({children}) => (
  */
 export const withSurfaceTintReset = BaseModal => {
   const ResetModal = React.forwardRef((props, ref) => (
-    <SurfaceTintContext.Provider value={null}>
-      <ModalEdgeContext.Provider value={true}>
-        <BaseModal ref={ref} {...props} />
-      </ModalEdgeContext.Provider>
-    </SurfaceTintContext.Provider>
+    // A dialog starts again: with Soft layers its own page gets its own
+    // gradient, and nothing in it is see-through until then.
+    <SoftSeeThroughContext.Provider value={false}>
+      <SurfaceTintContext.Provider value={null}>
+        <ModalEdgeContext.Provider value={true}>
+          <BaseModal ref={ref} {...props} />
+        </ModalEdgeContext.Provider>
+      </SurfaceTintContext.Provider>
+    </SoftSeeThroughContext.Provider>
   ));
   ResetModal.displayName = BaseModal.displayName || 'Modal';
   return ResetModal;
@@ -113,15 +173,64 @@ const bodyFill = body => {
  * paintSurfaceStyle for a style already flattened (`flat`), so a caller that
  * needs the flat style for something else (Text's ink) flattens only once.
  */
-export const paintFlatStyle = (style, flat, body) => {
+export const paintFlatStyle = (style, flat, body, layers = null, seeThrough = false) => {
   const bg = flat?.backgroundColor;
   if (style == null || !body || bg == null) {
     return {style, surface: undefined};
   }
-  if (isOpaqueWhite(bg)) {
+  const plain = isOpaqueWhite(bg) || (layers != null && isBodySurface(bg, body));
+  if (!plain) {
+    return {style, surface: bg};
+  }
+  if (!layers) {
     return {style: [style, bodyFill(body)], surface: body};
   }
-  return {style, surface: bg};
+  if (isCardLike(flat)) {
+    return {style: [style, bodyFill(layers.card)], surface: layers.card, opens: true};
+  }
+  if (isFloating(flat)) {
+    return {style: [style, bodyFill(body)], surface: body};
+  }
+  if (!seeThrough && isFullScreen(flat)) {
+    return {style: [style, gradientFill(body, layers.gradientImage)], surface: body, opens: true};
+  }
+  if (seeThrough) {
+    return {style: [style, SEE_THROUGH], surface: body};
+  }
+  return {style: [style, bodyFill(body)], surface: body};
+};
+
+// Soft layers' shape rules (see SoftLayersContext).
+const BORDER_WIDTH_KEYS = [
+  'borderWidth',
+  'borderTopWidth',
+  'borderBottomWidth',
+  'borderLeftWidth',
+  'borderRightWidth',
+];
+const isCardLike = flat =>
+  (typeof flat.borderRadius === 'number' && flat.borderRadius > 0) ||
+  BORDER_WIDTH_KEYS.some(key => typeof flat[key] === 'number' && flat[key] > 0);
+const isFloating = flat =>
+  flat.position === 'absolute' ||
+  (typeof flat.zIndex === 'number' && flat.zIndex > 0) ||
+  (typeof flat.elevation === 'number' && flat.elevation > 0);
+const isFullScreen = flat =>
+  (typeof flat.flex === 'number' && flat.flex > 0) ||
+  (typeof flat.flexGrow === 'number' && flat.flexGrow > 0) ||
+  flat.height === '100%';
+
+const SEE_THROUGH = Object.freeze({backgroundColor: 'transparent'});
+const gradientFills = new Map();
+const gradientFill = (body, image) => {
+  const key = `${body}|${image}`;
+  let fill = gradientFills.get(key);
+  if (!fill) {
+    // Where background images are not drawn, the body colour shows.
+    fill = {backgroundColor: body, experimental_backgroundImage: image};
+    gradientFills.set(key, fill);
+  }
+  return fill;
 };
 
 /**
@@ -129,11 +238,11 @@ export const paintFlatStyle = (style, flat, body) => {
  * `body`, and the colour the element's content sits on (undefined when it
  * paints no background of its own).
  */
-export const paintSurfaceStyle = (style, body) => {
+export const paintSurfaceStyle = (style, body, layers = null, seeThrough = false) => {
   if (style == null || !body) {
     return {style, surface: undefined};
   }
-  return paintFlatStyle(style, StyleSheet.flatten(style), body);
+  return paintFlatStyle(style, StyleSheet.flatten(style), body, layers, seeThrough);
 };
 
 // Whether a painted surface is the body colour: a white style painted with
@@ -178,10 +287,19 @@ const copyStatics = (target, source) => {
  * `surface` is what its content sits on, and `edged` marks a dialog card
  * (see "Dialog edges" in the header) - only its `style` is outlined.
  */
-const paintStyleProps = (styleProps, values, body, edgePending) => {
+const paintStyleProps = (
+  styleProps,
+  values,
+  body,
+  edgePending,
+  softOutline = null,
+  layers = null,
+  seeThrough = false,
+) => {
   let overrides = null;
   let surface;
   let edged = false;
+  let opens = false;
   styleProps.forEach((key, i) => {
     const value = values[i];
     if (value == null) {
@@ -189,28 +307,33 @@ const paintStyleProps = (styleProps, values, body, edgePending) => {
     }
     const isFunction = typeof value === 'function';
     // A function style (Pressable) is read at rest for its surface.
-    const resting = paintSurfaceStyle(isFunction ? value(PRESS_STATE) : value, body);
+    const resting = paintSurfaceStyle(isFunction ? value(PRESS_STATE) : value, body, layers, seeThrough);
     if (surface === undefined) {
       surface = resting.surface;
     }
+    opens = opens || !!resting.opens;
     const outline = edgePending && key === 'style' && isBodySurface(resting.surface, body);
     edged = edged || outline;
     if (isFunction) {
       overrides = overrides || {};
       overrides[key] = state => {
-        const painted = paintSurfaceStyle(value(state), body).style;
+        const painted = softenBorders(
+          paintSurfaceStyle(value(state), body, layers, seeThrough).style,
+          softOutline,
+        );
         const edge = outline && modalEdgeStyle(painted, body);
         return edge ? [painted, edge] : painted;
       };
       return;
     }
-    const edge = outline && modalEdgeStyle(resting.style, body);
-    if (resting.style !== value || edge) {
+    const restingStyle = softenBorders(resting.style, softOutline);
+    const edge = outline && modalEdgeStyle(restingStyle, body);
+    if (restingStyle !== value || edge) {
       overrides = overrides || {};
-      overrides[key] = edge ? [resting.style, edge] : resting.style;
+      overrides[key] = edge ? [restingStyle, edge] : restingStyle;
     }
   });
-  return {overrides, surface, edged};
+  return {overrides, surface, edged, opens};
 };
 
 
@@ -223,32 +346,43 @@ export const makeSurfacePainted = (Base, styleProps = ['style']) => {
     const body = useContext(BodyColorContext);
     const outer = useContext(SurfaceTintContext);
     const edgePending = useContext(ModalEdgeContext);
+    const softOutline = useContext(SoftOutlineContext);
+    const layers = useContext(SoftLayersContext);
+    const seeThrough = useContext(SoftSeeThroughContext);
     const first = props[firstKey]
     const second = secondKey === undefined ? undefined : props[secondKey];
     const paint = useMemo(
-      () => (body ? paintStyleProps(styleProps, [first, second], body, edgePending) : null),
-      [body, edgePending, first, second],
+      () =>
+        body
+          ? paintStyleProps(styleProps, [first, second], body, edgePending, softOutline, layers, seeThrough)
+          : null,
+      [body, edgePending, softOutline, layers, seeThrough, first, second],
     );
     // Both paths render the same element tree: had the fast path returned
     // <Base> bare, a body colour turning on or off (a tenant login, a profile
     // colour save, logout) would remount everything under every painted View.
+    // SoftSeeThroughContext sits on both paths too, for the same reason.
     if (!paint) {
       return (
         <SurfaceTintContext.Provider value={outer}>
           <ModalEdgeContext.Provider value={edgePending}>
-            <Base ref={ref} {...props} />
+            <SoftSeeThroughContext.Provider value={seeThrough}>
+              <Base ref={ref} {...props} />
+            </SoftSeeThroughContext.Provider>
           </ModalEdgeContext.Provider>
         </SurfaceTintContext.Provider>
       );
     }
 
-    const {overrides, surface, edged} = paint;
+    const {overrides, surface, edged, opens} = paint;
 
     const own = surface === undefined ? undefined : surfaceTintFor(surface);
     return (
       <SurfaceTintContext.Provider value={own === undefined ? outer : own}>
         <ModalEdgeContext.Provider value={edged ? false : edgePending}>
-          <Base ref={ref} {...props} {...overrides} />
+          <SoftSeeThroughContext.Provider value={seeThrough || opens}>
+            <Base ref={ref} {...props} {...overrides} />
+          </SoftSeeThroughContext.Provider>
         </ModalEdgeContext.Provider>
       </SurfaceTintContext.Provider>
     );
@@ -274,14 +408,31 @@ const inkStyle = color => {
  * repainted, except unset ink in a nested Text, which inherits its parent's
  * (already repainted) colour.
  */
-export const textInkOverride = (color, tint, insideText) => {
+export const textInkOverride = (color, tint, insideText, soft = false) => {
   if (!tint) {
     return null;
   }
   if (color == null ? insideText : neutralInkTone(color) !== 'dark') {
     return null;
   }
+  // Soft layers: a mid grey (a date, a hint) keeps a quieter tier - the text
+  // colour 35% of the way to the surface - instead of turning the same full
+  // colour as the text around it.
+  if (soft && color != null && isMidGreyInk(color)) {
+    return inkStyle(mutedInkFor(tint));
+  }
   return inkStyle(tint.color);
+};
+
+const mutedInks = new Map();
+const mutedInkFor = tint => {
+  const key = `${tint.color}|${tint.surface}`;
+  let ink = mutedInks.get(key);
+  if (!ink) {
+    ink = mixColors(tint.color, tint.surface, 0.35);
+    mutedInks.set(key, ink);
+  }
+  return ink;
 };
 
 /**
