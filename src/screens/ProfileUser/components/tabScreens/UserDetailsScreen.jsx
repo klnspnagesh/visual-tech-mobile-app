@@ -443,19 +443,35 @@ const styles = StyleSheet.create({
     height: AVATAR_SIZE,
     borderRadius: AVATAR_SIZE / 2,
   },
+  // OLD: thin white rim + grey hairline with a drop shadow.
+  // avatarRing: {
+  //   borderRadius: 999,
+  //   borderWidth: StyleSheet.hairlineWidth,
+  //   borderColor: Colors.gray4,
+  //   padding: 2,
+  //   backgroundColor: Colors.white,
+  //   elevation: 10,
+  //   shadowColor: Colors.black,
+  //   shadowOffset: { width: 0, height: 4 },
+  //   shadowOpacity: 0.35,
+  //   shadowRadius: 6,
+  // },
   avatarRing: {
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.gray4,
-    padding: 2,
-    // Raised look: thin white rim with a drop shadow (Android needs the background for elevation).
-    backgroundColor: Colors.white,
-    elevation: 10,
-    shadowColor: Colors.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
+    // OLD: borderRadius: 999 - boxShadow doesn't clamp it, so the rim drew square.
+    // Exact half of the AVATAR_SIZE photo.
+    borderRadius: AVATAR_SIZE / 2,
+    // OLD: outer neumorphic shadow.
+    // boxShadow: '-4px -4px 8px rgba(255, 255, 255, 0.22), 6px 7px 12px rgba(0, 0, 0, 0.5)',
+    // OLD: raised-button rim (read as a border).
+    // padding: 5,
+    // boxShadow: 'inset 5px 5px 6px rgba(255, 255, 255, 0.55), inset -5px -5px 8px rgba(0, 0, 0, 0.5)',
   },
+  // OLD: bevel overlay on the photo (cut its edge).
+  // avatarBevel: {
+  //   ...StyleSheet.absoluteFillObject,
+  //   borderRadius: 999,
+  //   boxShadow: 'inset 5px 5px 6px rgba(255, 255, 255, 0.55), inset -5px -5px 8px rgba(0, 0, 0, 0.5)',
+  // },
   // Matches CustomTextInputField's label and box.
   signatureLabel: {
     fontFamily: theme.fontFamily.regular,

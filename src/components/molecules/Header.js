@@ -275,6 +275,8 @@ const closeSyncErrorModal = () => {
                       style={styles.avatarImage}
                       onError={() => setAvatarImageFailed(true)}
                     />
+                    {/* OLD: bevel drawn over the photo - it darkened and cut the photo's edge.
+                    <View pointerEvents="none" style={styles.avatarBevel} /> */}
                   </View>
                 ) : techAvatar ? (
                     <Avatar.Text
@@ -401,20 +403,35 @@ backbtnIconStyle: {
     borderRadius: 15,
     overflow: 'hidden',
   },
+  // OLD: thin white rim + grey hairline with a drop shadow.
+  // avatarRing: {
+  //   borderRadius: 999,
+  //   borderWidth: StyleSheet.hairlineWidth,
+  //   borderColor: Colors.gray4,
+  //   padding: 1,
+  //   backgroundColor: Colors.white,
+  //   elevation: 8,
+  //   shadowColor: Colors.black,
+  //   shadowOffset: { width: 0, height: 3 },
+  //   shadowOpacity: 0.35,
+  //   shadowRadius: 4,
+  // },
   avatarRing: {
-    // 999: stays a circle at any icon-size setting.
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.gray4,
-    padding: 1,
-    // Raised look: thin white rim with a drop shadow (Android needs the background for elevation).
-    backgroundColor: Colors.white,
-    elevation: 8,
-    shadowColor: Colors.black,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.35,
-    shadowRadius: 4,
+    // OLD: borderRadius: 999 - boxShadow doesn't clamp it, so the rim drew square.
+    // Exact half of the 30 photo.
+    borderRadius: 15,
+    // OLD: outer neumorphic shadow.
+    // boxShadow: '-2px -2px 4px rgba(255, 255, 255, 0.22), 3px 4px 7px rgba(0, 0, 0, 0.5)',
+    // OLD: raised-button rim (read as a border).
+    // padding: 2,
+    // boxShadow: 'inset 2px 2px 2px rgba(255, 255, 255, 0.55), inset -2px -2px 3px rgba(0, 0, 0, 0.5)',
   },
+  // OLD: bevel overlay on the photo (cut its edge).
+  // avatarBevel: {
+  //   ...StyleSheet.absoluteFillObject,
+  //   borderRadius: 999,
+  //   boxShadow: 'inset 2px 2px 2px rgba(255, 255, 255, 0.55), inset -2px -2px 3px rgba(0, 0, 0, 0.5)',
+  // },
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {
     maxWidth: '100%',

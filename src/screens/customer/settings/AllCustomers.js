@@ -8,7 +8,7 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import {
   FlexProps,
   alignProps,
@@ -61,6 +61,7 @@ import { ALL_CUSTOMERS_TOUR_ID, ALL_CUSTOMERS_WALKTHROUGH_STEPS } from './AllCus
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize } = useFontSize();
+  const themeColors = useThemeColors();
   // Built-in text shows the sponsor's page names (display only).
   const rt = useRenamedText();
   const [loading, setLoading] = useState(false);
@@ -554,7 +555,7 @@ const loadMoreCustomers = async () => {
       borderWidth={1}
       backgroundColor={Colors.white}
       borderColor={Colors.gray4}
-      iconColor={Colors.iconColor}
+      iconColor={themeColors.bodyText}
       automationTestId={work_order_test_ids.all_customer_search_input}
       onSubmitEditing = {handleSearchSubmit}
     />

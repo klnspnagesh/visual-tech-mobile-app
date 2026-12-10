@@ -205,7 +205,7 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen, walkthroughTou
           style={[
             styles.indicator,
             {
-              backgroundColor: themeColors.tertiary,
+              backgroundColor: themeColors.tertiaryTabInk,
               width: tabWidth,
               transform: [{ translateX }],
             },
@@ -229,7 +229,8 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen, walkthroughTou
             ]}
           >
             {focused ? (
-              <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+              // OLD: <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+              <SvgTint color={themeColors.tertiaryTabInk} surface={themeColors.body}>
                 <Icon height={theme.iconSize.base} width={theme.iconSize.base} />
               </SvgTint>
             ) : (
@@ -246,7 +247,8 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen, walkthroughTou
                 styles.tabLabel,
                 // { color: focused ? '#050709' : '#ccc' },
                 // The active label takes the active icon's colour.
-                { color: focused ? themeColors.tertiary : '#ccc' },
+                // OLD: { color: focused ? themeColors.tertiary : '#ccc' },
+                { color: focused ? themeColors.tertiaryTabInk : '#ccc' },
               ]}
             >
               {rt(route.title)}

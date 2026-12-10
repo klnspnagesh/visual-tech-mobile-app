@@ -29,7 +29,7 @@ import {
   alignProps,
   FlexProps,
 } from '../../utils/Values';
-import {theme, useThemeColors} from '../../theme';
+import {theme, SvgTint, useThemeColors} from '../../theme';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
@@ -500,7 +500,13 @@ const SettingsDrawerContent = props => {
             >
               {userImageUri && !userImageFailed ? (
                 // Ring keeps the circle visible when the photo's edges match the drawer.
-                <View style={styles.avatarRing}>
+                <View
+                  style={[
+                    styles.avatarRing,
+                    // Exact half of the photo: boxShadow didn't clamp a 999
+                    // radius, so the rim drew square.
+                    { borderRadius: theme.iconSize.xxl / 2 },
+                  ]}>
                   <Avatar.Image
                     size={theme.iconSize.xxl}
                     source={{ uri: userImageUri }}
@@ -565,7 +571,12 @@ const SettingsDrawerContent = props => {
                     Active
                   </Text>
                   <Text
-                    style={styles.innerWOView(fontSize)}
+                    style={[
+                      styles.innerWOView(fontSize),
+                      // Fixed blue7 vanished on a blue body. tertiaryInk is blue7 on the
+                      // default theme and is kept readable on any other body.
+                      { color: themeColors.tertiaryInk },
+                    ]}
                     numberOfLines={1}
                     ellipsizeMode="tail">
                     {`WO#${activeWo.interface_number}`}
@@ -621,7 +632,9 @@ const SettingsDrawerContent = props => {
                     style={styles.squareIconBtn}
                     onPress={handleTimeLogPress}
                   >
-                    <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                    <SvgTint color={themeColors.bodyText} surface={themeColors.body}>
+                      <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                    </SvgTint>
                   </Pressable>
                 )}
 
@@ -671,7 +684,9 @@ const SettingsDrawerContent = props => {
                     style={styles.squareIconBtn}
                     onPress={handleTimeLogPress}
                   >
-                    <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                    <SvgTint color={themeColors.bodyText} surface={themeColors.body}>
+                      <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                    </SvgTint>
                   </Pressable>
                 )}
               </View>
@@ -1105,20 +1120,34 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     overflow: 'hidden',
   },
+  // OLD: thin white rim + grey hairline with a drop shadow.
+  // avatarRing: {
+  //   borderRadius: 999,
+  //   borderWidth: StyleSheet.hairlineWidth,
+  //   borderColor: Colors.gray4,
+  //   padding: 1,
+  //   backgroundColor: Colors.white,
+  //   elevation: 10,
+  //   shadowColor: Colors.black,
+  //   shadowOffset: { width: 0, height: 4 },
+  //   shadowOpacity: 0.35,
+  //   shadowRadius: 5,
+  // },
   avatarRing: {
     // 999: stays a circle at any icon-size setting.
     borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.gray4,
-    padding: 1,
-    // Raised look: thin white rim with a drop shadow (Android needs the background for elevation).
-    backgroundColor: Colors.white,
-    elevation: 10,
-    shadowColor: Colors.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 5,
+    // OLD: outer neumorphic shadow.
+    // boxShadow: '-3px -3px 6px rgba(255, 255, 255, 0.22), 4px 5px 9px rgba(0, 0, 0, 0.5)',
+    // OLD: raised-button rim (read as a border).
+    // padding: 3,
+    // boxShadow: 'inset 3px 3px 3px rgba(255, 255, 255, 0.55), inset -3px -3px 4px rgba(0, 0, 0, 0.5)',
   },
+  // OLD: bevel overlay on the photo (cut its edge).
+  // avatarBevel: {
+  //   ...StyleSheet.absoluteFillObject,
+  //   borderRadius: 999,
+  //   boxShadow: 'inset 3px 3px 3px rgba(255, 255, 255, 0.55), inset -3px -3px 4px rgba(0, 0, 0, 0.5)',
+  // },
   activeWoCard: {
     width: '100%',
     borderWidth: 1,

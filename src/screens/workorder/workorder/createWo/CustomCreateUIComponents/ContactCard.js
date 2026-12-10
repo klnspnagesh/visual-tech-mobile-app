@@ -225,22 +225,26 @@ const subscribedPackages = useSubscribedPackagesStore(state => state.subscribedP
         <View>
           <View style={styles.detailsContainer}>
 
-            {item?.telephone && (
-              <Text style={styles.detailRow}>
-                <Text style={styles.label}>Telephone : </Text>
-                <Text style={styles.value}>
-                  {item?.formattedPhone || item?.telephone}
-                </Text>
-              </Text>
-            )}
+            {(item?.telephone || item?.email) && (
+              <View style={styles.inlineDetailsRow}>
+                {item?.telephone && (
+                  <Text style={[styles.detailRow, styles.inlineDetail]}>
+                    <Text style={styles.label}>Telephone : </Text>
+                    <Text style={styles.value}>
+                      {item?.formattedPhone || item?.telephone}
+                    </Text>
+                  </Text>
+                )}
 
-            {item?.email && (
-              <Text style={styles.detailRow}>
-                <Text style={styles.label}>Email : </Text>
-                <Text style={styles.value}>
-                  {item.email}
-                </Text>
-              </Text>
+                {item?.email && (
+                  <Text style={[styles.detailRow, styles.inlineDetail]}>
+                    <Text style={styles.label}>Email : </Text>
+                    <Text style={styles.value}>
+                      {item.email}
+                    </Text>
+                  </Text>
+                )}
+              </View>
             )}
 
             {item?.note && (
@@ -331,6 +335,19 @@ const styles = StyleSheet.create({
   detailRow: {
     paddingHorizontal: scale(2),
      paddingVertical:scale(1)
+  },
+
+  // Telephone and Email share one line, pushed to opposite ends. When both
+  // don't fit, Email drops whole onto the next line instead of squeezing.
+  inlineDetailsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: scale(8),
+  },
+
+  inlineDetail: {
+    maxWidth: '100%',
   },
 
   label: {

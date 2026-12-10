@@ -1,7 +1,7 @@
 import React from 'react';
 import {View, Text,Image, StyleSheet, Pressable} from 'react-native';
 import {useFontSize} from '../../../../components/FontSizeContext';
-import {theme} from '../../../../theme';
+import {theme, useThemeColors} from '../../../../theme';
 import {
   FlexProps,
   SearchDimensions,
@@ -16,6 +16,7 @@ import {useRenamedText} from '../../../../Hooks/usePageNames';
 
 const CurrentMembers = ({navigation}) => {
   const {fontSize, iconSize} = useFontSize();
+  const themeColors = useThemeColors();
   // Built-in text shows the sponsor's page names (display only).
   const rt = useRenamedText();
 
@@ -68,7 +69,7 @@ const CurrentMembers = ({navigation}) => {
           borderBottomWidth={2}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
-          iconColor={Colors.iconColor}
+          iconColor={themeColors.bodyText}
         />
       </View>
 

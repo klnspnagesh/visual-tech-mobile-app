@@ -7,7 +7,7 @@ import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import WoIcon from '../../../../assets/Images/ImagePath.svg';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
-import {theme} from '../../../../theme';
+import {theme, useThemeColors} from '../../../../theme';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION, WORK_FLOW } from '../../../../utils/constants';
 import moment from 'moment';
@@ -94,6 +94,8 @@ export const FooterSection = React.memo(({ activeObject, userName, formatedDate,
 // The reference type label shows the sponsor's page names; the checks below
 // keep the built-in label.
 const rt = useRenamedText();
+const themeColors = useThemeColors();
+const labelInk = { color: themeColors.link };
 
 const handleNavigation = (object) => {
     
@@ -203,7 +205,7 @@ return (
       disabled={true}
          onPress={() => handleNavigation(referenceTypeObj)}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={[styles.footerText, { flexShrink: 1 }]} numberOfLines={2}>
+          <Text style={[styles.footerText, labelInk, { flexShrink: 1 }]} numberOfLines={2}>
             {rt(referenceTypeLabels[originalRefType])} : {MathTruncStringHandler(originalRefId)}
           </Text>
           <View style={{ marginLeft: 5, flexDirection: 'row', flexShrink: 0 }}>
@@ -220,8 +222,8 @@ return (
         width: '30%'
       }}>
         {/* Label in the same fixed 30% column: shrink rather than split "Uploaded" mid-word. */}
-        <Text style={styles.uploadedText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Uploaded by :</Text>
-        <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
+        <Text style={[styles.uploadedText, labelInk]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Uploaded by :</Text>
+        <Text style={[styles.userNameText, labelInk]} numberOfLines={2}>{userName}</Text>
         {/* Fixed-format value in a 30% column: shrink rather than break mid-date. */}
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           {' '}{moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}

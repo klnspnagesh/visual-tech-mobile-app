@@ -6,7 +6,7 @@ import WrenchIcon from '../../../../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../../../../assets/Images/bookOutline.svg';
 import EqptOutlineIcon from '../../../../assets/Images/EqptOutline.svg';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
-import { theme } from '../../../../theme';
+import { theme, useThemeColors } from '../../../../theme';
 import { useNodeText } from '../../../../Hooks/usePageNames';
 
 /**
@@ -38,6 +38,7 @@ const WoCardStatsIconsRow = ({
   // Built-in text shows the sponsor's page names (display only); a stat with a
   // labelPath shows that tab node's own name when set (e.g. "Images").
   const nt = useNodeText();
+  const themeColors = useThemeColors();
   // One definition for all three, so they cannot drift apart again.
   const stats = [
     {
@@ -81,7 +82,7 @@ const WoCardStatsIconsRow = ({
           onPress={onPress}>
           {/* <View style={styles.statTextContainer}> */}
           <Icon width={STAT_ICON_SIZE} height={STAT_ICON_SIZE} />
-            <Text style={styles.statText} numberOfLines={1}>
+            <Text style={[styles.statText, { color: themeColors.link }]} numberOfLines={1}>
               {`${nt(labelPath, label)}(${count})`}
             {/* <Text style={styles.startCount} numberOfLines={1}>
               {}

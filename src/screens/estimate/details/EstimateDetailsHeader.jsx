@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {formTextStyles} from '../../../components/form';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import {scale} from '../../../utils/Responsive';
 import {estimate_details_test_ids} from '../../../utils/AutomationTestId';
@@ -40,6 +40,7 @@ const EstimateDetailsHeader = ({
   addAction,
   walkthroughTourId = null,
 }) => {
+  const themeColors = useThemeColors();
   // Long-press the title to see it in full, as on the work order header (DynamicHeader).
   const [showTitleTooltip, setShowTitleTooltip] = useState(false);
   useEffect(() => {
@@ -111,7 +112,7 @@ const EstimateDetailsHeader = ({
     </View>
 
     <View ref={statusTourRef} collapsable={false} style={styles.statusRow}>
-      <Text style={[textStyles.link, styles.customer]} numberOfLines={1}>
+      <Text style={[textStyles.link, styles.customer, { color: themeColors.link }]} numberOfLines={1}>
         {customerName}
       </Text>
       <View style={styles.status}>

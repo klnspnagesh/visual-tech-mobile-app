@@ -34,7 +34,9 @@ import EquipInfoModal from '../../screens/equipment/modals/EquipInfoModal';
 import EquipinfoIcon from '../../assets/Images/EqptInfo.svg';
 import EmptyListView from './EmptyListView';
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../atoms/BlueMemoryBoardIcon';
 import {equipment_test_ids} from '../../utils/AutomationTestId';
 import {AddTagFace} from './AddTagChip';
 

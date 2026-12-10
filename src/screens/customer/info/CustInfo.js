@@ -54,7 +54,9 @@ import LocationIcon from '../../../assets/Images/location.svg';
 import PhoneIcon from '../../../assets/Images/phone.svg';
 import ChatIcon from '../../../assets/Images/chat.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../../../components/atoms/BlueMemoryBoardIcon';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';

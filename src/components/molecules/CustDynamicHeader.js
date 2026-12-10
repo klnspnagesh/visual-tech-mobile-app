@@ -8,7 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import RNFS from 'react-native-fs';
-import {theme, useThemeColors} from '../../theme';
+import {theme, SvgTint, useThemeColors} from '../../theme';
 import {ScaleLimit, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
@@ -644,7 +644,9 @@ const renderNameView = useCallback(
             accessible={true}
             accessibilityLabel={customer_test_ids.customer_library_add}
             onPress={getActionOnHeader}>
-            <GalleryAddIcon width={theme.iconSize.base} height={theme.iconSize.base}  style={{marginRight:scale(4)}}/>
+            <SvgTint color={themeColors.bodyText} surface={themeColors.body}>
+              <GalleryAddIcon width={theme.iconSize.base} height={theme.iconSize.base}  style={{marginRight:scale(4)}}/>
+            </SvgTint>
           </Pressable>
         );
  

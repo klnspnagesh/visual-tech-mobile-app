@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import ResetIcon from '../../../../assets/Images/Refresh.svg';
 import DynamicButton from '../../../../components/DynamicButton';
 import Colors from '../../../../utils/Colors';
 import Loader from '../../../../utils/Loader';
-import { theme, getContrastTextColor } from '../../../../theme';
+import { theme, getContrastTextColor, useThemeColors, switchPaint } from '../../../../theme';
 import { THEME_COLOR_KEYS, pickThemeColors } from '../../../../theme/themeColors';
-import { useUserColorDefaults } from '../../../../store/themeColorStore';
+import { useSoftBody, useSoftLayers, useUserColorDefaults } from '../../../../store/themeColorStore';
 import { user_profile_test_ids } from '../../../../utils/AutomationTestId';
 import UserColorPickerModal, { ColorSwatch } from './UserColorPickerModal';
 
@@ -18,6 +18,11 @@ const COLOR_LABELS = {
 };
 const COLORS_NOTE = 'The app uses these colors for you. Without them it follows the division, then the sponsor.';
 const NOT_SET = 'Not set';
+// The switches under the title row. Soft primary: softenBodyColor on the
+// body. Soft layers: the YouTube-style cards / outlines / gradient app-wide,
+// only on top of Soft primary.
+const SOFT_PRIMARY_LABEL = 'Soft primary';
+const SOFT_LAYERS_LABEL = 'Soft layers';
 
 // color_primary -> "primary", for the testIDs.
 const idKey = key => key.replace('color_', '');
@@ -69,6 +74,14 @@ const UserColorsSection = ({ colors, onChange, loading }) => {
   // What applies without the user's colours - the picker starts there for an
   // unset colour, and Reset to Defaults sets them (web's userColorDefaults).
   const defaults = useUserColorDefaults();
+  const themeColors = useThemeColors();
+  // Both apply at once and stay on this device; not part of the Details Save.
+  const [softBody, setSoftBody] = useSoftBody();
+  const [softLayers, setSoftLayers] = useSoftLayers();
+  // Soft layers only works on top of Soft primary: off and greyed out without it
+  // (the choice is kept for when Soft primary is turned back on).
+  const softLayersOn = softBody && softLayers;
+  const softLayersDisabled = !!loading || !softBody;
 
   const closePicker = useCallback(() => setEditingKey(null), []);
   const handlePicked = picked => {
@@ -90,6 +103,38 @@ const UserColorsSection = ({ colors, onChange, loading }) => {
           style={styles.resetButton}
           testID={user_profile_test_ids.colors_reset_defaults}
         />
+      </View>
+
+      {/* OLD: Soft primary sat in the title row, left of Reset to Defaults. */}
+      <View style={styles.toggleRow}>
+        <View style={styles.softToggle}>
+          <Text style={styles.softLabel} numberOfLines={1}>{SOFT_PRIMARY_LABEL}</Text>
+          <Switch
+            value={softBody}
+            onValueChange={setSoftBody}
+            disabled={loading}
+            {...switchPaint(themeColors, softBody)}
+            testID={user_profile_test_ids.colors_soft_primary_toggle}
+            accessible={true}
+            accessibilityLabel={user_profile_test_ids.colors_soft_primary_toggle}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: softBody, disabled: !!loading }}
+          />
+        </View>
+        <View style={[styles.softToggle, softLayersDisabled && styles.toggleDisabled]}>
+          <Text style={styles.softLabel} numberOfLines={1}>{SOFT_LAYERS_LABEL}</Text>
+          <Switch
+            value={softLayersOn}
+            onValueChange={setSoftLayers}
+            disabled={softLayersDisabled}
+            {...switchPaint(themeColors, softLayersOn)}
+            testID={user_profile_test_ids.colors_soft_layers_toggle}
+            accessible={true}
+            accessibilityLabel={user_profile_test_ids.colors_soft_layers_toggle}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: softLayersOn, disabled: softLayersDisabled }}
+          />
+        </View>
       </View>
 
       {loading ? (
@@ -143,6 +188,30 @@ const styles = StyleSheet.create({
     width: 'auto',
     flexShrink: 0,
     paddingHorizontal: 12,
+  },
+  // Soft primary and Soft layers, side by side under the title row; they wrap
+  // onto two lines when the row is too narrow.
+  toggleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 16,
+    rowGap: 6,
+    marginBottom: 8,
+  },
+  // Soft layers without Soft primary: shown, but greyed out.
+  toggleDisabled: {
+    opacity: 0.5,
+  },
+  softToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  softLabel: {
+    marginRight: 4,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
+    color: Colors.black3,
   },
   card: {
     flexDirection: 'row',

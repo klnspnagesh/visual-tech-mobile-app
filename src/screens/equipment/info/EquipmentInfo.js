@@ -49,7 +49,9 @@ import {Uuid} from '../../../services/Uuid';
 import moment from 'moment';
 import {getDynamicPreferences} from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../../../components/atoms/BlueMemoryBoardIcon';
 import ListIcon from '../../../assets/Images/list.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import EquipIcon from '../../../assets/Images/equipment.svg';

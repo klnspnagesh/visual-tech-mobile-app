@@ -2,7 +2,7 @@ import {Alert, FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import {ActivityIndicator} from 'react-native-paper';
 import React, { useState } from 'react';
 import AddEquipHeader from './AddEquipHeader';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import ThemedPressable, {
   ButtonLabel,
   useButtonPaint,
@@ -81,6 +81,7 @@ const AddEquipment = ({route, navigation}) => {
   useWorkflowParentClaim(route?.params?.parent);
   const {sono, assignmentId} = route?.params;
   const {fontSize} = useFontSize();
+  const themeColors = useThemeColors();
   const createTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'create');
   const currentTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'current');
   const customerTourRef = useWalkthroughTarget(ADD_EQUIPMENT_TOUR_ID, 'customer');
@@ -971,7 +972,8 @@ const RenderCurrentEquipment = () => {
   return <>
       <View>
         <Text
-          style={styles.equipListHeading(fontSize)}
+          // Link colour: the header colour, tinted until it reads on the body.
+          style={styles.equipListHeading(fontSize, themeColors.link)}
           {...(isLinkedPage && {
             testID: equipment_test_ids.add_equipment_linked_equipments_heading,
             accessibilityLabel: equipment_test_ids.add_equipment_linked_equipments_heading,
@@ -1030,7 +1032,7 @@ const RenderCustomerEquipment = () => {
   return <>
     {route?.params.creation_type !== 'Duplicate' && (
       <View style={styles.custEquipHeadingRow}>
-        <Text style={styles.equipListHeading(fontSize)}>
+        <Text style={styles.equipListHeading(fontSize, themeColors.link)}>
           {rt('Customer Equipments:')}
         </Text>
         {RenderRefreshIcon()}
@@ -1260,8 +1262,9 @@ color:Colors.black
   refreshIconBtn: {
     paddingHorizontal: 8,
   },
-  equipListHeading: fontSize => ({
-    color: Colors.blue7,
+  // inkColor: themeColors.link. OLD: color: Colors.blue7 - unreadable on a blue body.
+  equipListHeading: (fontSize, inkColor = Colors.blue7) => ({
+    color: inkColor,
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.black,
     paddingHorizontal: 5,

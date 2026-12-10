@@ -15,11 +15,13 @@ import ChatIcon from '../../../../assets/Images/chat.svg';
 import TimeLogIcon from '../../../../assets/Images/TimeLog.svg';
 import SignatureIcon from '../../../../assets/Images/signature.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
-import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
+// import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
+// Themed: the SVG's blue vanished on a blue body.
+import BlueMemoryBoardIcon from '../../../../components/atoms/BlueMemoryBoardIcon';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import {theme, Surface} from '../../../../theme';
+import {theme, Surface, SvgTint, useThemeColors} from '../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
@@ -68,6 +70,7 @@ const DetailInfoSection = memo(props => (props.assignmentId ? <DetailInfoSection
 
 const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation, subscribedPackages, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress }) => {
   const { fontSize } = useFontSize();
+  const themeColors = useThemeColors();
   const [callingCode, setCallingCode] = useState('');
 
   useEffect(() => {
@@ -900,11 +903,13 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                         style={WoDetailsStyles.touchWrapperIcons}
                         // hitSlop={10}
                       >
-                          <TimeLogIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{ color: iconColor }}
-                          />
+                          <SvgTint color={themeColors.bodyText} surface={themeColors.body}>
+                            <TimeLogIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                              style={{ color: iconColor }}
+                            />
+                          </SvgTint>
                       </Pressable>
                     </View>
                   )}

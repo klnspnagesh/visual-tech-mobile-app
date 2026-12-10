@@ -7,7 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {theme} from '../../theme';
+import {theme, useThemeColors} from '../../theme';
 import {
   FlexProps,
   JustifyContentProps,
@@ -39,6 +39,7 @@ import { useNodeText } from '../../Hooks/usePageNames';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
+  const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   // Sponsor's name for the technicians node (e.g. "Tech User"), else "Add Technician".
   const nt = useNodeText();
@@ -282,7 +283,7 @@ return (
             borderBottomWidth={4}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
-            iconColor={Colors.iconColor}
+            iconColor={themeColors.bodyText}
           />
         </View>
       )}
