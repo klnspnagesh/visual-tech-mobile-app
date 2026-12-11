@@ -31,14 +31,12 @@ import {
   equipmentDeleteProp
 } from '../../utils/Values';
 import Search from '../workorder/search/Search';
-
 import Colors from '../../utils/Colors';
 import {WoListImageScreen} from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import EquipDynamicHeader from '../../components/molecules/EquipDynamicHeader';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import EquipmentCard from './components/EquipmentCard';
-
 import EquipmentFilters from './components/filters/EquipmentFilters';
 import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
